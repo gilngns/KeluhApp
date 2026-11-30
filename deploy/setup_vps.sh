@@ -1,0 +1,90 @@
+#!/usr/bin/env bash
+# Setup EchoMirror di VPS Ubuntu 22.04/24.04 (8 GB RAM, 2 core).
+# Jalankan sebagai root dari folder repo:  sudo DOMAIN=echomirror.duckdns.org EMAIL=kamu@mail.com bash deploy/setup_vps.sh
+set -euo pipefail
+
+DOMAIN="${DOMAIN:?Set DOMAIN, contoh: DOMAIN=echomirror.duckdns.org}"
+EMAIL="${EMAIL:?Set EMAIL untuk sertifikat SSL}"
+LLM_MODEL="${LLM_MODEL:-qwen2.5:3b}"
+WHISPER_MODEL="${WHISPER_MODEL:-base}"
+SWAP_GB="${SWAP_GB:-4}"
+REPO_DIR="$(cd "$(dirname "$0")/.." && pwd)"
+APP_DIR=/opt/echomirror
+
+log() { printf '\n\033[1;35m==> %s\033[0m\n' "$*"; }
+
+log "Paket sistem"
+apt-get update
+apt-get install -y nginx ffmpeg python3-venv python3-pip certbot python3-certbot-nginx curl rsync
+
+log "Swap ${SWAP_GB} GB (pengaman saat Whisper + LLM dimuat bersamaan)"
+if ! swapon --show | grep -q /swapfile; then
+  fallocate -l "${SWAP_GB}G" /swapfile
+  chmod 600 /swapfile
+  mkswap /swapfile
+  swapon /swapfile
+  grep -q '/swapfile' /etc/fstab || echo '/swapfile none swap sw 0 0' >> /etc/fstab
+fi
+sysctl -w vm.swappiness=10
+grep -q 'vm.swappiness' /etc/sysctl.conf || echo 'vm.swappiness=10' >> /etc/sysctl.conf
+
+log "Ollama + model ${LLM_MODEL}"
+if ! command -v ollama >/dev/null; then
+  curl -fsSL https://ollama.com/install.sh | sh
+fi
+mkdir -p /etc/systemd/system/ollama.service.d
+cp "$REPO_DIR/deploy/systemd/ollama-override.conf" /etc/systemd/system/ollama.service.d/override.conf
+systemctl daemon-reload
+systemctl enable --now ollama
+sleep 3
+ollama pull "$LLM_MODEL"
+
+log "User & kode aplikasi di ${APP_DIR}"
+id echomirror >/dev/null 2>&1 || useradd --system --create-home --home-dir "$APP_DIR" --shell /usr/sbin/nologin echomirror
+mkdir -p "$APP_DIR/.cache"
+rsync -a --delete --exclude '.venv' --exclude 'data' --exclude 'models' --exclude '.env' --exclude '__pycache__' \
+  "$REPO_DIR/backend/" "$APP_DIR/backend/"
+# models/ disalin tanpa --delete agar model yang di-upload manual ke server tidak terhapus
+mkdir -p "$APP_DIR/backend/models"
+rsync -a "$REPO_DIR/backend/models/" "$APP_DIR/backend/models/" 2>/dev/null || true
+[ -f "$APP_DIR/backend/.env" ] || cp "$APP_DIR/backend/.env.example" "$APP_DIR/backend/.env"
+sed -i "s/^ECHO_OLLAMA_MODEL=.*/ECHO_OLLAMA_MODEL=${LLM_MODEL}/; s/^ECHO_WHISPER_MODEL=.*/ECHO_WHISPER_MODEL=${WHISPER_MODEL}/" "$APP_DIR/backend/.env"
+chown -R echomirror:echomirror "$APP_DIR"
+
+log "Python venv + dependensi"
+sudo -u echomirror python3 -m venv "$APP_DIR/backend/.venv"
+sudo -u echomirror "$APP_DIR/backend/.venv/bin/pip" install --upgrade pip
+sudo -u echomirror "$APP_DIR/backend/.venv/bin/pip" install -r "$APP_DIR/backend/requirements.txt"
+
+log "Unduh model Whisper ${WHISPER_MODEL} (sekali saja)"
+sudo -u echomirror HF_HOME="$APP_DIR/.cache/huggingface" "$APP_DIR/backend/.venv/bin/python" -c \
+  "from faster_whisper import WhisperModel; WhisperModel('${WHISPER_MODEL}', device='cpu', compute_type='int8')"
+
+if [ ! -f "$APP_DIR/backend/models/emotion.joblib" ]; then
+  echo "PERINGATAN: backend/models/emotion.joblib belum ada. Latih dulu (lihat backend/ml/README.md)"
+  echo "            lalu salin ke $APP_DIR/backend/models/. Sementara itu API memakai heuristik prosodi."
+fi
+
+log "Service API"
+cp "$REPO_DIR/deploy/systemd/echomirror-api.service" /etc/systemd/system/
+systemctl daemon-reload
+systemctl enable --now echomirror-api
+systemctl restart echomirror-api
+
+log "Frontend statis"
+if [ -d "$REPO_DIR/frontend/out" ]; then
+  mkdir -p /var/www/echomirror
+  rsync -a --delete "$REPO_DIR/frontend/out/" /var/www/echomirror/
+else
+  echo "PERINGATAN: frontend/out belum ada. Jalankan 'cd frontend && npm ci && npm run build' (di laptop atau VPS), lalu jalankan ulang skrip ini."
+fi
+
+log "Nginx + HTTPS (wajib agar browser mengizinkan mikrofon)"
+sed "s/echomirror.duckdns.org/${DOMAIN}/g" "$REPO_DIR/deploy/nginx/echomirror.conf" > /etc/nginx/sites-available/echomirror
+ln -sf /etc/nginx/sites-available/echomirror /etc/nginx/sites-enabled/echomirror
+rm -f /etc/nginx/sites-enabled/default
+nginx -t && systemctl reload nginx
+certbot --nginx -d "$DOMAIN" -m "$EMAIL" --agree-tos --non-interactive --redirect
+
+log "Selesai"
+echo "Buka https://${DOMAIN}  |  cek kesehatan: curl -s https://${DOMAIN}/api/health"

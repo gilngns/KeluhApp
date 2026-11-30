@@ -1,0 +1,55 @@
+"""Konfigurasi runtime EchoMirror (dibaca dari environment variable)."""
+from __future__ import annotations
+
+import os
+import tempfile
+from dataclasses import dataclass
+from pathlib import Path
+
+BASE_DIR = Path(__file__).resolve().parent.parent
+
+
+def _env(name: str, default: str) -> str:
+    return os.environ.get(name, default)
+
+
+@dataclass(frozen=True)
+class Settings:
+    # Audio
+    sample_rate: int = 16_000
+    max_upload_bytes: int = int(_env("ECHO_MAX_UPLOAD_BYTES", str(8 * 1024 * 1024)))
+    min_seconds: float = float(_env("ECHO_MIN_SECONDS", "3"))
+    max_seconds: float = float(_env("ECHO_MAX_SECONDS", "90"))
+    # Tempat file sementara (hanya dipakai bila decode lewat pipe gagal).
+    # Linux: /dev/shm = RAM disk, tidak menyentuh SSD. Windows/macOS: folder temp sistem.
+    tmp_dir: str = _env("ECHO_TMP_DIR", "/dev/shm" if os.path.isdir("/dev/shm") else tempfile.gettempdir())
+
+    # Model emosi suara (hasil ml/train_emotion.py)
+    emotion_model_path: Path = Path(_env("ECHO_EMOTION_MODEL", str(BASE_DIR / "models" / "emotion.joblib")))
+    segment_seconds: float = float(_env("ECHO_SEGMENT_SECONDS", "3.0"))
+
+    # Whisper
+    whisper_model: str = _env("ECHO_WHISPER_MODEL", "base")
+    whisper_compute_type: str = _env("ECHO_WHISPER_COMPUTE", "int8")
+    whisper_threads: int = int(_env("ECHO_WHISPER_THREADS", "2"))
+    whisper_language: str = _env("ECHO_WHISPER_LANG", "id")
+
+    # Ollama
+    ollama_url: str = _env("ECHO_OLLAMA_URL", "http://127.0.0.1:11434")
+    ollama_model: str = _env("ECHO_OLLAMA_MODEL", "qwen2.5:3b")
+    ollama_timeout: float = float(_env("ECHO_OLLAMA_TIMEOUT", "120"))
+    ollama_num_predict: int = int(_env("ECHO_OLLAMA_NUM_PREDICT", "400"))
+    ollama_num_ctx: int = int(_env("ECHO_OLLAMA_NUM_CTX", "4096"))
+    ollama_keep_alive: str = _env("ECHO_OLLAMA_KEEP_ALIVE", "30m")
+
+    # Sesi
+    session_ttl_seconds: int = int(_env("ECHO_SESSION_TTL", "1800"))
+    max_sessions: int = int(_env("ECHO_MAX_SESSIONS", "50"))
+
+    # CORS (untuk development; di produksi frontend & API satu domain via Nginx)
+    cors_origins: tuple[str, ...] = tuple(
+        o.strip() for o in _env("ECHO_CORS_ORIGINS", "http://localhost:3000").split(",") if o.strip()
+    )
+
+
+settings = Settings()

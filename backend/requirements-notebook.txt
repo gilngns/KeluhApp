@@ -1,0 +1,4 @@
+﻿# Opsional: menjalankan ml/train_emotion.ipynb di Jupyter / VS Code. Tidak dipakai server.
+-r requirements-dev.txt
+ipykernel>=6.29
+matplotlib>=3.8

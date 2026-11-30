@@ -1,0 +1,327 @@
+import io
+import json
+import subprocess
+import wave
+
+import numpy as np
+import pytest
+
+from app import audio, distortions, features, reframe, safety, scoring
+from app.emotion import EmotionModel, stress_from_probs
+from app.sessions import SessionStore
+
+SR = 16_000
+
+
+def voice_like(seconds=4.0, f0=180.0, vibrato=0.0, seed=0):
+    """Sinyal 'mirip suara': harmonik dengan amplitudo bergelombang seperti suku kata."""
+    rng = np.random.default_rng(seed)
+    t = np.arange(int(seconds * SR)) / SR
+    f = f0 * (1 + vibrato * np.sin(2 * np.pi * 5 * t))
+    phase = 2 * np.pi * np.cumsum(f) / SR
+    y = sum(np.sin(k * phase) / k for k in range(1, 8))
+    env = 0.5 + 0.5 * np.sin(2 * np.pi * 3 * t) ** 2
+    return (0.3 * y * env + 0.005 * rng.normal(size=t.size)).astype(np.float32)
+
+
+def wav_bytes(y):
+    buf = io.BytesIO()
+    with wave.open(buf, "wb") as w:
+        w.setnchannels(1); w.setsampwidth(2); w.setframerate(SR)
+        w.writeframes((np.clip(y, -1, 1) * 32767).astype("<i2").tobytes())
+    return buf.getvalue()
+
+
+# ----------------------------------------------------------------- audio/features
+def test_decode_roundtrip_via_ffmpeg():
+    y = voice_like(2.0)
+    out = audio.decode_bytes(wav_bytes(y))
+    assert abs(out.size - y.size) < 50
+    assert np.corrcoef(out[: y.size], y[: out.size])[0, 1] > 0.99
+
+
+def test_decode_webm_opus_like_browser():
+    y = voice_like(2.0)
+    webm = subprocess.run(
+        ["ffmpeg", "-loglevel", "error", "-f", "wav", "-i", "pipe:0", "-c:a", "libopus", "-f", "webm", "pipe:1"],
+        input=wav_bytes(y), capture_output=True, check=True).stdout
+    out = audio.decode_bytes(webm)
+    assert 1.8 < audio.duration(out) < 2.2
+
+
+def _encode(y, fmt_args):
+    return subprocess.run(["ffmpeg", "-loglevel", "error", "-f", "wav", "-i", "pipe:0", *fmt_args, "pipe:1"],
+                          input=wav_bytes(y), capture_output=True, check=True).stdout
+
+
+def test_decode_safari_style_mp4():
+    # Safari merekam audio/mp4 (AAC); versi fragmented bisa dibuat lewat pipe
+    m4a = _encode(voice_like(3.0), ["-c:a", "aac", "-movflags", "frag_keyframe+empty_moov", "-f", "mp4"])
+    assert 2.8 < audio.duration(audio.decode_bytes(m4a)) < 3.2
+
+
+def test_decode_falls_back_to_tempfile_and_cleans_up(monkeypatch, tmp_path):
+    import os
+    real = audio._run_ffmpeg
+
+    def pipe_fails(args, data):
+        if "pipe:0" in args:
+            raise audio.AudioError("Format audio tidak bisa dibaca")
+        return real(args, data)
+
+    monkeypatch.setattr(audio, "_run_ffmpeg", pipe_fails)
+    old = audio.settings.tmp_dir
+    object.__setattr__(audio.settings, "tmp_dir", str(tmp_path))  # settings frozen
+    try:
+        out = audio.decode_bytes(wav_bytes(voice_like(2.0)))
+    finally:
+        object.__setattr__(audio.settings, "tmp_dir", old)
+    assert 1.9 < audio.duration(out) < 2.1
+    assert os.listdir(tmp_path) == []  # file sementara sudah dihapus
+
+
+def test_decode_garbage_raises():
+    with pytest.raises(audio.AudioError):
+        audio.decode_bytes(b"bukan audio sama sekali")
+
+
+def test_trim_silence():
+    y = np.concatenate([np.zeros(SR), voice_like(1.0), np.zeros(SR)])
+    t = audio.trim_silence(y)
+    assert 0.9 < t.size / SR < 1.2
+
+
+def test_feature_vector_shape_and_determinism():
+    y = voice_like(3.0)
+    a, b = features.extract(y), features.extract(y)
+    assert a.shape == (features.N_FEATURES,) == (len(features.FEATURE_NAMES),)
+    assert np.allclose(a, b) and np.isfinite(a).all()
+
+
+def test_pitch_tracker_accuracy():
+    for f0 in (110.0, 180.0, 260.0):
+        track = features.pitch_track(voice_like(2.0, f0=f0).astype(np.float64))
+        v = track[track > 0]
+        assert v.size > 0.5 * track.size
+        assert abs(np.median(v) - f0) / f0 < 0.05, (f0, np.median(v))
+
+
+def test_vibrato_raises_pitch_std():
+    flat = dict(zip(features.FEATURE_NAMES, features.extract(voice_like(3, vibrato=0.0))))
+    shaky = dict(zip(features.FEATURE_NAMES, features.extract(voice_like(3, vibrato=0.15))))
+    assert shaky["f0_std"] > flat["f0_std"] * 3
+
+
+def test_mfcc_matches_scipy_reference_energy():
+    # c0 MFCC harus naik jika sinyal lebih keras
+    quiet = features.extract(voice_like(2) * 0.1)
+    loud = features.extract(voice_like(2))
+    assert loud[0] > quiet[0]
+
+
+def test_segments_cover_audio():
+    segs = list(features.segments(np.zeros(SR * 10), seconds=3.0))
+    assert segs[0][0] == 0 and len(segs) >= 5
+    assert all(s.size == 3 * SR for _, s in segs)
+    assert len(list(features.segments(np.zeros(SR * 2)))) == 1
+
+
+# ----------------------------------------------------------------- emotion
+def test_heuristic_emotion_without_model(tmp_path):
+    m = EmotionModel(path=tmp_path / "missing.joblib")
+    r = m.analyze(voice_like(9.0)).to_dict()
+    assert r["source"] == "heuristic"
+    assert 0 <= r["stress"] <= 100
+    assert abs(sum(r["emotions"].values()) - 1) < 1e-3
+    assert len(r["timeline"]) >= 4
+
+
+def test_stress_weights_order():
+    assert stress_from_probs({"fear": 1.0}) > stress_from_probs({"sad": 1.0}) > stress_from_probs({"neutral": 1.0})
+
+
+# ----------------------------------------------------------------- distortions
+TRANSCRIPT = ("Hari ini aku capek banget. Aku selalu gagal di setiap presentasi. "
+              "Pasti dosen mikir aku bodoh. Aku emang bodoh dan nggak berguna. "
+              "Seharusnya aku bisa lebih baik dari ini. Besok pasti ditolak lagi.")
+
+
+def test_pattern_detector_finds_expected():
+    ids = {f["distortion"] for f in distortions.detect(TRANSCRIPT)}
+    assert {"overgeneralization", "labeling", "should_statements", "fortune_telling"} <= ids
+
+
+def test_pattern_offsets_are_exact():
+    for f in distortions.detect(TRANSCRIPT):
+        assert TRANSCRIPT[f["start"]: f["end"]] == f["quote"]
+
+
+def test_mind_reading_beats_labeling_in_same_sentence():
+    f = distortions.detect("Pasti dosen mikir aku bodoh.")
+    assert f[0]["distortion"] == "mind_reading"
+
+
+def test_negativity_not_saturated_on_short_text():
+    assert 50 < distortions.text_negativity("Hari ini aku capek banget. Aku selalu gagal. Aku bodoh.") <= 95
+
+
+def test_neutral_text_has_no_findings():
+    assert distortions.detect("Tadi aku makan siang sama teman, lalu lanjut mengerjakan tugas.") == []
+
+
+def test_negativity_ordering():
+    assert distortions.text_negativity(TRANSCRIPT) > distortions.text_negativity(
+        "Aku senang dan lega, hari ini lancar dan bersyukur sekali.")
+
+
+# ----------------------------------------------------------------- reframe
+def test_anchor_exact_and_fuzzy():
+    s, e, txt = reframe.anchor("pasti dosen mikir aku bodoh", TRANSCRIPT)
+    assert TRANSCRIPT[s:e].lower() == "pasti dosen mikir aku bodoh"
+    s, e, txt = reframe.anchor("aku memang bodoh dan nggak berguna", TRANSCRIPT)  # parafrase kecil
+    assert "bodoh" in txt
+    assert reframe.anchor("kalimat yang tidak ada sama sekali di sana", TRANSCRIPT) is None
+
+
+def test_build_result_drops_hallucinated_quotes_and_bad_ids():
+    llm = {
+        "summary": "Kamu sedang lelah.",
+        "text_negativity": 80,
+        "findings": [
+            {"quote": "Aku selalu gagal di setiap presentasi.", "distortion": "overgeneralization",
+             "explanation": "x", "reframe": "Aku pernah presentasi dengan baik."},
+            {"quote": "Kalimat karangan LLM", "distortion": "labeling", "explanation": "x", "reframe": "y"},
+            {"quote": "Besok pasti ditolak lagi.", "distortion": "tidak_ada", "explanation": "x", "reframe": "y"},
+        ],
+        "reflection_question": "Apa buktinya?",
+        "small_step": "Jalan kaki 10 menit.",
+        "risk": False,
+    }
+    r = reframe.build_result(TRANSCRIPT, llm)
+    assert r["source"] == "llm"
+    quotes = [f["quote"] for f in r["findings"]]
+    assert "Kalimat karangan LLM" not in quotes
+    assert r["findings"][0]["name"] and r["findings"][0]["question"]
+    assert any(f["source"] == "llm" for f in r["findings"])
+    assert len(r["findings"]) <= reframe.MAX_FINDINGS
+    starts = [f["start"] for f in r["findings"]]
+    assert starts == sorted(starts)
+
+
+def test_build_result_fallback_without_llm():
+    r = reframe.build_result(TRANSCRIPT, None)
+    assert r["source"] == "fallback" and r["findings"] and r["small_step"]
+
+
+def test_analyze_survives_ollama_down(monkeypatch):
+    import urllib.error
+
+    def down(*a, **k):
+        raise urllib.error.URLError("connection refused")
+
+    monkeypatch.setattr(reframe, "_post", down)
+    r = reframe.analyze(TRANSCRIPT)
+    assert r["source"] == "fallback"
+
+
+def test_parse_json_with_code_fence():
+    assert reframe.parse_json('```json\n{"a": 1}\n```') == {"a": 1}
+
+
+def test_schema_is_valid_json():
+    json.dumps(reframe.SCHEMA)
+    assert set(reframe.SCHEMA["properties"]["findings"]["items"]["properties"]["distortion"]["enum"]) == set(
+        distortions.BY_ID)
+
+
+# ----------------------------------------------------------------- safety/scoring/session
+def test_crisis_signal():
+    assert safety.crisis_signal("kadang aku pengen mati aja")
+    assert safety.crisis_signal("Aku nggak mau hidup lagi")
+    assert not safety.crisis_signal("tugasnya bikin aku mati gaya, tapi aman kok")
+
+
+def test_mirror_kinds():
+    assert scoring.mirror(80, 30)["kind"] == "voice_higher"
+    assert scoring.mirror(20, 70)["kind"] == "words_higher"
+    assert scoring.mirror(75, 70)["kind"] == "aligned_high"
+    assert scoring.mirror(20, 25)["kind"] == "aligned_low"
+
+
+def test_session_store_ttl_and_wipe(monkeypatch):
+    import app.sessions as S
+    st = SessionStore(ttl=10, max_sessions=2)
+    a = st.create(); a.transcript = {"text": "rahasia"}
+    assert st.get(a.id) is a
+    assert st.delete(a.id) and a.transcript is None and st.get(a.id) is None
+    b = st.create()
+    now = S.time.time()
+    monkeypatch.setattr(S.time, "time", lambda: now + 11)
+    assert st.get(b.id) is None
+
+
+def test_session_store_evicts_oldest():
+    st = SessionStore(ttl=100, max_sessions=2)
+    a, b, c = st.create(), st.create(), st.create()
+    assert len(st) == 2 and st.get(a.id) is None and st.get(c.id) is c
+
+
+def test_fewshot_examples_are_consistent():
+    for text, ex in reframe.FEWSHOT:
+        for f in ex["findings"]:
+            assert f["quote"] in text
+            assert f["distortion"] in distortions.BY_ID
+            assert len(f["reframe"]) >= 15 and len(f["explanation"]) >= 10
+        assert set(ex) == set(reframe.SCHEMA["required"])
+
+
+def test_hints_are_sent_once_per_sentence():
+    msg = reframe.build_user_message("Pasti dosen mikir aku bodoh.", distortions.detect("Pasti dosen mikir aku bodoh."))
+    assert msg.count("kata pemicu") == 1 and "mind_reading" in msg
+
+
+def test_reframe_pronoun_follows_user():
+    assert reframe.user_pronoun("Gue capek. Gue emang beban.") == "gue"
+    assert reframe.user_pronoun("Aku capek banget hari ini.") == "aku"
+    assert reframe.match_pronoun("Saya masih belajar, dan gue bisa.", "aku") == "Aku masih belajar, dan aku bisa."
+    assert reframe.match_pronoun("Aku lolos seleksi.", "gue") == "Gue lolos seleksi."
+    assert reframe.match_pronoun("Ilmu sayap itu nyata.", "aku") == "Ilmu sayap itu nyata."  # bukan kata utuh
+
+
+def test_anchor_splits_merged_quote():
+    t = "Temen-temen grup diem aja pas aku cerita. Mereka pasti nganggep ceritaku nggak penting."
+    s, e, txt = reframe.anchor("Teman-teman grup diem aja pas aku cerita. Mereka pasti nganggep ceritaku nggak penting.", t)
+    assert txt.startswith("Mereka pasti nganggep")
+
+
+def test_light_text_findings_are_ignored():
+    text = "Aku selalu sarapan sebelum kuliah. Pagi ini makan nasi uduk."
+    flagged = {"quote": "Aku selalu sarapan sebelum kuliah.", "distortion": "overgeneralization",
+               "explanation": "Kata selalu.", "reframe": "Aku tidak selalu sarapan."}
+    base = {"summary": "s", "findings": [flagged], "reflection_question": "q", "small_step": "x", "risk": False}
+    assert reframe.build_result(text, {**base, "text_negativity": 20})["findings"] == []
+    assert reframe.build_result(text, {**base, "text_negativity": 60})["findings"]
+
+
+def test_pattern_hint_rejected_by_llm_is_not_added_back():
+    text = "Aku selalu sarapan sebelum kuliah. Pagi ini makan nasi uduk."
+    assert distortions.detect(text)  # pola "selalu" memang terpicu
+    llm = {"summary": "Pagimu tenang.", "text_negativity": 10, "findings": [],
+           "reflection_question": "Apa yang kamu syukuri?", "small_step": "Minum air.", "risk": False}
+    assert reframe.build_result(text, llm)["findings"] == []
+    assert reframe.build_result(text, None)["findings"]  # tanpa LLM, detektor pola tetap jalan
+
+
+def test_llm_payload_contains_example_and_hints(monkeypatch):
+    sent = {}
+
+    def fake_post(path, payload, timeout):
+        sent.update(payload)
+        return {"message": {"content": json.dumps(reframe.EXAMPLE_OUTPUT)}}
+
+    monkeypatch.setattr(reframe, "_post", fake_post)
+    reframe.analyze("Aku selalu gagal kalau presentasi.")
+    roles = [m["role"] for m in sent["messages"]]
+    assert roles == ["system"] + ["user", "assistant"] * len(reframe.FEWSHOT) + ["user"]
+    assert "<petunjuk>" in sent["messages"][-1]["content"]
+    assert sent["options"]["num_ctx"] >= 3072

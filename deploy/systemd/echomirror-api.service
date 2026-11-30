@@ -1,0 +1,27 @@
+[Unit]
+Description=EchoMirror API (FastAPI)
+After=network.target ollama.service
+Wants=ollama.service
+
+[Service]
+User=echomirror
+Group=echomirror
+WorkingDirectory=/opt/echomirror/backend
+EnvironmentFile=-/opt/echomirror/backend/.env
+Environment=PYTHONUNBUFFERED=1
+Environment=HF_HOME=/opt/echomirror/.cache/huggingface
+# WAJIB 1 worker: sesi & model disimpan di memori proses ini.
+# --no-access-log: URL berisi ID sesi tidak dicatat.
+ExecStart=/opt/echomirror/backend/.venv/bin/uvicorn app.main:app --host 127.0.0.1 --port 8000 --workers 1 --no-access-log --proxy-headers
+Restart=always
+RestartSec=3
+MemoryMax=2500M
+# Hardening
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+ReadWritePaths=/opt/echomirror/.cache /dev/shm
+
+[Install]
+WantedBy=multi-user.target

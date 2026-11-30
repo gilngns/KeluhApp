@@ -1,0 +1,23 @@
+# Python
+__pycache__/
+*.pyc
+.venv/
+.pytest_cache/
+backend/.env
+
+# Dataset (jangan di-commit; unduh sendiri, lihat backend/ml/README.md)
+backend/data/
+
+# Model: commit emotion.joblib jika < 50 MB agar juri bisa langsung menjalankan.
+# Jika lebih besar, gunakan Git LFS atau GitHub Release.
+
+# Frontend
+frontend/node_modules/
+frontend/.next/
+frontend/out/
+frontend/*.tsbuildinfo
+frontend/.env.local
+
+# Sistem
+.DS_Store
+*.log
