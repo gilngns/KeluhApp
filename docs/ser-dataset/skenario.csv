@@ -1,100 +1,100 @@
-prompt_id,set,teks,emosi_target,intensitas,kartu_situasi,rekam_di_hp,catatan
-A01_netral,A,Tadi aku pulang naik motor jam lima sore.,netral,sedang,"Bayangkan kamu sedang memberi tahu jadwal ke teman, biasa saja, tanpa perasaan khusus.",ya,isi kalimat netral: emosi hanya dari suara
-A01_senang,A,Tadi aku pulang naik motor jam lima sore.,senang,sedang,Bayangkan kamu baru dapat kabar baik yang sudah lama kamu tunggu.,ya,isi kalimat netral: emosi hanya dari suara
-A01_sedih,A,Tadi aku pulang naik motor jam lima sore.,sedih,sedang,Bayangkan teman dekatmu baru saja pindah jauh dan kalian belum sempat pamit.,ya,isi kalimat netral: emosi hanya dari suara
-A01_marah,A,Tadi aku pulang naik motor jam lima sore.,marah,sedang,Bayangkan seseorang membatalkan janji untuk ketiga kalinya tanpa minta maaf.,ya,isi kalimat netral: emosi hanya dari suara
-A01_cemas,A,Tadi aku pulang naik motor jam lima sore.,cemas,sedang,Bayangkan kamu khawatir sesuatu akan salah dan kamu belum tahu hasilnya.,ya,isi kalimat netral: emosi hanya dari suara
-A01_lelah,A,Tadi aku pulang naik motor jam lima sore.,lelah,sedang,Bayangkan kamu baru pulang setelah seharian penuh kegiatan dan hampir tertidur.,ya,isi kalimat netral: emosi hanya dari suara
-A02_netral,A,Besok ada rapat jam sembilan pagi.,netral,sedang,"Bayangkan kamu sedang memberi tahu jadwal ke teman, biasa saja, tanpa perasaan khusus.",tidak,isi kalimat netral: emosi hanya dari suara
-A02_senang,A,Besok ada rapat jam sembilan pagi.,senang,sedang,Bayangkan kamu baru dapat kabar baik yang sudah lama kamu tunggu.,tidak,isi kalimat netral: emosi hanya dari suara
-A02_sedih,A,Besok ada rapat jam sembilan pagi.,sedih,sedang,Bayangkan teman dekatmu baru saja pindah jauh dan kalian belum sempat pamit.,tidak,isi kalimat netral: emosi hanya dari suara
-A02_marah,A,Besok ada rapat jam sembilan pagi.,marah,sedang,Bayangkan seseorang membatalkan janji untuk ketiga kalinya tanpa minta maaf.,tidak,isi kalimat netral: emosi hanya dari suara
-A02_cemas,A,Besok ada rapat jam sembilan pagi.,cemas,sedang,Bayangkan kamu khawatir sesuatu akan salah dan kamu belum tahu hasilnya.,tidak,isi kalimat netral: emosi hanya dari suara
-A02_lelah,A,Besok ada rapat jam sembilan pagi.,lelah,sedang,Bayangkan kamu baru pulang setelah seharian penuh kegiatan dan hampir tertidur.,tidak,isi kalimat netral: emosi hanya dari suara
-A03_netral,A,Aku udah baca pesannya barusan.,netral,sedang,"Bayangkan kamu sedang memberi tahu jadwal ke teman, biasa saja, tanpa perasaan khusus.",tidak,isi kalimat netral: emosi hanya dari suara
-A03_senang,A,Aku udah baca pesannya barusan.,senang,sedang,Bayangkan kamu baru dapat kabar baik yang sudah lama kamu tunggu.,tidak,isi kalimat netral: emosi hanya dari suara
-A03_sedih,A,Aku udah baca pesannya barusan.,sedih,sedang,Bayangkan teman dekatmu baru saja pindah jauh dan kalian belum sempat pamit.,tidak,isi kalimat netral: emosi hanya dari suara
-A03_marah,A,Aku udah baca pesannya barusan.,marah,sedang,Bayangkan seseorang membatalkan janji untuk ketiga kalinya tanpa minta maaf.,tidak,isi kalimat netral: emosi hanya dari suara
-A03_cemas,A,Aku udah baca pesannya barusan.,cemas,sedang,Bayangkan kamu khawatir sesuatu akan salah dan kamu belum tahu hasilnya.,tidak,isi kalimat netral: emosi hanya dari suara
-A03_lelah,A,Aku udah baca pesannya barusan.,lelah,sedang,Bayangkan kamu baru pulang setelah seharian penuh kegiatan dan hampir tertidur.,tidak,isi kalimat netral: emosi hanya dari suara
-A04_netral,A,"Ya udah, nanti aku kabarin lagi.",netral,sedang,"Bayangkan kamu sedang memberi tahu jadwal ke teman, biasa saja, tanpa perasaan khusus.",ya,isi kalimat netral: emosi hanya dari suara
-A04_senang,A,"Ya udah, nanti aku kabarin lagi.",senang,sedang,Bayangkan kamu baru dapat kabar baik yang sudah lama kamu tunggu.,ya,isi kalimat netral: emosi hanya dari suara
-A04_sedih,A,"Ya udah, nanti aku kabarin lagi.",sedih,sedang,Bayangkan teman dekatmu baru saja pindah jauh dan kalian belum sempat pamit.,ya,isi kalimat netral: emosi hanya dari suara
-A04_marah,A,"Ya udah, nanti aku kabarin lagi.",marah,sedang,Bayangkan seseorang membatalkan janji untuk ketiga kalinya tanpa minta maaf.,ya,isi kalimat netral: emosi hanya dari suara
-A04_cemas,A,"Ya udah, nanti aku kabarin lagi.",cemas,sedang,Bayangkan kamu khawatir sesuatu akan salah dan kamu belum tahu hasilnya.,ya,isi kalimat netral: emosi hanya dari suara
-A04_lelah,A,"Ya udah, nanti aku kabarin lagi.",lelah,sedang,Bayangkan kamu baru pulang setelah seharian penuh kegiatan dan hampir tertidur.,ya,isi kalimat netral: emosi hanya dari suara
-A05_netral,A,Dia bilang mau datang ke rumah hari Sabtu.,netral,sedang,"Bayangkan kamu sedang memberi tahu jadwal ke teman, biasa saja, tanpa perasaan khusus.",tidak,isi kalimat netral: emosi hanya dari suara
-A05_senang,A,Dia bilang mau datang ke rumah hari Sabtu.,senang,sedang,Bayangkan kamu baru dapat kabar baik yang sudah lama kamu tunggu.,tidak,isi kalimat netral: emosi hanya dari suara
-A05_sedih,A,Dia bilang mau datang ke rumah hari Sabtu.,sedih,sedang,Bayangkan teman dekatmu baru saja pindah jauh dan kalian belum sempat pamit.,tidak,isi kalimat netral: emosi hanya dari suara
-A05_marah,A,Dia bilang mau datang ke rumah hari Sabtu.,marah,sedang,Bayangkan seseorang membatalkan janji untuk ketiga kalinya tanpa minta maaf.,tidak,isi kalimat netral: emosi hanya dari suara
-A05_cemas,A,Dia bilang mau datang ke rumah hari Sabtu.,cemas,sedang,Bayangkan kamu khawatir sesuatu akan salah dan kamu belum tahu hasilnya.,tidak,isi kalimat netral: emosi hanya dari suara
-A05_lelah,A,Dia bilang mau datang ke rumah hari Sabtu.,lelah,sedang,Bayangkan kamu baru pulang setelah seharian penuh kegiatan dan hampir tertidur.,tidak,isi kalimat netral: emosi hanya dari suara
-A06_netral,A,Hasilnya keluar hari ini.,netral,sedang,"Bayangkan kamu sedang memberi tahu jadwal ke teman, biasa saja, tanpa perasaan khusus.",ya,isi kalimat netral: emosi hanya dari suara
-A06_senang,A,Hasilnya keluar hari ini.,senang,sedang,Bayangkan kamu baru dapat kabar baik yang sudah lama kamu tunggu.,ya,isi kalimat netral: emosi hanya dari suara
-A06_sedih,A,Hasilnya keluar hari ini.,sedih,sedang,Bayangkan teman dekatmu baru saja pindah jauh dan kalian belum sempat pamit.,ya,isi kalimat netral: emosi hanya dari suara
-A06_marah,A,Hasilnya keluar hari ini.,marah,sedang,Bayangkan seseorang membatalkan janji untuk ketiga kalinya tanpa minta maaf.,ya,isi kalimat netral: emosi hanya dari suara
-A06_cemas,A,Hasilnya keluar hari ini.,cemas,sedang,Bayangkan kamu khawatir sesuatu akan salah dan kamu belum tahu hasilnya.,ya,isi kalimat netral: emosi hanya dari suara
-A06_lelah,A,Hasilnya keluar hari ini.,lelah,sedang,Bayangkan kamu baru pulang setelah seharian penuh kegiatan dan hampir tertidur.,ya,isi kalimat netral: emosi hanya dari suara
-A07_netral,A,Tugasnya dikumpulin minggu depan.,netral,sedang,"Bayangkan kamu sedang memberi tahu jadwal ke teman, biasa saja, tanpa perasaan khusus.",tidak,isi kalimat netral: emosi hanya dari suara
-A07_senang,A,Tugasnya dikumpulin minggu depan.,senang,sedang,Bayangkan kamu baru dapat kabar baik yang sudah lama kamu tunggu.,tidak,isi kalimat netral: emosi hanya dari suara
-A07_sedih,A,Tugasnya dikumpulin minggu depan.,sedih,sedang,Bayangkan teman dekatmu baru saja pindah jauh dan kalian belum sempat pamit.,tidak,isi kalimat netral: emosi hanya dari suara
-A07_marah,A,Tugasnya dikumpulin minggu depan.,marah,sedang,Bayangkan seseorang membatalkan janji untuk ketiga kalinya tanpa minta maaf.,tidak,isi kalimat netral: emosi hanya dari suara
-A07_cemas,A,Tugasnya dikumpulin minggu depan.,cemas,sedang,Bayangkan kamu khawatir sesuatu akan salah dan kamu belum tahu hasilnya.,tidak,isi kalimat netral: emosi hanya dari suara
-A07_lelah,A,Tugasnya dikumpulin minggu depan.,lelah,sedang,Bayangkan kamu baru pulang setelah seharian penuh kegiatan dan hampir tertidur.,tidak,isi kalimat netral: emosi hanya dari suara
-A08_netral,A,Aku lagi di kamar sekarang.,netral,sedang,"Bayangkan kamu sedang memberi tahu jadwal ke teman, biasa saja, tanpa perasaan khusus.",tidak,isi kalimat netral: emosi hanya dari suara
-A08_senang,A,Aku lagi di kamar sekarang.,senang,sedang,Bayangkan kamu baru dapat kabar baik yang sudah lama kamu tunggu.,tidak,isi kalimat netral: emosi hanya dari suara
-A08_sedih,A,Aku lagi di kamar sekarang.,sedih,sedang,Bayangkan teman dekatmu baru saja pindah jauh dan kalian belum sempat pamit.,tidak,isi kalimat netral: emosi hanya dari suara
-A08_marah,A,Aku lagi di kamar sekarang.,marah,sedang,Bayangkan seseorang membatalkan janji untuk ketiga kalinya tanpa minta maaf.,tidak,isi kalimat netral: emosi hanya dari suara
-A08_cemas,A,Aku lagi di kamar sekarang.,cemas,sedang,Bayangkan kamu khawatir sesuatu akan salah dan kamu belum tahu hasilnya.,tidak,isi kalimat netral: emosi hanya dari suara
-A08_lelah,A,Aku lagi di kamar sekarang.,lelah,sedang,Bayangkan kamu baru pulang setelah seharian penuh kegiatan dan hampir tertidur.,tidak,isi kalimat netral: emosi hanya dari suara
-B01_senang,B,Aku nggak apa-apa kok.,senang,sedang,"Ucapkan dengan tulus, kamu memang baik-baik saja dan senang.",tidak,kontrol: kata dan suara cocok
-B01_sedih,B,Aku nggak apa-apa kok.,sedih,sedang,"Kamu sebenarnya sedang sedih, tapi tidak ingin orang lain khawatir.",ya,"kata positif, suara sedih (ketidakcocokan)"
-B01_lelah,B,Aku nggak apa-apa kok.,lelah,sedang,"Kamu sebenarnya capek dan tidak bersemangat, jadi menjawab datar saja.",tidak,"kata positif, suara datar/lelah (ketidakcocokan)"
-B02_senang,B,"Iya, aku seneng kok.",senang,sedang,"Ucapkan dengan tulus, kamu memang baik-baik saja dan senang.",tidak,kontrol: kata dan suara cocok
-B02_sedih,B,"Iya, aku seneng kok.",sedih,sedang,"Kamu sebenarnya sedang sedih, tapi tidak ingin orang lain khawatir.",ya,"kata positif, suara sedih (ketidakcocokan)"
-B02_lelah,B,"Iya, aku seneng kok.",lelah,sedang,"Kamu sebenarnya capek dan tidak bersemangat, jadi menjawab datar saja.",tidak,"kata positif, suara datar/lelah (ketidakcocokan)"
-B03_senang,B,"Santai aja, aku baik-baik aja.",senang,sedang,"Ucapkan dengan tulus, kamu memang baik-baik saja dan senang.",tidak,kontrol: kata dan suara cocok
-B03_sedih,B,"Santai aja, aku baik-baik aja.",sedih,sedang,"Kamu sebenarnya sedang sedih, tapi tidak ingin orang lain khawatir.",ya,"kata positif, suara sedih (ketidakcocokan)"
-B03_lelah,B,"Santai aja, aku baik-baik aja.",lelah,sedang,"Kamu sebenarnya capek dan tidak bersemangat, jadi menjawab datar saja.",tidak,"kata positif, suara datar/lelah (ketidakcocokan)"
-B04_senang,B,"Nggak masalah, beneran.",senang,sedang,"Ucapkan dengan tulus, kamu memang baik-baik saja dan senang.",tidak,kontrol: kata dan suara cocok
-B04_sedih,B,"Nggak masalah, beneran.",sedih,sedang,"Kamu sebenarnya sedang sedih, tapi tidak ingin orang lain khawatir.",ya,"kata positif, suara sedih (ketidakcocokan)"
-B04_lelah,B,"Nggak masalah, beneran.",lelah,sedang,"Kamu sebenarnya capek dan tidak bersemangat, jadi menjawab datar saja.",tidak,"kata positif, suara datar/lelah (ketidakcocokan)"
-B05_senang,B,Hari ini seru kok.,senang,sedang,"Ucapkan dengan tulus, kamu memang baik-baik saja dan senang.",tidak,kontrol: kata dan suara cocok
-B05_sedih,B,Hari ini seru kok.,sedih,sedang,"Kamu sebenarnya sedang sedih, tapi tidak ingin orang lain khawatir.",ya,"kata positif, suara sedih (ketidakcocokan)"
-B05_lelah,B,Hari ini seru kok.,lelah,sedang,"Kamu sebenarnya capek dan tidak bersemangat, jadi menjawab datar saja.",tidak,"kata positif, suara datar/lelah (ketidakcocokan)"
-C01_senang,C,Kamu beneran ngelakuin itu?!,senang,tinggi,Kabar yang SANGAT menggembirakan; kamu bersemangat dan bicara keras karena antusias.,tidak,keras + positif
-C01_marah,C,Kamu beneran ngelakuin itu?!,marah,tinggi,Kabar yang membuatmu SANGAT kesal; kamu bicara keras karena marah.,tidak,keras + negatif
-C02_senang,C,Aku nggak percaya ini terjadi!,senang,tinggi,Kabar yang SANGAT menggembirakan; kamu bersemangat dan bicara keras karena antusias.,tidak,keras + positif
-C02_marah,C,Aku nggak percaya ini terjadi!,marah,tinggi,Kabar yang membuatmu SANGAT kesal; kamu bicara keras karena marah.,tidak,keras + negatif
-C03_senang,C,Dia datang lagi hari ini!,senang,tinggi,Kabar yang SANGAT menggembirakan; kamu bersemangat dan bicara keras karena antusias.,tidak,keras + positif
-C03_marah,C,Dia datang lagi hari ini!,marah,tinggi,Kabar yang membuatmu SANGAT kesal; kamu bicara keras karena marah.,tidak,keras + negatif
-C04_senang,C,Hasilnya udah keluar!,senang,tinggi,Kabar yang SANGAT menggembirakan; kamu bersemangat dan bicara keras karena antusias.,tidak,keras + positif
-C04_marah,C,Hasilnya udah keluar!,marah,tinggi,Kabar yang membuatmu SANGAT kesal; kamu bicara keras karena marah.,tidak,keras + negatif
-D01_cemas,D,"Aku harus beresin laporan sebelum jam lima, terus langsung berangkat ke kampus.",cemas,sedang,Kamu cemas dan takut tidak sempat; pikiranmu ke mana-mana.,tidak,cepat + cemas
-D01_netral,D,"Aku harus beresin laporan sebelum jam lima, terus langsung berangkat ke kampus.",netral,sedang,"Kamu buru-buru tapi tenang, seperti biasa saat jadwal padat. Bicara CEPAT, bukan cemas.",tidak,cepat + tenang (tempo saja tidak boleh terbaca cemas)
-D02_cemas,D,"Nanti aku mampir ke toko dulu, beli air, terus jemput adik di sekolah.",cemas,sedang,Kamu cemas dan takut tidak sempat; pikiranmu ke mana-mana.,tidak,cepat + cemas
-D02_netral,D,"Nanti aku mampir ke toko dulu, beli air, terus jemput adik di sekolah.",netral,sedang,"Kamu buru-buru tapi tenang, seperti biasa saat jadwal padat. Bicara CEPAT, bukan cemas.",tidak,cepat + tenang (tempo saja tidak boleh terbaca cemas)
-D03_cemas,D,"Besok aku presentasi jam delapan, jadi malam ini aku harus latihan dulu.",cemas,sedang,Kamu cemas dan takut tidak sempat; pikiranmu ke mana-mana.,tidak,cepat + cemas
-D03_netral,D,"Besok aku presentasi jam delapan, jadi malam ini aku harus latihan dulu.",netral,sedang,"Kamu buru-buru tapi tenang, seperti biasa saat jadwal padat. Bicara CEPAT, bukan cemas.",tidak,cepat + tenang (tempo saja tidak boleh terbaca cemas)
-D04_cemas,D,"Barangnya belum datang, kurirnya juga belum bisa dihubungi dari tadi.",cemas,sedang,Kamu cemas dan takut tidak sempat; pikiranmu ke mana-mana.,tidak,cepat + cemas
-D04_netral,D,"Barangnya belum datang, kurirnya juga belum bisa dihubungi dari tadi.",netral,sedang,"Kamu buru-buru tapi tenang, seperti biasa saat jadwal padat. Bicara CEPAT, bukan cemas.",tidak,cepat + tenang (tempo saja tidak boleh terbaca cemas)
-E01_sedih,E,Hari ini panjang banget.,sedih,sedang,Bayangkan teman dekatmu baru saja pindah jauh dan kalian belum sempat pamit.,tidak,"arousal rendah, valensi negatif"
-E01_lelah,E,Hari ini panjang banget.,lelah,sedang,Bayangkan kamu baru pulang setelah seharian penuh kegiatan dan hampir tertidur.,tidak,"arousal rendah, capek fisik"
-E02_sedih,E,Aku mau tidur dulu aja.,sedih,sedang,Bayangkan teman dekatmu baru saja pindah jauh dan kalian belum sempat pamit.,tidak,"arousal rendah, valensi negatif"
-E02_lelah,E,Aku mau tidur dulu aja.,lelah,sedang,Bayangkan kamu baru pulang setelah seharian penuh kegiatan dan hampir tertidur.,tidak,"arousal rendah, capek fisik"
-E03_sedih,E,"Udah, aku nggak mau bahas itu sekarang.",sedih,sedang,Bayangkan teman dekatmu baru saja pindah jauh dan kalian belum sempat pamit.,tidak,"arousal rendah, valensi negatif"
-E03_lelah,E,"Udah, aku nggak mau bahas itu sekarang.",lelah,sedang,Bayangkan kamu baru pulang setelah seharian penuh kegiatan dan hampir tertidur.,tidak,"arousal rendah, capek fisik"
-E04_sedih,E,"Nanti aja, aku belum siap.",sedih,sedang,Bayangkan teman dekatmu baru saja pindah jauh dan kalian belum sempat pamit.,tidak,"arousal rendah, valensi negatif"
-E04_lelah,E,"Nanti aja, aku belum siap.",lelah,sedang,Bayangkan kamu baru pulang setelah seharian penuh kegiatan dan hampir tertidur.,tidak,"arousal rendah, capek fisik"
-F01,F,"Hmm, ya udah.",tidak_jelas,rendah,"Ucapkan biasa saja, tanpa sengaja menunjukkan perasaan tertentu.",tidak,"ambigu: sistem yang baik seharusnya tidak yakin (abstain). Ucapan pendek: QC durasi min 0,5 dtk"
-F02,F,Terserah sih.,tidak_jelas,rendah,"Ucapkan biasa saja, tanpa sengaja menunjukkan perasaan tertentu.",tidak,"ambigu: sistem yang baik seharusnya tidak yakin (abstain). Ucapan pendek: QC durasi min 0,5 dtk"
-F03,F,"Oke, nanti aku lihat.",tidak_jelas,rendah,"Ucapkan biasa saja, tanpa sengaja menunjukkan perasaan tertentu.",tidak,"ambigu: sistem yang baik seharusnya tidak yakin (abstain). Ucapan pendek: QC durasi min 0,5 dtk"
-F04,F,Bisa jadi.,tidak_jelas,rendah,"Ucapkan biasa saja, tanpa sengaja menunjukkan perasaan tertentu.",tidak,"ambigu: sistem yang baik seharusnya tidak yakin (abstain). Ucapan pendek: QC durasi min 0,5 dtk"
-F05,F,Nggak tau juga.,tidak_jelas,rendah,"Ucapkan biasa saja, tanpa sengaja menunjukkan perasaan tertentu.",tidak,"ambigu: sistem yang baik seharusnya tidak yakin (abstain). Ucapan pendek: QC durasi min 0,5 dtk"
-F06,F,Gitu ya.,tidak_jelas,rendah,"Ucapkan biasa saja, tanpa sengaja menunjukkan perasaan tertentu.",tidak,"ambigu: sistem yang baik seharusnya tidak yakin (abstain). Ucapan pendek: QC durasi min 0,5 dtk"
-F07,F,"Ya, mungkin.",tidak_jelas,rendah,"Ucapkan biasa saja, tanpa sengaja menunjukkan perasaan tertentu.",tidak,"ambigu: sistem yang baik seharusnya tidak yakin (abstain). Ucapan pendek: QC durasi min 0,5 dtk"
-F08,F,Lihat nanti aja.,tidak_jelas,rendah,"Ucapkan biasa saja, tanpa sengaja menunjukkan perasaan tertentu.",tidak,"ambigu: sistem yang baik seharusnya tidak yakin (abstain). Ucapan pendek: QC durasi min 0,5 dtk"
-G01,G,,,,Ceritakan harimu hari ini.,tidak,spontan 30–60 dtk; peserta memilih 2 dari 4 kartu; label dari penilaian diri + pendengar
-G02,G,,,,Ceritakan soal kuliah atau kerjaanmu minggu ini.,tidak,spontan 30–60 dtk; peserta memilih 2 dari 4 kartu; label dari penilaian diri + pendengar
-G03,G,,,,Ceritakan satu hal yang bikin kamu senang minggu ini.,tidak,spontan 30–60 dtk; peserta memilih 2 dari 4 kartu; label dari penilaian diri + pendengar
-G04,G,,,,Ceritakan satu hal kecil yang bikin kesel akhir-akhir ini (bukan hal yang berat).,tidak,spontan 30–60 dtk; peserta memilih 2 dari 4 kartu; label dari penilaian diri + pendengar
+prompt_id,set,teks,emosi_target,intensitas,kartu_situasi,rekam_di_hp,catatan,sumber_H,penilaian_diri
+A01_netral,A,Tadi aku pulang naik motor jam lima sore.,netral,sedang,"Bayangkan kamu sedang memberi tahu jadwal ke teman, biasa saja, tanpa perasaan khusus.",ya,isi kalimat netral: emosi hanya dari suara,tidak,blok + cek cepat
+A01_senang,A,Tadi aku pulang naik motor jam lima sore.,senang,sedang,Bayangkan kamu baru dapat kabar baik yang sudah lama kamu tunggu.,ya,isi kalimat netral: emosi hanya dari suara,tidak,blok + cek cepat
+A01_sedih,A,Tadi aku pulang naik motor jam lima sore.,sedih,sedang,Bayangkan teman dekatmu baru saja pindah jauh dan kalian belum sempat pamit.,ya,isi kalimat netral: emosi hanya dari suara,tidak,blok + cek cepat
+A01_marah,A,Tadi aku pulang naik motor jam lima sore.,marah,sedang,Bayangkan seseorang membatalkan janji untuk ketiga kalinya tanpa minta maaf.,ya,isi kalimat netral: emosi hanya dari suara,tidak,blok + cek cepat
+A01_cemas,A,Tadi aku pulang naik motor jam lima sore.,cemas,sedang,Bayangkan kamu khawatir sesuatu akan salah dan kamu belum tahu hasilnya.,ya,isi kalimat netral: emosi hanya dari suara,tidak,blok + cek cepat
+A01_lelah,A,Tadi aku pulang naik motor jam lima sore.,lelah,sedang,Bayangkan kamu baru pulang setelah seharian penuh kegiatan dan hampir tertidur.,ya,isi kalimat netral: emosi hanya dari suara,tidak,blok + cek cepat
+A02_netral,A,Besok ada rapat jam sembilan pagi.,netral,sedang,"Bayangkan kamu sedang memberi tahu jadwal ke teman, biasa saja, tanpa perasaan khusus.",tidak,isi kalimat netral: emosi hanya dari suara,ya,blok + cek cepat
+A02_senang,A,Besok ada rapat jam sembilan pagi.,senang,sedang,Bayangkan kamu baru dapat kabar baik yang sudah lama kamu tunggu.,tidak,isi kalimat netral: emosi hanya dari suara,ya,blok + cek cepat
+A02_sedih,A,Besok ada rapat jam sembilan pagi.,sedih,sedang,Bayangkan teman dekatmu baru saja pindah jauh dan kalian belum sempat pamit.,tidak,isi kalimat netral: emosi hanya dari suara,ya,blok + cek cepat
+A02_marah,A,Besok ada rapat jam sembilan pagi.,marah,sedang,Bayangkan seseorang membatalkan janji untuk ketiga kalinya tanpa minta maaf.,tidak,isi kalimat netral: emosi hanya dari suara,ya,blok + cek cepat
+A02_cemas,A,Besok ada rapat jam sembilan pagi.,cemas,sedang,Bayangkan kamu khawatir sesuatu akan salah dan kamu belum tahu hasilnya.,tidak,isi kalimat netral: emosi hanya dari suara,ya,blok + cek cepat
+A02_lelah,A,Besok ada rapat jam sembilan pagi.,lelah,sedang,Bayangkan kamu baru pulang setelah seharian penuh kegiatan dan hampir tertidur.,tidak,isi kalimat netral: emosi hanya dari suara,ya,blok + cek cepat
+A03_netral,A,Aku udah baca pesannya barusan.,netral,sedang,"Bayangkan kamu sedang memberi tahu jadwal ke teman, biasa saja, tanpa perasaan khusus.",tidak,isi kalimat netral: emosi hanya dari suara,tidak,blok + cek cepat
+A03_senang,A,Aku udah baca pesannya barusan.,senang,sedang,Bayangkan kamu baru dapat kabar baik yang sudah lama kamu tunggu.,tidak,isi kalimat netral: emosi hanya dari suara,tidak,blok + cek cepat
+A03_sedih,A,Aku udah baca pesannya barusan.,sedih,sedang,Bayangkan teman dekatmu baru saja pindah jauh dan kalian belum sempat pamit.,tidak,isi kalimat netral: emosi hanya dari suara,tidak,blok + cek cepat
+A03_marah,A,Aku udah baca pesannya barusan.,marah,sedang,Bayangkan seseorang membatalkan janji untuk ketiga kalinya tanpa minta maaf.,tidak,isi kalimat netral: emosi hanya dari suara,tidak,blok + cek cepat
+A03_cemas,A,Aku udah baca pesannya barusan.,cemas,sedang,Bayangkan kamu khawatir sesuatu akan salah dan kamu belum tahu hasilnya.,tidak,isi kalimat netral: emosi hanya dari suara,tidak,blok + cek cepat
+A03_lelah,A,Aku udah baca pesannya barusan.,lelah,sedang,Bayangkan kamu baru pulang setelah seharian penuh kegiatan dan hampir tertidur.,tidak,isi kalimat netral: emosi hanya dari suara,tidak,blok + cek cepat
+A04_netral,A,"Ya udah, nanti aku kabarin lagi.",netral,sedang,"Bayangkan kamu sedang memberi tahu jadwal ke teman, biasa saja, tanpa perasaan khusus.",ya,isi kalimat netral: emosi hanya dari suara,tidak,blok + cek cepat
+A04_senang,A,"Ya udah, nanti aku kabarin lagi.",senang,sedang,Bayangkan kamu baru dapat kabar baik yang sudah lama kamu tunggu.,ya,isi kalimat netral: emosi hanya dari suara,tidak,blok + cek cepat
+A04_sedih,A,"Ya udah, nanti aku kabarin lagi.",sedih,sedang,Bayangkan teman dekatmu baru saja pindah jauh dan kalian belum sempat pamit.,ya,isi kalimat netral: emosi hanya dari suara,tidak,blok + cek cepat
+A04_marah,A,"Ya udah, nanti aku kabarin lagi.",marah,sedang,Bayangkan seseorang membatalkan janji untuk ketiga kalinya tanpa minta maaf.,ya,isi kalimat netral: emosi hanya dari suara,tidak,blok + cek cepat
+A04_cemas,A,"Ya udah, nanti aku kabarin lagi.",cemas,sedang,Bayangkan kamu khawatir sesuatu akan salah dan kamu belum tahu hasilnya.,ya,isi kalimat netral: emosi hanya dari suara,tidak,blok + cek cepat
+A04_lelah,A,"Ya udah, nanti aku kabarin lagi.",lelah,sedang,Bayangkan kamu baru pulang setelah seharian penuh kegiatan dan hampir tertidur.,ya,isi kalimat netral: emosi hanya dari suara,tidak,blok + cek cepat
+A05_netral,A,Dia bilang mau datang ke rumah hari Sabtu.,netral,sedang,"Bayangkan kamu sedang memberi tahu jadwal ke teman, biasa saja, tanpa perasaan khusus.",tidak,isi kalimat netral: emosi hanya dari suara,tidak,blok + cek cepat
+A05_senang,A,Dia bilang mau datang ke rumah hari Sabtu.,senang,sedang,Bayangkan kamu baru dapat kabar baik yang sudah lama kamu tunggu.,tidak,isi kalimat netral: emosi hanya dari suara,tidak,blok + cek cepat
+A05_sedih,A,Dia bilang mau datang ke rumah hari Sabtu.,sedih,sedang,Bayangkan teman dekatmu baru saja pindah jauh dan kalian belum sempat pamit.,tidak,isi kalimat netral: emosi hanya dari suara,tidak,blok + cek cepat
+A05_marah,A,Dia bilang mau datang ke rumah hari Sabtu.,marah,sedang,Bayangkan seseorang membatalkan janji untuk ketiga kalinya tanpa minta maaf.,tidak,isi kalimat netral: emosi hanya dari suara,tidak,blok + cek cepat
+A05_cemas,A,Dia bilang mau datang ke rumah hari Sabtu.,cemas,sedang,Bayangkan kamu khawatir sesuatu akan salah dan kamu belum tahu hasilnya.,tidak,isi kalimat netral: emosi hanya dari suara,tidak,blok + cek cepat
+A05_lelah,A,Dia bilang mau datang ke rumah hari Sabtu.,lelah,sedang,Bayangkan kamu baru pulang setelah seharian penuh kegiatan dan hampir tertidur.,tidak,isi kalimat netral: emosi hanya dari suara,tidak,blok + cek cepat
+A06_netral,A,Hasilnya keluar hari ini.,netral,sedang,"Bayangkan kamu sedang memberi tahu jadwal ke teman, biasa saja, tanpa perasaan khusus.",ya,isi kalimat netral: emosi hanya dari suara,tidak,blok + cek cepat
+A06_senang,A,Hasilnya keluar hari ini.,senang,sedang,Bayangkan kamu baru dapat kabar baik yang sudah lama kamu tunggu.,ya,isi kalimat netral: emosi hanya dari suara,tidak,blok + cek cepat
+A06_sedih,A,Hasilnya keluar hari ini.,sedih,sedang,Bayangkan teman dekatmu baru saja pindah jauh dan kalian belum sempat pamit.,ya,isi kalimat netral: emosi hanya dari suara,tidak,blok + cek cepat
+A06_marah,A,Hasilnya keluar hari ini.,marah,sedang,Bayangkan seseorang membatalkan janji untuk ketiga kalinya tanpa minta maaf.,ya,isi kalimat netral: emosi hanya dari suara,tidak,blok + cek cepat
+A06_cemas,A,Hasilnya keluar hari ini.,cemas,sedang,Bayangkan kamu khawatir sesuatu akan salah dan kamu belum tahu hasilnya.,ya,isi kalimat netral: emosi hanya dari suara,tidak,blok + cek cepat
+A06_lelah,A,Hasilnya keluar hari ini.,lelah,sedang,Bayangkan kamu baru pulang setelah seharian penuh kegiatan dan hampir tertidur.,ya,isi kalimat netral: emosi hanya dari suara,tidak,blok + cek cepat
+A07_netral,A,Tugasnya dikumpulin minggu depan.,netral,sedang,"Bayangkan kamu sedang memberi tahu jadwal ke teman, biasa saja, tanpa perasaan khusus.",tidak,isi kalimat netral: emosi hanya dari suara,ya,blok + cek cepat
+A07_senang,A,Tugasnya dikumpulin minggu depan.,senang,sedang,Bayangkan kamu baru dapat kabar baik yang sudah lama kamu tunggu.,tidak,isi kalimat netral: emosi hanya dari suara,ya,blok + cek cepat
+A07_sedih,A,Tugasnya dikumpulin minggu depan.,sedih,sedang,Bayangkan teman dekatmu baru saja pindah jauh dan kalian belum sempat pamit.,tidak,isi kalimat netral: emosi hanya dari suara,ya,blok + cek cepat
+A07_marah,A,Tugasnya dikumpulin minggu depan.,marah,sedang,Bayangkan seseorang membatalkan janji untuk ketiga kalinya tanpa minta maaf.,tidak,isi kalimat netral: emosi hanya dari suara,ya,blok + cek cepat
+A07_cemas,A,Tugasnya dikumpulin minggu depan.,cemas,sedang,Bayangkan kamu khawatir sesuatu akan salah dan kamu belum tahu hasilnya.,tidak,isi kalimat netral: emosi hanya dari suara,ya,blok + cek cepat
+A07_lelah,A,Tugasnya dikumpulin minggu depan.,lelah,sedang,Bayangkan kamu baru pulang setelah seharian penuh kegiatan dan hampir tertidur.,tidak,isi kalimat netral: emosi hanya dari suara,ya,blok + cek cepat
+A08_netral,A,Aku lagi di kamar sekarang.,netral,sedang,"Bayangkan kamu sedang memberi tahu jadwal ke teman, biasa saja, tanpa perasaan khusus.",tidak,isi kalimat netral: emosi hanya dari suara,tidak,blok + cek cepat
+A08_senang,A,Aku lagi di kamar sekarang.,senang,sedang,Bayangkan kamu baru dapat kabar baik yang sudah lama kamu tunggu.,tidak,isi kalimat netral: emosi hanya dari suara,tidak,blok + cek cepat
+A08_sedih,A,Aku lagi di kamar sekarang.,sedih,sedang,Bayangkan teman dekatmu baru saja pindah jauh dan kalian belum sempat pamit.,tidak,isi kalimat netral: emosi hanya dari suara,tidak,blok + cek cepat
+A08_marah,A,Aku lagi di kamar sekarang.,marah,sedang,Bayangkan seseorang membatalkan janji untuk ketiga kalinya tanpa minta maaf.,tidak,isi kalimat netral: emosi hanya dari suara,tidak,blok + cek cepat
+A08_cemas,A,Aku lagi di kamar sekarang.,cemas,sedang,Bayangkan kamu khawatir sesuatu akan salah dan kamu belum tahu hasilnya.,tidak,isi kalimat netral: emosi hanya dari suara,tidak,blok + cek cepat
+A08_lelah,A,Aku lagi di kamar sekarang.,lelah,sedang,Bayangkan kamu baru pulang setelah seharian penuh kegiatan dan hampir tertidur.,tidak,isi kalimat netral: emosi hanya dari suara,tidak,blok + cek cepat
+B01_senang,B,Aku nggak apa-apa kok.,senang,sedang,"Ucapkan dengan tulus, kamu memang baik-baik saja dan senang.",tidak,kontrol: kata dan suara cocok,tidak,per ucapan
+B01_sedih,B,Aku nggak apa-apa kok.,sedih,sedang,"Kamu sebenarnya sedang sedih, tapi tidak ingin orang lain khawatir.",ya,"kata positif, suara sedih (ketidakcocokan)",tidak,per ucapan
+B01_lelah,B,Aku nggak apa-apa kok.,lelah,sedang,"Kamu sebenarnya capek dan tidak bersemangat, jadi menjawab datar saja.",tidak,"kata positif, suara datar/lelah (ketidakcocokan)",tidak,per ucapan
+B02_senang,B,"Iya, aku seneng kok.",senang,sedang,"Ucapkan dengan tulus, kamu memang baik-baik saja dan senang.",tidak,kontrol: kata dan suara cocok,tidak,per ucapan
+B02_sedih,B,"Iya, aku seneng kok.",sedih,sedang,"Kamu sebenarnya sedang sedih, tapi tidak ingin orang lain khawatir.",ya,"kata positif, suara sedih (ketidakcocokan)",tidak,per ucapan
+B02_lelah,B,"Iya, aku seneng kok.",lelah,sedang,"Kamu sebenarnya capek dan tidak bersemangat, jadi menjawab datar saja.",tidak,"kata positif, suara datar/lelah (ketidakcocokan)",tidak,per ucapan
+B03_senang,B,"Santai aja, aku baik-baik aja.",senang,sedang,"Ucapkan dengan tulus, kamu memang baik-baik saja dan senang.",tidak,kontrol: kata dan suara cocok,tidak,per ucapan
+B03_sedih,B,"Santai aja, aku baik-baik aja.",sedih,sedang,"Kamu sebenarnya sedang sedih, tapi tidak ingin orang lain khawatir.",ya,"kata positif, suara sedih (ketidakcocokan)",tidak,per ucapan
+B03_lelah,B,"Santai aja, aku baik-baik aja.",lelah,sedang,"Kamu sebenarnya capek dan tidak bersemangat, jadi menjawab datar saja.",tidak,"kata positif, suara datar/lelah (ketidakcocokan)",tidak,per ucapan
+B04_senang,B,"Nggak masalah, beneran.",senang,sedang,"Ucapkan dengan tulus, kamu memang baik-baik saja dan senang.",tidak,kontrol: kata dan suara cocok,tidak,per ucapan
+B04_sedih,B,"Nggak masalah, beneran.",sedih,sedang,"Kamu sebenarnya sedang sedih, tapi tidak ingin orang lain khawatir.",ya,"kata positif, suara sedih (ketidakcocokan)",tidak,per ucapan
+B04_lelah,B,"Nggak masalah, beneran.",lelah,sedang,"Kamu sebenarnya capek dan tidak bersemangat, jadi menjawab datar saja.",tidak,"kata positif, suara datar/lelah (ketidakcocokan)",tidak,per ucapan
+B05_senang,B,Hari ini seru kok.,senang,sedang,"Ucapkan dengan tulus, kamu memang baik-baik saja dan senang.",tidak,kontrol: kata dan suara cocok,tidak,per ucapan
+B05_sedih,B,Hari ini seru kok.,sedih,sedang,"Kamu sebenarnya sedang sedih, tapi tidak ingin orang lain khawatir.",ya,"kata positif, suara sedih (ketidakcocokan)",tidak,per ucapan
+B05_lelah,B,Hari ini seru kok.,lelah,sedang,"Kamu sebenarnya capek dan tidak bersemangat, jadi menjawab datar saja.",tidak,"kata positif, suara datar/lelah (ketidakcocokan)",tidak,per ucapan
+C01_senang,C,Kamu beneran ngelakuin itu?!,senang,tinggi,Kabar yang SANGAT menggembirakan; kamu bersemangat dan bicara keras karena antusias.,tidak,keras + positif,tidak,per ucapan
+C01_marah,C,Kamu beneran ngelakuin itu?!,marah,tinggi,Kabar yang membuatmu SANGAT kesal; kamu bicara keras karena marah.,tidak,keras + negatif,tidak,per ucapan
+C02_senang,C,Aku nggak percaya ini terjadi!,senang,tinggi,Kabar yang SANGAT menggembirakan; kamu bersemangat dan bicara keras karena antusias.,tidak,keras + positif,tidak,per ucapan
+C02_marah,C,Aku nggak percaya ini terjadi!,marah,tinggi,Kabar yang membuatmu SANGAT kesal; kamu bicara keras karena marah.,tidak,keras + negatif,tidak,per ucapan
+C03_senang,C,Dia datang lagi hari ini!,senang,tinggi,Kabar yang SANGAT menggembirakan; kamu bersemangat dan bicara keras karena antusias.,tidak,keras + positif,tidak,per ucapan
+C03_marah,C,Dia datang lagi hari ini!,marah,tinggi,Kabar yang membuatmu SANGAT kesal; kamu bicara keras karena marah.,tidak,keras + negatif,tidak,per ucapan
+C04_senang,C,Hasilnya udah keluar!,senang,tinggi,Kabar yang SANGAT menggembirakan; kamu bersemangat dan bicara keras karena antusias.,tidak,keras + positif,tidak,per ucapan
+C04_marah,C,Hasilnya udah keluar!,marah,tinggi,Kabar yang membuatmu SANGAT kesal; kamu bicara keras karena marah.,tidak,keras + negatif,tidak,per ucapan
+D01_cemas,D,"Aku harus beresin laporan sebelum jam lima, terus langsung berangkat ke kampus.",cemas,sedang,Kamu cemas dan takut tidak sempat; pikiranmu ke mana-mana.,tidak,cepat + cemas,tidak,per ucapan
+D01_netral,D,"Aku harus beresin laporan sebelum jam lima, terus langsung berangkat ke kampus.",netral,sedang,"Kamu buru-buru tapi tenang, seperti biasa saat jadwal padat. Bicara CEPAT, bukan cemas.",tidak,cepat + tenang (tempo saja tidak boleh terbaca cemas),tidak,per ucapan
+D02_cemas,D,"Nanti aku mampir ke toko dulu, beli air, terus jemput adik di sekolah.",cemas,sedang,Kamu cemas dan takut tidak sempat; pikiranmu ke mana-mana.,tidak,cepat + cemas,tidak,per ucapan
+D02_netral,D,"Nanti aku mampir ke toko dulu, beli air, terus jemput adik di sekolah.",netral,sedang,"Kamu buru-buru tapi tenang, seperti biasa saat jadwal padat. Bicara CEPAT, bukan cemas.",tidak,cepat + tenang (tempo saja tidak boleh terbaca cemas),tidak,per ucapan
+D03_cemas,D,"Besok aku presentasi jam delapan, jadi malam ini aku harus latihan dulu.",cemas,sedang,Kamu cemas dan takut tidak sempat; pikiranmu ke mana-mana.,tidak,cepat + cemas,tidak,per ucapan
+D03_netral,D,"Besok aku presentasi jam delapan, jadi malam ini aku harus latihan dulu.",netral,sedang,"Kamu buru-buru tapi tenang, seperti biasa saat jadwal padat. Bicara CEPAT, bukan cemas.",tidak,cepat + tenang (tempo saja tidak boleh terbaca cemas),tidak,per ucapan
+D04_cemas,D,"Barangnya belum datang, kurirnya juga belum bisa dihubungi dari tadi.",cemas,sedang,Kamu cemas dan takut tidak sempat; pikiranmu ke mana-mana.,tidak,cepat + cemas,tidak,per ucapan
+D04_netral,D,"Barangnya belum datang, kurirnya juga belum bisa dihubungi dari tadi.",netral,sedang,"Kamu buru-buru tapi tenang, seperti biasa saat jadwal padat. Bicara CEPAT, bukan cemas.",tidak,cepat + tenang (tempo saja tidak boleh terbaca cemas),tidak,per ucapan
+E01_sedih,E,Hari ini panjang banget.,sedih,sedang,Bayangkan teman dekatmu baru saja pindah jauh dan kalian belum sempat pamit.,tidak,"arousal rendah, valensi negatif",tidak,per ucapan
+E01_lelah,E,Hari ini panjang banget.,lelah,sedang,Bayangkan kamu baru pulang setelah seharian penuh kegiatan dan hampir tertidur.,tidak,"arousal rendah, capek fisik",tidak,per ucapan
+E02_sedih,E,Aku mau tidur dulu aja.,sedih,sedang,Bayangkan teman dekatmu baru saja pindah jauh dan kalian belum sempat pamit.,tidak,"arousal rendah, valensi negatif",tidak,per ucapan
+E02_lelah,E,Aku mau tidur dulu aja.,lelah,sedang,Bayangkan kamu baru pulang setelah seharian penuh kegiatan dan hampir tertidur.,tidak,"arousal rendah, capek fisik",tidak,per ucapan
+E03_sedih,E,"Udah, aku nggak mau bahas itu sekarang.",sedih,sedang,Bayangkan teman dekatmu baru saja pindah jauh dan kalian belum sempat pamit.,tidak,"arousal rendah, valensi negatif",tidak,per ucapan
+E03_lelah,E,"Udah, aku nggak mau bahas itu sekarang.",lelah,sedang,Bayangkan kamu baru pulang setelah seharian penuh kegiatan dan hampir tertidur.,tidak,"arousal rendah, capek fisik",tidak,per ucapan
+E04_sedih,E,"Nanti aja, aku belum siap.",sedih,sedang,Bayangkan teman dekatmu baru saja pindah jauh dan kalian belum sempat pamit.,tidak,"arousal rendah, valensi negatif",tidak,per ucapan
+E04_lelah,E,"Nanti aja, aku belum siap.",lelah,sedang,Bayangkan kamu baru pulang setelah seharian penuh kegiatan dan hampir tertidur.,tidak,"arousal rendah, capek fisik",tidak,per ucapan
+F01,F,"Hmm, ya udah.",tidak_jelas,rendah,"Ucapkan biasa saja, tanpa sengaja menunjukkan perasaan tertentu.",tidak,"ambigu: sistem yang baik seharusnya tidak yakin (abstain). Ucapan pendek: QC durasi min 0,5 dtk",tidak,per ucapan
+F02,F,Terserah sih.,tidak_jelas,rendah,"Ucapkan biasa saja, tanpa sengaja menunjukkan perasaan tertentu.",tidak,"ambigu: sistem yang baik seharusnya tidak yakin (abstain). Ucapan pendek: QC durasi min 0,5 dtk",tidak,per ucapan
+F03,F,"Oke, nanti aku lihat.",tidak_jelas,rendah,"Ucapkan biasa saja, tanpa sengaja menunjukkan perasaan tertentu.",tidak,"ambigu: sistem yang baik seharusnya tidak yakin (abstain). Ucapan pendek: QC durasi min 0,5 dtk",tidak,per ucapan
+F04,F,Bisa jadi.,tidak_jelas,rendah,"Ucapkan biasa saja, tanpa sengaja menunjukkan perasaan tertentu.",tidak,"ambigu: sistem yang baik seharusnya tidak yakin (abstain). Ucapan pendek: QC durasi min 0,5 dtk",tidak,per ucapan
+F05,F,Nggak tau juga.,tidak_jelas,rendah,"Ucapkan biasa saja, tanpa sengaja menunjukkan perasaan tertentu.",tidak,"ambigu: sistem yang baik seharusnya tidak yakin (abstain). Ucapan pendek: QC durasi min 0,5 dtk",tidak,per ucapan
+F06,F,Gitu ya.,tidak_jelas,rendah,"Ucapkan biasa saja, tanpa sengaja menunjukkan perasaan tertentu.",tidak,"ambigu: sistem yang baik seharusnya tidak yakin (abstain). Ucapan pendek: QC durasi min 0,5 dtk",tidak,per ucapan
+F07,F,"Ya, mungkin.",tidak_jelas,rendah,"Ucapkan biasa saja, tanpa sengaja menunjukkan perasaan tertentu.",tidak,"ambigu: sistem yang baik seharusnya tidak yakin (abstain). Ucapan pendek: QC durasi min 0,5 dtk",tidak,per ucapan
+F08,F,Lihat nanti aja.,tidak_jelas,rendah,"Ucapkan biasa saja, tanpa sengaja menunjukkan perasaan tertentu.",tidak,"ambigu: sistem yang baik seharusnya tidak yakin (abstain). Ucapan pendek: QC durasi min 0,5 dtk",tidak,per ucapan
+G01,G,,,,Ceritakan harimu hari ini.,tidak,spontan 30–60 dtk; peserta memilih 2 dari 4 kartu; label dari penilaian diri + pendengar,tidak,per ucapan
+G02,G,,,,Ceritakan soal kuliah atau kerjaanmu minggu ini.,tidak,spontan 30–60 dtk; peserta memilih 2 dari 4 kartu; label dari penilaian diri + pendengar,tidak,per ucapan
+G03,G,,,,Ceritakan satu hal yang bikin kamu senang minggu ini.,tidak,spontan 30–60 dtk; peserta memilih 2 dari 4 kartu; label dari penilaian diri + pendengar,tidak,per ucapan
+G04,G,,,,Ceritakan satu hal kecil yang bikin kesel akhir-akhir ini (bukan hal yang berat).,tidak,spontan 30–60 dtk; peserta memilih 2 dari 4 kartu; label dari penilaian diri + pendengar,tidak,per ucapan

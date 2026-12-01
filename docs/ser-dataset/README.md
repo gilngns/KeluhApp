@@ -86,7 +86,7 @@ bitrate_kbps_terukur, mikrofon (bawaan|earphone|eksternal), lingkungan (sepi|sed
 | `set` | `A`–`G` (`H` untuk turunan) |
 | `prompt_id`, `teks_prompt` | dari `skenario.csv` (kosong untuk G) |
 | `emosi_target`, `intensitas_target` | label instruksi; intensitas `rendah/sedang/tinggi` |
-| `take`, `take_dipilih` | maks. 3 take; satu yang dipilih peserta |
+| `take`, `jumlah_take` | nomor take terpilih dan berapa kali diulang (maks. 3); hanya take terpilih yang disimpan |
 | `file_raw`, `sha256_raw`, `durasi_dtk`, `durasi_bersuara_dtk` | |
 | `kondisi` | `asli`, atau untuk H: `snr20`, `snr10`, `pelan_-20db`, `opus_ulang_24k` |
 | `asal_item` | untuk H: item asal |
@@ -112,22 +112,44 @@ valensi_pred, arousal_pred, yakin, latensi_ms, versi`. Kolom yang tidak didukung
 Rincian kalimat di [`skenario.csv`](skenario.csv). Kalimat di set A sengaja **netral secara isi** supaya
 emosi hanya bisa ditebak dari suara.
 
-| Set | Skenario | Isi | Ucapan/peserta | Yang diuji |
-|---|---|---|---|---|
-| A | Kalimat sama, emosi berbeda | 8 kalimat netral × 6 emosi | 48 | SER murni (kata tidak membantu) |
-| B | Kata positif, nada negatif | 5 kalimat ("Aku nggak apa-apa kok") × tulus-senang (kontrol) / sedih / datar-lelah | 15 | ketidakcocokan kata vs suara |
-| C | Antusias vs marah | 4 kalimat seru × antusias / marah, keduanya keras | 8 | arousal sama, valensi beda |
-| D | Cemas vs cepat biasa | 4 kalimat panjang × cemas / buru-buru tapi tenang | 8 | tempo saja tidak boleh dibaca sebagai cemas |
-| E | Sedih vs lelah | 4 kalimat × sedih / lelah | 8 | dua keadaan arousal rendah |
-| F | Ambigu / netral | 8 ucapan pendek datar/setengah hati ("Terserah sih.") | 8 | **keyakinan harus rendah** → abstain |
-| G | Curhat spontan | 2 × 30–60 dtk, topik dipilih peserta dari kartu | 2 | kondisi nyata, label diri + pendengar |
-| H | Ketahanan (turunan) | dari 12 item A per peserta: SNR 20/10 dB, −20 dB, Opus ulang 24 kbps | 48 (dibuat, tidak direkam) | label berubah karena derau/codec |
+| Set | Skenario | Isi | Direkam laptop | Direkam HP | Turunan (tidak direkam) | Yang diuji |
+|---|---|---|---|---|---|---|
+| A | Kalimat sama, emosi berbeda | 8 kalimat netral × 6 emosi | 48 | 18 (A01, A04, A06 × 6 emosi) | – | SER murni (kata tidak membantu) |
+| B | Kata positif, nada negatif | 5 kalimat ("Aku nggak apa-apa kok") × tulus-senang (kontrol) / sedih / datar-lelah | 15 | 5 (versi sedih) | – | ketidakcocokan kata vs suara |
+| C | Antusias vs marah | 4 kalimat seru × antusias / marah, keduanya keras | 8 | – | – | arousal sama, valensi beda |
+| D | Cemas vs cepat biasa | 4 kalimat panjang × cemas / buru-buru tapi tenang | 8 | – | – | tempo saja tidak boleh dibaca sebagai cemas |
+| E | Sedih vs lelah | 4 kalimat × sedih / lelah | 8 | – | – | dua keadaan arousal rendah |
+| F | Ambigu / netral | 8 ucapan pendek datar/setengah hati ("Terserah sih.") | 8 | – | – | **keyakinan harus rendah** → abstain |
+| G | Curhat spontan | 2 × 30–60 dtk; peserta memilih 2 dari 4 kartu topik | 2 | – | – | kondisi nyata, label diri + pendengar |
+| H | Ketahanan | rekaman laptop A02 & A07 × 6 emosi (12 item) × 4 kondisi: SNR 20 dB, SNR 10 dB, −20 dB, Opus ulang 24 kbps | – | – | 48 | label berubah karena derau/codec/volume |
+| | **Jumlah per peserta** | | **97** | **23** | **48** | |
 
-Ditambah: subset A (3 kalimat × 6 emosi) + B (5 kalimat, sedih) direkam ulang di **HP** → 23 ucapan, untuk
-mengukur perbedaan perangkat.
+**Tiga angka yang berbeda maknanya** (sebelumnya membingungkan: jumlah kolom tabel lama = 97 + 48 = 145,
+karena baris H ikut dijumlah sedangkan rekaman HP tidak tercantum di tabel):
 
-Total per peserta: 97 ucapan direkam di laptop + 23 di HP = **120 rekaman** (± 11 menit audio), ditambah 48
-varian H.
+| | Per peserta | Keterangan |
+|---|---|---|
+| **Rekaman asli** yang benar-benar diucapkan peserta | **120** = 97 laptop + 23 HP | satu take terpilih per ucapan (lihat §5) |
+| Item **turunan** set H | 48 | dibuat dengan skrip dari 12 rekaman laptop A02/A07; tidak direkam, tidak menambah waktu sesi |
+| **Item evaluasi** total | **168** = 120 + 48 | H hanya dipakai untuk metrik ketahanan, tidak dicampur ke F1/akurasi utama |
+
+`skenario.csv` berisi 99 baris = 95 kalimat (A–F) + 4 kartu topik G (peserta memilih 2), sehingga
+95 + 2 = 97 rekaman laptop. Kolom `sumber_H` menandai 12 baris A yang menjadi asal set H.
+
+Item H mewarisi `speaker_id` dan `split` rekaman asalnya, jadi turunan dari pembicara `uji` tidak pernah
+masuk bagian `dev`/`latih`.
+
+Durasi audio per peserta (perkiraan dari jumlah kata ÷ ± 2,6 kata/dtk; diukur ulang di pilot):
+
+| | Bicara | Isi file (+ ± 1,5 dtk hening di tepi tiap file) |
+|---|---|---|
+| A–F laptop (95 ucapan) | ± 3,4 menit | |
+| HP (23 ucapan) | ± 0,8 menit | |
+| G (2 × ± 45 dtk) | ± 1,5 menit | |
+| **Total take terpilih** | **± 5,8 menit** | **± 8,8 menit** |
+
+(Angka "± 11 menit" di versi sebelumnya kurang lebih sama dengan isi file bila SEMUA take ulang ikut
+disimpan; versi ini hanya menyimpan take terpilih, lihat §5.)
 
 Catatan teknis: `/analyze` menolak suara < 3 dtk, dan sebagian ucapan A–F lebih pendek. Karena itu rekaman
 diproses dengan **fungsi** server yang sama (decode → voiced_bounds → peak_normalize), bukan lewat endpoint
@@ -144,22 +166,50 @@ diproses dengan **fungsi** server yang sama (decode → voiced_bounds → peak_n
 4. Mikrofon: pakai mikrofon bawaan perangkat yang dipakai sehari-hari (sesuai kondisi aplikasi). Jarak ±30–50 cm
    dari laptop, posisi dicatat.
 
-**Saat merekam** (± 40–50 menit termasuk istirahat)
+**Waktu sesi.** Versi sebelumnya menulis ± 45 menit dengan kartu situasi + penilaian diri lengkap di SETIAP
+ucapan. Itu tidak realistis: ± 30 dtk per ucapan (baca kartu ± 10 dtk, rekam ± 5 dtk, penilaian diri 4 isian
+± 12 dtk, take ulang) × 118 ucapan ≈ 60 menit rekam saja, ditambah penjelasan, izin, istirahat, dan
+pindah ke HP ≈ **85 menit**. Protokol di bawah memangkasnya dengan merekam set A per blok emosi:
+
+| Bagian | Cara | Perkiraan |
+|---|---|---|
+| Penjelasan, izin, kartu kode hapus | | ± 10 menit |
+| A laptop (48) | 6 blok emosi; kartu dibaca sekali per blok; per ucapan hanya cek cepat "pas / tidak pas" | ± 11 menit |
+| B, C, D, E, F (47) | per ucapan: kartu + penilaian diri lengkap | ± 23 menit |
+| G (2) | pilih kartu, cerita 30–60 dtk, penilaian diri | ± 4 menit |
+| HP (23) | pindah perangkat ± 3 menit; A per blok, B per ucapan | ± 9–10 menit |
+| Istirahat | 2 × 3 menit | ± 6 menit |
+| **Total** | | **± 60–75 menit** |
+
+Disarankan dibagi **dua sesi ± 35–40 menit** (boleh hari berbeda; `speaker_id` sama):
+- Sesi 1 (laptop): penjelasan & izin, A, B, C.
+- Sesi 2: D, E, F, G (laptop), lalu subset HP.
+
+Angka ini perkiraan; waktu nyata diukur di pilot dan protokol disesuaikan sebelum peserta luar direkam.
+
+**Saat merekam**
 1. Pemanasan 2 ucapan, tidak disimpan.
-2. Urutan **diacak per peserta** dengan seed `speaker_id`; set A diacak per blok emosi (Latin square) agar
-   kelelahan tidak selalu jatuh di emosi yang sama.
+2. Urutan **diacak per peserta** dengan seed `speaker_id`: urutan 6 blok emosi set A diacak (Latin square)
+   agar kelelahan tidak selalu jatuh di emosi yang sama; kalimat di dalam blok juga diacak; set B–F diacak
+   per ucapan.
 3. Emosi diarahkan dengan **kartu situasi**, bukan perintah "aktingkan sedih". Contoh sedih: "Bayangkan
    barusan dapat kabar teman dekatmu pindah jauh dan kalian belum sempat pamit." Kartu ada di `skenario.csv`.
-4. Maks. 3 take per ucapan. Peserta memilih take yang paling sesuai. Semua take disimpan, yang dipakai ditandai.
-5. Sesudah tiap ucapan, peserta mengisi penilaian diri: label, valensi 1–5, arousal 1–5, yakin 1–3 (± 5 dtk).
-6. Istirahat 3 menit setiap ± 30 ucapan. Air minum tersedia.
-7. Set G (spontan) di akhir, saat peserta sudah santai. Topik dari kartu ("hari ini", "kuliah/kerja",
-   "sesuatu yang bikin senang minggu ini"). **Larang topik krisis/trauma.** Bila peserta menunjukkan tanda
-   tertekan berat: hentikan sesi, berikan informasi Healing119 (119 ext 8), dan rekaman sesi itu dihapus.
+4. Maks. 3 take per ucapan. Peserta memilih take yang paling sesuai. **Hanya take terpilih yang disimpan;
+   take lain dihapus di akhir sesi** (minimisasi data; versi sebelumnya menyimpan semua take).
+5. Penilaian diri (label, valensi 1–5, arousal 1–5, yakin 1–3):
+   - set B–G: sesudah setiap ucapan;
+   - set A: sekali di akhir tiap blok emosi, ditambah cek cepat "pas / tidak pas" per ucapan. Label set A
+     terutama berasal dari pendengar (§6), jadi penilaian diri per ucapan tidak wajib di sini.
+6. Istirahat 3 menit di tengah sesi 1 dan di tengah sesi 2. Air minum tersedia.
+7. Set G (spontan) di akhir sesi laptop, saat peserta sudah santai. Topik dari kartu ("hari ini",
+   "kuliah/kerja", "sesuatu yang bikin senang minggu ini", "hal kecil yang bikin kesel"). **Larang topik
+   krisis/trauma.** Bila peserta menunjukkan tanda tertekan berat: hentikan sesi, berikan informasi Healing119
+   (119 ext 8), dan rekaman sesi itu dihapus.
 
 **Sesudah**
-1. Pemeriksaan otomatis per ucapan: durasi bersuara ≥ 1,0 dtk, clipping < 0,1% sampel, SNR perkiraan ≥ 15 dB,
-   Whisper mendengar ≥ 80% kata prompt (set A–F). Yang gagal ditandai `qc_lolos=tidak` dan boleh direkam ulang.
+1. Pemeriksaan otomatis per ucapan: durasi bersuara ≥ 1,0 dtk (set F: ≥ 0,5 dtk, karena ucapannya memang
+   pendek), clipping < 0,1% sampel, SNR perkiraan ≥ 15 dB, Whisper mendengar ≥ 80% kata prompt (set A–F).
+   Yang gagal ditandai `qc_lolos=tidak` dan boleh direkam ulang.
 2. Koreksi `transkrip_rujukan` secara manual (bukan dari Whisper) untuk evaluasi STT.
 
 **Kesetaraan dengan aplikasi** (wajib diperiksa di sesi percobaan)
@@ -203,11 +253,14 @@ diproses dengan **fungsi** server yang sama (decode → voiced_bounds → peak_n
 
 | Tingkat | Pembicara | Ucapan | Kegunaan | Ketelitian kasar |
 |---|---|---|---|---|
-| Pilot | 3 (tim) | ± 360 | memperbaiki kalimat, kartu, durasi sesi, cek kesetaraan jalur audio | hanya untuk menyetel protokol; **tidak dilaporkan sebagai hasil** |
-| Minimum laporan | 12 (± seimbang p/l) | ± 1.440 | evaluasi saja | set A: 96 ucapan/kelas → interval 95% recall per kelas ± 10 poin |
-| Disarankan | 24 | ± 2.900 | 12 uji + 12 dev/latih (bila ada izin pelatihan) | ± 7 poin per kelas; cukup untuk kalibrasi terpisah |
+| Pilot | 3 (tim) | 360 asli (+ 144 turunan H) | memperbaiki kalimat, kartu, durasi sesi, cek kesetaraan jalur audio | hanya untuk menyetel protokol; **tidak dilaporkan sebagai hasil** |
+| Minimum laporan | 12 (± seimbang p/l) | 1.440 asli (+ 576 turunan H) | evaluasi saja | set A laptop: 96 ucapan/kelas → interval 95% recall per kelas ± 10 poin |
+| Disarankan | 24 | 2.880 asli (+ 1.152 turunan H) | 12 uji + 12 dev/latih (bila ada izin pelatihan) | ± 7 poin per kelas; cukup untuk kalibrasi terpisah |
 
-Interval di atas adalah perkiraan binomial kasar. Laporan akhir memakai bootstrap per pembicara.
+"Asli" = 120 rekaman per peserta (97 laptop + 23 HP), lihat §4. Interval di atas adalah perkiraan binomial
+kasar dari set A laptop saja (12 × 8 kalimat = 96 per emosi). Rekaman HP dilaporkan terpisah per perangkat.
+Karena ucapan dari pembicara yang sama tidak saling bebas, interval sebenarnya lebih lebar; laporan akhir
+memakai bootstrap per pembicara.
 
 ### 7.2 Pembagian per pembicara (`splits.json`)
 - Satu pembicara hanya ada di **satu** bagian; tidak pernah dipecah per ucapan.
@@ -241,19 +294,26 @@ yang dilaporkan dari pilot atau dari bagian `dev`.
 
 ## 8. Estimasi penyimpanan
 
-Bitrate Opus bawaan browser belum diukur (aplikasi tidak mengaturnya); dicatat di sesi pilot.
+Dasar hitungan: 120 rekaman take terpilih, isi file ± 8,8 menit (528 dtk), bicara ± 5,8 menit (§4).
+Bitrate Opus bawaan browser belum diukur (aplikasi tidak mengaturnya), jadi dipakai rentang 32–128 kbps
+(4–16 KB/dtk); diukur di pilot. PCM16 16 kHz mono = 32 KB/dtk.
 
-| Bagian | Per peserta (± 11 menit) | 12 peserta | 24 peserta |
-|---|---|---|---|
-| raw webm (Opus 32–128 kbps) | 2,6–10,5 MB | 32–126 MB | 63–252 MB |
-| wav 16 kHz PCM16 | ± 21 MB | ± 250 MB | ± 500 MB |
-| proc wav | ± 21 MB | ± 250 MB | ± 500 MB |
-| derived (set H, fitur) | ± 20 MB | ± 240 MB | ± 480 MB |
-| metadata & laporan | < 1 MB | < 5 MB | < 10 MB |
-| **Total** | **± 65–75 MB** | **± 0,8–0,9 GB** | **± 1,6–1,8 GB** |
+| Bagian | Hitungan | Per peserta | 12 peserta | 24 peserta |
+|---|---|---|---|---|
+| raw webm (Opus) | 528 dtk × 4–16 KB | 2,1–8,4 MB | 25–101 MB | 51–203 MB |
+| wav 16 kHz PCM16 | 528 dtk × 32 KB | ± 17 MB | ± 203 MB | ± 406 MB |
+| proc wav (tepi hening dipotong) | ± 360 dtk × 32 KB | ± 12 MB | ± 138 MB | ± 276 MB |
+| derived: set H | 48 × ± 2,5 dtk × 32 KB | ± 4 MB | ± 46 MB | ± 92 MB |
+| derived: fitur, prediksi, laporan, metadata | | < 2 MB | < 20 MB | < 40 MB |
+| **Total bila semua disimpan** | | **± 35–43 MB** | **± 0,43–0,51 GB** | **± 0,87–1,0 GB** |
+| **Minimum (raw + metadata saja)** | | **± 2–9 MB** | **± 25–105 MB** | **± 50–210 MB** |
+
+Versi sebelumnya (± 70 MB per peserta) terlalu besar karena (1) menghitung semua take ulang (± 11 menit),
+(2) menganggap `proc` sepanjang `wav`, dan (3) menaksir set H ± 20 MB padahal 48 potongan pendek ± 4 MB.
 
 `wav`, `proc`, dan `derived` bisa dibuat ulang dari `raw`, jadi cadangan cukup `raw` + `metadata`
-(< 300 MB untuk 24 peserta). Cadangan disimpan terenkripsi di perangkat penanggung jawab, bukan layanan cloud.
+(± 210 MB untuk 24 peserta pada bitrate tertinggi). Cadangan disimpan terenkripsi di perangkat penanggung
+jawab, bukan layanan cloud.
 
 ## 9. Langkah implementasi selanjutnya (butuh persetujuan)
 

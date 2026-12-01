@@ -10,7 +10,9 @@ melakukannya, kami butuh rekaman suara orang sungguhan dengan label emosi yang j
 
 - Kamu akan membaca kalimat pendek dengan perasaan tertentu (dibantu kartu situasi), lalu bercerita bebas
   1–2 menit tentang topik sehari-hari yang kamu pilih sendiri.
-- Waktu: ± 45 menit, ada jeda istirahat. Kamu boleh berhenti kapan saja tanpa perlu memberi alasan.
+- Waktu: ± 60–75 menit, biasanya dibagi dua sesi ± 35–40 menit, ada jeda istirahat. Kamu boleh berhenti
+  kapan saja tanpa perlu memberi alasan.
+- Tiap kalimat boleh diulang sampai 3 kali; kamu memilih satu yang paling pas, sisanya dihapus di akhir sesi.
 - Jangan ceritakan hal yang membuatmu tidak nyaman, rahasia orang lain, atau pengalaman berat/trauma.
 - Kegiatan ini bukan konseling dan bukan penilaian psikologis. Bila kamu butuh bantuan, layanan Healing119
   tersedia di 119 ext 8 atau healing119.id.
