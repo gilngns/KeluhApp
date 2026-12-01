@@ -180,3 +180,18 @@ def test_voice_message_survives_without_llm_and_tts(client):
     client.post(f"/api/sessions/{sid}/reframe")
     v = _wait_voice(client, sid)
     assert v["status"] == "text_only" and len(v["sentences"]) >= 3  # kalimat cadangan, tampil sebagai teks
+
+
+def test_expressive_mode_uses_affect_and_one_tts_call(client, monkeypatch):
+    import dataclasses
+
+    monkeypatch.setattr(main, "settings", dataclasses.replace(main.settings, voice_mode="ekspresif"))
+    monkeypatch.setattr(voice, "tts_ready", lambda: True)
+    calls = []
+    monkeypatch.setattr(voice, "tts_speak_ekspresif", lambda kal, afek: calls.append((kal, afek)) or _wav(50))
+    sid = _analyze(client)
+    client.post(f"/api/sessions/{sid}/reframe")
+    v = _wait_voice(client, sid)
+    assert v["status"] == "ready" and len(calls) == 1
+    assert v["afek"]["label"] in ("sedih", "senang", "marah", "cemas", "netral") and "yakin" in v["afek"]
+    assert client.get(f"/api/sessions/{sid}/voice/audio").status_code == 200

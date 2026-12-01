@@ -102,6 +102,34 @@ def _potongan(k: eng.Kalimat, tetap: bool) -> tuple[np.ndarray, int]:
     return wav, sr
 
 
+class KalimatIn(BaseModel):
+    emosi: str
+    teks: str = Field(min_length=1, max_length=MAKS_KARAKTER)
+    tetap: bool = False
+
+
+class EkspresifIn(BaseModel):
+    kalimat: list[KalimatIn] = Field(min_length=1, max_length=12)
+    afek: dict | None = None
+
+
+@app.post("/speak_ekspresif")
+def speak_ekspresif(body: EkspresifIn):
+    """Eksperimen E: seluruh pesan sekaligus lewat pengendali ekspresi (pengelompokan, jeda, seruan)."""
+    if status.engine is None:
+        raise HTTPException(503, "Model suara belum siap")
+    import ekspresi
+
+    segmen = ekspresi.rencanakan([k.model_dump() for k in body.kalimat], body.afek)
+    bagian, sr = [], 24000
+    for s in segmen:
+        wav, sr = _potongan(eng.Kalimat(s.gaya, s.teks, pelan=s.pelan), s.tetap)
+        bagian += [wav[: len(wav) - int(eng.EMOSI[s.gaya].jeda * sr)], np.zeros(int(s.jeda * sr), np.float32)]
+    buf = io.BytesIO()
+    sf.write(buf, np.concatenate(bagian), sr, format="WAV", subtype="PCM_16")
+    return Response(buf.getvalue(), media_type="audio/wav", headers={"Cache-Control": "no-store"})
+
+
 @app.post("/speak")
 def speak(body: SpeakIn):
     if status.engine is None:

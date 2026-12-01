@@ -107,6 +107,9 @@ EMOSI: dict[str, Emosi] = {
     # senang: rekamannya cepat (19 huruf/dtk) → diperlambat. cfg 2,5 = pelafalan lebih patuh pada teks. Uji 6 seed
     # "lulus sidang" (dua 's' berdempet sering melebur jadi "lulus hidang"): 0,70/2,0 → 1/6 benar; 0,80/2,5 → 4/6.
     "senang": Emosi("senang", speed=0.80, jeda=0.26, cfg=2.5),
+    # Eksperimen E (ekspresi.py): seruan senang ("Wah, selamat!"). Referensi f_35 + f_45 diawali "Wah", rentang nada
+    # 8–10 semiton (senang D ±4–5). Hanya dipakai bila naskah memakai [seru]; perilaku tag D tidak berubah.
+    "seru": Emosi("seru", speed=0.85, jeda=0.28, cfg=2.5),
 }
 EMOSI_DEFAULT = "netral"   # untuk kalimat tanpa tag / tag tak dikenal
 PARTIKEL_DIBUANG = ("ya",)  # partikel penutup yang diucapkan F5 dengan nada janggal ("selamat ya!" → "selamat!")
@@ -488,6 +491,18 @@ class PersonalityEngine:
         if not len(audio):
             return audio, sr
         return audio / (np.abs(audio).max() + 1e-6) * VOLUME, sr
+
+    def bacakan_segmen(self, segmen) -> tuple[np.ndarray, int]:
+        """Eksperimen E: segmen dari ekspresi.rencanakan() (pengelompokan & jeda sudah ditentukan di sana).
+        Tanpa normalisasi per segmen (lihat potongan()); hanya puncak > 0,95 yang diturunkan di akhir."""
+        audio, sr = np.zeros(0, np.float32), 24000
+        for s in segmen:
+            self.log.clear()
+            wav, sr = self._kalimat(Kalimat(s.gaya, s.teks, pelan=s.pelan))
+            audio = wav if not len(audio) else _sambung(audio, wav, sr, ms=10)
+            audio = np.concatenate([audio, np.zeros(int(s.jeda * sr), np.float32)])
+        puncak = float(np.abs(audio).max()) if len(audio) else 0.0
+        return (audio * (0.95 / puncak) if puncak > 0.95 else audio), sr
 
     def simpan(self, naskah: str, path: str | Path) -> float:
         audio, sr = self.bacakan(naskah)

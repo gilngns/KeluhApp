@@ -21,7 +21,7 @@ from fastapi import FastAPI, File, HTTPException, Response, UploadFile
 from fastapi.middleware.cors import CORSMiddleware
 
 from . import audio as audio_io
-from . import distortions, reframe, scoring, voice
+from . import affect, distortions, reframe, scoring, voice
 from .config import settings
 from .emotion import emotion_model
 from .safety import SUPPORT, crisis_signal
@@ -218,8 +218,14 @@ async def _prepare_voice(s, v: dict, transcript: str, result: dict) -> None:
     Berhenti bila sesi dihapus/diulang (s.voice berganti)."""
     try:
         tts_ok = await asyncio.to_thread(voice.tts_ready)
+        ekspresif = settings.voice_mode == "ekspresif"
+        afek = affect.perkirakan(transcript, s.vocal, result) if ekspresif else None
+        v["afek"] = afek
         async with _llm_gate:
-            kalimat = await asyncio.to_thread(voice.compose, transcript, result)
+            if ekspresif:
+                kalimat = await asyncio.to_thread(voice.compose, transcript, result, afek)
+            else:
+                kalimat = await asyncio.to_thread(voice.compose, transcript, result)
             if tts_ok:
                 # GPU laptop 4 GB tidak muat qwen (2,2 GB) + F5 sekaligus: diukur 1 Des, F5 butuh 303 dtk per
                 # kalimat bila model LLM masih di VRAM, 6 dtk bila dilepas. Curhatan berikutnya memuat ulang model.
@@ -235,6 +241,12 @@ async def _prepare_voice(s, v: dict, transcript: str, result: dict) -> None:
             v["status"] = "text_only"
             return
         v["status"] = "speaking"
+        if ekspresif:  # eksperimen E: satu panggilan, pengendali ekspresi mengelompokkan & mengatur jeda
+            wav = await asyncio.to_thread(voice.tts_speak_ekspresif, kalimat, afek)
+            if s.voice is not v:
+                return
+            v["audio"], v["done"], v["status"] = [wav], len(kalimat), "ready"
+            return
         parts = []
         for k in kalimat:
             wav = await asyncio.to_thread(voice.tts_speak, k)
@@ -258,8 +270,11 @@ def get_voice(sid: str):
     if v is None:
         return {"status": "none", "sentences": [], "ready": 0, "total": 0}
     show = v["status"] in ("ready", "text_only")
-    return {"status": v["status"], "sentences": v["sentences"] if show else [], "ready": v.get("done", 0),
-            "total": v["total"]}
+    out = {"status": v["status"], "sentences": v["sentences"] if show else [], "ready": v.get("done", 0),
+           "total": v["total"]}
+    if v.get("afek"):  # mode ekspresif: perkiraan emosi (bukan fakta) ikut dikirim untuk transparansi
+        out["afek"] = {k: v["afek"][k] for k in ("label", "yakin", "pasti")}
+    return out
 
 
 @app.get("/api/sessions/{sid}/voice/audio")

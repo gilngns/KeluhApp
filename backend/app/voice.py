@@ -98,6 +98,15 @@ PENUTUP = {
     "biasa": ("Makasih udah mau cerita.", "Aku di sini kalau kamu mau cerita lagi."),
 }
 REM_BELANJA = "Keranjangnya bisa nunggu sampai besok kok."
+# Mode ekspresif: cerita berat dibedakan lagi berdasarkan perkiraan emosi (app/affect.py), HANYA bila `pasti`.
+# Marah tidak ditanggapi dengan suara lirih-sedih (terasa mengasihani), tapi divalidasi dengan tenang.
+# Cemas ditanggapi dengan suara hangat yang menenangkan dulu.
+BINGKAI_AFEK = {
+    "marah": {"pembuka": ("netral", "Wajar kok kalau kamu kesel."), "empati": "netral",
+              "penutup": ("hangat", "Tarik napas dulu, aku dengerin kok.")},
+    "cemas": {"pembuka": ("hangat", "Tarik napas dulu pelan-pelan."), "empati": "hangat",
+              "penutup": ("hangat", "Kamu nggak harus beresin semuanya sekarang.")},
+}
 CADANGAN = {
     "empati": {
         "berat": "Kedengarannya ini lagi berat banget buat kamu.",
@@ -248,15 +257,17 @@ def _pilih(pilihan: tuple[str, ...], kunci: str) -> str:
     return pilihan[zlib.crc32(kunci.encode()) % len(pilihan)]  # tetap untuk curhatan yang sama (bisa diulang)
 
 
-def susun(transcript: str, result: dict, llm: dict | None) -> list[dict]:
-    """Kerangka pesan + isian LLM (atau cadangan) -> [{"emosi", "teks"}]."""
+def susun(transcript: str, result: dict, llm: dict | None, afek: dict | None = None) -> list[dict]:
+    """Kerangka pesan + isian LLM (atau cadangan) -> [{"emosi", "teks"}].
+    afek (mode ekspresif saja): perkiraan emosi pengguna; dipakai HANYA bila afek["pasti"]. Tanpa afek = baseline D."""
+    afek = afek if afek and afek.get("pasti") else None
     findings = result.get("findings") or []
     berat = list(dict.fromkeys([f["quote"] for f in findings if f.get("quote")]
                                + [h["quote"] for h in dist.detect(transcript)]))
     belanja = ada_dorongan_belanja(transcript)
     llm = llm if isinstance(llm, dict) else {}
     jenis = llm.get("jenis") if llm.get("jenis") in JENIS else "biasa"
-    if jenis == "biasa" and _KABAR_BAIK.search(transcript):
+    if jenis == "biasa" and (_KABAR_BAIK.search(transcript) or (afek and afek["label"] == "senang")):
         jenis = "kabar_baik"
     if findings or result.get("risk") or float(result.get("text_negativity") or 0) >= NEGATIF_BERAT:
         jenis = "berat"  # ada distorsi/beban kata tinggi: jangan pernah terdengar ceria
@@ -269,6 +280,12 @@ def susun(transcript: str, result: dict, llm: dict | None) -> list[dict]:
     pesan: list[tuple[str, str]] = []
     if jenis == "kabar_baik":
         pesan += [("senang", empati), ("netral", saran), ("hangat", _pilih(PENUTUP["kabar_baik"], transcript))]
+    elif jenis == "berat" and afek and afek["label"] in BINGKAI_AFEK and not belanja:
+        b = BINGKAI_AFEK[afek["label"]]
+        pesan += [b["pembuka"], (b["empati"], empati)]
+        if sudut := _sudut_lain(result):
+            pesan.append(("netral", sudut))
+        pesan += [("netral", saran), b["penutup"]]
     elif jenis == "berat":
         pembuka = "Makasih udah mau cerita." if belanja else _pilih(PEMBUKA_BERAT, transcript)
         pesan += [("netral" if belanja else "sedih", pembuka), ("sedih", empati)]
@@ -288,10 +305,12 @@ KALIMAT_TETAP: frozenset[tuple[str, str]] = frozenset(
     + [("sedih", CADANGAN["empati"]["berat"]), ("senang", CADANGAN["empati"]["kabar_baik"]),
        ("netral", CADANGAN["empati"]["biasa"]), ("netral", CADANGAN["saran"]), ("netral", CADANGAN["saran_belanja"])]
     + [("hangat", t) for p in PENUTUP.values() for t in p] + [("hangat", REM_BELANJA)]
+    + [b[k] for b in BINGKAI_AFEK.values() for k in ("pembuka", "penutup")]
+    + [(b["empati"], CADANGAN["empati"]["berat"]) for b in BINGKAI_AFEK.values()]
 )
 
 
-def compose(transcript: str, result: dict) -> list[dict] | None:
+def compose(transcript: str, result: dict, afek: dict | None = None) -> list[dict] | None:
     """Pesan untukmu dari curhatan + hasil reframe. Bila LLM mati, isiannya kalimat cadangan."""
     if not transcript.strip():
         return None
@@ -303,7 +322,7 @@ def compose(transcript: str, result: dict) -> list[dict] | None:
     except (urllib.error.URLError, TimeoutError, json.JSONDecodeError, OSError, ValueError) as exc:
         log.warning("Isian pesan untukmu memakai cadangan (LLM): %s", type(exc).__name__)
         llm = None
-    return susun(transcript, result, llm)
+    return susun(transcript, result, llm, afek)
 
 
 def script(kalimat: list[dict]) -> str:
@@ -340,6 +359,13 @@ def tts_speak(k: dict) -> bytes:
     """Satu kalimat -> WAV. tetap=True hanya untuk kalimat baku (boleh disimpan di cache layanan suara)."""
     return _tts("/speak", {"naskah": f"[{k['emosi']}] {k['teks']}", "tetap": bool(k.get("tetap"))},
                 timeout=settings.tts_timeout)
+
+
+def tts_speak_ekspresif(kalimat: list[dict], afek: dict | None) -> bytes:
+    """Mode ekspresif: seluruh pesan sekaligus ke pengendali ekspresi (pengelompokan & jeda kontekstual)."""
+    payload = {"kalimat": [{"emosi": k["emosi"], "teks": k["teks"], "tetap": bool(k.get("tetap"))} for k in kalimat],
+               "afek": {"label": afek["label"], "pasti": afek["pasti"]} if afek else None}
+    return _tts("/speak_ekspresif", payload, timeout=settings.tts_timeout * max(1, len(kalimat)))
 
 
 def warm_fixed(wait_seconds: float = 600) -> int:

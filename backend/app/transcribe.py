@@ -17,6 +17,16 @@ PROMPT_GAUL = (
     "Jadi gini, aku lagi cerita aja ya. Gue tuh ngerasa nggak enak, kayaknya emang lagi susah sih. "
     "Kuliah, kerjaan, temen-temen, keluarga, semuanya kepikiran banget."
 )
+# Gaya lisan: memuat filler ("eee", "hmm") dan pengulangan agar Whisper menuliskannya, bukan membuangnya.
+# Whisper dilatih pada transkrip yang "dirapikan"; contoh di prompt menggeser gayanya ke verbatim.
+# (Jangan memuat frasa dari naskah uji data/stt/: versi pertama prompt ini berbagi "udah, udah dicoba semua" dengan
+# naskah4 sehingga hasil uji bias; diganti sebelum angka dipakai.)
+PROMPT_LISAN = (
+    "Hmm, gimana ya. Eee, aku tuh, aku tuh bingung. Terus, eh, ya udah gue diem aja, kayak males ngomong. "
+    "Kuliah, kerjaan, temen-temen, keluarga, semuanya kepikiran."
+)
+PROMPTS = {"gaul": None, "lisan": PROMPT_LISAN}  # None → PROMPT_GAUL (lihat di bawah)
+
 # Kandidat: PROMPT_GAUL + kosakata domain EchoMirror (stres & belanja impulsif). Belum dipakai sebelum
 # terbukti lebih baik dengan scripts/stt_compare.py, termasuk pada rekaman netral (cek halusinasi kata).
 PROMPT_DOMAIN = PROMPT_GAUL + (
@@ -48,15 +58,18 @@ class Transcriber:
     def warmup(self) -> None:
         self.transcribe(np.zeros(16_000, dtype=np.float32))
 
-    def transcribe(self, y: np.ndarray, prompt: str = PROMPT_GAUL, beam_size: int | None = None) -> dict:
+    def transcribe(self, y: np.ndarray, prompt: str | None = None, beam_size: int | None = None) -> dict:
         model = self._get()
+        if prompt is None:
+            prompt = PROMPTS.get(settings.whisper_prompt) or PROMPT_GAUL
         with self._run_lock:
             segments, info = model.transcribe(
                 y.astype(np.float32),
                 language=settings.whisper_language or None,
                 beam_size=beam_size or settings.whisper_beam,
                 vad_filter=True,
-                vad_parameters={"min_silence_duration_ms": 400},
+                # threshold: Silero VAD bawaan 0,5. Lebih rendah = ucapan pelan tidak dibuang (lihat scripts/stt_bench.py)
+                vad_parameters={"min_silence_duration_ms": 400, "threshold": settings.whisper_vad_threshold},
                 condition_on_previous_text=False,
                 initial_prompt=prompt,
             )

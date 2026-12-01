@@ -97,3 +97,13 @@ def test_fixed_sentences_are_marked_for_cache_and_llm_text_is_not():
     llm = {"jenis": "berat", "empati": "Telat lagi pasti bikin kesel banget.", "saran": "Coba kirim pesan ke dosennya."}
     pesan = voice.susun(TUGAS, BERAT, llm)
     assert [k["tetap"] for k in pesan] == [True, False, False, False, True]
+
+
+def test_affect_frame_only_when_confident():
+    llm = {"jenis": "berat", "empati": "Pasti nyebelin banget digituin.", "saran": "Coba tulis dulu yang bikin kesel."}
+    marah = {"label": "marah", "pasti": True}
+    pesan = voice.susun(TUGAS, BERAT, llm, marah)
+    assert pesan[0]["teks"] == "Wajar kok kalau kamu kesel." and pesan[0]["tetap"]
+    assert all(k["emosi"] != "sedih" for k in pesan)  # marah tidak ditanggapi suara lirih-sedih
+    ragu = voice.susun(TUGAS, BERAT, llm, {"label": "marah", "pasti": False})
+    assert ragu == voice.susun(TUGAS, BERAT, llm)  # tidak pasti → persis baseline D

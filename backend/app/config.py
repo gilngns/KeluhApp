@@ -34,6 +34,8 @@ class Settings:
     whisper_threads: int = int(_env("ECHO_WHISPER_THREADS", "2"))
     whisper_language: str = _env("ECHO_WHISPER_LANG", "id")
     whisper_beam: int = int(_env("ECHO_WHISPER_BEAM", "2"))
+    whisper_vad_threshold: float = float(_env("ECHO_WHISPER_VAD_THRESHOLD", "0.5"))  # Silero bawaan
+    whisper_prompt: str = _env("ECHO_WHISPER_PROMPT", "gaul")  # gaul | lisan (pertahankan filler "eee", "hmm")
 
     # Ollama
     ollama_url: str = _env("ECHO_OLLAMA_URL", "http://127.0.0.1:11434")
@@ -46,6 +48,9 @@ class Settings:
     # Layanan suara "Pesan untukmu" (tts/server.py, F5-TTS). Kosongkan untuk mematikan (pesan tampil sebagai teks).
     tts_url: str = _env("ECHO_TTS_URL", "http://127.0.0.1:8100")
     tts_timeout: float = float(_env("ECHO_TTS_TIMEOUT", "90"))  # per kalimat (termasuk percobaan ulang)
+    # "d" = baseline yang disetujui (bawaan). "ekspresif" = eksperimen E: emosi pengguna (suara + kata) ikut
+    # menentukan pembuka pesan, dan pesan dibacakan lewat pengendali ekspresi (tts/ekspresi.py).
+    voice_mode: str = _env("ECHO_VOICE_MODE", "d")
 
     # Sesi
     session_ttl_seconds: int = int(_env("ECHO_SESSION_TTL", "1800"))
