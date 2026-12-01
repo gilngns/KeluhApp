@@ -1,0 +1,230 @@
+W1201 10:06:19.163000 24544 .venv\Lib\site-packages\torch\distributed\elastic\multiprocessing\redirects.py:29] NOTE: Redirects are currently not supported in Windows or MacOs.
+Download Vocos from huggingface charactr/vocos-mel-24khz
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+
+vocab :  C:\Users\NITRO 5\Downloads\echomirror\echomirror\backend\data\tts-lab\model\vocab.txt
+token :  custom
+model :  C:\Users\NITRO 5\Downloads\echomirror\echomirror\backend\data\tts-lab\model\f5_tts_indo_v2.pt 
+
+model dimuat di cuda (6.8 dtk)
+  [sedih ] Aku ikut sedih dengernya.
+  [sedih ] Ribut sama keluarga itu berat, apalagi kalau kamu ngerasa nggak didengerin.
+  [netral] Perasaanmu wajar, kok.
+  [netral] Mungkin kasih jeda dulu, sebelum ngobrol lagi sama mereka.
+  [hangat] Kamu nggak sendirian.
+
+ref_text   Sedih banget pas tau kalau usaha keras aku gak dihargai sama sekali. 
+gen_text 0 Aku ikut sedih dengernya.
+
+
+  0%|          | 0/1 [00:00<?, ?it/s]100%|██████████| 1/1 [00:04<00:00,  4.44s/it]100%|██████████| 1/1 [00:04<00:00,  4.44s/it]
+
+ref_text   Sedih banget pas tau kalau usaha keras aku gak dihargai sama sekali. 
+gen_text 0 Ribut sama keluarga itu berat, apalagi kalau kamu ngerasa nggak didengerin.
+
+
+  0%|          | 0/1 [00:00<?, ?it/s]100%|██████████| 1/1 [00:05<00:00,  5.43s/it]100%|██████████| 1/1 [00:05<00:00,  5.43s/it]
+
+ref_text   Tadi aku coba resep baru sih, tapi rasanya biasa-biasa aja. Habis ini paling aku mau pulang, terus istirahat aja. 
+gen_text 0 Perasaanmu wajar, kok.
+
+
+  0%|          | 0/1 [00:00<?, ?it/s]100%|██████████| 1/1 [00:03<00:00,  3.99s/it]100%|██████████| 1/1 [00:03<00:00,  3.99s/it]
+
+ref_text   Tadi aku coba resep baru sih, tapi rasanya biasa-biasa aja. Habis ini paling aku mau pulang, terus istirahat aja. 
+gen_text 0 Perasaanmu wajar, kok.
+
+
+  0%|          | 0/1 [00:00<?, ?it/s]100%|██████████| 1/1 [00:03<00:00,  3.99s/it]100%|██████████| 1/1 [00:03<00:00,  3.99s/it]
+
+ref_text   Tadi aku coba resep baru sih, tapi rasanya biasa-biasa aja. Habis ini paling aku mau pulang, terus istirahat aja. 
+gen_text 0 Perasaanmu wajar, kok.
+
+
+  0%|          | 0/1 [00:00<?, ?it/s]100%|██████████| 1/1 [00:03<00:00,  3.98s/it]100%|██████████| 1/1 [00:03<00:00,  3.98s/it]
+
+ref_text   Tadi aku coba resep baru sih, tapi rasanya biasa-biasa aja. Habis ini paling aku mau pulang, terus istirahat aja. 
+gen_text 0 Perasaanmu wajar, kok.
+
+
+  0%|          | 0/1 [00:00<?, ?it/s]100%|██████████| 1/1 [00:03<00:00,  3.88s/it]100%|██████████| 1/1 [00:03<00:00,  3.88s/it]
+
+ref_text   Tadi aku coba resep baru sih, tapi rasanya biasa-biasa aja. Habis ini paling aku mau pulang, terus istirahat aja. 
+gen_text 0 Mungkin kasih jeda dulu, sebelum ngobrol lagi sama mereka.
+
+
+  0%|          | 0/1 [00:00<?, ?it/s]100%|██████████| 1/1 [00:05<00:00,  5.39s/it]100%|██████████| 1/1 [00:05<00:00,  5.39s/it]
+
+ref_text   Tadi aku coba resep baru sih, tapi rasanya biasa-biasa aja. Habis ini paling aku mau pulang, terus istirahat aja. 
+gen_text 0 Kamu nggak sendirian.
+
+
+  0%|          | 0/1 [00:00<?, ?it/s]100%|██████████| 1/1 [00:04<00:00,  4.04s/it]100%|██████████| 1/1 [00:04<00:00,  4.04s/it]
+    [sedih] percobaan 1: cocok 1.00, 13.2 huruf/dtk | Aku ikut sedih dengarnya
+    [sedih] percobaan 1: cocok 1.00, 14.9 huruf/dtk | Ribut sama keluarga itu berat, apalagi kalau kamu ngerasa ga didengerin.
+    [netral] percobaan 1: cocok 0.00, 19.3 huruf/dtk | perasan muajer ko
+    [netral] percobaan 2: cocok 0.80, 14.9 huruf/dtk, terpotong | Perasaanmu wajar
+    [netral] percobaan 3: cocok 0.29, 16.2 huruf/dtk | Perasaan mau ajar kok?
+    [netral] percobaan 4: cocok 0.33, 18.0 huruf/dtk | Perasaanmu aja, Riko.
+    [netral] percobaan 1: cocok 0.89, 14.8 huruf/dtk | Mungkin kasih jada dulu, sebelum ngobrol lagi sama mereka.
+    [hangat] percobaan 1: cocok 1.00, 17.8 huruf/dtk | Kamu gak sendirian
+emosi_keluarga.wav: 15.3 dtk audio, dibuat 49.7 dtk
+
+  [sedih ] Duh, pasti nggak enak banget rasanya.
+  [netral] Tapi satu presentasi yang kurang lancar, bukan berarti kamu gagal.
+  [netral] Malam ini istirahat dulu aja.
+  [hangat] Besok kita lihat lagi pelan-pelan.
+
+ref_text   Sedih banget pas tau kalau usaha keras aku gak dihargai sama sekali. 
+gen_text 0 Duh, pasti nggak enak banget rasanya.
+
+
+  0%|          | 0/1 [00:00<?, ?it/s]100%|██████████| 1/1 [00:04<00:00,  4.14s/it]100%|██████████| 1/1 [00:04<00:00,  4.14s/it]
+
+ref_text   Tadi aku coba resep baru sih, tapi rasanya biasa-biasa aja. Habis ini paling aku mau pulang, terus istirahat aja. 
+gen_text 0 Tapi satu presentasi yang kurang lancar, bukan berarti kamu gagal.
+
+
+  0%|          | 0/1 [00:00<?, ?it/s]100%|██████████| 1/1 [00:05<00:00,  5.47s/it]100%|██████████| 1/1 [00:05<00:00,  5.47s/it]
+
+ref_text   Tadi aku coba resep baru sih, tapi rasanya biasa-biasa aja. Habis ini paling aku mau pulang, terus istirahat aja. 
+gen_text 0 Malam ini istirahat dulu aja.
+
+
+  0%|          | 0/1 [00:00<?, ?it/s]100%|██████████| 1/1 [00:04<00:00,  4.62s/it]100%|██████████| 1/1 [00:04<00:00,  4.62s/it]
+
+ref_text   Tadi aku coba resep baru sih, tapi rasanya biasa-biasa aja. Habis ini paling aku mau pulang, terus istirahat aja. 
+gen_text 0 Besok kita lihat lagi pelan-pelan.
+
+
+  0%|          | 0/1 [00:00<?, ?it/s]100%|██████████| 1/1 [00:04<00:00,  4.70s/it]100%|██████████| 1/1 [00:04<00:00,  4.70s/it]
+    [sedih] percobaan 1: cocok 1.00, 12.9 huruf/dtk | Duh pasti gak enak banget rasanya
+    [netral] percobaan 1: cocok 1.00, 15.1 huruf/dtk, terpotong | Tapi satu presentasi yang kurang lancar, bukan berarti kamu gagal
+    [netral] percobaan 1: cocok 1.00, 15.4 huruf/dtk, terpotong | Malam ini istirahat, dulu aja.
+    [hangat] percobaan 1: cocok 1.00, 14.6 huruf/dtk, terpotong | besok kita lihat lagi pelan-pelan
+emosi_presentasi.wav: 12.8 dtk audio, dibuat 26.4 dtk
+
+  [netral] Makasih, udah mau cerita.
+  [sedih ] Kedengarannya kerjaan lagi numpuk banget, sampai kamu capek.
+  [netral] Wajar kok kalau jadi kepikiran belanja, biar sedikit lega.
+  [netral] Tapi tunggu sebentar. Ambil napas dulu, pelan-pelan.
+  [hangat] Keranjangnya bisa nunggu sampai besok, kok.
+
+ref_text   Tadi aku coba resep baru sih, tapi rasanya biasa-biasa aja. Habis ini paling aku mau pulang, terus istirahat aja. 
+gen_text 0 Makasih, udah mau cerita.
+
+
+  0%|          | 0/1 [00:00<?, ?it/s]100%|██████████| 1/1 [00:04<00:00,  4.19s/it]100%|██████████| 1/1 [00:04<00:00,  4.19s/it]
+
+ref_text   Sedih banget pas tau kalau usaha keras aku gak dihargai sama sekali. 
+gen_text 0 Kedengarannya kerjaan lagi numpuk banget, sampai kamu capek.
+
+
+  0%|          | 0/1 [00:00<?, ?it/s]100%|██████████| 1/1 [00:05<00:00,  5.07s/it]100%|██████████| 1/1 [00:05<00:00,  5.07s/it]
+
+ref_text   Tadi aku coba resep baru sih, tapi rasanya biasa-biasa aja. Habis ini paling aku mau pulang, terus istirahat aja. 
+gen_text 0 Wajar kok kalau jadi kepikiran belanja, biar sedikit lega.
+
+
+  0%|          | 0/1 [00:00<?, ?it/s]100%|██████████| 1/1 [00:05<00:00,  5.58s/it]100%|██████████| 1/1 [00:05<00:00,  5.58s/it]
+
+ref_text   Tadi aku coba resep baru sih, tapi rasanya biasa-biasa aja. Habis ini paling aku mau pulang, terus istirahat aja. 
+gen_text 0 Wajar kok kalau jadi kepikiran belanja, biar sedikit lega.
+
+
+  0%|          | 0/1 [00:00<?, ?it/s]100%|██████████| 1/1 [00:05<00:00,  5.43s/it]100%|██████████| 1/1 [00:05<00:00,  5.43s/it]
+
+ref_text   Tadi aku coba resep baru sih, tapi rasanya biasa-biasa aja. Habis ini paling aku mau pulang, terus istirahat aja. 
+gen_text 0 Wajar kok kalau jadi kepikiran belanja, biar sedikit lega.
+
+
+  0%|          | 0/1 [00:00<?, ?it/s]100%|██████████| 1/1 [00:05<00:00,  5.52s/it]100%|██████████| 1/1 [00:05<00:00,  5.52s/it]
+
+ref_text   Tadi aku coba resep baru sih, tapi rasanya biasa-biasa aja. Habis ini paling aku mau pulang, terus istirahat aja. 
+gen_text 0 Tapi tunggu sebentar. Ambil napas dulu, pelan-pelan.
+
+
+  0%|          | 0/1 [00:00<?, ?it/s]100%|██████████| 1/1 [00:05<00:00,  5.17s/it]100%|██████████| 1/1 [00:05<00:00,  5.17s/it]
+
+ref_text   Tadi aku coba resep baru sih, tapi rasanya biasa-biasa aja. Habis ini paling aku mau pulang, terus istirahat aja. 
+gen_text 0 Keranjangnya bisa nunggu sampai besok, kok.
+
+
+  0%|          | 0/1 [00:00<?, ?it/s]100%|██████████| 1/1 [00:04<00:00,  4.96s/it]100%|██████████| 1/1 [00:04<00:00,  4.96s/it]
+
+ref_text   Tadi aku coba resep baru sih, tapi rasanya biasa-biasa aja. Habis ini paling aku mau pulang, terus istirahat aja. 
+gen_text 0 Keranjangnya bisa nunggu sampai besok, kok.
+
+
+  0%|          | 0/1 [00:00<?, ?it/s]100%|██████████| 1/1 [00:04<00:00,  4.93s/it]100%|██████████| 1/1 [00:04<00:00,  4.94s/it]
+
+ref_text   Tadi aku coba resep baru sih, tapi rasanya biasa-biasa aja. Habis ini paling aku mau pulang, terus istirahat aja. 
+gen_text 0 Keranjangnya bisa nunggu sampai besok, kok.
+
+
+  0%|          | 0/1 [00:00<?, ?it/s]100%|██████████| 1/1 [00:04<00:00,  4.94s/it]100%|██████████| 1/1 [00:04<00:00,  4.95s/it]
+
+ref_text   Tadi aku coba resep baru sih, tapi rasanya biasa-biasa aja. Habis ini paling aku mau pulang, terus istirahat aja. 
+gen_text 0 Keranjangnya bisa nunggu sampai besok, kok.
+
+
+  0%|          | 0/1 [00:00<?, ?it/s]100%|██████████| 1/1 [00:04<00:00,  4.96s/it]100%|██████████| 1/1 [00:04<00:00,  4.96s/it]
+    [netral] percobaan 1: cocok 1.00, 15.2 huruf/dtk, terpotong | Makasih udah mau cerita
+    [sedih] percobaan 1: cocok 1.00, 15.9 huruf/dtk | Kedengarannya kerjaan lagi numpuk banget sampai kamu capek.
+    [netral] percobaan 1: cocok 0.94, 15.2 huruf/dtk, terpotong | wajar kok kalo jadi kepikiran belanja, biar sedikit...
+    [netral] percobaan 2: cocok 0.89, 14.6 huruf/dtk, terpotong | wajar kok kalo jadi kepikiran belanja biar sedikit lege
+    [netral] percobaan 3: cocok 1.00, 13.7 huruf/dtk | wajar kok kalo jadi kepikiran belanja biar sedikit lega
+    [netral] percobaan 1: cocok 1.00, 14.7 huruf/dtk | Tapi tunggu sebentar, ambil napas dulu pelan-pelan
+    [hangat] percobaan 1: cocok 0.83, 14.9 huruf/dtk | kranjangnya bisa nunggu sampai besok kok
+    [hangat] percobaan 2: cocok 0.83, 15.1 huruf/dtk | Kerajangnya bisa nunggu sampai besok kok.
+    [hangat] percobaan 3: cocok 0.83, 15.0 huruf/dtk | Keraanjangnya bisa nunggu sampai besok kok
+    [hangat] percobaan 4: cocok 0.83, 16.7 huruf/dtk | Kranjangnya bisa nunggu sampai besok kok.
+emosi_kerjaan_belanja.wav: 17.7 dtk audio, dibuat 68.4 dtk
+
+  [senang] Wah, selamat! Akhirnya kamu lulus sidang!
+  [netral] Wajar kalau sekarang badanmu masih capek, kemarin kamu udah kerja keras banget.
+  [hangat] Malam ini istirahat yang cukup. Kamu pantas dapetin itu.
+
+ref_text   Senang banget, lihat kamu akhirnya bisa nemuin apa yang kamu cari. Makasih banyak ya, udah mau bantuin aku ngerjain tugas ini. 
+gen_text 0 Wah, selamat! Akhirnya kamu lulus sidang!
+
+
+  0%|          | 0/1 [00:00<?, ?it/s]100%|██████████| 1/1 [00:03<00:00,  3.99s/it]100%|██████████| 1/1 [00:03<00:00,  3.99s/it]
+
+ref_text   Senang banget, lihat kamu akhirnya bisa nemuin apa yang kamu cari. Makasih banyak ya, udah mau bantuin aku ngerjain tugas ini. 
+gen_text 0 Wah, selamat! Akhirnya kamu lulus sidang!
+
+
+  0%|          | 0/1 [00:00<?, ?it/s]100%|██████████| 1/1 [00:04<00:00,  4.02s/it]100%|██████████| 1/1 [00:04<00:00,  4.02s/it]
+
+ref_text   Senang banget, lihat kamu akhirnya bisa nemuin apa yang kamu cari. Makasih banyak ya, udah mau bantuin aku ngerjain tugas ini. 
+gen_text 0 Wah, selamat! Akhirnya kamu lulus sidang!
+
+
+  0%|          | 0/1 [00:00<?, ?it/s]100%|██████████| 1/1 [00:04<00:00,  4.01s/it]100%|██████████| 1/1 [00:04<00:00,  4.01s/it]
+
+ref_text   Senang banget, lihat kamu akhirnya bisa nemuin apa yang kamu cari. Makasih banyak ya, udah mau bantuin aku ngerjain tugas ini. 
+gen_text 0 Wah, selamat! Akhirnya kamu lulus sidang!
+
+
+  0%|          | 0/1 [00:00<?, ?it/s]100%|██████████| 1/1 [00:04<00:00,  4.04s/it]100%|██████████| 1/1 [00:04<00:00,  4.04s/it]
+
+ref_text   Tadi aku coba resep baru sih, tapi rasanya biasa-biasa aja. Habis ini paling aku mau pulang, terus istirahat aja. 
+gen_text 0 Wajar kalau sekarang badanmu masih capek, kemarin kamu udah kerja keras banget.
+
+
+  0%|          | 0/1 [00:00<?, ?it/s]100%|██████████| 1/1 [00:06<00:00,  6.14s/it]100%|██████████| 1/1 [00:06<00:00,  6.14s/it]
+
+ref_text   Tadi aku coba resep baru sih, tapi rasanya biasa-biasa aja. Habis ini paling aku mau pulang, terus istirahat aja. 
+gen_text 0 Malam ini istirahat yang cukup. Kamu pantas dapetin itu.
+
+
+  0%|          | 0/1 [00:00<?, ?it/s]100%|██████████| 1/1 [00:05<00:00,  5.62s/it]100%|██████████| 1/1 [00:05<00:00,  5.62s/it]
+    [senang] percobaan 1: cocok 0.67, 16.1 huruf/dtk, terpotong | Wah, selama akhirnya kamu lulus sedang.
+    [senang] percobaan 2: cocok 0.67, 17.1 huruf/dtk | Wah, selamat! Akhirnya kamu lulusi, Dang!
+    [senang] percobaan 3: cocok 0.83, 15.2 huruf/dtk | Wah, selamat! Akhirnya kamu lulus, Siddang!
+    [senang] percobaan 4: cocok 1.00, 15.4 huruf/dtk | Wah, selamat! Akhirnya kamu lulus sidang.
+    [netral] percobaan 1: cocok 1.00, 15.0 huruf/dtk, terpotong | wajar kalau sekarang badanmu masih capek  kemarin kamu udah kerja keras banget
+    [hangat] percobaan 1: cocok 1.00, 14.0 huruf/dtk | Malam ini istirahat yang cukup. Kamu pantas dapetin itu.
+emosi_kabar_baik.wav: 12.8 dtk audio, dibuat 39.1 dtk
+

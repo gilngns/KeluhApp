@@ -1,0 +1,66 @@
+INFO:     Loading environment from '.env'
+INFO:     Started server process [24268]
+INFO:     Waiting for application startup.
+INFO:     Application startup complete.
+INFO:     Uvicorn running on http://127.0.0.1:8000 (Press CTRL+C to quit)
+2026-12-01 17:04:53,219 INFO echomirror.emotion: Model emosi dimuat: C:\Users\NITRO 5\Downloads\echomirror\echomirror\backend\models\emotion.joblib (mlp)
+INFO:     127.0.0.1:58588 - "GET /api/health HTTP/1.1" 200 OK
+2026-12-01 17:04:53,380 INFO echomirror.stt: Memuat Whisper small (int8)…
+2026-12-01 17:04:54,023 INFO httpx2: HTTP Request: GET https://huggingface.co/api/models/Systran/faster-whisper-small/revision/main "HTTP/1.1 200 OK"
+2026-12-01 17:04:55,306 INFO faster_whisper: Processing audio with duration 00:01.000
+2026-12-01 17:04:55,452 INFO faster_whisper: VAD filter removed 00:01.000 of audio
+2026-12-01 17:05:02,550 INFO echomirror: Kalimat baku pesan suara siap: 15
+INFO:     127.0.0.1:58638 - "POST /api/sessions HTTP/1.1" 201 Created
+2026-12-01 17:05:48,552 INFO faster_whisper: Processing audio with duration 00:09.925
+2026-12-01 17:05:48,572 INFO faster_whisper: VAD filter removed 00:00.000 of audio
+INFO:     127.0.0.1:58639 - "POST /api/sessions/KzpwuhmH1cCMqyGbB5FvsjRK/analyze HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58640 - "POST /api/sessions/KzpwuhmH1cCMqyGbB5FvsjRK/reframe HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58657 - "GET /api/sessions/KzpwuhmH1cCMqyGbB5FvsjRK/voice HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58663 - "GET /api/sessions/KzpwuhmH1cCMqyGbB5FvsjRK/voice HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58664 - "GET /api/sessions/KzpwuhmH1cCMqyGbB5FvsjRK/voice HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58665 - "GET /api/sessions/KzpwuhmH1cCMqyGbB5FvsjRK/voice HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58666 - "GET /api/sessions/KzpwuhmH1cCMqyGbB5FvsjRK/voice HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58670 - "GET /api/sessions/KzpwuhmH1cCMqyGbB5FvsjRK/voice HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58672 - "GET /api/sessions/KzpwuhmH1cCMqyGbB5FvsjRK/voice HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58673 - "GET /api/sessions/KzpwuhmH1cCMqyGbB5FvsjRK/voice HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58674 - "GET /api/sessions/KzpwuhmH1cCMqyGbB5FvsjRK/voice HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58675 - "GET /api/sessions/KzpwuhmH1cCMqyGbB5FvsjRK/voice HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58676 - "GET /api/sessions/KzpwuhmH1cCMqyGbB5FvsjRK/voice HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58677 - "GET /api/sessions/KzpwuhmH1cCMqyGbB5FvsjRK/voice HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58678 - "GET /api/sessions/KzpwuhmH1cCMqyGbB5FvsjRK/voice HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58679 - "GET /api/sessions/KzpwuhmH1cCMqyGbB5FvsjRK/voice HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58680 - "GET /api/sessions/KzpwuhmH1cCMqyGbB5FvsjRK/voice HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58681 - "GET /api/sessions/KzpwuhmH1cCMqyGbB5FvsjRK/voice HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58682 - "GET /api/sessions/KzpwuhmH1cCMqyGbB5FvsjRK/voice HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58683 - "GET /api/sessions/KzpwuhmH1cCMqyGbB5FvsjRK/voice HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58684 - "GET /api/sessions/KzpwuhmH1cCMqyGbB5FvsjRK/voice HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58685 - "GET /api/sessions/KzpwuhmH1cCMqyGbB5FvsjRK/voice HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58686 - "GET /api/sessions/KzpwuhmH1cCMqyGbB5FvsjRK/voice HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58687 - "GET /api/sessions/KzpwuhmH1cCMqyGbB5FvsjRK/voice HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58688 - "GET /api/sessions/KzpwuhmH1cCMqyGbB5FvsjRK/voice HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58689 - "GET /api/sessions/KzpwuhmH1cCMqyGbB5FvsjRK/voice HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58690 - "GET /api/sessions/KzpwuhmH1cCMqyGbB5FvsjRK/voice HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58691 - "GET /api/sessions/KzpwuhmH1cCMqyGbB5FvsjRK/voice HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58692 - "GET /api/sessions/KzpwuhmH1cCMqyGbB5FvsjRK/voice HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58693 - "GET /api/sessions/KzpwuhmH1cCMqyGbB5FvsjRK/voice HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58694 - "GET /api/sessions/KzpwuhmH1cCMqyGbB5FvsjRK/voice HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58695 - "GET /api/sessions/KzpwuhmH1cCMqyGbB5FvsjRK/voice HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58697 - "GET /api/sessions/KzpwuhmH1cCMqyGbB5FvsjRK/voice HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58698 - "GET /api/sessions/KzpwuhmH1cCMqyGbB5FvsjRK/voice/audio HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58699 - "DELETE /api/sessions/KzpwuhmH1cCMqyGbB5FvsjRK HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58700 - "GET /api/sessions/KzpwuhmH1cCMqyGbB5FvsjRK/voice/audio HTTP/1.1" 404 Not Found
+INFO:     127.0.0.1:58767 - "POST /api/sessions HTTP/1.1" 201 Created
+2026-12-01 17:06:23,315 INFO faster_whisper: Processing audio with duration 00:10.425
+2026-12-01 17:06:23,338 INFO faster_whisper: VAD filter removed 00:00.000 of audio
+INFO:     127.0.0.1:58768 - "POST /api/sessions/qfD_EzqZ6CGaFOrYnucaq0or/analyze HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58769 - "POST /api/sessions/qfD_EzqZ6CGaFOrYnucaq0or/reframe HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58788 - "GET /api/sessions/qfD_EzqZ6CGaFOrYnucaq0or/voice HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58794 - "GET /api/sessions/qfD_EzqZ6CGaFOrYnucaq0or/voice HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58795 - "GET /api/sessions/qfD_EzqZ6CGaFOrYnucaq0or/voice HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58796 - "GET /api/sessions/qfD_EzqZ6CGaFOrYnucaq0or/voice HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58797 - "GET /api/sessions/qfD_EzqZ6CGaFOrYnucaq0or/voice HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58799 - "GET /api/sessions/qfD_EzqZ6CGaFOrYnucaq0or/voice HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58804 - "GET /api/sessions/qfD_EzqZ6CGaFOrYnucaq0or/voice HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58805 - "GET /api/sessions/qfD_EzqZ6CGaFOrYnucaq0or/voice/audio HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58806 - "DELETE /api/sessions/qfD_EzqZ6CGaFOrYnucaq0or HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58807 - "GET /api/sessions/qfD_EzqZ6CGaFOrYnucaq0or/voice/audio HTTP/1.1" 404 Not Found
