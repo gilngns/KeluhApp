@@ -1,0 +1,528 @@
+{
+ "loso_rujukan": "loso_209850ca5e",
+ "ambang": {
+  "jendela_epoch": [
+   5,
+   25
+  ],
+  "recall_tinggi": 0.3,
+  "porsi_epoch_recall_tinggi": 0.25,
+  "median_delta_recall": 0.15,
+  "porsi_epoch_recall_rendah": 0.75,
+  "median_auc": 0.75,
+  "lipatan_utama_setuju_min": 3
+ },
+ "catatan": "test hanya dicatat; tidak dipakai memilih epoch, menghentikan training, atau tuning",
+ "verdict_umum": "snapshot tidak stabil",
+ "hitungan_verdict_utama": {
+  "snapshot tidak stabil": 3,
+  "informasi ada, batas keputusan bergeser": 1
+ },
+ "lipatan": [
+  {
+   "seed": 7,
+   "test": "fyat",
+   "peran": "utama",
+   "train": "fcim+mbaz+mdpa",
+   "e_star_asli": 23,
+   "e_star_hitung": 23,
+   "e_star_cocok": true,
+   "val_dalam_halus": [
+    0.2603342193936963,
+    0.2517185646263936,
+    0.26613559201021303,
+    0.2936400754171706,
+    0.3163625778742843,
+    0.4260514166917619,
+    0.4661717633407972,
+    0.4902898725920859,
+    0.4543030241911345,
+    0.4428147043755781,
+    0.4586552513631343,
+    0.4146204857753532,
+    0.42624893134938313,
+    0.40922059839487684,
+    0.3679719579019522,
+    0.3473110090232445,
+    0.37344094359075836,
+    0.45010576509121925,
+    0.43789676765740043,
+    0.4433484223783823,
+    0.4487367898579356,
+    0.47507693810716695,
+    0.5066023866272579,
+    0.48376998470156224,
+    0.49479882470128583
+   ],
+   "reproduksi": {
+    "selisih": {
+     "balanced_accuracy": 0.0,
+     "macro_f1": 0.0,
+     "accuracy": 0.0,
+     "recall_angry": 0.0,
+     "recall_happy": 0.0,
+     "recall_sad": 0.0,
+     "porsi_angry": 0.0,
+     "porsi_happy": 0.0,
+     "porsi_sad": 0.0,
+     "val_dalam_macro_f1_puncak": 0.0
+    },
+    "maks_selisih": 0.0,
+    "status": "identik"
+   },
+   "status_loso": "TIDAK LAYAK",
+   "detik": 713.842930316925,
+   "kelas_runtuh_di_loso": [
+    "happy"
+   ],
+   "statistik_kelas": {
+    "angry": {
+     "kelas": "angry",
+     "n_epoch": 21,
+     "porsi_epoch_recall_tinggi": 0.9047619047619048,
+     "porsi_epoch_recall_rendah": 0.09523809523809523,
+     "median_delta_recall": 0.16578947368421054,
+     "maks_delta_recall": 0.6842105263157895,
+     "median_auc": 0.9254172015404365,
+     "recall_min": 0.24736842105263157,
+     "recall_median": 0.8105263157894737,
+     "recall_maks": 0.9894736842105263,
+     "epoch_recall_di_bawah_ambang_runtuh": 0
+    },
+    "happy": {
+     "kelas": "happy",
+     "n_epoch": 21,
+     "porsi_epoch_recall_tinggi": 0.7619047619047619,
+     "porsi_epoch_recall_rendah": 0.23809523809523808,
+     "median_delta_recall": 0.3222748815165877,
+     "maks_delta_recall": 0.8293838862559242,
+     "median_auc": 0.8024586069518391,
+     "recall_min": 0.07109004739336493,
+     "recall_median": 0.6398104265402843,
+     "recall_maks": 0.933649289099526,
+     "epoch_recall_di_bawah_ambang_runtuh": 2
+    },
+    "sad": {
+     "kelas": "sad",
+     "n_epoch": 21,
+     "porsi_epoch_recall_tinggi": 0.6666666666666666,
+     "porsi_epoch_recall_rendah": 0.3333333333333333,
+     "median_delta_recall": 0.19095477386934673,
+     "maks_delta_recall": 0.914572864321608,
+     "median_auc": 0.856639807516385,
+     "recall_min": 0.020100502512562814,
+     "recall_median": 0.5728643216080402,
+     "recall_maks": 1.0,
+     "epoch_recall_di_bawah_ambang_runtuh": 2
+    }
+   },
+   "verdict_per_kelas": {
+    "happy": "snapshot tidak stabil"
+   },
+   "verdict": "snapshot tidak stabil"
+  },
+  {
+   "seed": 7,
+   "test": "mbaz",
+   "peran": "utama",
+   "train": "fcim+fyat+mdpa",
+   "e_star_asli": 14,
+   "e_star_hitung": 14,
+   "e_star_cocok": true,
+   "val_dalam_halus": [
+    0.4252085535825099,
+    0.35592011541009483,
+    0.40202632194911736,
+    0.357206904192584,
+    0.44296241048387636,
+    0.4615526812787678,
+    0.45461096894682895,
+    0.463919562068465,
+    0.46796158966773377,
+    0.5222361082168526,
+    0.5324394641488922,
+    0.5484607009772114,
+    0.5815890829500284,
+    0.6071264075051234,
+    0.5468042077387545,
+    0.5346436075148209,
+    0.5252134082219534,
+    0.5596986603981103,
+    0.4915048718501189,
+    0.4680680581550758,
+    0.5316503535690381,
+    0.5897177893754552,
+    0.6042553696824019,
+    0.5555980677803595,
+    0.5458397751937585
+   ],
+   "reproduksi": {
+    "selisih": {
+     "balanced_accuracy": 0.0,
+     "macro_f1": 0.0,
+     "accuracy": 0.0,
+     "recall_angry": 0.0,
+     "recall_happy": 0.0,
+     "recall_sad": 0.0,
+     "porsi_angry": 0.0,
+     "porsi_happy": 0.0,
+     "porsi_sad": 0.0,
+     "val_dalam_macro_f1_puncak": 0.0
+    },
+    "maks_selisih": 0.0,
+    "status": "identik"
+   },
+   "status_loso": "TIDAK LAYAK",
+   "detik": 685.8592045307159,
+   "kelas_runtuh_di_loso": [
+    "sad"
+   ],
+   "statistik_kelas": {
+    "angry": {
+     "kelas": "angry",
+     "n_epoch": 21,
+     "porsi_epoch_recall_tinggi": 0.3333333333333333,
+     "porsi_epoch_recall_rendah": 0.6666666666666666,
+     "median_delta_recall": 0.17105263157894737,
+     "maks_delta_recall": 0.9157894736842105,
+     "median_auc": 0.9758975678805816,
+     "recall_min": 0.0,
+     "recall_median": 0.14736842105263157,
+     "recall_maks": 0.9157894736842105,
+     "epoch_recall_di_bawah_ambang_runtuh": 9
+    },
+    "happy": {
+     "kelas": "happy",
+     "n_epoch": 21,
+     "porsi_epoch_recall_tinggi": 1.0,
+     "porsi_epoch_recall_rendah": 0.0,
+     "median_delta_recall": 0.02619047619047621,
+     "maks_delta_recall": 0.22857142857142854,
+     "median_auc": 0.8455257681478761,
+     "recall_min": 0.7714285714285715,
+     "recall_median": 0.9904761904761905,
+     "recall_maks": 1.0,
+     "epoch_recall_di_bawah_ambang_runtuh": 0
+    },
+    "sad": {
+     "kelas": "sad",
+     "n_epoch": 21,
+     "porsi_epoch_recall_tinggi": 0.19047619047619047,
+     "porsi_epoch_recall_rendah": 0.8095238095238095,
+     "median_delta_recall": 0.1708542713567839,
+     "maks_delta_recall": 0.9095477386934674,
+     "median_auc": 0.9396608040201005,
+     "recall_min": 0.0,
+     "recall_median": 0.04020100502512563,
+     "recall_maks": 0.9095477386934674,
+     "epoch_recall_di_bawah_ambang_runtuh": 14
+    }
+   },
+   "verdict_per_kelas": {
+    "sad": "informasi ada, batas keputusan bergeser"
+   },
+   "verdict": "informasi ada, batas keputusan bergeser"
+  },
+  {
+   "seed": 7,
+   "test": "mdpa",
+   "peran": "utama",
+   "train": "fcim+fyat+mbaz",
+   "e_star_asli": 23,
+   "e_star_hitung": 23,
+   "e_star_cocok": true,
+   "val_dalam_halus": [
+    0.24345388564366116,
+    0.2538735287080361,
+    0.2946384006705017,
+    0.32498089392832163,
+    0.34446018368983194,
+    0.3532109114207714,
+    0.394352176514222,
+    0.3878520248927774,
+    0.4017403265134367,
+    0.3804794461890211,
+    0.4253619833626161,
+    0.4010695480747555,
+    0.39882137103470744,
+    0.3837322551983342,
+    0.4094252282352917,
+    0.3471179889855624,
+    0.358922590795064,
+    0.39927508723824084,
+    0.4354694112213035,
+    0.42218205979341655,
+    0.42288558942394566,
+    0.4280898338210639,
+    0.5061761420249439,
+    0.447362653648856,
+    0.4803306967140041
+   ],
+   "reproduksi": {
+    "selisih": {
+     "balanced_accuracy": 0.0,
+     "macro_f1": 0.0,
+     "accuracy": 0.0,
+     "recall_angry": 0.0,
+     "recall_happy": 0.0,
+     "recall_sad": 0.0,
+     "porsi_angry": 0.0,
+     "porsi_happy": 0.0,
+     "porsi_sad": 0.0,
+     "val_dalam_macro_f1_puncak": 0.0
+    },
+    "maks_selisih": 0.0,
+    "status": "identik"
+   },
+   "status_loso": "TIDAK LAYAK",
+   "detik": 632.4725048542023,
+   "kelas_runtuh_di_loso": [
+    "happy"
+   ],
+   "statistik_kelas": {
+    "angry": {
+     "kelas": "angry",
+     "n_epoch": 21,
+     "porsi_epoch_recall_tinggi": 0.9523809523809523,
+     "porsi_epoch_recall_rendah": 0.047619047619047616,
+     "median_delta_recall": 0.14473684210526316,
+     "maks_delta_recall": 0.9105263157894736,
+     "median_auc": 0.9858279845956354,
+     "recall_min": 0.015789473684210527,
+     "recall_median": 0.9052631578947369,
+     "recall_maks": 1.0,
+     "epoch_recall_di_bawah_ambang_runtuh": 1
+    },
+    "happy": {
+     "kelas": "happy",
+     "n_epoch": 21,
+     "porsi_epoch_recall_tinggi": 0.6666666666666666,
+     "porsi_epoch_recall_rendah": 0.3333333333333333,
+     "median_delta_recall": 0.3862559241706161,
+     "maks_delta_recall": 0.976303317535545,
+     "median_auc": 0.8825156251903653,
+     "recall_min": 0.0,
+     "recall_median": 0.5971563981042654,
+     "recall_maks": 1.0,
+     "epoch_recall_di_bawah_ambang_runtuh": 4
+    },
+    "sad": {
+     "kelas": "sad",
+     "n_epoch": 21,
+     "porsi_epoch_recall_tinggi": 0.6190476190476191,
+     "porsi_epoch_recall_rendah": 0.38095238095238093,
+     "median_delta_recall": 0.1407035175879397,
+     "maks_delta_recall": 0.879396984924623,
+     "median_auc": 0.9042406546447951,
+     "recall_min": 0.0,
+     "recall_median": 0.7738693467336684,
+     "recall_maks": 1.0,
+     "epoch_recall_di_bawah_ambang_runtuh": 5
+    }
+   },
+   "verdict_per_kelas": {
+    "happy": "snapshot tidak stabil"
+   },
+   "verdict": "snapshot tidak stabil"
+  },
+  {
+   "seed": 2027,
+   "test": "mbaz",
+   "peran": "utama",
+   "train": "fcim+fyat+mdpa",
+   "e_star_asli": 13,
+   "e_star_hitung": 13,
+   "e_star_cocok": true,
+   "val_dalam_halus": [
+    0.42601216960316535,
+    0.40926301773271173,
+    0.36942223836282434,
+    0.37169187947753096,
+    0.4015689259082804,
+    0.4493627160907057,
+    0.47609192367329617,
+    0.4870983917420925,
+    0.4925249364391226,
+    0.5070420775201877,
+    0.5508017296077493,
+    0.6325815217707098,
+    0.6533313186830302,
+    0.5808459004784423,
+    0.5135924982437206,
+    0.5165385394569287,
+    0.5258136599285128,
+    0.5433632772439644,
+    0.4889524343224881,
+    0.5575465080448001,
+    0.5649428340300137,
+    0.6243468425693082,
+    0.6390176376237765,
+    0.6257859443404201,
+    0.6137405136337
+   ],
+   "reproduksi": {
+    "selisih": {
+     "balanced_accuracy": 0.0,
+     "macro_f1": 0.0,
+     "accuracy": 0.0,
+     "recall_angry": 0.0,
+     "recall_happy": 0.0,
+     "recall_sad": 0.0,
+     "porsi_angry": 0.0,
+     "porsi_happy": 0.0,
+     "porsi_sad": 0.0,
+     "val_dalam_macro_f1_puncak": 0.0
+    },
+    "maks_selisih": 0.0,
+    "status": "identik"
+   },
+   "status_loso": "TIDAK LAYAK",
+   "detik": 642.6647605895996,
+   "kelas_runtuh_di_loso": [
+    "sad"
+   ],
+   "statistik_kelas": {
+    "angry": {
+     "kelas": "angry",
+     "n_epoch": 21,
+     "porsi_epoch_recall_tinggi": 0.42857142857142855,
+     "porsi_epoch_recall_rendah": 0.5714285714285714,
+     "median_delta_recall": 0.3342105263157895,
+     "maks_delta_recall": 0.894736842105263,
+     "median_auc": 0.9784455025093296,
+     "recall_min": 0.010526315789473684,
+     "recall_median": 0.2894736842105263,
+     "recall_maks": 0.9473684210526315,
+     "epoch_recall_di_bawah_ambang_runtuh": 7
+    },
+    "happy": {
+     "kelas": "happy",
+     "n_epoch": 21,
+     "porsi_epoch_recall_tinggi": 1.0,
+     "porsi_epoch_recall_rendah": 0.0,
+     "median_delta_recall": 0.04285714285714287,
+     "maks_delta_recall": 0.2666666666666667,
+     "median_auc": 0.8465173215815889,
+     "recall_min": 0.719047619047619,
+     "recall_median": 0.9809523809523809,
+     "recall_maks": 1.0,
+     "epoch_recall_di_bawah_ambang_runtuh": 0
+    },
+    "sad": {
+     "kelas": "sad",
+     "n_epoch": 21,
+     "porsi_epoch_recall_tinggi": 0.2857142857142857,
+     "porsi_epoch_recall_rendah": 0.7142857142857143,
+     "median_delta_recall": 0.22613065326633167,
+     "maks_delta_recall": 0.9296482412060302,
+     "median_auc": 0.9281532663316583,
+     "recall_min": 0.0,
+     "recall_median": 0.18592964824120603,
+     "recall_maks": 0.9597989949748744,
+     "epoch_recall_di_bawah_ambang_runtuh": 9
+    }
+   },
+   "verdict_per_kelas": {
+    "sad": "snapshot tidak stabil"
+   },
+   "verdict": "snapshot tidak stabil"
+  },
+  {
+   "seed": 42,
+   "test": "mbaz",
+   "peran": "pembanding",
+   "train": "fcim+fyat+mdpa",
+   "e_star_asli": 25,
+   "e_star_hitung": 25,
+   "e_star_cocok": true,
+   "val_dalam_halus": [
+    0.3883198717503125,
+    0.3854871618946068,
+    0.38034938912832833,
+    0.4332494736060701,
+    0.4665912748372556,
+    0.5025676120878794,
+    0.4506818138881256,
+    0.43056447222865696,
+    0.4413299312457657,
+    0.4706571830098231,
+    0.48767273795355903,
+    0.49167942527597513,
+    0.4894240009579199,
+    0.48488633333495784,
+    0.500906566901965,
+    0.5065304022282849,
+    0.5593074785090186,
+    0.5520520967797565,
+    0.5612808698524595,
+    0.5130771018777812,
+    0.49771889502103805,
+    0.46794745619935463,
+    0.514133611264478,
+    0.528269548282062,
+    0.5622213185023643
+   ],
+   "reproduksi": {
+    "selisih": {
+     "balanced_accuracy": 0.0,
+     "macro_f1": 0.0,
+     "accuracy": 0.0,
+     "recall_angry": 0.0,
+     "recall_happy": 0.0,
+     "recall_sad": 0.0,
+     "porsi_angry": 0.0,
+     "porsi_happy": 0.0,
+     "porsi_sad": 0.0,
+     "val_dalam_macro_f1_puncak": 0.0
+    },
+    "maks_selisih": 0.0,
+    "status": "identik"
+   },
+   "status_loso": "ADA SINYAL (terbatas)",
+   "detik": 642.6224136352539,
+   "kelas_runtuh_di_loso": [],
+   "statistik_kelas": {
+    "angry": {
+     "kelas": "angry",
+     "n_epoch": 21,
+     "porsi_epoch_recall_tinggi": 0.5238095238095238,
+     "porsi_epoch_recall_rendah": 0.47619047619047616,
+     "median_delta_recall": 0.25526315789473686,
+     "maks_delta_recall": 0.8157894736842105,
+     "median_auc": 0.9816368549736199,
+     "recall_min": 0.0,
+     "recall_median": 0.30526315789473685,
+     "recall_maks": 0.9368421052631579,
+     "epoch_recall_di_bawah_ambang_runtuh": 7
+    },
+    "happy": {
+     "kelas": "happy",
+     "n_epoch": 21,
+     "porsi_epoch_recall_tinggi": 1.0,
+     "porsi_epoch_recall_rendah": 0.0,
+     "median_delta_recall": 0.06190476190476191,
+     "maks_delta_recall": 0.5142857142857143,
+     "median_auc": 0.8598604480352553,
+     "recall_min": 0.47619047619047616,
+     "recall_median": 0.9714285714285714,
+     "recall_maks": 1.0,
+     "epoch_recall_di_bawah_ambang_runtuh": 0
+    },
+    "sad": {
+     "kelas": "sad",
+     "n_epoch": 21,
+     "porsi_epoch_recall_tinggi": 0.38095238095238093,
+     "porsi_epoch_recall_rendah": 0.6190476190476191,
+     "median_delta_recall": 0.228643216080402,
+     "maks_delta_recall": 0.9547738693467337,
+     "median_auc": 0.9041080402010051,
+     "recall_min": 0.0,
+     "recall_median": 0.12562814070351758,
+     "recall_maks": 0.9547738693467337,
+     "epoch_recall_di_bawah_ambang_runtuh": 9
+    }
+   },
+   "verdict": null
+  }
+ ]
+}
