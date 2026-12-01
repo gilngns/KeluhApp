@@ -8,7 +8,7 @@ pytest.importorskip("httpx")
 
 from fastapi.testclient import TestClient  # noqa: E402
 
-from app import main, reframe  # noqa: E402
+from app import main, reframe, voice  # noqa: E402
 from test_core import voice_like, wav_bytes  # noqa: E402
 
 
@@ -16,14 +16,29 @@ from test_core import voice_like, wav_bytes  # noqa: E402
 def client(monkeypatch):
     monkeypatch.setattr(main, "_warmup", lambda: None)
     monkeypatch.setattr(main.transcriber, "transcribe", lambda y: {
-        "text": "Aku selalu gagal. Pasti dosen mikir aku bodoh.", "segments": [], "language": "id"})
+        "text": "Aku selalu gagal. Pasti dosen mikir aku bodoh.", "language": "id",
+        "segments": [{"start": 0.5, "end": 2.0, "text": "Aku selalu gagal."}]})
 
     def down(*a, **k):
         raise urllib.error.URLError("off")
 
     monkeypatch.setattr(reframe, "_post", down)
+    monkeypatch.setattr(voice, "_tts", down)
     with TestClient(main.app) as c:
         yield c
+
+
+def test_times_are_relative_to_original_recording(client):
+    import numpy as np
+
+    sr = 16_000
+    y = np.concatenate([np.zeros(2 * sr, np.float32), voice_like(5)])  # diam 2 dtk dulu, lalu bicara
+    sid = client.post("/api/sessions").json()["session_id"]
+    body = client.post(f"/api/sessions/{sid}/analyze", files={"audio": ("a.wav", wav_bytes(y), "audio/wav")}).json()
+    v = body["vocal"]
+    assert 1.8 <= v["offset"] <= 2.1 and abs(v["recorded"] - 7.0) < 0.1
+    assert v["offset"] + v["duration"] <= v["recorded"] + 0.05 and v["window"] == 3.0
+    assert body["transcript"]["segments"][0]["start"] == round(0.5 + v["offset"], 2)
 
 
 def test_full_flow(client):
@@ -38,8 +53,13 @@ def test_full_flow(client):
     out = r.json()
     assert out["reframe"]["source"] == "fallback" and out["reframe"]["findings"]
     assert out["mirror"]["kind"]
+    m = out["mirror"]
+    assert abs(m["final"] - (0.4 * m["vocal"] + 0.6 * m["text"])) < 0.2
+    assert m["shield"]["alternative"] and len(m["shield"]["questions"]) == 3
 
-    assert client.get(f"/api/sessions/{sid}").json()["reframe"] is not None
+    got = client.get(f"/api/sessions/{sid}")
+    assert got.json()["reframe"] is not None
+    assert got.headers["cache-control"] == "no-store"  # data sesi tidak boleh di-cache (PWA/proxy)
     assert client.delete(f"/api/sessions/{sid}").json()["deleted"] is True
     assert client.get(f"/api/sessions/{sid}").status_code == 404
 
@@ -64,3 +84,99 @@ def test_unknown_session(client):
 def test_about(client):
     a = client.get("/api/about").json()
     assert a["features"]["count"] > 50 and len(a["distortions"]) == 10
+
+
+def _analyze(client) -> str:
+    sid = client.post("/api/sessions").json()["session_id"]
+    client.post(f"/api/sessions/{sid}/analyze", files={"audio": ("a.wav", wav_bytes(voice_like(6)), "audio/wav")})
+    return sid
+
+
+def _wait_voice(client, sid: str, until=("ready", "text_only", "failed", "off")) -> dict:
+    import time
+
+    for _ in range(100):
+        v = client.get(f"/api/sessions/{sid}/voice").json()
+        if v["status"] in until:
+            return v
+        time.sleep(0.02)
+    raise AssertionError(f"status pesan suara macet di {v['status']}")
+
+
+def _wav(n: int) -> bytes:
+    import io
+    import wave
+
+    buf = io.BytesIO()
+    with wave.open(buf, "wb") as w:
+        w.setnchannels(1)
+        w.setsampwidth(2)
+        w.setframerate(24000)
+        w.writeframes(b"\x01\x00" * n)
+    return buf.getvalue()
+
+
+def test_voice_message_text_and_audio_arrive_together_and_are_wiped(client, monkeypatch):
+    import wave
+    import io
+
+    kalimat = [{"emosi": "sedih", "teks": "Aku ikut sedih dengernya.", "tetap": True},
+               {"emosi": "hangat", "teks": "Aku di sini~", "tetap": False}]
+    monkeypatch.setattr(voice, "compose", lambda transcript, result: kalimat)
+    monkeypatch.setattr(voice, "tts_ready", lambda: True)
+    spoken = []
+    monkeypatch.setattr(voice, "tts_speak", lambda k: spoken.append(k) or _wav(100))
+    sid = _analyze(client)
+    client.post(f"/api/sessions/{sid}/reframe")
+    v = _wait_voice(client, sid)
+    assert v["status"] == "ready" and v["ready"] == v["total"] == 2
+    assert [s["text"] for s in v["sentences"]] == ["Aku ikut sedih dengernya.", "Aku di sini"]  # "~" tidak tampil
+    assert [k["tetap"] for k in spoken] == [True, False]  # hanya kalimat baku boleh di-cache layanan suara
+    audio = client.get(f"/api/sessions/{sid}/voice/audio")
+    assert audio.headers["content-type"] == "audio/wav" and audio.headers["cache-control"] == "no-store"
+    with wave.open(io.BytesIO(audio.content)) as w:
+        assert w.getnframes() == 200  # dua kalimat jadi satu audio utuh
+    client.delete(f"/api/sessions/{sid}")
+    assert client.get(f"/api/sessions/{sid}/voice/audio").status_code == 404
+
+
+def test_voice_text_is_held_back_until_audio_is_ready(client, monkeypatch):
+    import threading
+
+    gate = threading.Event()
+    monkeypatch.setattr(voice, "compose", lambda t, r: [{"emosi": "netral", "teks": "Makasih udah cerita."},
+                                                        {"emosi": "hangat", "teks": "Aku di sini."}])
+    monkeypatch.setattr(voice, "tts_ready", lambda: True)
+    monkeypatch.setattr(voice, "tts_speak", lambda k: gate.wait(5) and _wav(10))
+    sid = _analyze(client)
+    client.post(f"/api/sessions/{sid}/reframe")
+    v = _wait_voice(client, sid, until=("speaking",))
+    assert v["sentences"] == [] and client.get(f"/api/sessions/{sid}/voice/audio").status_code == 404
+    gate.set()
+    assert _wait_voice(client, sid)["status"] == "ready"
+
+
+def test_voice_falls_back_to_text_when_tts_is_down(client, monkeypatch):
+    monkeypatch.setattr(voice, "compose", lambda t, r: [{"emosi": "netral", "teks": "Makasih udah cerita."},
+                                                        {"emosi": "hangat", "teks": "Aku di sini."}])
+    sid = _analyze(client)
+    client.post(f"/api/sessions/{sid}/reframe")
+    v = _wait_voice(client, sid)
+    assert v["status"] == "text_only" and len(v["sentences"]) == 2 and v["ready"] == 0
+
+
+def test_no_voice_message_on_crisis(client, monkeypatch):
+    monkeypatch.setattr(main.transcriber, "transcribe", lambda y: {
+        "text": "Aku capek hidup, rasanya pengen mati aja.", "language": "id", "segments": []})
+    called = []
+    monkeypatch.setattr(voice, "compose", lambda t, r: called.append(1) or [])
+    sid = _analyze(client)
+    client.post(f"/api/sessions/{sid}/reframe")
+    assert client.get(f"/api/sessions/{sid}/voice").json()["status"] == "off" and not called
+
+
+def test_voice_message_survives_without_llm_and_tts(client):
+    sid = _analyze(client)
+    client.post(f"/api/sessions/{sid}/reframe")
+    v = _wait_voice(client, sid)
+    assert v["status"] == "text_only" and len(v["sentences"]) >= 3  # kalimat cadangan, tampil sebagai teks

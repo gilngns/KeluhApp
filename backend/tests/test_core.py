@@ -169,6 +169,12 @@ def test_neutral_text_has_no_findings():
     assert distortions.detect("Tadi aku makan siang sama teman, lalu lanjut mengerjakan tugas.") == []
 
 
+def test_negativity_understands_negation():
+    assert distortions.text_negativity("Semua orang nggak suka sama aku.") > distortions.text_negativity(
+        "Semua orang suka sama aku.")
+    assert distortions.text_negativity("Aku nggak sedih kok.") < distortions.text_negativity("Aku sedih.")
+
+
 def test_negativity_ordering():
     assert distortions.text_negativity(TRANSCRIPT) > distortions.text_negativity(
         "Aku senang dan lega, hari ini lancar dan bersyukur sekali.")
@@ -248,6 +254,31 @@ def test_mirror_kinds():
     assert scoring.mirror(20, 25)["kind"] == "aligned_low"
 
 
+def test_final_score_follows_proposal_formula():
+    assert scoring.final_score(50, 80) == 0.4 * 50 + 0.6 * 80
+    m = scoring.mirror(30, 90)
+    assert m["final"] == 66.0 and m["final_level"] == "sedang"
+    assert m["weights"] == {"voice": 0.4, "text": 0.6}
+
+
+def test_spend_shield_levels_and_llm_text():
+    hi = scoring.mirror(80, 80, {"trigger": "Capek kerja bikin pengen checkout.", "alternative": "Mandi air hangat 10 menit."})
+    assert hi["shield"]["active"] and hi["shield"]["pause_minutes"] == 10 and hi["shield"]["level"] == "tinggi"
+    assert hi["shield"]["alternative"].startswith("Mandi") and len(hi["shield"]["questions"]) == 3
+    mid = scoring.mirror(50, 50)  # tanpa bagian LLM -> saran bawaan
+    assert mid["shield"]["pause_minutes"] == 5 and mid["shield"]["alternative"] == scoring.SHIELD_DEFAULT_ALTERNATIVE
+    low = scoring.mirror(10, 20)
+    assert not low["shield"]["active"] and low["shield"]["pause_minutes"] == 0
+
+
+def test_build_result_passes_spend_shield():
+    llm = {**reframe.EXAMPLE_OUTPUT}
+    r = reframe.build_result(reframe.EXAMPLE_TRANSCRIPT, llm)
+    assert r["spend_shield"]["alternative"] == llm["spend_shield"]["alternative"]
+    assert reframe.build_result(reframe.EXAMPLE_TRANSCRIPT, None)["spend_shield"] is None
+    assert "spend_shield" in reframe.SCHEMA["required"]
+
+
 def test_session_store_ttl_and_wipe(monkeypatch):
     import app.sessions as S
     st = SessionStore(ttl=10, max_sessions=2)
@@ -292,6 +323,12 @@ def test_anchor_splits_merged_quote():
     t = "Temen-temen grup diem aja pas aku cerita. Mereka pasti nganggep ceritaku nggak penting."
     s, e, txt = reframe.anchor("Teman-teman grup diem aja pas aku cerita. Mereka pasti nganggep ceritaku nggak penting.", t)
     assert txt.startswith("Mereka pasti nganggep")
+
+
+def test_anchor_never_highlights_two_sentences():
+    t = "Gue capek banget sama kerjaan. Tiap stres gue pasti belanja online terus."
+    s, e, txt = reframe.anchor(t, t)  # kutipan persis tapi berisi dua kalimat
+    assert txt == "Tiap stres gue pasti belanja online terus."
 
 
 def test_light_text_findings_are_ignored():

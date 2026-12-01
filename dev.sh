@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Jalankan backend (port 8000) + frontend (port 3000) sekaligus. Ctrl+C menghentikan keduanya.
-# Pertama kali:  ./dev.sh setup     Setelah itu:  ./dev.sh
+# Pertama kali:  ./dev.sh setup     Setelah itu:  ./dev.sh     Uji PWA:  ./dev.sh pwa
 set -euo pipefail
 cd "$(dirname "$0")"
 
@@ -17,5 +17,11 @@ fi
 
 trap 'kill 0' EXIT INT TERM
 (cd backend && .venv/bin/uvicorn app.main:app --reload --port 8000 --env-file .env) &
-(cd frontend && npm run dev) &
+if [ "${1:-}" = "pwa" ]; then
+  # Uji PWA: service worker hanya aktif di build produksi
+  (cd frontend && NEXT_PUBLIC_API_BASE=http://localhost:8000 npm run build && \
+    ../backend/.venv/bin/python -m http.server 3000 --bind 127.0.0.1 --directory out) &
+else
+  (cd frontend && npm run dev) &
+fi
 wait

@@ -54,6 +54,12 @@ Semua AI jalan lokal, tanpa API pihak ketiga. Data hanya di RAM dan dihapus saat
 - Jangan jalankan `npm audit fix --force`.
 - Tanya dulu sebelum git push, menghapus file, atau mengubah dependensi besar.
 
+## Git
+- Repo PUBLIK: https://github.com/gilngns/KeluhApp, branch `main`, commit awal `4838ac7` (30 Nov 2026).
+- `.gitattributes` mengunci LF untuk skrip deploy (`*.sh`, systemd, nginx). Dataset/`.env`/cache tidak ikut.
+- `models/emotion.joblib` + `emotion.metrics.json` ikut di-commit (kecil, agar juri bisa langsung menjalankan).
+- Tetap tanya dulu sebelum setiap push.
+
 ## Status (per 30 Nov 2026)
 - Sudah: seluruh pipeline, UI, alur rekam → dashboard → hapus sesi teruji di browser.
 - Langkah 1–3 selesai: kode versi terbaru dipasang (dari `echomirror (1).zip`), `pytest` 41 lulus,
@@ -66,6 +72,23 @@ Semua AI jalan lokal, tanpa API pihak ketiga. Data hanya di RAM dan dihapus saat
   reframe disamakan dengan pengguna (aku/gue), kutipan gabungan dua kalimat dipecah saat dijangkarkan.
 - Kelemahan yang diketahui: reframe kadang mengulang/membenarkan pikiran aslinya ("Gue beban keluarga, tapi…"),
   kadang memakai "kamu"/"-mu", kadang menandai kalimat fakta di sebelah kalimat distorsi.
+- Sesuai proposal (1 Des): Skor Stres Akhir `0,40 × suara + 0,60 × kata` (`scoring.final_score`) dan
+  Stress-Spend Shield (`scoring.spend_shield` + `frontend/components/SpendShield.tsx`): aktif bila skor akhir
+  ≥ 40, jeda 5/10 menit, 3 pertanyaan, saran dari LLM (`spend_shield` di schema). Disembunyikan saat krisis.
+  Tidak ada data keuangan. Kamus negativitas kini paham kata ingkar ("nggak suka" = negatif).
+  Eval setelahnya: 19/21 (90%), temuan palsu 0, latensi ±3,9 dtk (GPU). `num_predict` 500.
+- UX "rem cepat" (1 Des): dashboard dibuka dengan `QuickRead` (1 inti reframe + 1 aksi utama: Mulai jeda /
+  Dengarkan), rincian (skor, grafik, transkrip) di `<details>`. Tanpa checklist/isian wajib. `lib/moments.ts`
+  menyimpan HANYA {waktu, skor akhir, jeda selesai} di localStorage (bukan streak), ditampilkan `MomentsNote` di
+  halaman awal, bisa dihapus. Backend kini mengirim `vocal.offset/recorded/window`; grafik & waktu segmen
+  transkrip relatif ke rekaman asli. Teks privasi di footer, /tentang/, dan layar "Sesi selesai" menyebut catatan lokal.
+- PWA (1 Des): `public/manifest.webmanifest`, ikon dari `frontend/scripts/make_icons.py`, `public/sw.js` (cache
+  cangkang saja; `/api/`, non-GET, origin lain TIDAK disentuh), `components/PwaRegister.tsx` (SW hanya di build
+  produksi; di dev SW lama dicabut), `lib/install.ts` + halaman `/pasang/` + `InstallHint`. API memberi
+  `Cache-Control: no-store` (middleware). Uji lokal: `.\dev.ps1 pwa`. Terverifikasi di Chrome: installable,
+  0 entri /api di cache. Nginx: `sw.js` & manifest `expires epoch`.
+- Beda dengan proposal yang disengaja: Next.js static export (bukan Vite), dataset RAVDESS + CREMA-D + 2 dataset
+  Indonesia (bukan TESS), Whisper `small` di dev. Fitur "tempo" belum ada (perlu FEATURE_VERSION baru).
 - Model emosi SUDAH dilatih (30 Nov, via notebook, mode gabungan): MLP, 10.022 file, 127 pembicara,
   CV per pembicara acc 43,3% / macro-F1 42,1% (7 kelas). Lintas bahasa: latih Inggris → uji Indonesia 16,6%
   (acak 14,3%); Indonesia ikut dilatih 24,5%. Tegang vs tenang 68,3% (mayoritas 64,2%). Detail dan cara

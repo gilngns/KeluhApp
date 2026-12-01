@@ -11,6 +11,11 @@ backend/data/
 # Model: commit emotion.joblib jika < 50 MB agar juri bisa langsung menjalankan.
 # Jika lebih besar, gunakan Git LFS atau GitHub Release.
 
+# Layanan suara: model 1,3 GB diunduh dengan tts/unduh_model.py; referensi bersih & demo dibuat ulang otomatis
+tts/model/
+tts/suara/_bersih/
+tts/contoh/
+
 # Frontend
 frontend/node_modules/
 frontend/.next/

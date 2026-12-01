@@ -166,14 +166,26 @@ _POS = (
 )
 
 
+_NEGATION = r"(?:nggak|enggak|ngga|gak|ga|tidak|tak|bukan|kurang|belum)"
+
+
 def _count(words: tuple[str, ...], low: str) -> int:
     return sum(len(re.findall(r"\b" + re.escape(w) + r"\b", low)) for w in words)
 
 
+def _count_negated(words: tuple[str, ...], low: str) -> int:
+    """Kata yang didahului kata ingkar, mis. "nggak suka", "tidak tenang", "belum lega"."""
+    return sum(len(re.findall(rf"\b{_NEGATION}\s+(?:terlalu\s+|begitu\s+|terus\s+)?{re.escape(w)}\b", low))
+               for w in words)
+
+
 def text_negativity(text: str) -> float:
-    """Skor 0–100 seberapa negatif isi kata-kata (lexicon sederhana)."""
+    """Skor 0–100 seberapa negatif isi kata-kata (lexicon sederhana, paham kata ingkar)."""
     low = text.lower()
-    neg, pos = _count(_NEG, low), _count(_POS, low)
+    pos_negated, neg_negated = _count_negated(_POS, low), _count_negated(_NEG, low)
+    # "nggak suka" = negatif; "nggak sedih" tidak dihitung ke mana pun
+    neg = _count(_NEG, low) - neg_negated + pos_negated
+    pos = _count(_POS, low) - pos_negated
     n_words = max(1, len(low.split()))
     # rasio kata emosi negatif per 100 kata, diredam oleh kata positif
     if not (neg or pos):

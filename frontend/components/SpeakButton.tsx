@@ -1,18 +1,30 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { canSpeak, speak, stopSpeaking } from "@/lib/speech";
+import { speak, stopSpeaking } from "@/lib/speech";
+import { useVoices } from "@/lib/useVoices";
 
-export default function SpeakButton({ text, label = "Bacakan" }: { text: string; label?: string }) {
-  const [supported, setSupported] = useState(false);
+interface Props {
+  text: string;
+  label?: string;
+  /** "primary" = tombol aksi utama (besar); "quiet" = tombol kecil di pojok kartu */
+  variant?: "primary" | "quiet";
+}
+
+/** Membacakan teks dengan suara Bahasa Indonesia yang diproses di perangkat (tidak dikirim ke server mana pun). */
+export default function SpeakButton({ text, label = "Dengarkan", variant = "quiet" }: Props) {
+  const { current } = useVoices();
   const [speaking, setSpeaking] = useState(false);
 
-  useEffect(() => {
-    setSupported(canSpeak());
-    return () => stopSpeaking();
-  }, []);
+  useEffect(() => () => stopSpeaking(), []);
 
-  if (!supported) return null;
+  // Tanpa suara Indonesia lokal, tombol disembunyikan (lihat VoicePicker untuk cara memasang suara).
+  if (!current || !text.trim()) return null;
+
+  const cls =
+    variant === "primary"
+      ? "btn-primary"
+      : "inline-flex flex-none items-center gap-1.5 rounded-full border border-line bg-white px-3.5 py-2 text-sm font-semibold text-ink transition-colors hover:border-lagoon hover:text-lagoon focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lagoon/40";
 
   return (
     <button
@@ -27,9 +39,9 @@ export default function SpeakButton({ text, label = "Bacakan" }: { text: string;
         }
       }}
       aria-pressed={speaking}
-      className="print:hidden inline-flex flex-none items-center gap-1.5 rounded-full border border-line px-3 py-1.5 text-sm text-ink-soft transition-colors hover:border-lagoon hover:text-lagoon focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lagoon/40"
+      className={`print:hidden ${cls}`}
     >
-      <svg viewBox="0 0 24 24" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" aria-hidden="true">
+      <svg viewBox="0 0 24 24" className={variant === "primary" ? "h-5 w-5" : "h-4 w-4"} fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" aria-hidden="true">
         {speaking ? (
           <rect x="7" y="7" width="10" height="10" rx="1.5" />
         ) : (

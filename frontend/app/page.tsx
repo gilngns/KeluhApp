@@ -11,6 +11,9 @@ import { MIN_SECONDS } from "@/lib/useRecorder";
 type Stage = "record" | "processing" | "result" | "ended";
 
 interface Result {
+  sessionId: string;
+  /** naik setiap analisis kata selesai (termasuk "coba lagi") → pesan untukmu dimuat ulang */
+  reframeRun: number;
   createdAt: Date;
   vocal: VocalResult;
   transcript: Transcript;
@@ -47,7 +50,16 @@ export default function Home() {
     try {
       const res = await api.reframe(sid);
       setResult((r) =>
-        r ? { ...r, reframe: res.reframe, mirror: res.mirror, crisis: r.crisis || res.crisis, support: res.support ?? r.support } : r,
+        r
+          ? {
+              ...r,
+              reframe: res.reframe,
+              mirror: res.mirror,
+              crisis: r.crisis || res.crisis,
+              support: res.support ?? r.support,
+              reframeRun: r.reframeRun + 1,
+            }
+          : r,
       );
     } catch (e) {
       const msg = e instanceof api.ApiError ? e.message : "Analisis pola pikir gagal.";
@@ -75,6 +87,8 @@ export default function Home() {
           } else throw e;
         }
         setResult({
+          sessionId: sid,
+          reframeRun: 0,
           createdAt: new Date(),
           vocal: res.vocal,
           transcript: res.transcript,
@@ -88,7 +102,13 @@ export default function Home() {
         window.scrollTo({ top: 0 });
         void runReframe(sid);
       } catch (e) {
-        setNotice(e instanceof api.ApiError ? e.message : "Rekaman gagal diproses. Coba sekali lagi.");
+        setNotice(
+          e instanceof api.ApiError
+            ? e.message
+            : !navigator.onLine
+              ? "Kamu sedang offline. Analisis butuh koneksi ke server EchoMirror, jadi coba lagi saat internet tersambung."
+              : "Rekaman gagal diproses. Coba sekali lagi.",
+        );
         setStage("record");
       }
     },
@@ -129,7 +149,8 @@ export default function Home() {
         <section className="mx-auto max-w-lg py-20 text-center">
           <h1 className="font-display text-4xl font-semibold tracking-[-0.02em] text-ink">Sesi selesai</h1>
           <p className="mt-4 text-lg leading-relaxed text-ink-soft">
-            Rekaman suara, transkrip, dan hasil analisismu sudah dihapus dari server. Yang tersisa hanya file yang kamu unduh sendiri.
+            Rekaman suara, transkrip, dan hasil analisismu sudah dihapus dari server. Yang tersisa hanya file yang kamu unduh sendiri
+            dan catatan ringan di browser ini (waktu dan skor, tanpa isi cerita).
           </p>
           <button type="button" onClick={() => setStage("record")} className="btn-primary mt-8">
             Mulai sesi baru

@@ -1,4 +1,4 @@
-import type { About, AnalyzeResponse, ReframeResponse } from "./types";
+import type { About, AnalyzeResponse, ReframeResponse, VoiceState } from "./types";
 
 // Produksi: kosong (frontend & API satu domain lewat Nginx). Dev: http://localhost:8000
 const BASE = (process.env.NEXT_PUBLIC_API_BASE ?? "").replace(/\/$/, "");
@@ -42,6 +42,17 @@ export function analyze(sessionId: string, audio: Blob) {
 
 export function reframe(sessionId: string) {
   return call<ReframeResponse>(`/api/sessions/${sessionId}/reframe`, { method: "POST" });
+}
+
+export function voice(sessionId: string) {
+  return call<VoiceState>(`/api/sessions/${sessionId}/voice`);
+}
+
+/** Audio pesan utuh (WAV). Diputar dari memori (object URL), tidak disimpan di cache. */
+export async function voiceAudio(sessionId: string): Promise<Blob> {
+  const res = await fetch(`${BASE}/api/sessions/${sessionId}/voice/audio`, { cache: "no-store" });
+  if (!res.ok) throw new ApiError(res.status, "Bagian pesan suara belum siap.");
+  return res.blob();
 }
 
 export function endSession(sessionId: string, opts: { keepalive?: boolean } = {}) {

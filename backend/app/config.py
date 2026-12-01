@@ -33,14 +33,19 @@ class Settings:
     whisper_compute_type: str = _env("ECHO_WHISPER_COMPUTE", "int8")
     whisper_threads: int = int(_env("ECHO_WHISPER_THREADS", "2"))
     whisper_language: str = _env("ECHO_WHISPER_LANG", "id")
+    whisper_beam: int = int(_env("ECHO_WHISPER_BEAM", "2"))
 
     # Ollama
     ollama_url: str = _env("ECHO_OLLAMA_URL", "http://127.0.0.1:11434")
     ollama_model: str = _env("ECHO_OLLAMA_MODEL", "qwen2.5:3b")
     ollama_timeout: float = float(_env("ECHO_OLLAMA_TIMEOUT", "120"))
-    ollama_num_predict: int = int(_env("ECHO_OLLAMA_NUM_PREDICT", "400"))
+    ollama_num_predict: int = int(_env("ECHO_OLLAMA_NUM_PREDICT", "500"))
     ollama_num_ctx: int = int(_env("ECHO_OLLAMA_NUM_CTX", "4096"))
     ollama_keep_alive: str = _env("ECHO_OLLAMA_KEEP_ALIVE", "30m")
+
+    # Layanan suara "Pesan untukmu" (tts/server.py, F5-TTS). Kosongkan untuk mematikan (pesan tampil sebagai teks).
+    tts_url: str = _env("ECHO_TTS_URL", "http://127.0.0.1:8100")
+    tts_timeout: float = float(_env("ECHO_TTS_TIMEOUT", "90"))  # per kalimat (termasuk percobaan ulang)
 
     # Sesi
     session_ttl_seconds: int = int(_env("ECHO_SESSION_TTL", "1800"))

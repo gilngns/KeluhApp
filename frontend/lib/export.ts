@@ -21,7 +21,12 @@ export function toMarkdown(d: ExportData): string {
     `- Tekanan nada suara: **${Math.round(d.vocal.stress)}/100** (emosi dominan: ${d.vocal.dominant_label})`,
   ];
   if (d.mirror) {
-    lines.push(`- Beban isi kata-kata: **${Math.round(d.mirror.text)}/100**`, ``, `> ${d.mirror.insight}`);
+    lines.push(
+      `- Beban isi kata-kata: **${Math.round(d.mirror.text)}/100**`,
+      `- Skor stres akhir: **${Math.round(d.mirror.final)}/100** (${d.mirror.final_level}; 40% suara + 60% kata)`,
+      ``,
+      `> ${d.mirror.insight}`,
+    );
   }
   if (d.reframe?.summary) lines.push(``, d.reframe.summary);
   lines.push(``, `## Yang kamu ceritakan`, ``, d.transcript.text || "_(tidak ada kata yang terdeteksi)_");
@@ -38,6 +43,12 @@ export function toMarkdown(d: ExportData): string {
   }
   if (d.reframe) {
     lines.push(``, `## Untuk direnungkan`, ``, d.reframe.reflection_question, ``, `## Satu langkah kecil hari ini`, ``, d.reframe.small_step);
+  }
+  if (d.mirror?.shield.active) {
+    const s = d.mirror.shield;
+    lines.push(``, `## Rem jeda belanja`, ``, `Beri jeda ${s.pause_minutes} menit sebelum checkout.`);
+    if (s.trigger) lines.push(``, `Yang mungkin memicu: ${s.trigger}`);
+    lines.push(``, ...s.questions.map((q) => `- [ ] ${q}`), ``, `**Coba ini dulu:** ${s.alternative}`);
   }
   lines.push(
     ``,

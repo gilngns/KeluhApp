@@ -45,8 +45,16 @@ SCHEMA = {
         "reflection_question": {"type": "string"},
         "small_step": {"type": "string"},
         "risk": {"type": "boolean"},
+        "spend_shield": {
+            "type": "object",
+            "properties": {
+                "trigger": {"type": "string"},
+                "alternative": {"type": "string", "minLength": 10},
+            },
+            "required": ["trigger", "alternative"],
+        },
     },
-    "required": ["summary", "text_negativity", "findings", "reflection_question", "small_step", "risk"],
+    "required": ["summary", "text_negativity", "findings", "reflection_question", "small_step", "risk", "spend_shield"],
 }
 
 _CATALOG_TEXT = "\n".join(f"   - {d.id} ({d.name}): {d.short} Ciri: {d.cue}" for d in dist.CATALOG)
@@ -69,6 +77,11 @@ Tugasmu membaca transkrip curhatan suara dan:
 4. reflection_question: satu pertanyaan Sokratik terbuka untuk direnungkan.
 5. small_step: satu langkah kecil konkret (≤ 15 menit) yang bisa dilakukan hari ini dan berhubungan dengan ceritanya.
 6. risk: true HANYA jika ada tanda ingin menyakiti diri sendiri atau mengakhiri hidup.
+7. spend_shield: rem belanja impulsif saat stres.
+   - trigger: 1 kalimat pendek tentang hal di cerita yang bisa mendorong belanja atau jajan impulsif untuk
+     meredakan stres (capek, kesal, ingin menghibur diri). Isi "" jika tidak ada tandanya.
+   - alternative: 1 cara menenangkan diri yang gratis atau murah (≤ 15 menit) dan berhubungan dengan ceritanya.
+     Bukan membeli barang dan bukan saran keuangan.
 
 Cara memilih kalimat:
 - Distorsi adalah TAFSIRAN pengguna: kesimpulan, ramalan, cap, atau tuntutan. Kalimat yang hanya menceritakan
@@ -111,6 +124,10 @@ EXAMPLE_OUTPUT = {
     "reflection_question": "Kalau temanmu yang telat mengumpulkan tugas, apakah kamu akan menganggapnya tidak becus?",
     "small_step": "Kirim pesan singkat dan sopan ke dosen untuk minta maaf dan tanya apakah tugasnya masih bisa diterima.",
     "risk": False,
+    "spend_shield": {
+        "trigger": "Rasa kecewa pada diri sendiri bisa memancing keinginan menghibur diri dengan jajan atau checkout.",
+        "alternative": "Setelah pesan ke dosen terkirim, jalan kaki 10 menit di sekitar kos sambil minum air putih.",
+    },
 }
 
 # Contoh kedua: register "gue", jenis distorsi yang sering tertukar, dan kalimat rencana
@@ -138,6 +155,10 @@ EXAMPLE2_OUTPUT = {
     "reflection_question": "Kalau temanmu yang dapat beasiswa itu, apakah kamu akan bilang itu cuma karena pendaftarnya sedikit?",
     "small_step": "Tulis tiga hal yang kamu lakukan sampai bisa lolos beasiswa, lalu simpan catatannya.",
     "risk": False,
+    "spend_shield": {
+        "trigger": "",
+        "alternative": "Ceritakan kabar beasiswamu ke satu teman dekat atau keluarga lewat pesan suara.",
+    },
 }
 
 FEWSHOT = ((EXAMPLE_TRANSCRIPT, EXAMPLE_OUTPUT), (EXAMPLE2_TRANSCRIPT, EXAMPLE2_OUTPUT))
@@ -220,6 +241,14 @@ def warmup() -> None:
         log.warning("Warmup Ollama gagal: %s", exc)
 
 
+def unload() -> None:
+    """Lepas model dari VRAM (dipakai sebelum layanan suara bekerja: GPU 4 GB tidak muat keduanya)."""
+    try:
+        _post("/api/generate", {"model": settings.ollama_model, "keep_alive": 0}, 30)
+    except Exception as exc:
+        log.warning("Melepas model Ollama gagal: %s", type(exc).__name__)
+
+
 def call_llm(transcript: str, hints: list[dict] | None = None) -> dict:
     payload = {
         "model": settings.ollama_model,
@@ -268,15 +297,16 @@ def anchor(quote: str, transcript: str) -> tuple[int, int, str] | None:
     q = quote.strip().strip('"“”\'')
     if not q:
         return None
+    parts = [p for _, _, p in dist.split_sentences(q)]
+    if len(parts) > 1:
+        # LLM kadang menggabung dua kalimat ("Kejadian. Tafsiran."), persis atau tidak. Satu temuan = satu
+        # kalimat: ambil kalimat yang memicu pola; bila tidak ada, kalimat terakhir (dalam curhat, tafsiran
+        # biasanya datang setelah kejadian).
+        hits = [h for h in (anchor(p, transcript) for p in parts) if h]
+        return next((h for h in hits if dist.detect(h[2])), hits[-1] if hits else None)
     i = transcript.lower().find(q.lower())
     if i >= 0:
         return i, i + len(q), transcript[i : i + len(q)]
-    parts = [p for _, _, p in dist.split_sentences(q)]
-    if len(parts) > 1:
-        # LLM kadang menggabung dua kalimat ("Kejadian. Tafsiran."). Ambil kalimat yang memicu pola;
-        # bila tidak ada, kalimat terakhir (dalam curhat, tafsiran biasanya datang setelah kejadian).
-        hits = [h for h in (anchor(p, transcript) for p in parts) if h]
-        return next((h for h in hits if dist.detect(h[2])), hits[-1] if hits else None)
     qt = set(_norm(q).split())
     if not qt:
         return None
@@ -376,6 +406,8 @@ def build_result(transcript: str, llm: dict | None) -> dict:
         question = _clip(llm.get("reflection_question"), 300)
         step = _clip(llm.get("small_step"), 300)
         risk = bool(llm.get("risk")) or crisis_signal(transcript)
+        raw_shield = llm.get("spend_shield") if isinstance(llm.get("spend_shield"), dict) else {}
+        shield = {"trigger": _clip(raw_shield.get("trigger"), 240), "alternative": _clip(raw_shield.get("alternative"), 300)}
     else:
         negativity = lex_neg
         summary = ""
@@ -383,6 +415,7 @@ def build_result(transcript: str, llm: dict | None) -> dict:
                     else "Apa satu hal yang paling ingin kamu dengar dari dirimu sendiri saat ini?")
         step = "Tarik napas 4 detik, tahan 4 detik, hembuskan 6 detik — ulangi 5 kali, lalu tulis satu hal kecil yang berjalan baik hari ini."
         risk = crisis_signal(transcript)
+        shield = None  # scoring.spend_shield memakai saran bawaan
 
     return {
         "source": source,
@@ -392,6 +425,7 @@ def build_result(transcript: str, llm: dict | None) -> dict:
         "reflection_question": question,
         "small_step": step,
         "risk": risk,
+        "spend_shield": shield,
     }
 
 

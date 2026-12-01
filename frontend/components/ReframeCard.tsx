@@ -1,6 +1,6 @@
 "use client";
 
-import { forwardRef } from "react";
+import { forwardRef, useState } from "react";
 import SpeakButton from "./SpeakButton";
 import type { Finding } from "@/lib/types";
 
@@ -17,12 +17,12 @@ const ReframeCard = forwardRef<HTMLElement, Props>(function ReframeCard(
   { index, finding: f, active, own, onOwnChange, onFocus },
   ref,
 ) {
+  const [writing, setWriting] = useState(own.length > 0);
+  // Versi dengar dibuat ringkas: yang paling penting dulu, penjelasan teknis tidak ikut dibacakan.
   const spoken = [
-    `Pola pikir: ${f.name}.`,
-    `Kamu berkata: ${f.quote}.`,
-    f.explanation,
-    f.reframe ? `Sudut pandang lain: ${f.reframe}` : "",
-    `Coba renungkan: ${f.question}`,
+    `Kamu bilang: ${f.quote}.`,
+    f.reframe ? `Coba lihat dari sisi lain: ${f.reframe}` : "",
+    `Renungkan: ${f.question}`,
   ].join(" ");
 
   return (
@@ -48,28 +48,44 @@ const ReframeCard = forwardRef<HTMLElement, Props>(function ReframeCard(
       <blockquote className="mt-5 border-l-2 border-amber pl-4 text-[1.05rem] italic text-ink">
         “{f.quote}”
       </blockquote>
-      <p className="mt-3 leading-relaxed text-ink-soft">{f.explanation}</p>
 
       {f.reframe && (
-        <div className="mt-5 rounded-xl bg-lagoon/10 p-4">
+        <div className="mt-4 rounded-xl bg-lagoon/10 p-4">
           <p className="text-sm font-semibold text-lagoon">Sudut pandang lain</p>
-          <p className="mt-1 text-[1.05rem] leading-relaxed text-ink">{f.reframe}</p>
+          <p className="mt-1 text-[1.1rem] leading-relaxed text-ink">{f.reframe}</p>
         </div>
       )}
 
-      <div className="mt-5">
-        <label htmlFor={`own-${index}`} className="block text-sm font-semibold text-ink">
-          {f.question}
-        </label>
-        <textarea
-          id={`own-${index}`}
-          value={own}
-          onChange={(e) => onOwnChange(e.target.value)}
-          rows={2}
-          placeholder="Tulis versimu sendiri. Hanya ada di layarmu, tidak dikirim ke server."
-          className="mt-2 w-full resize-y rounded-lg border border-line bg-mist/50 px-3 py-2 text-ink placeholder:text-ink-soft/70 focus:border-lagoon focus:outline-none focus:ring-2 focus:ring-lagoon/30"
-        />
-      </div>
+      <p className="mt-4 leading-relaxed text-ink">
+        <span className="text-ink-soft">Renungkan:</span> {f.question}
+      </p>
+
+      <details className="mt-3 text-sm text-ink-soft">
+        <summary className="cursor-pointer select-none underline-offset-4 hover:text-ink hover:underline">Kenapa kalimat ini ditandai?</summary>
+        <p className="mt-2 leading-relaxed">{f.explanation}</p>
+      </details>
+
+      {/* Menulis versi sendiri itu opsional: tidak ada kotak isian yang langsung terbuka */}
+      {writing ? (
+        <div className="mt-4">
+          <label htmlFor={`own-${index}`} className="block text-sm font-semibold text-ink">
+            Versiku sendiri
+          </label>
+          <textarea
+            id={`own-${index}`}
+            value={own}
+            onChange={(e) => onOwnChange(e.target.value)}
+            rows={2}
+            autoFocus
+            placeholder="Hanya ada di layarmu, tidak dikirim ke server."
+            className="mt-2 w-full resize-y rounded-lg border border-line bg-mist/50 px-3 py-2 text-ink placeholder:text-ink-soft/70 focus:border-lagoon focus:outline-none focus:ring-2 focus:ring-lagoon/30"
+          />
+        </div>
+      ) : (
+        <button type="button" onClick={() => setWriting(true)} className="btn-ghost mt-2 px-0 text-sm print:hidden">
+          Tulis versiku sendiri (opsional)
+        </button>
+      )}
     </article>
   );
 });

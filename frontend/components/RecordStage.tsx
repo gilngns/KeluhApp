@@ -1,12 +1,14 @@
 "use client";
 
+import InstallHint from "./InstallHint";
+import MomentsNote from "./MomentsNote";
 import Pond from "./Pond";
 import { MIN_SECONDS, TARGET_SECONDS, useRecorder } from "@/lib/useRecorder";
 
 const PROMPTS = [
-  "Apa yang paling menguras energimu hari ini?",
-  "Ada kejadian yang terus terulang di kepalamu?",
-  "Apa yang kamu khawatirkan tentang besok?",
+  "Lagi pengen checkout sesuatu sekarang? Ceritakan kenapa.",
+  "Apa yang bikin kepalamu penuh barusan?",
+  "Ada kejadian yang terus terulang di pikiranmu?",
 ];
 
 function clock(s: number) {
@@ -36,11 +38,12 @@ export default function RecordStage({ onRecorded, notice }: Props) {
     <section className="grid gap-x-16 gap-y-10 py-6 md:grid-cols-[1.1fr_1fr] md:grid-rows-[auto_1fr] md:py-14">
       <div className="max-w-xl md:col-start-1 md:row-start-1 md:self-end">
         <h1 className="font-display text-[clamp(2.4rem,5.4vw,4.1rem)] font-semibold leading-[1.02] tracking-[-0.025em] text-ink">
-          Ceritakan harimu. Dengarkan apa yang sebenarnya suaramu katakan.
+          Kepala penuh atau mau checkout? Ambil jeda 30 detik dulu.
         </h1>
         <p className="mt-6 text-lg leading-relaxed text-ink-soft">
-          Bicara bebas selama 30–45 detik. EchoMirror membaca ketegangan di nada suaramu, lalu membantumu
-          melihat pola pikir yang mungkin sedang menjebak.
+          Ceritakan apa yang sedang terjadi, 30–45 detik saja. EchoMirror membaca ketegangan di nada suaramu dan pola pikir
+          yang mungkin menjebak, lalu memberi rem kecil sebelum kamu memutuskan sesuatu. Tidak perlu dipakai setiap hari,
+          cukup saat kamu butuh.
         </p>
       </div>
 
@@ -96,6 +99,11 @@ export default function RecordStage({ onRecorded, notice }: Props) {
             dan dihapus saat kamu mengakhiri sesi.
           </span>
         </p>
+
+        <div className="mt-6 space-y-4">
+          <MomentsNote />
+          <InstallHint />
+        </div>
       </div>
 
     </section>

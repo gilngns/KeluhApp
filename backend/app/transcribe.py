@@ -17,6 +17,11 @@ PROMPT_GAUL = (
     "Jadi gini, aku lagi cerita aja ya. Gue tuh ngerasa nggak enak, kayaknya emang lagi susah sih. "
     "Kuliah, kerjaan, temen-temen, keluarga, semuanya kepikiran banget."
 )
+# Kandidat: PROMPT_GAUL + kosakata domain EchoMirror (stres & belanja impulsif). Belum dipakai sebelum
+# terbukti lebih baik dengan scripts/stt_compare.py, termasuk pada rekaman netral (cek halusinasi kata).
+PROMPT_DOMAIN = PROMPT_GAUL + (
+    " Lagi stres, capek, deadline mepet, terus pengen jajan atau checkout belanja online, abis gajian malah nyesel."
+)
 
 
 class Transcriber:
@@ -43,13 +48,13 @@ class Transcriber:
     def warmup(self) -> None:
         self.transcribe(np.zeros(16_000, dtype=np.float32))
 
-    def transcribe(self, y: np.ndarray, prompt: str = PROMPT_GAUL) -> dict:
+    def transcribe(self, y: np.ndarray, prompt: str = PROMPT_GAUL, beam_size: int | None = None) -> dict:
         model = self._get()
         with self._run_lock:
             segments, info = model.transcribe(
                 y.astype(np.float32),
                 language=settings.whisper_language or None,
-                beam_size=2,
+                beam_size=beam_size or settings.whisper_beam,
                 vad_filter=True,
                 vad_parameters={"min_silence_duration_ms": 400},
                 condition_on_previous_text=False,

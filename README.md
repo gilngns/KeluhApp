@@ -2,7 +2,9 @@
 
 Web app refleksi diri berbasis suara yang menjaga privasi. Pengguna bercerita 30–45 detik, lalu
 EchoMirror membandingkan **ketegangan nada suara** dengan **isi kata-kata**, menandai kalimat yang
-mengandung **distorsi kognitif** (CBT), dan memberi kartu *reframing* yang bisa dibacakan.
+mengandung **distorsi kognitif** (CBT), dan memberi kartu *reframing* yang bisa dibacakan. Kedua skor
+digabung menjadi **Skor Stres Akhir**; bila sedang/tinggi, muncul **Stress-Spend Shield** (rem jeda belanja
+impulsif) karena stres sering berujung belanja atau jajan dadakan yang kemudian disesali.
 Seluruh AI berjalan di VPS sendiri (tanpa API pihak ketiga). Data hidup hanya di RAM dan dihapus
 saat sesi diakhiri.
 
@@ -30,11 +32,14 @@ Browser (Next.js statis)                         VPS 8 GB / 2 core
 | Frontend | Next.js 15 (static export) + Tailwind CSS 4, UI custom tanpa template | `frontend/` |
 | API | FastAPI, satu proses | `backend/app/main.py` |
 | Fitur akustik | MFCC, delta, energi, spektral, F0/jitter, ditulis sendiri dengan NumPy/SciPy | `backend/app/features.py` |
-| Model emosi suara | Random Forest / MLP, dilatih sendiri dari RAVDESS + TESS (+ CREMA-D) | `backend/ml/train_emotion.py` |
-| Speech-to-text | faster-whisper `base` int8 | `backend/app/transcribe.py` |
+| Model emosi suara | Random Forest / MLP, dilatih sendiri dari RAVDESS + CREMA-D + IndoWaveSentiment + aktor Indonesia | `backend/ml/train_emotion.py` |
+| Speech-to-text | faster-whisper int8 (`small` di laptop dev; `base` atau `small` di VPS, diputuskan dari `bench.py`) | `backend/app/transcribe.py` |
+| Skor Stres Akhir | `0,40 × tekanan suara + 0,60 × beban kata` | `backend/app/scoring.py` |
+| Stress-Spend Shield | Aktif bila skor akhir ≥ 40: timer jeda 5/10 menit, 3 pertanyaan sebelum checkout, saran menenangkan diri dari LLM. Tanpa data keuangan | `scoring.py`, `frontend/components/SpendShield.tsx` |
 | LLM lokal | Ollama `qwen2.5:3b`, output dikunci JSON Schema | `backend/app/reframe.py` |
 | Distorsi kognitif | 10 jenis, katalog + pola Bahasa Indonesia (termasuk bahasa gaul) | `backend/app/distortions.py` |
 | Keamanan | Deteksi sinyal krisis → kartu Healing119 (119 ext 8) | `backend/app/safety.py` |
+| Pesan untukmu (suara) | LLM menulis 1 kalimat empati + 1 saran (dipagari), sisanya kerangka tetap + reframe tervalidasi. Dibacakan F5-TTS Indonesia lokal dengan emosi suara per kalimat (sedih/netral/hangat/senang), selama disiapkan tampil kerangka (skeleton), lalu teks & suara muncul bersamaan sebagai satu audio. Kalimat baku disuarakan sekali saat server menyala (cache). Model LLM dilepas dari VRAM sebelum F5 jalan (GPU 4 GB tidak muat keduanya). Tanpa layanan suara: tampil sebagai teks. Tidak dibuat saat ada sinyal krisis | `backend/app/voice.py`, `tts/`, `frontend/components/VoiceMessage.tsx` |
 
 ### Keputusan desain yang layak diceritakan ke juri
 
@@ -114,8 +119,28 @@ npm install
 npm run dev                                     # http://localhost:3000
 ```
 
+**Suara "Pesan untukmu" (opsional, butuh GPU NVIDIA):** pasang layanan suara sekali sesuai
+[`tts/README.md`](tts/README.md); `.\dev.ps1` lalu ikut menyalakannya di port 8100. Tanpa itu, pesan tampil sebagai teks.
+
 Tanpa `backend/models/emotion.joblib`, skor suara memakai heuristik prosodi (UI menandainya).
 Untuk melatih model sungguhan, ikuti [`backend/ml/README.md`](backend/ml/README.md).
+
+### PWA (pasang di HP)
+
+Manifest (`frontend/public/manifest.webmanifest`), ikon (`frontend/scripts/make_icons.py`), dan service worker
+buatan sendiri (`frontend/public/sw.js`, tanpa library tambahan). SW hanya menyimpan cangkang aplikasi (HTML,
+JS/CSS, ikon). **`/api/*`, request non-GET, dan origin lain tidak pernah disentuh**, dan API mengirim
+`Cache-Control: no-store`, jadi rekaman, transkrip, dan hasil analisis tidak pernah masuk cache. Halaman
+`/pasang/` menangani `beforeinstallprompt` (Chrome/Edge/Android) dan memberi panduan iOS "Tambahkan ke Layar
+Utama", dengan tombol "Langsung pakai sekarang" untuk yang tidak mau memasang.
+
+SW sengaja tidak aktif di `next dev`. Untuk mencoba PWA di laptop:
+
+```powershell
+.\dev.ps1 pwa      # build statis + sajikan out/ di http://localhost:3000 (Linux/macOS: ./dev.sh pwa)
+```
+
+Di HP, mikrofon dan PWA butuh HTTPS, jadi uji di HP setelah deploy ke VPS (Let's Encrypt).
 
 ### Mengukur kualitas LLM
 
@@ -177,7 +202,9 @@ untuk menulis ~300 token. Arsitektur dua tahap di atas menutupi ini dari sisi UX
 |---|---|---|
 | `POST` | `/api/sessions` | Buat sesi anonim → `{session_id, ttl}` |
 | `POST` | `/api/sessions/{id}/analyze` | Form `audio` (webm/ogg/mp4/wav, ≤ 8 MB, ≥ 3 dtk suara) → `{vocal, transcript, crisis}` |
-| `POST` | `/api/sessions/{id}/reframe` | LLM → `{reframe, mirror, crisis}` |
+| `POST` | `/api/sessions/{id}/reframe` | LLM → `{reframe, mirror, crisis}`; `mirror` berisi `final` (Skor Stres Akhir) dan `shield` (Stress-Spend Shield) |
+| `GET` | `/api/sessions/{id}/voice` | Status "Pesan untukmu": `{status, sentences, ready, total}` |
+| `GET` | `/api/sessions/{id}/voice/audio` | Audio WAV pesan utuh (disimpan di RAM sesi saja) |
 | `GET` | `/api/sessions/{id}` | Semua hasil sesi |
 | `DELETE` | `/api/sessions/{id}` | Akhiri sesi, hapus semua data |
 | `GET` | `/api/health` | Status Ollama, model emosi (+ metrik CV), Whisper |
@@ -209,6 +236,15 @@ Dataset Bahasa Indonesia (uji lintas bahasa dan/atau ikut dilatih):
 
 Model lain: [faster-whisper](https://github.com/SYSTRAN/faster-whisper) (MIT, bobot Whisper dari OpenAI),
 [Qwen2.5](https://huggingface.co/Qwen) via [Ollama](https://ollama.com).
+
+Suara "Pesan untukmu":
+
+- **F5-TTS**: Chen, Y., dkk. (2024). *F5-TTS: A Fairytaler that Fakes Fluent and Faithful Speech with Flow Matching*.
+  https://github.com/SWivid/F5-TTS (kode MIT). Bobot Bahasa Indonesia:
+  [Eempostor/F5-TTS-INDO-FINETUNE-V2](https://huggingface.co/Eempostor/F5-TTS-INDO-FINETUNE-V2) (**CC BY-NC 4.0**,
+  non-komersial). Vocoder [Vocos](https://huggingface.co/charactr/vocos-mel-24khz) (MIT).
+- **Rekaman referensi suara** (`tts/suara/`): aktris "f" dari *Indonesian Emotional Speech* (Amalia dkk., 2026,
+  CC BY 4.0, lihat di atas), dipotong dan dibersihkan dari derau. Detail per file di `tts/suara/SUMBER.md`.
 
 ## Batasan & etika
 

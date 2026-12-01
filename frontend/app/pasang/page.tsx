@@ -1,0 +1,51 @@
+import type { Metadata } from "next";
+import InstallPanel from "@/components/InstallPanel";
+import VoicePicker from "@/components/VoicePicker";
+
+export const metadata: Metadata = {
+  title: "Pasang EchoMirror di HP",
+  description: "Buka EchoMirror dalam satu ketukan saat kepala penuh. Tanpa akun.",
+};
+
+const POIN = [
+  ["Satu ketukan", "Langsung ke tombol rekam saat kepala penuh atau mau checkout."],
+  ["Rekaman tidak disimpan permanen", "Yang tersimpan di HP hanya tampilan aplikasi. Rekaman dibuang setelah dianalisis, dan hasilnya terhapus dari server saat sesi diakhiri."],
+  ["Butuh internet saat analisis", "AI berjalan di server EchoMirror sendiri, bukan layanan pihak ketiga."],
+];
+
+export default function PasangPage() {
+  return (
+    <main className="mx-auto w-full max-w-3xl px-5 pb-20 md:px-8">
+      <header className="py-8 md:py-12">
+        <h1 className="font-display text-[clamp(2rem,4.5vw,3.2rem)] font-semibold leading-tight tracking-[-0.02em] text-ink">
+          Pasang EchoMirror di HP
+        </h1>
+        <p className="mt-3 text-lg leading-relaxed text-ink-soft">Buka dalam satu ketukan saat kamu butuh jeda. Tanpa akun.</p>
+      </header>
+
+      <InstallPanel />
+
+      <ul className="mt-10 grid gap-5 sm:grid-cols-3">
+        {POIN.map(([t, d]) => (
+          <li key={t} className="border-t-2 border-dusk/40 pt-3">
+            <p className="font-display text-lg font-semibold text-ink">{t}</p>
+            <p className="mt-1 text-sm leading-relaxed text-ink-soft">{d}</p>
+          </li>
+        ))}
+      </ul>
+
+      <section aria-labelledby="h-suara" className="mt-10">
+        <h2 id="h-suara" className="font-display text-xl font-semibold text-ink">
+          Suara pembaca
+        </h2>
+        <p className="mt-1 mb-3 text-sm text-ink-soft">Saran dibacakan oleh suara di perangkatmu sendiri, tanpa internet.</p>
+        <VoicePicker />
+      </section>
+
+      <p className="mt-10 text-xs leading-relaxed text-ink-soft">
+        EchoMirror adalah alat refleksi diri, bukan diagnosis medis atau pengganti psikolog. Jika beban terasa terlalu berat,
+        hubungi Healing119 di 119 ext 8.
+      </p>
+    </main>
+  );
+}

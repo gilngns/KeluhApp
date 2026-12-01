@@ -84,18 +84,24 @@ def _finish(y: np.ndarray) -> np.ndarray:
     return np.clip(y, -1.0, 1.0)
 
 
-def trim_silence(y: np.ndarray, sr: int = settings.sample_rate, top_db: float = 35.0) -> np.ndarray:
-    """Buang hening di awal/akhir berdasarkan energi frame 25 ms."""
+def voiced_bounds(y: np.ndarray, sr: int = settings.sample_rate, top_db: float = 35.0) -> tuple[int, int]:
+    """Indeks sampel [awal, akhir) bagian bersuara, berdasarkan energi frame 25 ms."""
     frame = int(0.025 * sr)
     if y.size < frame:
-        return y
+        return 0, y.size
     n = y.size // frame
     rms = np.sqrt(np.mean(y[: n * frame].reshape(n, frame) ** 2, axis=1) + 1e-12)
     db = 20 * np.log10(rms / (rms.max() + 1e-12) + 1e-12)
     voiced = np.where(db > -top_db)[0]
     if voiced.size == 0:
-        return y[:0]
-    return y[voiced[0] * frame : (voiced[-1] + 1) * frame]
+        return 0, 0
+    return int(voiced[0] * frame), int((voiced[-1] + 1) * frame)
+
+
+def trim_silence(y: np.ndarray, sr: int = settings.sample_rate, top_db: float = 35.0) -> np.ndarray:
+    """Buang hening di awal/akhir. Dipakai training & serving (fungsi yang sama)."""
+    start, end = voiced_bounds(y, sr, top_db)
+    return y[start:end]
 
 
 def peak_normalize(y: np.ndarray, target: float = 0.95) -> np.ndarray:

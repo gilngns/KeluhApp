@@ -14,7 +14,14 @@ export interface VocalResult {
   dominant_label: string;
   timeline: TimelinePoint[];
   source: "model" | "heuristic";
+  /** Detik suara yang dianalisis (hening di awal/akhir sudah dipotong). */
   duration: number;
+  /** Detik hening di awal yang dipotong; `timeline[].t` relatif ke audio terpotong, tambah offset untuk waktu rekaman. */
+  offset: number;
+  /** Panjang rekaman asli (detik). */
+  recorded: number;
+  /** Panjang jendela analisis per titik grafik (detik). */
+  window: number;
 }
 
 export interface Transcript {
@@ -44,6 +51,19 @@ export interface Reframe {
   reflection_question: string;
   small_step: string;
   risk: boolean;
+  spend_shield: { trigger: string; alternative: string } | null;
+}
+
+export type Level = "rendah" | "sedang" | "tinggi";
+
+/** Rem jeda belanja impulsif (backend/app/scoring.py: spend_shield). */
+export interface SpendShield {
+  level: Level;
+  active: boolean;
+  pause_minutes: number;
+  trigger: string;
+  alternative: string;
+  questions: string[];
 }
 
 export interface Mirror {
@@ -51,9 +71,14 @@ export interface Mirror {
   text: number;
   gap: number;
   kind: "voice_higher" | "words_higher" | "aligned_high" | "aligned_low" | "aligned";
-  vocal_level: string;
-  text_level: string;
+  vocal_level: Level;
+  text_level: Level;
   insight: string;
+  /** Skor Stres Akhir = 0,40 × suara + 0,60 × kata */
+  final: number;
+  final_level: Level;
+  weights: { voice: number; text: number };
+  shield: SpendShield;
 }
 
 export interface Support {
@@ -74,6 +99,18 @@ export interface ReframeResponse {
   mirror: Mirror;
   crisis: boolean;
   support: Support | null;
+}
+
+/** "Pesan untukmu": balasan singkat dari teman, dibacakan suara lokal (F5-TTS). Teks & suara tiba bersamaan. */
+export type VoiceStatus = "none" | "writing" | "speaking" | "ready" | "text_only" | "failed" | "off";
+
+export interface VoiceState {
+  status: VoiceStatus;
+  /** kosong sampai suaranya siap (atau pasti tidak ada suara) */
+  sentences: { emosi: "sedih" | "netral" | "hangat" | "senang"; text: string }[];
+  /** berapa kalimat yang sudah bersuara (untuk progres) */
+  ready: number;
+  total: number;
 }
 
 export interface EmotionMetrics {
@@ -114,6 +151,7 @@ export interface About {
   features: { count: number; version: string };
   whisper: { model: string; compute: string };
   llm: { model: string; online: boolean };
+  tts?: { model: string; online: boolean };
   session_ttl_minutes: number;
   distortions: { id: string; name: string; short: string; question: string }[];
 }

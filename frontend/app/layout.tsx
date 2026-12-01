@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import type { ReactNode } from "react";
 import { Atkinson_Hyperlegible, Bricolage_Grotesque } from "next/font/google";
+import PwaRegister from "@/components/PwaRegister";
 import "./globals.css";
 
 // next/font meng-hosting font di server kita sendiri saat build — browser pengguna
@@ -11,15 +12,24 @@ const body = Atkinson_Hyperlegible({ subsets: ["latin"], weight: ["400", "700"],
 export const metadata: Metadata = {
   title: "EchoMirror — refleksi suara yang menjaga privasimu",
   description: "Rekam curhatan 30–45 detik. EchoMirror membaca ketegangan nada suara dan membantu meninjau ulang pola pikir, sepenuhnya di server mandiri.",
-  icons: { icon: "/favicon.svg" },
+  applicationName: "EchoMirror",
+  manifest: "/manifest.webmanifest",
+  icons: {
+    icon: [{ url: "/favicon.svg", type: "image/svg+xml" }, { url: "/icons/icon-192.png", sizes: "192x192", type: "image/png" }],
+    apple: "/icons/apple-touch-icon.png",
+  },
+  // iOS: buka layar penuh tanpa bilah Safari saat dijalankan dari layar utama
+  appleWebApp: { capable: true, title: "EchoMirror", statusBarStyle: "default" },
+  formatDetection: { telephone: false },
 };
 
-export const viewport: Viewport = { themeColor: "#EEF1F6", width: "device-width", initialScale: 1 };
+export const viewport: Viewport = { themeColor: "#EEF1F6", width: "device-width", initialScale: 1, viewportFit: "cover" };
 
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
     <html lang="id" className={`${display.variable} ${body.variable}`}>
       <body className="min-h-screen bg-mist font-body text-ink antialiased">
+        <PwaRegister />
         <header className="mx-auto flex w-full max-w-6xl items-center justify-between px-5 py-5 md:px-8 print:hidden">
           <a href="/" className="flex items-center gap-2.5 rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lagoon/40">
             <svg viewBox="0 0 32 32" className="h-8 w-8" aria-hidden="true">
@@ -30,6 +40,9 @@ export default function RootLayout({ children }: { children: ReactNode }) {
             <span className="font-display text-xl font-semibold tracking-[-0.01em]">EchoMirror</span>
           </a>
           <nav className="flex items-center gap-5 text-sm text-ink-soft">
+            <a href="/pasang/" className="underline-offset-4 hover:text-ink hover:underline">
+              Pasang di HP
+            </a>
             <a href="/tentang/" className="underline-offset-4 hover:text-ink hover:underline">
               Tentang model
             </a>
@@ -44,8 +57,12 @@ export default function RootLayout({ children }: { children: ReactNode }) {
             <div>
               <h2 className="font-display text-2xl font-semibold">Cara kerja &amp; privasi</h2>
               <p className="mt-3 max-w-sm text-sm leading-relaxed text-ink-soft">
-                Semua model AI berjalan di server EchoMirror sendiri. Tidak ada API AI berbayar, tidak ada penyimpanan
-                permanen, tidak ada akun.
+                Semua model AI berjalan di server EchoMirror sendiri. Tidak ada API AI berbayar, tidak ada akun, dan server
+                tidak menyimpan apa pun secara permanen.
+              </p>
+              <p className="mt-3 max-w-sm text-sm leading-relaxed text-ink-soft">
+                Browser-mu hanya mencatat waktu dan skor tiap sesi (tanpa isi cerita) untuk menghitung jeda yang kamu ambil.
+                Catatan itu tidak dikirim ke server dan bisa kamu hapus dari halaman awal.
               </p>
             </div>
             <ol className="grid gap-6 text-sm leading-relaxed sm:grid-cols-3">

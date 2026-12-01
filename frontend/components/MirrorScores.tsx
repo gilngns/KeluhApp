@@ -57,6 +57,21 @@ export default function MirrorScores({ vocal, mirror }: { vocal: VocalResult; mi
         {mirror ? mirror.insight : "Membandingkan nada suaramu dengan isi ceritamu…"}
       </p>
 
+      <div className="mt-5 flex items-center gap-4 rounded-2xl bg-white px-5 py-4">
+        <div>
+          <p className="text-sm text-ink-soft">Skor stres akhir</p>
+          <p className="font-display text-4xl font-semibold leading-none text-ink tabular-nums">
+            {mirror ? Math.round(mirror.final) : "…"}
+            {mirror && <span className="ml-2 align-middle text-base font-normal text-ink-soft">{mirror.final_level}</span>}
+          </p>
+        </div>
+        <p className="ml-auto max-w-52 text-right text-xs leading-relaxed text-ink-soft">
+          {mirror
+            ? `${Math.round(mirror.weights.voice * 100)}% nada suara + ${Math.round(mirror.weights.text * 100)}% isi kata. Isi kata lebih berbobot karena lebih bisa diandalkan.`
+            : "Menunggu analisis kata-kata…"}
+        </p>
+      </div>
+
       <dl className="mt-6 space-y-2">
         {top.map(([k, p]) => (
           <div key={k} className="grid grid-cols-[5.5rem_1fr_2.5rem] items-center gap-3 text-sm">

@@ -24,6 +24,9 @@ class Session:
     reframe: dict | None = None
     mirror: dict | None = None
     crisis: bool = False
+    # Pesan untukmu: {"status", "sentences": [{"emosi","teks"}], "total", "audio": [bytes WAV per kalimat]}.
+    # Audio hanya di RAM, tidak pernah ditulis ke disk, ikut terhapus di wipe().
+    voice: dict | None = None
 
     def public(self) -> dict:
         return {
@@ -38,7 +41,9 @@ class Session:
         }
 
     def wipe(self) -> None:
-        self.transcript = self.vocal = self.reframe = self.mirror = None
+        if self.voice:
+            self.voice.get("audio", []).clear()
+        self.transcript = self.vocal = self.reframe = self.mirror = self.voice = None
 
 
 class SessionStore:

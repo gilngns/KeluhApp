@@ -4,6 +4,8 @@ Alur:
   POST   /api/sessions                    -> buat sesi anonim (tanpa login)
   POST   /api/sessions/{id}/analyze       -> upload audio; emosi suara + Whisper jalan paralel
   POST   /api/sessions/{id}/reframe       -> LLM lokal (Ollama) membedah distorsi kognitif
+  GET    /api/sessions/{id}/voice         -> status "Pesan untukmu" (teks dikirim begitu suaranya siap)
+  GET    /api/sessions/{id}/voice/audio   -> audio WAV pesan utuh (dibuat layanan suara lokal, disimpan di RAM)
   GET    /api/sessions/{id}               -> ambil hasil lengkap (untuk ekspor)
   DELETE /api/sessions/{id}               -> Akhiri Sesi: hapus semua data dari RAM
 """
@@ -15,11 +17,11 @@ import gc
 import logging
 import threading
 
-from fastapi import FastAPI, File, HTTPException, UploadFile
+from fastapi import FastAPI, File, HTTPException, Response, UploadFile
 from fastapi.middleware.cors import CORSMiddleware
 
 from . import audio as audio_io
-from . import distortions, reframe, scoring
+from . import distortions, reframe, scoring, voice
 from .config import settings
 from .emotion import emotion_model
 from .safety import SUPPORT, crisis_signal
@@ -32,6 +34,7 @@ log = logging.getLogger("echomirror")
 # VPS 2 core: satu analisis audio & satu panggilan LLM pada satu waktu, sisanya antre.
 _audio_gate = asyncio.Semaphore(1)
 _llm_gate = asyncio.Semaphore(1)
+_voice_tasks: set[asyncio.Task] = set()  # referensi kuat agar tugas latar tidak dibuang garbage collector
 
 
 def _warmup() -> None:
@@ -41,6 +44,9 @@ def _warmup() -> None:
     except Exception as exc:  # pragma: no cover
         log.warning("Warmup Whisper gagal: %s", exc)
     reframe.warmup()
+    # Kalimat baku "Pesan untukmu" disuarakan sekali di layanan suara (tunggu layanannya siap, maks 10 menit)
+    if settings.tts_url:
+        log.info("Kalimat baku pesan suara siap: %d", voice.warm_fixed())
 
 
 async def _janitor() -> None:
@@ -70,6 +76,14 @@ app.add_middleware(
 )
 
 
+@app.middleware("http")
+async def no_store(request, call_next):
+    """Hasil analisis & data sesi tidak boleh tersimpan di cache browser, proxy, maupun service worker."""
+    response = await call_next(request)
+    response.headers["Cache-Control"] = "no-store"
+    return response
+
+
 def _session(sid: str):
     s = store.get(sid)
     if s is None:
@@ -85,6 +99,7 @@ def health():
         "ollama_model": settings.ollama_model,
         "whisper_model": settings.whisper_model,
         "emotion": emotion_model.info(),
+        "tts": voice.tts_ready(),
         "active_sessions": len(store),
     }
 
@@ -99,6 +114,7 @@ def about():
         "features": {"count": features.N_FEATURES, "version": features.FEATURE_VERSION},
         "whisper": {"model": settings.whisper_model, "compute": settings.whisper_compute_type},
         "llm": {"model": settings.ollama_model, "online": reframe.ollama_health()},
+        "tts": {"model": "F5-TTS Indonesia (Eempostor/F5-TTS-INDO-FINETUNE-V2)", "online": voice.tts_ready()},
         "session_ttl_minutes": settings.session_ttl_seconds // 60,
         "distortions": catalog(),
     }
@@ -135,7 +151,10 @@ async def analyze(sid: str, audio: UploadFile = File(...)):
             raise HTTPException(400, str(exc)) from exc
         finally:
             del data  # audio mentah langsung dilepas dari memori
-        y = audio_io.peak_normalize(audio_io.trim_silence(y))
+        recorded = audio_io.duration(y)
+        start, end = audio_io.voiced_bounds(y)
+        offset = start / settings.sample_rate  # hening di awal: waktu grafik digeser agar cocok dengan rekaman asli
+        y = audio_io.peak_normalize(y[start:end])
         dur = audio_io.duration(y)
         if dur < settings.min_seconds:
             raise HTTPException(422, f"Suara terlalu pendek ({dur:.1f} dtk). Coba bicara minimal {settings.min_seconds:.0f} detik.")
@@ -148,7 +167,13 @@ async def analyze(sid: str, audio: UploadFile = File(...)):
         vocal, stt = await asyncio.gather(vocal_task, stt_task)
         del y
 
-    s.vocal = vocal.to_dict()
+    # Semua waktu (grafik & segmen transkrip) dinyatakan relatif terhadap rekaman ASLI, bukan audio yang
+    # sudah dipotong heningnya, supaya "detik ke-…" di layar cocok dengan yang dialami pengguna.
+    s.vocal = {**vocal.to_dict(), "offset": round(offset, 2), "recorded": round(recorded, 2),
+               "window": settings.segment_seconds}
+    for seg in stt["segments"]:
+        seg["start"] = round(seg["start"] + offset, 2)
+        seg["end"] = round(seg["end"] + offset, 2)
     s.transcript = stt
     s.crisis = crisis_signal(stt["text"])
     s.reframe = s.mirror = None
@@ -164,10 +189,85 @@ async def run_reframe(sid: str):
     async with _llm_gate:
         result = await asyncio.to_thread(reframe.analyze, s.transcript["text"])
     s.reframe = result
-    s.mirror = scoring.mirror(s.vocal["stress"], result["text_negativity"])
+    s.mirror = scoring.mirror(s.vocal["stress"], result["text_negativity"], result.get("spend_shield"))
     s.crisis = s.crisis or result["risk"]
+    _start_voice(s)
     return {"reframe": s.reframe, "mirror": s.mirror, "crisis": s.crisis,
             "support": SUPPORT if s.crisis else None}
+
+
+# ------------------------------------------------------------------------------------------- pesan untukmu
+def _start_voice(s) -> None:
+    if s.voice:
+        s.voice.get("audio", []).clear()
+    if s.crisis:
+        # Saat ada sinyal krisis, yang tampil hanya kartu dukungan profesional (tanpa pesan suara)
+        s.voice = {"status": "off", "sentences": [], "total": 0, "audio": []}
+        return
+    s.voice = {"status": "writing", "sentences": [], "total": 0, "audio": []}
+    task = asyncio.create_task(_prepare_voice(s, s.voice, s.transcript["text"], s.reframe))
+    _voice_tasks.add(task)
+    task.add_done_callback(_voice_tasks.discard)
+
+
+async def _prepare_voice(s, v: dict, transcript: str, result: dict) -> None:
+    """Tulis pesan (LLM) lalu suarakan. Teks & suara diberikan ke browser BERSAMAAN, sebagai satu audio utuh.
+
+    Agar cepat: kalimat baku diambil dari cache layanan suara. SENGAJA berurutan (LLM dulu, baru suara): diuji
+    1 Des, menyuarakan sambil LLM menulis membuat VRAM 4 GB penuh dan satu kalimat butuh 326 dtk.
+    Berhenti bila sesi dihapus/diulang (s.voice berganti)."""
+    try:
+        tts_ok = await asyncio.to_thread(voice.tts_ready)
+        async with _llm_gate:
+            kalimat = await asyncio.to_thread(voice.compose, transcript, result)
+            if tts_ok:
+                # GPU laptop 4 GB tidak muat qwen (2,2 GB) + F5 sekaligus: diukur 1 Des, F5 butuh 303 dtk per
+                # kalimat bila model LLM masih di VRAM, 6 dtk bila dilepas. Curhatan berikutnya memuat ulang model.
+                await asyncio.to_thread(reframe.unload)
+        if s.voice is not v:
+            return
+        if not kalimat:
+            v["status"] = "failed"
+            return
+        v["sentences"] = [{"emosi": k["emosi"], "text": voice.display_text(k["teks"])} for k in kalimat]
+        v["total"] = len(kalimat)
+        if not tts_ok:
+            v["status"] = "text_only"
+            return
+        v["status"] = "speaking"
+        parts = []
+        for k in kalimat:
+            wav = await asyncio.to_thread(voice.tts_speak, k)
+            if s.voice is not v:
+                return
+            parts.append(wav)
+            v["done"] = len(parts)
+        v["audio"] = [voice.join_wav(parts)]
+        parts.clear()
+        v["status"] = "ready"
+    except Exception as exc:  # layanan suara mati di tengah jalan, dll. Pesan tetap ada sebagai teks.
+        log.warning("Pesan suara berhenti: %s", type(exc).__name__)
+        if s.voice is v:
+            v["status"] = "text_only" if v["sentences"] else "failed"
+
+
+@app.get("/api/sessions/{sid}/voice")
+def get_voice(sid: str):
+    """Teks pesan hanya dikirim saat suaranya siap (atau pasti tidak ada suara): tampil bersamaan."""
+    v = _session(sid).voice
+    if v is None:
+        return {"status": "none", "sentences": [], "ready": 0, "total": 0}
+    show = v["status"] in ("ready", "text_only")
+    return {"status": v["status"], "sentences": v["sentences"] if show else [], "ready": v.get("done", 0),
+            "total": v["total"]}
+
+
+@app.get("/api/sessions/{sid}/voice/audio")
+def get_voice_audio(sid: str):
+    v = _session(sid).voice
+    if v is None or v["status"] != "ready" or not v["audio"]:
+        raise HTTPException(404, "Pesan suara belum siap")
+    return Response(v["audio"][0], media_type="audio/wav")
 
 
 @app.get("/api/sessions/{sid}")

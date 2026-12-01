@@ -98,8 +98,32 @@ body {
   animation: dot-pulse 1.1s ease-in-out infinite;
 }
 
+/* Kerangka (skeleton) saat pesan suara disiapkan: kilau lembut bergerak dari kiri ke kanan. */
+@keyframes skeleton-sheen {
+  from { background-position: 100% 0; }
+  to { background-position: -100% 0; }
+}
+.skeleton {
+  border-radius: 999px;
+  background: linear-gradient(
+    90deg,
+    color-mix(in srgb, var(--color-dusk) 14%, transparent) 25%,
+    color-mix(in srgb, var(--color-dusk) 26%, transparent) 50%,
+    color-mix(in srgb, var(--color-dusk) 14%, transparent) 75%
+  );
+  background-size: 200% 100%;
+  animation: skeleton-sheen 1.6s ease-in-out infinite;
+}
+
+/* Muncul lembut saat teks & suara siap */
+@keyframes rise-in {
+  from { opacity: 0; transform: translateY(6px); }
+  to { opacity: 1; transform: none; }
+}
+.rise-in { animation: rise-in 0.45s ease-out both; }
+
 @media (prefers-reduced-motion: reduce) {
-  .pond-breathe, .pond-busy, .dot-pulse { animation: none; }
+  .pond-breathe, .pond-busy, .dot-pulse, .skeleton, .rise-in { animation: none; }
 }
 
 @media print {

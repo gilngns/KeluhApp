@@ -238,10 +238,54 @@ export default function TentangPage() {
                 </li>
               ))}
             </ol>
-            <p className="mt-6 max-w-2xl text-sm leading-relaxed text-ink-soft">
-              Audio dibuang setelah dianalisis. Transkrip dan skor hanya ada di memori server dan terhapus saat kamu menekan
-              &ldquo;Akhiri sesi&rdquo; atau setelah {data.session_ttl_minutes} menit tidak aktif. Tidak ada database.
+            <p className="mt-6 max-w-2xl leading-relaxed text-ink">
+              <strong>Skor stres akhir</strong> = 40% tekanan nada suara + 60% beban isi kata. Isi kata diberi bobot lebih besar
+              karena lebih bisa diandalkan daripada model suara, terutama untuk suara berbahasa Indonesia. Bila skor akhir
+              sedang atau tinggi, muncul <strong>rem jeda belanja</strong>: timer 5–10 menit, tiga pertanyaan sebelum checkout,
+              dan satu cara menenangkan diri dari model bahasa. Tidak ada data keuangan yang diminta atau disimpan.
             </p>
+            <p className="mt-4 max-w-2xl text-sm leading-relaxed text-ink-soft">
+              Audio dibuang setelah dianalisis. Transkrip dan skor hanya ada di memori server dan terhapus saat kamu menekan
+              &ldquo;Akhiri sesi&rdquo; atau setelah {data.session_ttl_minutes} menit tidak aktif. Tidak ada database. Satu-satunya
+              yang tersimpan lebih lama adalah catatan ringan di browser-mu sendiri (waktu dan skor akhir, tanpa isi cerita) untuk
+              menghitung jeda yang kamu ambil; catatan itu tidak pernah dikirim ke server.
+            </p>
+          </section>
+
+          <section aria-labelledby="h-voice" className="max-w-2xl">
+            <h2 id="h-voice" className="font-display text-2xl font-semibold text-ink">
+              Suara di &ldquo;Pesan untukmu&rdquo;
+            </h2>
+            <p className="mt-4 leading-relaxed text-ink">
+              Setelah ceritamu dibaca, model bahasa menulis satu kalimat empati dan satu saran kecil. Sisanya disusun dari
+              bagian yang sudah diperiksa: sudut pandang lain dari kartu reframing, rem belanja bila perlu, serta pembuka dan
+              penutup yang tetap. Kalimat yang ikut membenarkan pikiran berat atau menyarankan belanja dibuang otomatis.
+            </p>
+            <p className="mt-4 leading-relaxed text-ink">
+              Pesan itu dibacakan oleh F5-TTS yang berjalan di server EchoMirror sendiri
+              {data.tts ? ` (${data.tts.online ? "sedang aktif" : "sedang tidak aktif, pesan tampil sebagai teks"})` : ""}. Tiap
+              kalimat diberi warna suara sesuai isinya: ikut lirih untuk cerita berat, biasa saat memberi saran, hangat saat
+              menutup, dan senang hanya untuk kabar baik. Audionya hanya ada di memori dan ikut terhapus saat sesi diakhiri.
+            </p>
+            <ul className="mt-4 list-disc space-y-2 pl-5 text-sm leading-relaxed text-ink-soft">
+              <li>
+                Model suara: F5-TTS (Chen dkk., 2024) dengan penyetelan Bahasa Indonesia{" "}
+                <a className="underline hover:text-lagoon" href="https://huggingface.co/Eempostor/F5-TTS-INDO-FINETUNE-V2">
+                  Eempostor/F5-TTS-INDO-FINETUNE-V2
+                </a>
+                , lisensi CC BY-NC 4.0 (non-komersial).
+              </li>
+              <li>
+                Rekaman referensi suara: aktris &ldquo;f&rdquo; dari Amalia, Tanaka, Lydia, &amp; Rangkuti (2026),{" "}
+                <em>Indonesian Emotional Speech from Counseling Sessions, University Students, and Theater Actors</em>, Mendeley
+                Data,{" "}
+                <a className="underline hover:text-lagoon" href="https://doi.org/10.17632/d65tc8fwcg.1">
+                  doi:10.17632/d65tc8fwcg.1
+                </a>
+                , lisensi CC BY 4.0. Rekaman dipotong dan dibersihkan dari derau.
+              </li>
+              <li>Pemeriksa ucapan: faster-whisper small mendengar ulang tiap kalimat dan membuat ulang kalimat yang salah ucap.</li>
+            </ul>
           </section>
 
           <section aria-labelledby="h-dist">
@@ -271,6 +315,10 @@ export default function TentangPage() {
                 Skor suara sebaiknya dibaca sebagai indikator ketegangan, bukan label emosi yang pasti.
               </li>
               <li>Model bahasa bisa keliru menandai kalimat. Kartu reframing adalah bahan renungan, bukan kebenaran.</li>
+              <li>
+                Suara pesan dibuat oleh mesin, bukan rekaman manusia. Sesekali ada kata yang terdengar kurang jelas; teks pesannya
+                selalu ditampilkan.
+              </li>
               <li>EchoMirror bukan alat diagnosis dan bukan pengganti psikolog.</li>
             </ul>
           </section>
