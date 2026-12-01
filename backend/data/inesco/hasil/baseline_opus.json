@@ -1,0 +1,1297 @@
+{
+ "dataset": "INESCO v1 (DOI 10.17632/hzrznx3xs5.1, CC BY 4.0)",
+ "kondisi": "opus",
+ "model": "mlp",
+ "model_dilatih": "2026-11-30T18:35:42",
+ "data_latih_model": "ravdess, crema, indowave, indo_actor (INESCO tidak termasuk → tidak bocor)",
+ "pemetaan_label": {
+  "anger": "angry",
+  "happiness": "happy",
+  "sadness": "sad"
+ },
+ "sampel_dicoba": 2398,
+ "sampel_valid": 2398,
+ "sampel_gagal": 0,
+ "daftar_gagal": [],
+ "status": "selesai",
+ "semua_sampel": {
+  "n": 2398,
+  "distribusi_kelas": {
+   "angry": 759,
+   "happy": 843,
+   "sad": 796
+  },
+  "terbuka_7_kelas": {
+   "n": 2398,
+   "akurasi": 0.2718932443703086,
+   "balanced_accuracy": 0.2744657651226703,
+   "macro_f1": 0.33435939079833354,
+   "akurasi_per_kelas": {
+    "angry": 0.42555994729907776,
+    "happy": 0.26215895610913403,
+    "sad": 0.135678391959799
+   },
+   "f1_per_kelas": {
+    "angry": 0.452697967764541,
+    "happy": 0.319364161849711,
+    "sad": 0.23101604278074866
+   },
+   "confusion": {
+    "angry": {
+     "neutral": 5,
+     "happy": 180,
+     "sad": 1,
+     "angry": 323,
+     "fear": 85,
+     "disgust": 26,
+     "surprise": 139
+    },
+    "happy": {
+     "neutral": 59,
+     "happy": 221,
+     "sad": 30,
+     "angry": 214,
+     "fear": 80,
+     "disgust": 114,
+     "surprise": 125
+    },
+    "sad": {
+     "neutral": 32,
+     "happy": 140,
+     "sad": 108,
+     "angry": 131,
+     "fear": 195,
+     "disgust": 37,
+     "surprise": 153
+    }
+   },
+   "ci95": {
+    "balanced_accuracy": [
+     0.2577,
+     0.2903
+    ],
+    "macro_f1": [
+     0.314,
+     0.3527
+    ]
+   }
+  },
+  "tertutup_3_kelas": {
+   "n": 2398,
+   "akurasi": 0.45954962468723937,
+   "balanced_accuracy": 0.4611845885246386,
+   "macro_f1": 0.46212506400404907,
+   "akurasi_per_kelas": {
+    "angry": 0.5599472990777339,
+    "happy": 0.4555160142348754,
+    "sad": 0.36809045226130654
+   },
+   "f1_per_kelas": {
+    "angry": 0.48794489092996557,
+    "happy": 0.419672131147541,
+    "sad": 0.47875816993464054
+   },
+   "confusion": {
+    "angry": {
+     "angry": 425,
+     "happy": 322,
+     "sad": 12
+    },
+    "happy": {
+     "angry": 336,
+     "happy": 384,
+     "sad": 123
+    },
+    "sad": {
+     "angry": 222,
+     "happy": 281,
+     "sad": 293
+    }
+   },
+   "ci95": {
+    "balanced_accuracy": [
+     0.4419,
+     0.4799
+    ],
+    "macro_f1": [
+     0.4427,
+     0.4803
+    ]
+   }
+  }
+ },
+ "subset_min_3_dtk": {
+  "n": 924,
+  "distribusi_kelas": {
+   "angry": 141,
+   "happy": 318,
+   "sad": 465
+  },
+  "terbuka_7_kelas": {
+   "n": 924,
+   "akurasi": 0.2261904761904762,
+   "balanced_accuracy": 0.30018417557687965,
+   "macro_f1": 0.3136263847935983,
+   "akurasi_per_kelas": {
+    "angry": 0.5460992907801419,
+    "happy": 0.22327044025157233,
+    "sad": 0.13118279569892474
+   },
+   "f1_per_kelas": {
+    "angry": 0.4207650273224044,
+    "happy": 0.2946058091286307,
+    "sad": 0.2255083179297597
+   },
+   "confusion": {
+    "angry": {
+     "neutral": 2,
+     "happy": 22,
+     "sad": 1,
+     "angry": 77,
+     "fear": 10,
+     "disgust": 10,
+     "surprise": 19
+    },
+    "happy": {
+     "neutral": 22,
+     "happy": 71,
+     "sad": 14,
+     "angry": 66,
+     "fear": 40,
+     "disgust": 55,
+     "surprise": 50
+    },
+    "sad": {
+     "neutral": 8,
+     "happy": 71,
+     "sad": 61,
+     "angry": 82,
+     "fear": 138,
+     "disgust": 19,
+     "surprise": 86
+    }
+   },
+   "ci95": {
+    "balanced_accuracy": [
+     0.2668,
+     0.3343
+    ],
+    "macro_f1": [
+     0.2811,
+     0.3474
+    ]
+   }
+  },
+  "tertutup_3_kelas": {
+   "n": 924,
+   "akurasi": 0.45670995670995673,
+   "balanced_accuracy": 0.5080283285059188,
+   "macro_f1": 0.45017004621715156,
+   "akurasi_per_kelas": {
+    "angry": 0.6808510638297872,
+    "happy": 0.449685534591195,
+    "sad": 0.3935483870967742
+   },
+   "f1_per_kelas": {
+    "angry": 0.40336134453781514,
+    "happy": 0.43597560975609756,
+    "sad": 0.5111731843575419
+   },
+   "confusion": {
+    "angry": {
+     "angry": 96,
+     "happy": 40,
+     "sad": 5
+    },
+    "happy": {
+     "angry": 112,
+     "happy": 143,
+     "sad": 63
+    },
+    "sad": {
+     "angry": 127,
+     "happy": 155,
+     "sad": 183
+    }
+   },
+   "ci95": {
+    "balanced_accuracy": [
+     0.4727,
+     0.5442
+    ],
+    "macro_f1": [
+     0.4191,
+     0.485
+    ]
+   }
+  }
+ },
+ "n_ditolak_produksi_kurang_3_dtk": 1474,
+ "per_penutur_semua": {
+  "fcim": {
+   "n": 599,
+   "distribusi_kelas": {
+    "angry": 189,
+    "happy": 211,
+    "sad": 199
+   },
+   "terbuka_7_kelas": {
+    "n": 599,
+    "akurasi": 0.2854757929883139,
+    "balanced_accuracy": 0.29432698065752755,
+    "macro_f1": 0.24056158360222693,
+    "akurasi_per_kelas": {
+     "angry": 0.6931216931216931,
+     "happy": 0.1848341232227488,
+     "sad": 0.005025125628140704
+    },
+    "f1_per_kelas": {
+     "angry": 0.46869409660107336,
+     "happy": 0.24299065420560748,
+     "sad": 0.01
+    },
+    "confusion": {
+     "angry": {
+      "neutral": 0,
+      "happy": 34,
+      "sad": 0,
+      "angry": 131,
+      "fear": 7,
+      "disgust": 1,
+      "surprise": 16
+     },
+     "happy": {
+      "neutral": 1,
+      "happy": 39,
+      "sad": 0,
+      "angry": 134,
+      "fear": 9,
+      "disgust": 6,
+      "surprise": 22
+     },
+     "sad": {
+      "neutral": 0,
+      "happy": 37,
+      "sad": 1,
+      "angry": 105,
+      "fear": 45,
+      "disgust": 2,
+      "surprise": 9
+     }
+    },
+    "ci95": {
+     "balanced_accuracy": [
+      0.2662,
+      0.3238
+     ],
+     "macro_f1": [
+      0.2095,
+      0.2687
+     ]
+    }
+   },
+   "tertutup_3_kelas": {
+    "n": 599,
+    "akurasi": 0.34056761268781305,
+    "balanced_accuracy": 0.3491426724972018,
+    "macro_f1": 0.2717110384621619,
+    "akurasi_per_kelas": {
+     "angry": 0.7566137566137566,
+     "happy": 0.26066350710900477,
+     "sad": 0.03015075376884422
+    },
+    "f1_per_kelas": {
+     "angry": 0.45686900958466453,
+     "happy": 0.2997275204359673,
+     "sad": 0.05853658536585366
+    },
+    "confusion": {
+     "angry": {
+      "angry": 143,
+      "happy": 46,
+      "sad": 0
+     },
+     "happy": {
+      "angry": 156,
+      "happy": 55,
+      "sad": 0
+     },
+     "sad": {
+      "angry": 138,
+      "happy": 55,
+      "sad": 6
+     }
+    },
+    "ci95": {
+     "balanced_accuracy": [
+      0.3206,
+      0.3816
+     ],
+     "macro_f1": [
+      0.241,
+      0.3062
+     ]
+    }
+   }
+  },
+  "fyat": {
+   "n": 600,
+   "distribusi_kelas": {
+    "angry": 190,
+    "happy": 211,
+    "sad": 199
+   },
+   "terbuka_7_kelas": {
+    "n": 600,
+    "akurasi": 0.23166666666666666,
+    "balanced_accuracy": 0.2297814005589601,
+    "macro_f1": 0.3275760579519172,
+    "akurasi_per_kelas": {
+     "angry": 0.12631578947368421,
+     "happy": 0.24644549763033174,
+     "sad": 0.3165829145728643
+    },
+    "f1_per_kelas": {
+     "angry": 0.2191780821917808,
+     "happy": 0.3151515151515151,
+     "sad": 0.4483985765124555
+    },
+    "confusion": {
+     "angry": {
+      "neutral": 4,
+      "happy": 57,
+      "sad": 0,
+      "angry": 24,
+      "fear": 43,
+      "disgust": 17,
+      "surprise": 45
+     },
+     "happy": {
+      "neutral": 42,
+      "happy": 52,
+      "sad": 19,
+      "angry": 3,
+      "fear": 31,
+      "disgust": 56,
+      "surprise": 8
+     },
+     "sad": {
+      "neutral": 2,
+      "happy": 10,
+      "sad": 63,
+      "angry": 2,
+      "fear": 108,
+      "disgust": 11,
+      "surprise": 3
+     }
+    },
+    "ci95": {
+     "balanced_accuracy": [
+      0.1997,
+      0.2624
+     ],
+     "macro_f1": [
+      0.2893,
+      0.3656
+     ]
+    }
+   },
+   "tertutup_3_kelas": {
+    "n": 600,
+    "akurasi": 0.5466666666666666,
+    "balanced_accuracy": 0.5432034622267402,
+    "macro_f1": 0.5292041595399222,
+    "akurasi_per_kelas": {
+     "angry": 0.2894736842105263,
+     "happy": 0.5260663507109005,
+     "sad": 0.8140703517587939
+    },
+    "f1_per_kelas": {
+     "angry": 0.40441176470588236,
+     "happy": 0.46638655462184875,
+     "sad": 0.7168141592920354
+    },
+    "confusion": {
+     "angry": {
+      "angry": 55,
+      "happy": 126,
+      "sad": 9
+     },
+     "happy": {
+      "angry": 18,
+      "happy": 111,
+      "sad": 82
+     },
+     "sad": {
+      "angry": 9,
+      "happy": 28,
+      "sad": 162
+     }
+    },
+    "ci95": {
+     "balanced_accuracy": [
+      0.5073,
+      0.5806
+     ],
+     "macro_f1": [
+      0.491,
+      0.5705
+     ]
+    }
+   }
+  },
+  "mbaz": {
+   "n": 599,
+   "distribusi_kelas": {
+    "angry": 190,
+    "happy": 210,
+    "sad": 199
+   },
+   "terbuka_7_kelas": {
+    "n": 599,
+    "akurasi": 0.35392320534223703,
+    "balanced_accuracy": 0.35280370104490705,
+    "macro_f1": 0.4029670331731103,
+    "akurasi_per_kelas": {
+     "angry": 0.4,
+     "happy": 0.4523809523809524,
+     "sad": 0.20603015075376885
+    },
+    "f1_per_kelas": {
+     "angry": 0.44970414201183434,
+     "happy": 0.42035398230088494,
+     "sad": 0.33884297520661155
+    },
+    "confusion": {
+     "angry": {
+      "neutral": 1,
+      "happy": 79,
+      "sad": 0,
+      "angry": 76,
+      "fear": 16,
+      "disgust": 1,
+      "surprise": 17
+     },
+     "happy": {
+      "neutral": 12,
+      "happy": 95,
+      "sad": 2,
+      "angry": 61,
+      "fear": 8,
+      "disgust": 26,
+      "surprise": 6
+     },
+     "sad": {
+      "neutral": 22,
+      "happy": 68,
+      "sad": 41,
+      "angry": 11,
+      "fear": 19,
+      "disgust": 20,
+      "surprise": 18
+     }
+    },
+    "ci95": {
+     "balanced_accuracy": [
+      0.3123,
+      0.3908
+     ],
+     "macro_f1": [
+      0.3574,
+      0.4454
+     ]
+    }
+   },
+   "tertutup_3_kelas": {
+    "n": 599,
+    "akurasi": 0.4724540901502504,
+    "balanced_accuracy": 0.4705696401808542,
+    "macro_f1": 0.47908141104380436,
+    "akurasi_per_kelas": {
+     "angry": 0.46842105263157896,
+     "happy": 0.5714285714285714,
+     "sad": 0.37185929648241206
+    },
+    "f1_per_kelas": {
+     "angry": 0.46596858638743455,
+     "happy": 0.4519774011299435,
+     "sad": 0.519298245614035
+    },
+    "confusion": {
+     "angry": {
+      "angry": 89,
+      "happy": 100,
+      "sad": 1
+     },
+     "happy": {
+      "angry": 79,
+      "happy": 120,
+      "sad": 11
+     },
+     "sad": {
+      "angry": 24,
+      "happy": 101,
+      "sad": 74
+     }
+    },
+    "ci95": {
+     "balanced_accuracy": [
+      0.4292,
+      0.5108
+     ],
+     "macro_f1": [
+      0.4336,
+      0.5177
+     ]
+    }
+   }
+  },
+  "mdpa": {
+   "n": 600,
+   "distribusi_kelas": {
+    "angry": 190,
+    "happy": 211,
+    "sad": 199
+   },
+   "terbuka_7_kelas": {
+    "n": 600,
+    "akurasi": 0.21666666666666667,
+    "balanced_accuracy": 0.22172089348379878,
+    "macro_f1": 0.28968402615326233,
+    "akurasi_per_kelas": {
+     "angry": 0.4842105263157895,
+     "happy": 0.16587677725118483,
+     "sad": 0.01507537688442211
+    },
+    "f1_per_kelas": {
+     "angry": 0.5916398713826366,
+     "happy": 0.2491103202846975,
+     "sad": 0.02830188679245283
+    },
+    "confusion": {
+     "angry": {
+      "neutral": 0,
+      "happy": 10,
+      "sad": 1,
+      "angry": 92,
+      "fear": 19,
+      "disgust": 7,
+      "surprise": 61
+     },
+     "happy": {
+      "neutral": 4,
+      "happy": 35,
+      "sad": 9,
+      "angry": 16,
+      "fear": 32,
+      "disgust": 26,
+      "surprise": 89
+     },
+     "sad": {
+      "neutral": 8,
+      "happy": 25,
+      "sad": 3,
+      "angry": 13,
+      "fear": 23,
+      "disgust": 4,
+      "surprise": 123
+     }
+    },
+    "ci95": {
+     "balanced_accuracy": [
+      0.1892,
+      0.2503
+     ],
+     "macro_f1": [
+      0.2557,
+      0.3218
+     ]
+    }
+   },
+   "tertutup_3_kelas": {
+    "n": 600,
+    "akurasi": 0.47833333333333333,
+    "balanced_accuracy": 0.4823507242707259,
+    "macro_f1": 0.46297642882189355,
+    "akurasi_per_kelas": {
+     "angry": 0.7263157894736842,
+     "happy": 0.46445497630331756,
+     "sad": 0.2562814070351759
+    },
+    "f1_per_kelas": {
+     "angry": 0.5974025974025974,
+     "happy": 0.4298245614035088,
+     "sad": 0.3617021276595745
+    },
+    "confusion": {
+     "angry": {
+      "angry": 138,
+      "happy": 50,
+      "sad": 2
+     },
+     "happy": {
+      "angry": 83,
+      "happy": 98,
+      "sad": 30
+     },
+     "sad": {
+      "angry": 51,
+      "happy": 97,
+      "sad": 51
+     }
+    },
+    "ci95": {
+     "balanced_accuracy": [
+      0.442,
+      0.5193
+     ],
+     "macro_f1": [
+      0.4185,
+      0.5029
+     ]
+    }
+   }
+  }
+ },
+ "per_penutur_min_3_dtk": {
+  "fcim": {
+   "n": 222,
+   "distribusi_kelas": {
+    "angry": 33,
+    "happy": 69,
+    "sad": 120
+   },
+   "terbuka_7_kelas": {
+    "n": 222,
+    "akurasi": 0.17567567567567569,
+    "balanced_accuracy": 0.33069828722002637,
+    "macro_f1": 0.17861799217731422,
+    "akurasi_per_kelas": {
+     "angry": 0.8181818181818182,
+     "happy": 0.17391304347826086,
+     "sad": 0.0
+    },
+    "f1_per_kelas": {
+     "angry": 0.3050847457627119,
+     "happy": 0.23076923076923078,
+     "sad": 0.0
+    },
+    "confusion": {
+     "angry": {
+      "neutral": 0,
+      "happy": 6,
+      "sad": 0,
+      "angry": 27,
+      "fear": 0,
+      "disgust": 0,
+      "surprise": 0
+     },
+     "happy": {
+      "neutral": 0,
+      "happy": 12,
+      "sad": 0,
+      "angry": 48,
+      "fear": 0,
+      "disgust": 1,
+      "surprise": 8
+     },
+     "sad": {
+      "neutral": 0,
+      "happy": 17,
+      "sad": 0,
+      "angry": 69,
+      "fear": 28,
+      "disgust": 1,
+      "surprise": 5
+     }
+    }
+   },
+   "tertutup_3_kelas": {
+    "n": 222,
+    "akurasi": 0.20270270270270271,
+    "balanced_accuracy": 0.3555775142731665,
+    "macro_f1": 0.18923476682928686,
+    "akurasi_per_kelas": {
+     "angry": 0.8181818181818182,
+     "happy": 0.2318840579710145,
+     "sad": 0.016666666666666666
+    },
+    "f1_per_kelas": {
+     "angry": 0.2660098522167488,
+     "happy": 0.2689075630252101,
+     "sad": 0.03278688524590164
+    },
+    "confusion": {
+     "angry": {
+      "angry": 27,
+      "happy": 6,
+      "sad": 0
+     },
+     "happy": {
+      "angry": 53,
+      "happy": 16,
+      "sad": 0
+     },
+     "sad": {
+      "angry": 90,
+      "happy": 28,
+      "sad": 2
+     }
+    }
+   }
+  },
+  "fyat": {
+   "n": 306,
+   "distribusi_kelas": {
+    "angry": 46,
+    "happy": 113,
+    "sad": 147
+   },
+   "terbuka_7_kelas": {
+    "n": 306,
+    "akurasi": 0.22549019607843138,
+    "balanced_accuracy": 0.2113031438046554,
+    "macro_f1": 0.3241141913715307,
+    "akurasi_per_kelas": {
+     "angry": 0.17391304347826086,
+     "happy": 0.19469026548672566,
+     "sad": 0.2653061224489796
+    },
+    "f1_per_kelas": {
+     "angry": 0.2909090909090909,
+     "happy": 0.2894736842105263,
+     "sad": 0.39195979899497485
+    },
+    "confusion": {
+     "angry": {
+      "neutral": 2,
+      "happy": 9,
+      "sad": 0,
+      "angry": 8,
+      "fear": 4,
+      "disgust": 10,
+      "surprise": 13
+     },
+     "happy": {
+      "neutral": 18,
+      "happy": 22,
+      "sad": 13,
+      "angry": 1,
+      "fear": 16,
+      "disgust": 39,
+      "surprise": 4
+     },
+     "sad": {
+      "neutral": 1,
+      "happy": 8,
+      "sad": 39,
+      "angry": 0,
+      "fear": 88,
+      "disgust": 9,
+      "surprise": 2
+     }
+    }
+   },
+   "tertutup_3_kelas": {
+    "n": 306,
+    "akurasi": 0.6372549019607843,
+    "balanced_accuracy": 0.5742994645594547,
+    "macro_f1": 0.5872001414089153,
+    "akurasi_per_kelas": {
+     "angry": 0.41304347826086957,
+     "happy": 0.48672566371681414,
+     "sad": 0.8231292517006803
+    },
+    "f1_per_kelas": {
+     "angry": 0.4935064935064935,
+     "happy": 0.5188679245283019,
+     "sad": 0.7492260061919505
+    },
+    "confusion": {
+     "angry": {
+      "angry": 19,
+      "happy": 23,
+      "sad": 4
+     },
+     "happy": {
+      "angry": 7,
+      "happy": 55,
+      "sad": 51
+     },
+     "sad": {
+      "angry": 5,
+      "happy": 21,
+      "sad": 121
+     }
+    }
+   }
+  },
+  "mbaz": {
+   "n": 180,
+   "distribusi_kelas": {
+    "angry": 28,
+    "happy": 63,
+    "sad": 89
+   },
+   "terbuka_7_kelas": {
+    "n": 180,
+    "akurasi": 0.39444444444444443,
+    "balanced_accuracy": 0.47702276915760056,
+    "macro_f1": 0.4631799216162998,
+    "akurasi_per_kelas": {
+     "angry": 0.7142857142857143,
+     "happy": 0.49206349206349204,
+     "sad": 0.2247191011235955
+    },
+    "f1_per_kelas": {
+     "angry": 0.5797101449275363,
+     "happy": 0.44285714285714284,
+     "sad": 0.3669724770642202
+    },
+    "confusion": {
+     "angry": {
+      "neutral": 0,
+      "happy": 7,
+      "sad": 0,
+      "angry": 20,
+      "fear": 1,
+      "disgust": 0,
+      "surprise": 0
+     },
+     "happy": {
+      "neutral": 3,
+      "happy": 31,
+      "sad": 0,
+      "angry": 15,
+      "fear": 3,
+      "disgust": 10,
+      "surprise": 1
+     },
+     "sad": {
+      "neutral": 5,
+      "happy": 39,
+      "sad": 20,
+      "angry": 6,
+      "fear": 6,
+      "disgust": 8,
+      "surprise": 5
+     }
+    }
+   },
+   "tertutup_3_kelas": {
+    "n": 180,
+    "akurasi": 0.5111111111111111,
+    "balanced_accuracy": 0.5823821413709055,
+    "macro_f1": 0.5192784876507681,
+    "akurasi_per_kelas": {
+     "angry": 0.75,
+     "happy": 0.6825396825396826,
+     "sad": 0.3146067415730337
+    },
+    "f1_per_kelas": {
+     "angry": 0.5753424657534246,
+     "happy": 0.5119047619047619,
+     "sad": 0.47058823529411764
+    },
+    "confusion": {
+     "angry": {
+      "angry": 21,
+      "happy": 7,
+      "sad": 0
+     },
+     "happy": {
+      "angry": 18,
+      "happy": 43,
+      "sad": 2
+     },
+     "sad": {
+      "angry": 6,
+      "happy": 55,
+      "sad": 28
+     }
+    }
+   }
+  },
+  "mdpa": {
+   "n": 216,
+   "distribusi_kelas": {
+    "angry": 34,
+    "happy": 73,
+    "sad": 109
+   },
+   "terbuka_7_kelas": {
+    "n": 216,
+    "akurasi": 0.1388888888888889,
+    "balanced_accuracy": 0.24919974273484688,
+    "macro_f1": 0.28395206357750097,
+    "akurasi_per_kelas": {
+     "angry": 0.6470588235294118,
+     "happy": 0.0821917808219178,
+     "sad": 0.01834862385321101
+    },
+    "f1_per_kelas": {
+     "angry": 0.676923076923077,
+     "happy": 0.13953488372093023,
+     "sad": 0.035398230088495575
+    },
+    "confusion": {
+     "angry": {
+      "neutral": 0,
+      "happy": 0,
+      "sad": 1,
+      "angry": 22,
+      "fear": 5,
+      "disgust": 0,
+      "surprise": 6
+     },
+     "happy": {
+      "neutral": 1,
+      "happy": 6,
+      "sad": 1,
+      "angry": 2,
+      "fear": 21,
+      "disgust": 5,
+      "surprise": 37
+     },
+     "sad": {
+      "neutral": 2,
+      "happy": 7,
+      "sad": 2,
+      "angry": 7,
+      "fear": 16,
+      "disgust": 1,
+      "surprise": 74
+     }
+    }
+   },
+   "tertutup_3_kelas": {
+    "n": 216,
+    "akurasi": 0.4166666666666667,
+    "balanced_accuracy": 0.5145931440315223,
+    "macro_f1": 0.42067469953948616,
+    "akurasi_per_kelas": {
+     "angry": 0.8529411764705882,
+     "happy": 0.3972602739726027,
+     "sad": 0.29357798165137616
+    },
+    "f1_per_kelas": {
+     "angry": 0.4715447154471545,
+     "happy": 0.36942675159235666,
+     "sad": 0.42105263157894735
+    },
+    "confusion": {
+     "angry": {
+      "angry": 29,
+      "happy": 4,
+      "sad": 1
+     },
+     "happy": {
+      "angry": 34,
+      "happy": 29,
+      "sad": 10
+     },
+     "sad": {
+      "angry": 26,
+      "happy": 51,
+      "sad": 32
+     }
+    }
+   }
+  }
+ },
+ "per_rentang_durasi": {
+  "0-2_dtk": {
+   "n": 736,
+   "distribusi_kelas": {
+    "angry": 403,
+    "happy": 202,
+    "sad": 131
+   },
+   "terbuka_7_kelas": {
+    "n": 736,
+    "akurasi": 0.28940217391304346,
+    "balanced_accuracy": 0.24294875076885067,
+    "macro_f1": 0.3059851887752175,
+    "akurasi_per_kelas": {
+     "angry": 0.36228287841191065,
+     "happy": 0.26732673267326734,
+     "sad": 0.09923664122137404
+    },
+    "f1_per_kelas": {
+     "angry": 0.46794871794871795,
+     "happy": 0.2755102040816326,
+     "sad": 0.174496644295302
+    },
+    "confusion": {
+     "angry": {
+      "neutral": 1,
+      "happy": 105,
+      "sad": 0,
+      "angry": 146,
+      "fear": 57,
+      "disgust": 6,
+      "surprise": 88
+     },
+     "happy": {
+      "neutral": 11,
+      "happy": 54,
+      "sad": 5,
+      "angry": 58,
+      "fear": 17,
+      "disgust": 19,
+      "surprise": 38
+     },
+     "sad": {
+      "neutral": 11,
+      "happy": 31,
+      "sad": 13,
+      "angry": 17,
+      "fear": 27,
+      "disgust": 4,
+      "surprise": 28
+     }
+    }
+   },
+   "tertutup_3_kelas": {
+    "n": 736,
+    "akurasi": 0.45516304347826086,
+    "balanced_accuracy": 0.4084448952159436,
+    "macro_f1": 0.4149781825957907,
+    "akurasi_per_kelas": {
+     "angry": 0.5161290322580645,
+     "happy": 0.4801980198019802,
+     "sad": 0.22900763358778625
+    },
+    "f1_per_kelas": {
+     "angry": 0.5644504748982361,
+     "happy": 0.3508137432188065,
+     "sad": 0.32967032967032966
+    },
+    "confusion": {
+     "angry": {
+      "angry": 208,
+      "happy": 190,
+      "sad": 5
+     },
+     "happy": {
+      "angry": 89,
+      "happy": 97,
+      "sad": 16
+     },
+     "sad": {
+      "angry": 37,
+      "happy": 64,
+      "sad": 30
+     }
+    }
+   }
+  },
+  "2-3_dtk": {
+   "n": 738,
+   "distribusi_kelas": {
+    "angry": 215,
+    "happy": 323,
+    "sad": 200
+   },
+   "terbuka_7_kelas": {
+    "n": 738,
+    "akurasi": 0.3116531165311653,
+    "balanced_accuracy": 0.3107766337869297,
+    "macro_f1": 0.37056250417787256,
+    "akurasi_per_kelas": {
+     "angry": 0.46511627906976744,
+     "happy": 0.29721362229102166,
+     "sad": 0.17
+    },
+    "f1_per_kelas": {
+     "angry": 0.4576659038901602,
+     "happy": 0.3764705882352941,
+     "sad": 0.27755102040816326
+    },
+    "confusion": {
+     "angry": {
+      "neutral": 2,
+      "happy": 53,
+      "sad": 0,
+      "angry": 100,
+      "fear": 18,
+      "disgust": 10,
+      "surprise": 32
+     },
+     "happy": {
+      "neutral": 26,
+      "happy": 96,
+      "sad": 11,
+      "angry": 90,
+      "fear": 23,
+      "disgust": 40,
+      "surprise": 37
+     },
+     "sad": {
+      "neutral": 13,
+      "happy": 38,
+      "sad": 34,
+      "angry": 32,
+      "fear": 30,
+      "disgust": 14,
+      "surprise": 39
+     }
+    }
+   },
+   "tertutup_3_kelas": {
+    "n": 738,
+    "akurasi": 0.46747967479674796,
+    "balanced_accuracy": 0.46953704370365035,
+    "macro_f1": 0.4706775268896182,
+    "akurasi_per_kelas": {
+     "angry": 0.5627906976744186,
+     "happy": 0.4458204334365325,
+     "sad": 0.4
+    },
+    "f1_per_kelas": {
+     "angry": 0.45746691871455575,
+     "happy": 0.463768115942029,
+     "sad": 0.49079754601226994
+    },
+    "confusion": {
+     "angry": {
+      "angry": 121,
+      "happy": 92,
+      "sad": 2
+     },
+     "happy": {
+      "angry": 135,
+      "happy": 144,
+      "sad": 44
+     },
+     "sad": {
+      "angry": 58,
+      "happy": 62,
+      "sad": 80
+     }
+    }
+   }
+  },
+  "3-99_dtk": {
+   "n": 924,
+   "distribusi_kelas": {
+    "angry": 141,
+    "happy": 318,
+    "sad": 465
+   },
+   "terbuka_7_kelas": {
+    "n": 924,
+    "akurasi": 0.2261904761904762,
+    "balanced_accuracy": 0.30018417557687965,
+    "macro_f1": 0.3136263847935983,
+    "akurasi_per_kelas": {
+     "angry": 0.5460992907801419,
+     "happy": 0.22327044025157233,
+     "sad": 0.13118279569892474
+    },
+    "f1_per_kelas": {
+     "angry": 0.4207650273224044,
+     "happy": 0.2946058091286307,
+     "sad": 0.2255083179297597
+    },
+    "confusion": {
+     "angry": {
+      "neutral": 2,
+      "happy": 22,
+      "sad": 1,
+      "angry": 77,
+      "fear": 10,
+      "disgust": 10,
+      "surprise": 19
+     },
+     "happy": {
+      "neutral": 22,
+      "happy": 71,
+      "sad": 14,
+      "angry": 66,
+      "fear": 40,
+      "disgust": 55,
+      "surprise": 50
+     },
+     "sad": {
+      "neutral": 8,
+      "happy": 71,
+      "sad": 61,
+      "angry": 82,
+      "fear": 138,
+      "disgust": 19,
+      "surprise": 86
+     }
+    }
+   },
+   "tertutup_3_kelas": {
+    "n": 924,
+    "akurasi": 0.45670995670995673,
+    "balanced_accuracy": 0.5080283285059188,
+    "macro_f1": 0.45017004621715156,
+    "akurasi_per_kelas": {
+     "angry": 0.6808510638297872,
+     "happy": 0.449685534591195,
+     "sad": 0.3935483870967742
+    },
+    "f1_per_kelas": {
+     "angry": 0.40336134453781514,
+     "happy": 0.43597560975609756,
+     "sad": 0.5111731843575419
+    },
+    "confusion": {
+     "angry": {
+      "angry": 96,
+      "happy": 40,
+      "sad": 5
+     },
+     "happy": {
+      "angry": 112,
+      "happy": 143,
+      "sad": 63
+     },
+     "sad": {
+      "angry": 127,
+      "happy": 155,
+      "sad": 183
+     }
+    }
+   }
+  }
+ },
+ "durasi_bersuara_rata_per_kelas": {
+  "angry": 2.04,
+  "happy": 2.85,
+  "sad": 3.49
+ },
+ "stress_per_kelas": {
+  "angry": {
+   "rata": 60.1,
+   "sd": 34.8
+  },
+  "happy": {
+   "rata": 51.6,
+   "sd": 32.4
+  },
+  "sad": {
+   "rata": 58.3,
+   "sd": 30.3
+  }
+ },
+ "latensi_ms_median": 17.9,
+ "waktu_total_dtk": 553.9,
+ "cara_membaca": [
+  "Terbuka = perilaku produksi (7 kelas). Tertutup = daya pisah 3 kelas; acak 33,3%.",
+  "Bandingkan semua_sampel vs subset_min_3_dtk: subset hanya berisi audio yang lolos /analyze, tetapi komposisinya timpang (sedih paling banyak, marah paling sedikit) karena durasi berbeda per emosi.",
+  "Balanced accuracy & macro-F1 tidak terpengaruh ketimpangan jumlah kelas; akurasi biasa terpengaruh.",
+  "per_rentang_durasi memperlihatkan apakah hasil berubah karena panjang audio, bukan karena emosi.",
+  "Hanya 4 penutur: lihat per_penutur untuk sebaran; CI tidak mewakili generalisasi ke penutur baru."
+ ],
+ "keterbatasan": [
+  "Hanya 4 penutur (2 perempuan, 2 laki-laki), aktor teater di studio: bukan curhat spontan lewat mikrofon laptop/HP.",
+  "Hanya 3 emosi (tanpa netral, takut, lelah).",
+  "Tiap nomor kalimat hanya muncul di satu emosi: isi dan panjang kalimat berbeda per emosi, sehingga durasi berkorelasi dengan label.",
+  "Rekaman fcim & mbaz stereo, fyat & mdpa mono (di-downmix ke mono saat decode).",
+  "1 file sumber rusak (mbaz_h138) dan 1 file tidak dirilis (fcim_a332) sudah dikeluarkan di manifest."
+ ]
+}
