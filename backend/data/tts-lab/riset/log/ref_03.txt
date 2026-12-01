@@ -1,0 +1,62 @@
+rentang  ch/s  dtk  okt%
+   16.9  15.5  4.1  10.9 f_17_sadness.wav       Nyesek banget denger kata-kata kasar yang tadi dia ucapin ke aku
+   14.2  13.9  5.0  11.0 f_08_sadness.wav       Perasanya ampe banget. Pas tau sahabat deket aku bakal pindah sekolah.
+   11.7  13.9  5.3   6.1 f_43_sadness.wav       Kadang pengen teriak, tapi suaranya ketahani tenggorokan gara-gara sedih.
+   10.5  15.8  3.8   0.0 f_59_sadness.wav       Kenapa ya, rasa sedih ini gak mau pergi-pergi dari hati aku?
+   10.5  11.0  4.9   0.0 f_09_sadness.wav       pengen nangis tapi hermatanya udah abis gak mau keluar
+   10.4  15.0  4.5  10.6 f_31_sadness.wav       Kenapa ya? Aku susah banget buat ngerasain bahagia kayak yang lain.
+   10.1  14.8  4.1   0.0 f_07_sadness.wav       Kenapa harus berakhir kayak gini? Pal, kita udah lama bareng.
+    9.7  11.0  5.7  10.0 f_13_sadness.wav       Rasanya berat banget buat ngelakuin aktivitas apapun hari ini.
+    9.3  16.4  4.0   0.0 f_28_sadness.wav       Kenapa sih dunia ini rasanya gak adil banget buat orang kayak aku?
+    9.2  12.8  5.1   0.0 f_24_sadness.wav       Kenapa ya, rasanya supi banget. Padahal api aku penuh notifikasi.
+    9.2  13.6  4.6   5.6 f_35_sadness.wav       Kenapa ya? Memori pad itu susah banget. Dia lupa inner pikiran.
+    7.1  13.8  5.4   0.0 f_26_sadness.wav       kadang pengen banget ada yang lanyanya gimana kabar aku hari ini sebenernya
+    7.1  16.7  4.6   0.0 f_53_sadness.wav       Rasanya berat banget buat menghadapin Ari Esok yang penuh ke tidak kepastian.
+    6.3  15.5  4.7   0.0 f_48_sadness.wav       Kenapa sih orang-orang gampang banget buat menghakimin tanpa tau aslinya?
+    5.4  12.1  5.1   0.0 f_46_sadness.wav       rasanya jauh banget pas tau kalau nilai aku merasa jauh banget
+    5.3  14.9  4.1   0.0 f_42_sadness.wav       rasanya nyesek pas tau kalo aku udah ga dianggap penting lagi
+    5.2  11.8  5.3   0.0 f_19_sadness.wav       Kenapa sih semua orang kayaknya makin jauh dan susah diubungin?
+    5.1  17.2  3.6   0.0 f_12_sadness.wav       Kenapa ya? Hal-hal buruk selalu datang di saat yang gak tepat.
+    5.0  16.1  4.3   0.0 f_22_sadness.wav       Kadang ngerasa gagal jadi anak yang bisa dibanggain orang tua mereka.
+    4.9  15.5  3.9   0.0 f_11_sadness.wav       Nyesek lihat foto lama kita pas masih sering main bareng dulu
+    4.8  16.0  3.9   0.0 f_52_sadness.wav       Kenapa ya aku selalu ngerasa kurang dan gak pernah cukup bayi?
+    4.7  10.2  6.7   4.6 f_14_sadness.wav       Sedih banget pas tau kalau usaha keras aku gak dihargai sama sekali.
+    4.7  14.5  4.5   0.0 f_50_sadness.wav       Kadang ngerasa takut kalau selamanya bakal ngerasa sesehini terus.
+    4.7  14.3  5.2   0.0 f_21_sadness.wav       Gak nyangka kalau dia bakalan setegak itu ninggalin aku sendiri yang disini
+    4.6  16.9  4.0   1.7 f_15_sadness.wav       Kenapa harus aku yang selalu ngalah dalam setiap keadaan kayak gini?
+    4.3  11.1  6.3   0.0 f_18_sadness.wav       Kadang kangen banget sama masa kecil. Yang masalahnya cuma main doang.
+    4.0  12.6  5.6   0.0 f_32_sadness.wav       Rasanya nyesek banget pas harus ngerilain sesuatu yang berharga banget.
+    4.0  11.7  5.7   0.0 f_56_sadness.wav       rasanya nyeset banget pas denger kabar duka dari orang yang dikenal
+    3.9  13.2  5.2   7.4 f_04_sadness.wav       Kenapa sih? Orang-orang gak pernah bisa ngertiin posisi aku sekarang.
+    3.8  16.2  3.9   0.0 f_29_sadness.wav       rasanya don banget pas dapet kritik pedas di depan banyak orang
+    3.7  16.2  4.0   0.0 f_58_sadness.wav       Sedih banget pas tau kalau perjuangan aku selama ini siasia aja.
+    3.7  13.1  4.0   0.0 f_44_sadness.wav       Sedih banget as baca catrahir dia yang dingin banget
+    3.4  11.8  5.5   0.0 f_51_sadness.wav       Sedih banget pas tau kalau janji yang dia buat cuma omong kosong.
+    3.3  14.5  4.4   0.0 f_45_sadness.wav       Kenapa ya? Aku harus ngerasain sakit hati yang sedalam ini lagi.
+    3.2  17.1  3.9   0.0 f_02_sadness.wav       Nyesek banget rasanya, pas tau kalau dia ternyata udah punya pacar
+    3.1  17.9  4.2   0.0 f_41_sadness.wav       Kenapa ya, hidup ini penuh sama perpisahan yang gak diinginkan sama sekali?
+    3.1  16.4  4.0   0.0 f_49_sadness.wav       Rasanya nyesek banget pas lihat dia udah bahagia sama orang lain.
+    3.1  13.1  5.1   0.0 f_30_sadness.wav       Sedih banget pas tau kalau rahasia aku malah dibocorin ke yang lain
+    3.1  15.8  4.4   1.7 f_36_sadness.wav       rasanya berat banget buat sekedar senyum ramah ke orang-orang sekitar
+    3.0  16.2  3.6   0.0 f_34_sadness.wav       sedih banget pas tau kalo aku udah ga dibutuhin lagi disini
+    2.9  15.0  4.3   3.3 f_55_sadness.wav       Kenapa sih harus ada rasa kehilangan yang bikin hati jadi hancur?
+    2.6  12.7  5.0   0.0 f_10_sadness.wav       kadang aku ngerasa gak cukup baik buat siapapun yang ada disini
+    2.6  14.6  5.5   0.0 f_60_sadness.wav       Tasanya benar-benar patah hati denger kenyataan yang sebenarnya terjadi sekarang.
+    2.6  15.1  4.6   0.0 f_39_sadness.wav       Rasanya hampa banget setiap kali malam datang dan mulai overtingking.
+    2.5  15.4  4.0   0.0 f_23_sadness.wav       Sedih banget pas tau impian angkuk kejar ternyata gagal lagi.
+    2.5  14.9  4.6   0.0 f_57_sadness.wav       Kadang cuma pengen nangis di bawah selimut, biar gak ada yang lihat.
+    2.4  18.2  4.0   0.0 f_38_sadness.wav       Kenapa sih? Aku selalu bikin kecewa sama orang yang udah sayang sama aku.
+    2.4  15.6  4.0   0.0 f_33_sadness.wav       kadang ngerasa gak punya siapa siapa buat bagi cerita sedih ini
+    2.4  17.6  3.8   0.0 f_01_sadness.wav       Kenapa ya? Semua rencana yang sudah disusun malah jadi berantakan.
+    2.4  11.8  5.9   0.0 f_06_sadness.wav       Sedih banget liat kucing kesayangan aku lagi sakit dan gak mau makan.
+    2.4  15.7  4.9   0.0 f_40_sadness.wav       Aku sedih banget deh, pas tau kalau temen-temen itu pergi main tanpa aja aku.
+    2.3  10.8  6.2   0.0 f_03_sadness.wav       kadang ngerasa senirian meskipun lagi di tengah keramain kayak gini
+    2.3  14.9  4.7   0.0 f_54_sadness.wav       sedih banget pas harus ngebatalin acara yang udah lama ditunggu-tunggu
+    2.3  12.0  5.7   0.0 f_25_sadness.wav       rasanya nyesek pesetau kalau aku cuma dijadikan pilihan cadangan aja
+    2.2  21.0  3.5   0.0 f_20_sadness.wav       Perasaannya sedih banget, pas lihat orang tua lagi kelihatan capek banget.
+    2.1  12.1  5.3   0.0 f_05_sadness.wav       Rasanya capek banget. Harus pura-pura kuat di depan semua orang.
+    1.6  17.4  4.4   0.0 f_47_sadness.wav       sedih banget pas harus ngelapas periharaan yang udah nemenin bertahun-tahun.
+    1.4  19.7  3.4   0.0 f_16_sadness.wav       Perasanya pengen ngilang sebentar dari dunia yang bikin pusing ini.
+    1.3  16.3  4.0   0.0 f_27_sadness.wav       Sedih banget pas lihat pemberian dia yang sekarang cuma kenangan.
+    1.2  19.0  3.3   0.0 f_37_sadness.wav       sedih banget liat tanaman yang udah aku rawat lama malah mati.
+median rentang: 3.8

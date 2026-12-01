@@ -1,0 +1,62 @@
+rentang  ch/s  dtk  okt%
+   14.1  19.4  3.1  24.1 f_53_neutral.wav       Bajunya mending dicuci sekarang, biar udah kering dan bersih.
+   11.3  16.7  3.2   0.0 f_05_neutral.wav       Habis ini, paling aku mau pulang, terus istirahat aja
+   11.1  21.2  2.9   0.0 f_08_neutral.wav       Hmm... Kayaknya warna biru ini cocok deh buat cat kamar kamu.
+   10.2  18.1  3.6   0.0 f_20_neutral.wav       Air minumnya, mending kalau tak dikulkas biar tetep dingin terus.
+   10.0  15.0  4.0   0.0 f_30_neutral.wav       Rambut kamu kayaknya udah panjang, butuh dipotong dikit sih.
+   10.0  14.8  4.7   5.1 f_34_neutral.wav       Lampu belajarnya mendingan diganti, biar lebih terang pas nulis nanti.
+    9.7  11.5  5.1   0.0 f_50_neutral.wav       tadi aku coba resep baru sih, tapi rasanya biasa-biasa aja
+    9.6  12.7  4.8   0.0 f_03_neutral.wav       tadi aku cuma beli minum sih di kantin soalnya lagi gak lapar
+    9.5  16.8  3.9   0.0 f_41_neutral.wav       Tas kamu kelihatannya berat banget, emang isinya bau buku apa aja?
+    9.5  15.0  3.7   3.7 f_59_neutral.wav       Kayaknya film tadi durasinya hampir 2 jam lebih sedikit.
+    9.2  19.7  3.1   0.0 f_21_neutral.wav       Tadi aku lihat dia lagi jalan sendirian tuh ke arah lapangan.
+    9.1  15.1  4.2   2.7 f_35_neutral.wav       Tadi aku sempet sih liat jatwal film, tapi belum ada yang seru.
+    8.7  14.2  4.2   0.0 f_28_neutral.wav       Eh, tadi aku baca berita, kalau besok ada pemadaman listrik.
+    8.6  20.0  3.4   0.0 f_17_neutral.wav       Pulpan aku kayaknya ketinggalan di kelas waktu istirahat siang tadi.
+    8.4  12.4  4.8   0.0 f_09_neutral.wav       tadi aku lewat depan rumah kamu tapi kelihatannya agak sepi
+    8.3  16.2  4.1   0.0 f_37_neutral.wav       Hari ini langitnya cerah banget. Gak ada awan hitamnya sama sekali.
+    8.1  17.8  2.8   6.6 f_47_neutral.wav       Kayaknya kunci motornya aku taro di atas laci deh
+    8.1  16.6  3.6   4.0 f_23_neutral.wav       Kayaknya charger hape kamu ketukar deh sama punya kakak kamu
+    7.4  14.1  3.8   0.0 f_29_neutral.wav       Coba lihat deh. Ada burung hinggap di dalam pon manga.
+    7.1  16.3  4.1   0.0 f_46_neutral.wav       Tadi aku baru aja selesa beresin kamar, biar kelihatan lebih rapi.
+    7.0  14.0  3.8   0.0 f_14_neutral.wav       makanan di cafe tadi, standar sih menurut aku pribadi
+    6.8  15.9  3.7   0.0 f_60_neutral.wav       Tadi aku lihat ada diskon besar-besaran di mall dekat sini.
+    6.8  17.3  3.1   0.0 f_38_neutral.wav       Tadi aku cuma masak mi instan, gara-gara gak ada lauk
+    6.6  13.7  2.3   0.0 f_16_neutral.wav       Pulpen aku kayaknya ketinggalan
+    6.6  16.9  3.6   0.0 f_39_neutral.wav       sepeda aku butuh di pompa dikit biar jalannya enak pas dipake
+    6.6  19.9  3.1   0.0 f_45_neutral.wav       Sendal kamu yang sebelah kanan kayaknya udah mulai agak tipis
+    6.4  17.4  3.7   0.0 f_06_neutral.wav       itu sepatunya letak di raka depan aja biar gak berantakan banget
+    6.4  18.1  3.9   0.0 f_42_neutral.wav       Tadi di mini market antariannya lumayan panjang, tapi tetep lancar sih.
+    6.3  15.6  3.8   0.0 f_27_neutral.wav       HP aku baterainya sisa sedikit tapi masih bisa buat telepon
+    6.1  15.9  3.3   0.0 f_22_neutral.wav       Dumpet aku anehnya item dan dari kulit sintetis gitu
+    5.7  17.1  3.0   0.0 f_13_neutral.wav       Aku lagi dengerin lagu yang baru rilis di radio tadi
+    5.6  21.2  2.8   0.0 f_04_neutral.wav       Buku catatan kamu masih ada di atas meja deket jendela tuh.
+    5.6  17.7  3.1   0.0 f_12_neutral.wav       Tadi di jalan gakpala macet, jadi sampahnya bisa cepat.
+    5.5  12.2  3.8   0.0 f_58_neutral.wav       Tadi aku beli pulsa di depan kompet rumah kita.
+    5.4  15.9  3.6   0.0 f_48_neutral.wav       Tadi sempat mampir sebentar ketokok buku buat lihat komik.
+    5.3  14.0  4.7   0.0 f_31_neutral.wav       tadi aku cuma scroll sosmed bentar sambil nungguin jemputan datang
+    5.3  11.9  4.7   0.0 f_07_neutral.wav       Tadi ada pengumuman kalau tugasnya dikumpul jumat depan.
+    5.2  15.3  3.9   0.0 f_56_neutral.wav       tadi aku cuma pengen jalan-jalan bentar aja, biar gak bosan
+    5.1  18.5  3.4   0.0 f_54_neutral.wav       Tadi aku udah sempet nungguin kamu depan kelas, tapi nggak ada.
+    5.0  16.9  3.8   0.0 f_44_neutral.wav       Tadi, denger suara burung berkicok pas lagi nunggu angkot datang.
+    4.8  21.3  2.5   0.0 f_43_neutral.wav       aku lebih suka pakai cospolas kok lagi santai di rumah
+    4.7  13.1  5.1   8.9 f_52_neutral.wav       Tadi aku denger ada suara musik dari rumah sebelah. Kencang banget!
+    4.6  17.3  3.9   0.0 f_24_neutral.wav       Tadi pagi, sarapan nasi goreng buatan ibu sebelum berangkat sekolah.
+    4.5  17.5  3.8   0.0 f_01_neutral.wav       Kayaknya, cuaca hari ini emang lagi mendeng-mendeng biasa aja sih.
+    4.5  17.1  3.9   0.0 f_51_neutral.wav       Jendela kamarnya dibuka aja biar udara segera bisa masuk ke dalam.
+    4.5  15.8  3.6   0.0 f_15_neutral.wav       Kemarin, aku lihat ada kucing lewat di depan teras rumah.
+    4.4  16.8  3.5   0.0 f_02_neutral.wav       Besok jatwal sekolah kita mulai jam 7 pagi kayak biasanya.
+    4.4  22.6  2.5   0.0 f_11_neutral.wav       nanti kabarin aja kalo kamu udah sampai di depan gerbang
+    4.4  25.2  2.1   0.0 f_32_neutral.wav       Kursi ini kayaknya lebih empuk dibanding yang disana
+    4.1  16.5  3.5   0.0 f_25_neutral.wav       Duduk di sini aja sambil tungguin bus datang jemput kita.
+    4.1  15.1  4.0   0.0 f_33_neutral.wav       Tadi ada paket, datang atas nama kamu, aku tadi atas meja ya.
+    4.0  21.2  3.1   0.0 f_57_neutral.wav       Meja belajarnya sudah penuh sama tumpukan buku yang belum dibaca.
+    4.0  21.8  2.8   0.0 f_49_neutral.wav       Itu di luar lagi banyak anak kecil lagi main bola di lapangan.
+    3.7  15.3  4.1   0.0 f_18_neutral.wav       tadi cuma beli cemilan dikit sih buat nemuin nonton film nanti
+    3.6  21.6  2.8   0.0 f_36_neutral.wav       Pencilnya taruh di dalam kota, biar gak gampang hilang lagi.
+    3.6  15.6  4.4   0.0 f_55_neutral.wav       Pencil warna yang ini, kualitasnya lumayan bagus buat gambar sketsah.
+    2.8  14.9  3.6   0.0 f_40_neutral.wav       Itu tadi ada orang nanya alamat tapi aku juga gak tahu
+    2.0  16.1  3.2   5.8 f_26_neutral.wav       Udah lama juga ya kita nggak lewat jalan pintas ini.
+    2.0  21.0  2.5   0.0 f_10_neutral.wav       Mau pakai baju yang mana aja sebenernya sama aja sih
+    1.1  14.3  3.4   1.0 f_19_neutral.wav       Gak ada rencana sih buat ngisi waktu libur besok
+median rentang: 5.9
