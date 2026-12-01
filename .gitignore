@@ -11,6 +11,8 @@ backend/data/*
 # (batas GitHub 100 MB per file; unduh dengan tts/unduh_model.py).
 !backend/data/tts-lab/
 backend/data/tts-lab/model/
+# log eksperimen suara sengaja ikut (bahan audit, lihat backend/data/tts-lab/riset/README.md)
+!backend/data/tts-lab/riset/log/*.log
 
 # Model: commit emotion.joblib jika < 50 MB agar juri bisa langsung menjalankan.
 # Jika lebih besar, gunakan Git LFS atau GitHub Release.
