@@ -19,6 +19,9 @@
   --font-body: var(--font-jakarta), "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
 }
 
+/* Navbar: gulir halus ke tiap bagian, berhenti di bawah header yang menempel */
+html { scroll-padding-top: 4.5rem; }
+@media (prefers-reduced-motion: no-preference) { html { scroll-behavior: smooth; } }
 html {
   font-size: 106.25%; /* 17px: body nyaman dibaca saat sedang lelah */
   -webkit-text-size-adjust: 100%;
