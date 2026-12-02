@@ -182,6 +182,14 @@ body {
 .no-splash #splash { display: none; }
 
 
+/* ---------- Landing: gerak halus ---------- */
+.faq summary::-webkit-details-marker { display: none; }
+/* FAQ: buka-tutup halus (Chrome 131+ menganimasikan tinggi; browser lain langsung buka tanpa animasi) */
+:root { interpolate-size: allow-keywords; }
+.faq::details-content { block-size: 0; overflow: hidden; transition: block-size 0.35s cubic-bezier(0.2, 0, 0, 1), content-visibility 0.35s allow-discrete; }
+.faq[open]::details-content { block-size: auto; }
+.faq .faq-a { opacity: 0; transform: translateY(-6px); transition: opacity 0.3s ease, transform 0.35s cubic-bezier(0.2, 0, 0, 1); }
+.faq[open] .faq-a { opacity: 1; transform: none; }
 /* maskot ekspresi (gambar) mengambang pelan */
 .awan-float { animation: awan-float 5s ease-in-out infinite; }
 @keyframes awan-float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-10px); } }
