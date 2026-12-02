@@ -1,16 +1,22 @@
 @import "tailwindcss";
 
+
 @theme {
-  --color-mist: #eef1f6;
-  --color-ink: #1d2340;
-  --color-ink-soft: #4a5175;
-  --color-line: #d5dae5;
-  --color-dusk: #7b5ea7;
+  /* Keluh: navy + teal (slicing desain landing). Nama token lama dipertahankan agar komponen yang ada ikut berubah. */
+  --color-mist: #f3f6fb;
+  --color-ink: #0f2d5c;
+  --color-ink-soft: #4a5878;
+  --color-line: #d8dfea;
+  --color-dusk: #2d508e;
   --color-lagoon: #2b7a80;
   --color-amber: #e8b04b;
+  /* malam: permukaan saat bicara; awan: warna maskot; laut: aksen teal terang di permukaan gelap */
+  --color-night: #0b2149;
+  --color-cloud: #dcebfc;
+  --color-sea: #72d9cc;
 
-  --font-display: var(--font-bricolage), "Bricolage Grotesque", ui-sans-serif, system-ui, sans-serif;
-  --font-body: var(--font-atkinson), "Atkinson Hyperlegible", ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-newsreader), "Newsreader", ui-serif, Georgia, serif;
+  --font-body: var(--font-jakarta), "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
 }
 
 html {
@@ -49,9 +55,12 @@ body {
   .btn-primary {
     background: var(--color-ink);
     color: #fff;
+    box-shadow: 0 10px 24px -14px rgba(11, 33, 73, 0.8);
+    transition: background-color 150ms, transform 150ms, box-shadow 150ms;
   }
   .btn-primary:hover {
-    background: var(--color-ink-soft);
+    background: var(--color-dusk);
+    transform: translateY(-1px);
   }
   .btn-primary:disabled {
     opacity: 0.6;
@@ -123,6 +132,8 @@ body {
 .rise-in { animation: rise-in 0.45s ease-out both; }
 
 @media (prefers-reduced-motion: reduce) {
+  .awan-float, .maskot-body, .maskot-arm, .maskot-arcs, .maskot-eye, .maskot-shadow, .maskot-pop, .contour-drift, .wave-bar, .reveal, .bubble-in { animation: none !important; }
+  #splash { display: none; }
   .pond-breathe, .pond-busy, .dot-pulse, .skeleton, .rise-in { animation: none; }
 }
 
