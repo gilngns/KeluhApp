@@ -14,7 +14,7 @@ export default function ProcessingStage() {
       <section className="malam rounded-[2rem] md:rounded-[2.5rem]" aria-busy="true">
         <Contours className="contour-drift pointer-events-none absolute inset-0 -z-10 h-full w-full text-[#a8ece2]/15" rings={38} cx={200} cy={200} />
         <div className="mx-auto flex max-w-md flex-col items-center px-6 py-14 text-center">
-          <img src="/maskot/berpikir.webp" alt="" width={200} height={200} className="awan-float h-48 w-48" />
+          <img src="/maskot/berpikir.webp" alt="" width={200} height={200} className="nuvo-float h-48 w-48" />
           <h2 className="mt-4 font-display text-3xl">Sebentar, Nuvo lagi dengerin ulang.</h2>
           <p className="mt-2 text-white/70">Semua diproses di server Keluh. Nggak ada pihak lain yang ikut dengar.</p>
           <ol className="mt-9 w-full space-y-3 text-left">
