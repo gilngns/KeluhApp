@@ -25,6 +25,9 @@ html { scroll-padding-top: 4.5rem; }
 /* satu bagian = satu layar (dikurangi tinggi header) */
 .layar { min-height: calc(100svh - 4.3rem); } /* pemusatan isi diatur per bagian (grid: content-center, blok: flex) */
 .layar-penuh { min-height: 100svh; }
+/* landing "langit": header melayang di atas langit (tidak mendorong isi), tiap bagian mulai dari tepi atas layar */
+body:has(main.langit) > header { position: fixed; inset-inline: 0; top: 0; }
+html:has(main.langit) { scroll-padding-top: 0; }
 /* langit malam: dua lapis bintang, lapis kedua berkelip (opacity saja) */
 .bintang::before, .bintang::after { content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none; }
 .bintang::before {
