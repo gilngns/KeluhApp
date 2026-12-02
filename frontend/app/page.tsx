@@ -4,6 +4,16 @@ import Langkah from "@/components/landing/Langkah";
 import Napas from "@/components/landing/Napas";
 
 // Desain lama ada di backup/desain-v1/. Halaman ini satu langit: pagi di atas, malam di bawah.
+
+const FAQ = [
+  ["Apa Keluh pengganti psikolog?", "Bukan. Keluh alat refleksi diri, bukan diagnosis. Kalau beban terasa terlalu berat, hubungi Healing119 di 119 ext 8 (24 jam)."],
+  ["Suaraku disimpan di mana?", "Rekaman dikirim lewat koneksi terenkripsi ke server Keluh, dianalisis, lalu dibuang. Transkrip dan hasilnya hilang saat kamu mengakhiri sesi, atau otomatis setelah sesi lama tidak aktif."],
+  ["Harus bikin akun?", "Nggak. Buka, tekan rekam, cerita. Keluh nggak minta nama, email, atau nomor HP."],
+  ["Berapa lama aku harus cerita?", "Idealnya 30–45 detik, minimal 5 detik, paling lama 60 detik. Cukup buat satu hal yang lagi bikin penuh."],
+  ["Kenapa kadang muncul tombol jeda?", "Kalau skor stresmu tinggi, Keluh menawarkan jeda 5–10 menit sebelum kamu memutuskan sesuatu, misalnya checkout belanja. Boleh diabaikan."],
+  ["Bisa dipakai tanpa internet?", "Tampilan aplikasi bisa terbuka offline kalau sudah dipasang. Analisis ceritanya tetap butuh internet karena berjalan di server Keluh."],
+];
+
 const judul2 = "font-display text-[clamp(2.2rem,4.4vw,3.8rem)] leading-[1.04] tracking-[-0.025em]";
 
 export default function Landing() {
@@ -28,6 +38,33 @@ export default function Landing() {
           </h2>
           <div className="mt-8">
             <Napas />
+          </div>
+        </div>
+      </section>
+
+      {/* Malam: FAQ */}
+      <section id="faq" className="layar-penuh bg-[linear-gradient(180deg,#2f437f_0%,#1a2e66_100%)] text-white">
+        <div className="mx-auto grid w-full max-w-[90rem] content-center gap-12 px-5 py-24 md:grid-cols-[1fr_1.6fr] md:gap-16 md:px-10 md:py-32">
+          <div className="reveal md:sticky md:top-28 md:self-start">
+            <h2 className={judul2}>Yang sering ditanyain.</h2>
+            <p className="mt-4 max-w-sm leading-relaxed text-white/70">Masih ragu? Lihat juga cara modelnya bekerja.</p>
+            <a href="/tentang/" className="mt-5 inline-block font-semibold text-sea underline-offset-4 hover:underline">
+              Tentang model
+            </a>
+            <img src="/maskot/mengantuk.webp" alt="" width={180} height={180} className="awan-float mt-8 hidden h-44 w-44 md:block" loading="lazy" />
+          </div>
+          <div className="divide-y divide-white/15 border-y border-white/15">
+            {FAQ.map(([q, a]) => (
+              <details key={q} name="faq" className="faq group">
+                <summary className="flex cursor-pointer list-none items-center justify-between gap-6 py-6 font-display text-xl text-white focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-sea/40 md:text-2xl">
+                  {q}
+                  <span className="flex h-9 w-9 flex-none items-center justify-center rounded-full border border-white/25 text-lg text-sea transition-transform duration-300 group-open:rotate-45" aria-hidden="true">
+                    +
+                  </span>
+                </summary>
+                <p className="faq-a pb-6 pr-12 text-lg leading-relaxed text-white/75">{a}</p>
+              </details>
+            ))}
           </div>
         </div>
       </section>
