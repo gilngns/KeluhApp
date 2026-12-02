@@ -6,8 +6,8 @@
     if (mode === 'blue' || mode === 'dark') document.documentElement.classList.add('dark'); // old 'dark' value -> blue
   } catch (e) {}
   if (!s) return;
-  // datang lewat transisi awan: animasi logo sudah diputar di tengah awan
-  if (window.__keluhAwanDatang || document.documentElement.classList.contains('awan-datang')) return s.remove();
+  // datang lewat transisi nuvo: animasi logo sudah diputar di tengah nuvo
+  if (window.__keluhNuvoDatang || document.documentElement.classList.contains('nuvo-datang')) return s.remove();
   if (matchMedia('(prefers-reduced-motion: reduce)').matches) return s.remove();
 
   var done = false;
