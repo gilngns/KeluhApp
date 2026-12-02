@@ -1,5 +1,6 @@
 import Coba from "@/components/landing/Coba";
 import HeroLangit from "@/components/landing/HeroLangit";
+import InstallTabs from "@/components/landing/InstallTabs";
 import Langkah from "@/components/landing/Langkah";
 import Napas from "@/components/landing/Napas";
 
@@ -69,5 +70,22 @@ export default function Landing() {
         </div>
       </section>
 
+      {/* Larut: pasang di HP, langit berbintang */}
+      <section id="pasang" className="bintang layar-penuh relative isolate flex flex-col justify-center bg-[linear-gradient(180deg,#1a2e66_0%,#0b2149_100%)] text-white">
+        <span aria-hidden="true" className="bulan absolute right-[8%] top-[14%] -z-10 hidden h-28 w-28 rounded-full md:block" />
+        <div className="mx-auto grid w-full max-w-[90rem] items-center gap-12 px-5 py-24 md:grid-cols-[1fr_1fr] md:px-10">
+          <div className="reveal">
+            <h2 className={judul2}>Simpan Keluh di layar utama.</h2>
+            <p className="mt-4 max-w-md text-lg leading-relaxed text-white/70">Tanpa toko aplikasi. Sekali ketuk dari layar HP, langsung ke tombol rekam.</p>
+            <div className="mt-8 max-w-md rounded-[1.75rem] bg-white p-6 text-ink md:p-7">
+              <InstallTabs />
+            </div>
+          </div>
+          <div className="reveal flex justify-center">
+            <img src="/maskot/berselimut.webp" alt="" width={360} height={360} className="awan-float h-60 w-60 lg:h-80 lg:w-80" loading="lazy" />
+          </div>
+        </div>
+      </section>
+    </main>
   );
 }
