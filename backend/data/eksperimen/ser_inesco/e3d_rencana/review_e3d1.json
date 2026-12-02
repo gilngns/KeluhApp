@@ -1,0 +1,69 @@
+{
+ "indeks_fitur": {
+  "f0_mean": 93,
+  "f0_std": 94,
+  "f0_min": 95,
+  "f0_max": 96,
+  "f0_range": 97,
+  "voiced_ratio": 98,
+  "f0_jitter": 99,
+  "centroid_mean": 85,
+  "centroid_std": 86
+ },
+ "n_fitur": 100,
+ "cache": {
+  "kunci": "--ravdess data/ravdess --crema data/crema --augment --indowave data/indowave --indo-actor data/indo_actor | fitur em-feat-v1",
+  "baris": 34905,
+  "baris_aug": 23270,
+  "baris_non_aug": 11635,
+  "penutur": 127,
+  "nan_atau_inf": 0,
+  "duplikat_baris_non_aug": 7,
+  "non_aug_f0_mean_nol": 1,
+  "f0_mean_min_maks_voiced": [
+   87.05005645751953,
+   391.76324462890625
+  ],
+  "f0_max_maks": 400.0,
+  "f0_min_min_voiced": 63.74502182006836,
+  "baris_per_penutur": {
+   "count": 127.0,
+   "mean": 91.6,
+   "std": 165.2,
+   "min": 30.0,
+   "25%": 60.0,
+   "50%": 82.0,
+   "75%": 82.0,
+   "max": 1855.0
+  },
+  "per_korpus": {
+   "crema": {
+    "penutur": 91,
+    "baris": 7442,
+    "med_hz": 197.39999389648438
+   },
+   "indo": {
+    "penutur": 2,
+    "baris": 2453,
+    "med_hz": 211.5
+   },
+   "indowave": {
+    "penutur": 10,
+    "baris": 300,
+    "med_hz": 206.60000610351562
+   },
+   "ravdess": {
+    "penutur": 24,
+    "baris": 1440,
+    "med_hz": 195.3000030517578
+   }
+  }
+ },
+ "acuan_populasi": {
+  "rumus": "median_penutur( median_baris( log2 f0_mean ) ), baris non-aug, f0_mean > 0",
+  "log2": 7.625189781188965,
+  "hz": 197.4289549918568,
+  "pembanding_bobot_per_baris_hz": 197.74366404493117,
+  "selisih_dua_definisi_st": -0.027574539184570312
+ }
+}
