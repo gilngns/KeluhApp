@@ -4,13 +4,13 @@ import { useEffect, useRef, useState } from "react";
 
 const LANGKAH = [
   { maskot: "headphone", judul: "Tekan rekam", isi: "Cerita 30–45 detik. Nggak perlu rapi atau runtut. Ngomong aja kayak lagi nelpon teman." },
-  { maskot: "berpikir", judul: "Awan mendengarkan", isi: "Keluh membaca ketegangan di nada suaramu dan pola pikir di kata-katamu, di server Keluh sendiri." },
+  { maskot: "berpikir", judul: "Nuvo mendengarkan", isi: "Keluh membaca ketegangan di nada suaramu dan pola pikir di kata-katamu, di server Keluh sendiri." },
   { maskot: "memeluk", judul: "Satu inti buat kamu", isi: "Kamu dapat satu cara lain melihat pikiranmu dan satu langkah kecil. Bisa didengarkan, nggak cuma dibaca." },
   { maskot: "lega", judul: "Akhiri, lalu lega", isi: "Tekan akhiri sesi. Rekaman dan transkrip dihapus dari server. Yang tersisa cuma waktu dan skor di browser-mu." },
 ];
 
 /**
- * Cara kerja sebagai cerita gulir: di desktop Awan menempel di kiri dan berganti ekspresi
+ * Cara kerja sebagai cerita gulir: di desktop Nuvo menempel di kiri dan berganti ekspresi
  * mengikuti langkah yang sedang dibaca di kanan. Di HP tiap langkah membawa gambarnya sendiri.
  */
 export default function Langkah() {
