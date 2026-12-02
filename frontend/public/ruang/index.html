@@ -153,6 +153,18 @@
     .mood-island-bar {
       transition: opacity 150ms ease-out, box-shadow 150ms ease-out;
     }
+    .voice-shift {
+      will-change: transform;
+      transform: translate3d(0, 0, 0);
+      transition: transform 740ms cubic-bezier(0.22, 1, 0.36, 1) 120ms;
+    }
+    @media (min-width: 768px) {
+      #workspace:has(.mood-island.is-hovered, .mood-island.is-open, .mood-island:focus-visible) .voice-shift,
+      #workspace.island-active .voice-shift {
+        transform: translate3d(0, clamp(86px, 12vh, 124px), 0);
+        transition: transform 860ms cubic-bezier(0.22, 1, 0.36, 1) 500ms;
+      }
+    }
     .mood-island-card-left {
       background: linear-gradient(155deg, #EFF4FF 0%, #DCE9FF 100%);
       border: 1px solid #C8D9F6;
