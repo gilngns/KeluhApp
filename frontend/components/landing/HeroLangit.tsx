@@ -7,7 +7,7 @@ const SAPA = ["Hai, hari ini gimana?", "Capek? Sini cerita.", "Aku dengerin, ben
 const clamp = (v: number, a: number, b: number) => Math.max(a, Math.min(b, v));
 
 /**
- * Hero "langit pagi". Awan melayang mengikuti kursor dari jauh, bisa ditarik lalu memantul pulang,
+ * Hero "langit pagi". Nuvo melayang mengikuti kursor dari jauh, bisa ditarik lalu memantul pulang,
  * dan memiringkan badan sesuai arah geraknya. Tepian awan di bawah bergeser pelan (paralaks).
  * Semua gerak lewat transform di satu loop rAF yang berhenti sendiri saat diam.
  */
@@ -96,10 +96,10 @@ export default function HeroLangit() {
   return (
     <section id="beranda" className="relative isolate flex min-h-svh flex-col overflow-hidden bg-[linear-gradient(180deg,#c9e0f8_0%,#dfeefb_45%,#f4f8fc_100%)]">
       <div className="relative z-10 mx-auto flex w-full max-w-[90rem] flex-1 flex-col justify-center px-5 pb-[22vw] pt-28 md:px-10 md:pb-[13vw] md:pt-32">
-        {/* judul bertangga: baris kedua menjorok, Awan melayang di kanan atas (HP: di antara dua baris) */}
+        {/* judul bertangga: baris kedua menjorok, Nuvo melayang di kanan atas (HP: di antara dua baris) */}
         <div className="relative">
           <h1 className={judul}>
-            Cerita aja,<span className="sr-only"> Awan dengerin.</span>
+            Cerita aja,<span className="sr-only"> Nuvo dengerin.</span>
           </h1>
           <div className="flex justify-center pb-2 pt-16 md:absolute md:-top-6 md:right-0 md:block md:p-0">
             <div ref={awan} className="relative cursor-grab touch-none select-none will-change-transform active:cursor-grabbing">
@@ -111,13 +111,13 @@ export default function HeroLangit() {
             </div>
           </div>
           <p aria-hidden="true" className={`${judul} text-right md:pl-[8vw] md:text-left`}>
-            <span className="text-lagoon">Awan</span> dengerin.
+            <span className="text-lagoon">Nuvo</span> dengerin.
           </p>
         </div>
 
         <div className="mt-10 flex flex-col gap-6 md:mt-14 md:flex-row md:items-end md:justify-between">
           <p className="max-w-md text-lg leading-relaxed text-ink-soft">
-            Kepala lagi penuh tapi nggak enak cerita ke orang? Ngomong 30 detik ke Awan, terima satu cara lain melihatnya. Tanpa akun.
+            Kepala lagi penuh tapi nggak enak cerita ke orang? Ngomong 30 detik ke Nuvo, terima satu cara lain melihatnya. Tanpa akun.
           </p>
           <div className="flex flex-wrap items-center gap-3">
             <a href="/ruang/index.html" className="btn-primary px-7 py-3.5 text-lg">
@@ -128,7 +128,7 @@ export default function HeroLangit() {
             </a>
           </div>
         </div>
-        <p className="mt-6 hidden text-sm text-ink-soft md:block">Psst, Awan-nya bisa kamu tarik.</p>
+        <p className="mt-6 hidden text-sm text-ink-soft md:block">Psst, Nuvo-nya bisa kamu tarik.</p>
       </div>
 
       {/* tepian awan yang sama dengan transisi masuk ruang curhat */}
