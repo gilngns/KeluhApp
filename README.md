@@ -64,6 +64,112 @@ Keluh bukan tempat untuk menghakimi, melainkan ruang untuk memahami diri sendiri
 
 ---
 
+## Tampilan
+
+Satu halaman, satu langit: landing bergerak dari pagi ke malam, lalu ruang curhat yang tenang untuk bercerita.
+
+<table>
+  <tr>
+    <td align="center"><img src="docs/images/hp-hero.png" width="230" alt="Hero landing dengan Awan yang bisa ditarik"/><br/><sub><b>Langit pagi</b><br/>Awan melayang dan bisa ditarik</sub></td>
+    <td align="center"><img src="docs/images/hp-coba.png" width="230" alt="Coba satu kalimat di landing"/><br/><sub><b>Coba satu kalimat</b><br/>Awan menebak rasa dan membalas</sub></td>
+    <td align="center"><img src="docs/images/hp-napas.png" width="230" alt="Latihan napas bareng Awan"/><br/><sub><b>Ruang napas</b><br/>Latihan 4-4-6 bareng Awan</sub></td>
+  </tr>
+  <tr>
+    <td align="center"><img src="docs/images/hp-ruang.png" width="230" alt="Ruang curhat siap mendengarkan"/><br/><sub><b>Ruang curhat</b><br/>Ketuk bar suara, lalu bicara</sub></td>
+    <td align="center"><img src="docs/images/hp-chat.png" width="230" alt="Percakapan di ruang curhat"/><br/><sub><b>Percakapan</b><br/>Balasan bisa didengarkan</sub></td>
+    <td align="center"><img src="docs/images/hp-stat.png" width="230" alt="Statistik mood dan rem belanja"/><br/><sub><b>Statistik mood</b><br/>7 hari terakhir dan rem belanja</sub></td>
+  </tr>
+</table>
+
+<p align="center">
+  <img src="docs/images/desktop-landing.png" width="49%" alt="Landing Keluh App di desktop"/>
+  <img src="docs/images/desktop-ruang.png" width="49%" alt="Ruang curhat di desktop dengan Dynamic Island statistik mood"/>
+</p>
+
+Detail yang membuat Keluh terasa hidup:
+
+- **Transisi awan.** Masuk dan keluar ruang curhat ditutup tepian awan yang membelah, dengan logo yang tersusun dari partikel.
+- **Live caption.** Kata-kata muncul di bawah bar suara mengikuti tempo bicaramu, ditranskripsi langsung di perangkat.
+- **Dynamic Island (desktop).** Statistik mood dan rem belanja terbuka halus saat kursor diarahkan ke pulau di atas layar.
+- **Mode biru tua** untuk malam hari, dan semua animasi tetap ringan karena hanya menggeser transform dan opacity.
+
+---
+
+## Cara Pakai: Langkah demi Langkah
+
+<table>
+  <tr>
+    <td width="250" align="center"><img src="docs/images/hp-hero.png" width="220" alt="Langkah 1"/></td>
+    <td>
+      <h3>1 · Buka Keluh App</h3>
+      Buka halaman utama. Awan menyapa dari langit pagi. Tarik Awan-nya kalau mau, dia akan memantul pulang.
+      Tekan <b>Mulai cerita</b> untuk langsung masuk, atau <b>Coba dulu di sini</b> untuk mencoba tanpa mikrofon.
+    </td>
+  </tr>
+  <tr>
+    <td width="250" align="center"><img src="docs/images/hp-coba.png" width="220" alt="Langkah 2"/></td>
+    <td>
+      <h3>2 · Coba satu kalimat</h3>
+      Lengkapi kalimat <i>"Hari ini aku …"</i> atau pilih contoh seperti <i>capek, kerjaan numpuk</i>.
+      Awan berganti ekspresi, garis gelombang di belakang ikut berubah warna, lalu Awan membalas.
+    </td>
+  </tr>
+  <tr>
+    <td width="250" align="center"><img src="docs/images/hp-napas.png" width="220" alt="Langkah 3"/></td>
+    <td>
+      <h3>3 · Belum siap cerita? Napas dulu</h3>
+      Tekan <b>Mulai napas bareng Awan</b>. Ikuti lingkaran yang mengembang dan mengempis:
+      tarik 4 detik, tahan 4 detik, hembuskan 6 detik, tiga putaran.
+    </td>
+  </tr>
+  <tr>
+    <td width="250" align="center"><img src="docs/images/hp-ruang.png" width="220" alt="Langkah 4"/></td>
+    <td>
+      <h3>4 · Masuk ruang curhat dan bicara</h3>
+      Awan menutup layar sebentar, lalu ruang curhat terbuka. Ketuk bar suara di tengah dan ceritakan isi pikiranmu
+      selama 30–45 detik. Kata-katamu muncul sebagai live caption. Lebih nyaman menulis? Ketik di kolom bawah.
+    </td>
+  </tr>
+  <tr>
+    <td width="250" align="center"><img src="docs/images/hp-chat.png" width="220" alt="Langkah 5"/></td>
+    <td>
+      <h3>5 · Baca atau dengarkan balasannya</h3>
+      Ceritamu tersimpan sebagai obrolan. Tekan <b>Dengarkan suara</b> untuk mendengar balasan.
+      Riwayat tersusun per tanggal di sidebar: <i>Hari ini, Kemarin, 7 hari terakhir</i>.
+    </td>
+  </tr>
+  <tr>
+    <td width="250" align="center"><img src="docs/images/hp-stat.png" width="220" alt="Langkah 6"/></td>
+    <td>
+      <h3>6 · Lihat statistik mood</h3>
+      Buka <b>Pengaturan → Statistik mood &amp; rem belanja</b>. Ketuk bar per hari untuk melihat jam bercerita,
+      suasana hati, dan status rem belanja. Di desktop, arahkan kursor ke Dynamic Island di atas layar.
+    </td>
+  </tr>
+  <tr>
+    <td width="250" align="center"><img src="frontend/public/icons/icon-192.png" width="96" alt="Ikon Keluh App"/></td>
+    <td>
+      <h3>7 · Pasang di layar utama (PWA)</h3>
+      <b>Android / Chrome:</b> menu ⋮ → <i>Tambahkan ke layar utama</i> → <i>Instal</i>.<br/>
+      <b>iPhone / Safari:</b> tombol Bagikan → <i>Tambah ke Layar Utama</i> → <i>Tambah</i>.<br/>
+      Keluh terbuka layar penuh, tanpa toko aplikasi.
+    </td>
+  </tr>
+  <tr>
+    <td width="250" align="center">🗑️</td>
+    <td>
+      <h3>8 · Hapus kapan saja</h3>
+      Hapus satu obrolan lewat ikon tempat sampah, atau semuanya lewat <b>Hapus semua riwayat</b>.
+      Keluh selalu menanyakan <i>"Hapus permanen?"</i> lebih dulu. Riwayat di ruang curhat hanya tersimpan di perangkatmu.
+    </td>
+  </tr>
+</table>
+
+> **Catatan versi ini:** ruang curhat (PWA) menyimpan riwayat di perangkat dan memakai balasan contoh. Analisis suara,
+> deteksi distorsi kognitif, dan kartu reframing lengkap berjalan di backend (lihat [Di Balik Layar](#di-balik-layar)).
+
+---
+
 ## Pengalaman Pengguna
 
 ### 01 — Ruang untuk Bercerita
