@@ -1,5 +1,5 @@
 // Bump CACHE when shipping changes so clients drop the old shell.
-var CACHE = 'keluh-v45';
+var CACHE = 'keluh-v46';
 var SHELL = ['./', 'index.html', 'ruang.css', 'app.js', 'splash.js', 'caption.js', 'stt-local.js', 'stt-worker.js', 'manifest.webmanifest', 'icons/logo-a.svg', 'icons/logo-b.svg', 'icons/icon-192.png', 'icons/icon-512.png'];
 
 self.addEventListener('install', function (e) {
