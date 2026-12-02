@@ -32,6 +32,11 @@ export default function RootLayout({ children }: { children: ReactNode }) {
       <head>
         {/* splash sudah tampil di tab ini: sembunyikan sebelum render pertama supaya tidak berkedip */}
         <script dangerouslySetInnerHTML={{ __html: "try{sessionStorage.getItem('keluh-splash')&&document.documentElement.classList.add('no-splash')}catch(e){}" }} />
+        {/* transisi awan masuk/keluar ruang curhat (dipakai juga oleh public/ruang/index.html). Sengaja <script> sinkron di
+            <head>, bukan next/script: beforeInteractive di App Router baru jalan setelah halaman tampil, jadi halaman
+            sempat terlihat utuh sebelum tirai awan muncul. */}
+        {/* eslint-disable-next-line @next/next/no-sync-scripts */}
+        <script src="/awan-transisi.js" />
       </head>
       <body className="min-h-screen bg-mist font-body text-ink antialiased">
         <PwaRegister />
