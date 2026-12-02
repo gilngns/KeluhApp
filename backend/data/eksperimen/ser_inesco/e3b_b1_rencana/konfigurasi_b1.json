@@ -1,0 +1,98 @@
+{
+ "eksperimen": "E3-B lengan B1: VTLP (warp frekuensi piecewise-linear) pada data latih, desain B E2-C",
+ "status": "dikunci 2026-12-03 atas persetujuan pemilik proyek (alpha latih {0,95; 1,00; 1,05}), sebelum cache VTLP, B1-0, G1-B, atau pilot dijalankan. Ambang dan desain tidak diubah setelah hasil terlihat; perubahan harus dilaporkan dan disetujui dulu.",
+ "rujukan": {
+  "rencana": "AUDIT_RENCANA_B1_VTLP.md",
+  "a1_final": "../e3b_a1/LAPORAN_A1_FINAL.md",
+  "audit_a1": "../e3b_a1/audit_independen/AUDIT_INDEPENDEN_E3B_A1.md"
+ },
+ "sumber": {
+  "notebook_training": "notebooks/ser_training_inesco.ipynb (sel 3, 9, 11, 14, 37, 45 dibaca lewat AST; tidak diubah)",
+  "sha256_notebook_training_lf": "dc0a8735e7f43209cd15f5675137b38cb368c97dd2933505c1c35e47ae04bb20",
+  "tahap0c": "data/eksperimen/ser_inesco/e3a_tahap0c/kode/tahap0c.py (kalibrasi_baru, model_dari, cek_bobot, siapkan_eval, prob_eval, metrik lewat AST; tidak diubah)",
+  "sha256_tahap0c_lf": "15472ae0d49f9f40f99b41df495ca4bbd60a915120fdd000553260289a169689",
+  "sha256_manifest": "cf15808ea274326191a152cefae7e6670954b21e913ea268498a3e89e82cb598",
+  "sidik_cache_logmel64": "ff6cacc31ab28a67",
+  "n_ucapan": 2398,
+  "sha256_konfigurasi_a1_lf": "656a3748884f9a9e27c2ebe591cdc5b9dc5e07758ebebd604b9e5c233f2321f9",
+  "sha256_a1_42_json_lf": "46b8c5349ccec51e28b513bd7bfac943edee6bb9e2a7e8ad66721474070a9579"
+ },
+ "komputasi": {"perangkat": "cpu", "n_thread": 4},
+ "desain": {
+  "dasar": "E2-C desain B: split e2c_77505a7fea/manifest_split.csv (sidik isi 7ed66e1ff60adcec); model M(s,g) dilatih pada penutur != s DAN lipatan kalimat != g",
+  "seed": [42, 7, 2027],
+  "model_per_seed": 20,
+  "epoch": 20,
+  "epoch_catat": [10, 20],
+  "hyperparameter": "konstanta notebook sel 3/9 apa adanya (dicek otomatis terhadap loso_209850ca5e/config.json)",
+  "perubahan_tunggal": "fitur log-mel ucapan LATIH diganti versi VTLP dengan alpha terpilih per ucapan per epoch; normalisasi (CMN + z-score global dari data latih alpha=1), model, optimizer, epoch, batch, potongan, SpecAugment, bobot kelas, split TIDAK berubah",
+  "evaluasi": "alpha = 1 saja; kalimat_baru (utama) dan kalimat_terlihat (P1); snapshot EMA (deskriptif) dan snapshot_bn gabungan_berlapis dari jendela latih alpha=1 (dasar verdict)"
+ },
+ "vtlp": {
+  "rumus": "Jaitly & Hinton (2013), piecewise-linear: f' = alpha*f bila f <= f0 = f_hi*min(alpha,1)/alpha; selain itu f' = nyq - (nyq - f_hi*min(alpha,1)) / (nyq - f0) * (nyq - f). Spektrum daya STFT di-warp: S_alpha(f) = S(phi^-1(f)), interpolasi linear antar bin, sebelum filterbank mel",
+  "posisi": "decode_bytes -> voiced_bounds -> peak_normalize -> |STFT|^2 (n_fft 400, hop 160, hann, center, pad constant) -> [WARP] -> filterbank mel 64 (fmin 50, fmax 8000) -> log(+1e-6) -> CMN per ucapan -> z-score global -> potong/SpecAugment",
+  "f_hi_hz": 4800.0,
+  "nyquist_hz": 8000.0,
+  "alpha_diizinkan": [0.95, 1.0, 1.05],
+  "alpha_latih": [0.95, 1.0, 1.05],
+  "catatan_alpha": "rentang cadangan rencana B1 {0,95; 1,00; 1,05}; 0,90 dan 1,10 TIDAK dipakai (perluasan butuh persetujuan baru). Peluang sama per ucapan per epoch",
+  "rng_alpha": "numpy default_rng([seed, 17, 1]) milik objek fitur VTLP, dibuat baru per model; TERPISAH dari SetUcapan.rng (potongan, SpecAugment), generator DataLoader, dan torch.manual_seed",
+  "cache": "satu cache log-mel per alpha != 1 di run/cache/, dibuat sekali dari audio INESCO lokal; alpha = 1 memakai cache_logmel64.npz (hanya dibaca)"
+ },
+ "gerbang": {
+  "vtlp_uji": {"n_ucapan_uji_identitas": 24, "sinus_hz": 1000.0, "toleransi_bin": 1},
+  "g3_cache": {"toleransi_alpha1": 0.0, "catatan": "alpha = 1 lewat pipeline VTLP harus SAMA PERSIS dengan cache_logmel64.npz untuk 2.398 ucapan"},
+  "b1_0": {
+   "seed_checkpoint": 42,
+   "himpunan": "ucapan penutur LATIH model M(s,g) pada lipatan kalimat g (tidak dilatih karena desain B mengecualikan lipatan g untuk semua penutur); BUKAN penutur uji",
+   "model": "checkpoint E2-C epoch 20 + snapshot_bn gabungan_berlapis dari jendela latih alpha=1",
+   "alpha_uji": [0.95, 1.05],
+   "ba_turun_maks": 0.05,
+   "recall_turun_maks": 0.10,
+   "aturan": "LOLOS bila untuk setiap alpha_uji: rata BA (20 model) >= rata BA alpha=1 - ba_turun_maks DAN rata recall tiap kelas >= rata recall alpha=1 - recall_turun_maks. GAGAL = B1 dihentikan (tidak ada rentang cadangan lebih sempit yang disetujui)"
+  },
+  "g1b": {
+   "model": [[42, "fcim", 0], [7, "mbaz", 2]],
+   "alpha": [1.0],
+   "syarat": "kode B1 dengan alpha = {1,0} (RNG alpha tetap ditarik): bobot epoch 10 dan 20 identik bit per bit dengan checkpoint E2-C; statistik normalisasi identik; prob snapshot vs E2-C dan snapshot_bn vs tahap 0c <= toleransi_prob",
+   "toleransi_prob": 1e-6
+  }
+ },
+ "pembanding": {
+  "baseline": "checkpoint E2-C + snapshot_bn gabungan_berlapis (e3a_tahap0c/e2c_{seed}.csv estimator 'baru'), dipasangkan per (seed, penutur, lipatan)",
+  "baseline_seed42": {"ba": 0.6288, "tidak_layak": 5},
+  "baseline_60": {"ba": 0.6493, "tidak_layak": 12},
+  "a1": "deskriptif saja (bukan verdict, bukan pemilihan pemenang)"
+ },
+ "go_no_go_seed42": {
+  "futility": {"ba_kurang_dari": 0.5988, "tidak_layak_minimal": 5},
+  "auc_min": 0.894,
+  "recall_turun_maks": 0.05,
+  "delta_ba_berpasangan_min": 0.0,
+  "gerbang_wajib": ["bagian0", "bagian1", "vtlp_uji", "g3_cache", "b1_0", "g1b"],
+  "aturan": "NO-GO bila salah satu: (BA < futility.ba_kurang_dari DAN TIDAK LAYAK >= futility.tidak_layak_minimal) ATAU AUC makro < auc_min ATAU rata recall salah satu kelas < recall baseline seed 42 - recall_turun_maks ATAU rata delta BA berpasangan < delta_ba_berpasangan_min ATAU gerbang wajib tidak LOLOS. Selain itu GO. GO tetap MENUNGGU PERSETUJUAN untuk seed 7 dan 2027"
+ },
+ "kriteria_final": {
+  "catatan": "identik dengan A1 (e3b_a1/konfigurasi.json); dinilai setelah 3 seed pada snapshot_bn B1, kalimat_baru",
+  "K1": {"tidak_layak_maks": 6},
+  "K2": {"ba_min": 0.6793},
+  "K3": {"fcim_min": 0.5411, "mbaz_min": 0.6284},
+  "K4": {"fyat_min": 0.7035, "mdpa_min": 0.7644},
+  "K5": {"sd_maks_kurang_dari": 0.07, "ddof": 1, "keterangan": "simpangan baku SAMPEL (ddof = 1) BA 15 model per penutur; ddof = 0 ikut dilaporkan (deskriptif)"},
+  "P1": {"d_berarti_min": 0.05, "tanda_sama_min": 10, "n_pasang": 12, "konvensi": "BA gabungan prediksi 5 lipatan per (seed, penutur), kalimat_terlihat - kalimat_baru, snapshot_bn"},
+  "verdict": {
+   "tidak_sah": "P1 gagal",
+   "berhasil": "K1, K2, K3, K4, K5 lolos dan P1 lolos",
+   "sebagian": "K1 dan K4 lolos dan (K2 atau K3 gagal); K5 tidak menentukan 'sebagian'",
+   "gagal": "selain itu"
+  }
+ },
+ "statistik": {
+  "bootstrap_n": 10000,
+  "bootstrap_rng": 20261203,
+  "bootstrap_klaster": ["seed x penutur", "penutur"],
+  "uji": ["tanda (tie dibuang)", "Wilcoxon (zero_method wilcox)"]
+ },
+ "hipotesis_sekunder_H2": "deskriptif, bukan verdict: porsi prediksi angry pada fcim turun, porsi happy pada mbaz turun, recall sad fcim dan mbaz naik dibanding baseline berpasangan",
+ "batasan": "tanpa unduhan; tanpa dependensi baru; tidak mengubah notebook training, eksperimen lama (loso, diag_e1, e1b, e2a, e2c, e3a_tahap0/0b/0c, e3b_tahap1, e3b_a1), SER produksi, TTS, folder E, API, database, UI; VTLP tidak diintegrasikan ke KeluhApp. Determinisme training hanya diklaim untuk yang dibuktikan (G1-B). Hasil INESCO bukan akurasi pengguna nyata."
+}
