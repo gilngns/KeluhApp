@@ -528,13 +528,86 @@ Deployment script menangani instalasi Nginx, FFmpeg, Ollama, Python environment,
 
 ---
 
-## Keamanan & Batasan
+## Atribusi Dataset & Model
+
+Model emosi suara dilatih dari dataset berikut. Sebagian berlisensi non-komersial; Keluh App dibuat untuk kompetisi
+dan riset, bukan produk komersial. Dataset tidak didistribusikan ulang di repo ini.
+
+- **RAVDESS**: Livingstone, S. R., & Russo, F. A. (2018). *The Ryerson Audio-Visual Database of Emotional Speech and
+  Song (RAVDESS)*. PLoS ONE 13(5): e0196391. https://doi.org/10.1371/journal.pone.0196391.
+  Data: https://doi.org/10.5281/zenodo.1188976 (CC BY-NC-SA 4.0).
+- **CREMA-D**: Cao, H., Cooper, D. G., Keutmann, M. K., Gur, R. C., Nenkova, A., & Verma, R. (2014).
+  *CREMA-D: Crowd-sourced Emotional Multimodal Actors Dataset*. IEEE Transactions on Affective Computing 5(4)
+  (Open Database License).
+- **IndoWaveSentiment**: Bustamin, A., Rizky, A. M., Warni, E., Areni, I. S., & Indrabayu (2024).
+  *IndoWaveSentiment: Indonesian Audio Dataset for Emotion Classification* (Version 1). Mendeley Data.
+  https://doi.org/10.17632/j9ytfdzy27.1 (CC BY 4.0). Universitas Hasanuddin. Kelas *disappointed* dipetakan ke *sad*.
+- **Indonesian Emotional Speech** (hanya subset *Actor*): Amalia, A., Tanaka, V. A., Lydia, M. S., & Rangkuti, R. P.
+  (2026). *Indonesian Emotional Speech from Counseling Sessions, University Students, and Theater Actors*
+  (Version 1). Mendeley Data. https://doi.org/10.17632/d65tc8fwcg.1 (CC BY 4.0). Universitas Sumatera Utara.
+
+Model lain: [faster-whisper](https://github.com/SYSTRAN/faster-whisper) (MIT, bobot Whisper dari OpenAI),
+[Qwen2.5](https://huggingface.co/Qwen) via [Ollama](https://ollama.com), dan Whisper di perangkat lewat
+[transformers.js](https://github.com/huggingface/transformers.js) (Apache-2.0).
+
+Suara "Pesan untukmu":
+
+- **F5-TTS**: Chen, Y., dkk. (2024). *F5-TTS: A Fairytaler that Fakes Fluent and Faithful Speech with Flow Matching*.
+  https://github.com/SWivid/F5-TTS (kode MIT). Bobot Bahasa Indonesia:
+  [Eempostor/F5-TTS-INDO-FINETUNE-V2](https://huggingface.co/Eempostor/F5-TTS-INDO-FINETUNE-V2) (**CC BY-NC 4.0**,
+  non-komersial). Vocoder [Vocos](https://huggingface.co/charactr/vocos-mel-24khz) (MIT).
+- **Rekaman referensi suara** (`tts/suara/`): aktris "f" dari *Indonesian Emotional Speech* (Amalia dkk., 2026,
+  CC BY 4.0), dipotong dan dibersihkan dari derau. Detail per file di `tts/suara/SUMBER.md`.
+
+---
+
+## Batasan & Etika
 
 Keluh merupakan aplikasi refleksi diri, bukan alat diagnosis medis atau psikologis.
 
-Hasil analisis suara dan teks merupakan indikator eksperimental yang dapat memiliki kesalahan interpretasi.
+Hasil analisis suara dan teks merupakan indikator eksperimental yang dapat memiliki kesalahan interpretasi. Dataset emosi
+sebagian besar berisi ucapan akting, jadi skor suara dibaca sebagai indikator ketegangan vokal, bukan label klinis.
+Detailnya ada di `backend/ml/README.md`.
 
-Ketika sistem mendeteksi sinyal krisis, penanganan keselamatan diprioritaskan di atas hasil refleksi biasa. Aplikasi menampilkan informasi bantuan Healing119 (119 ekstensi 8) dan menonaktifkan pesan AI personal.
+Ketika sistem mendeteksi sinyal krisis, penanganan keselamatan diprioritaskan di atas hasil refleksi biasa. Aplikasi menampilkan informasi bantuan [Healing119](https://www.healing119.id/) (119 ekstensi 8) dan menonaktifkan pesan AI personal.
+
+---
+
+## Keamanan
+
+Menemukan celah keamanan atau privasi? **Jangan buka Issue publik.** Laporkan lewat tab
+**Security → Report a vulnerability** di repo ini. Cakupan, cara melapor, dan waktu tanggapan ada di
+[SECURITY.md](SECURITY.md).
+
+---
+
+## Kontributor
+
+<a href="https://github.com/gilngns/KeluhApp/graphs/contributors">
+  <img src="https://contrib.rocks/image?repo=gilngns/KeluhApp" alt="Kontributor Keluh App"/>
+</a>
+
+| | Kontributor | Peran |
+|:---:|:---|:---|
+| <img src="https://github.com/gilngns.png" width="56" alt="gilngns"/> | [gilngns](https://github.com/gilngns) | Backend, machine learning, pipeline AI |
+| <img src="https://github.com/azbytex.png" width="56" alt="azbytex"/> | [azbytex](https://github.com/azbytex) | Frontend, UI/UX, PWA ruang curhat |
+
+**Mau ikut berkontribusi?**
+
+1. Fork repo ini, lalu buat branch dari `main`: `git checkout -b fitur/nama-fitur`.
+2. Satu commit untuk satu perubahan, dengan judul yang jelas dalam Bahasa Indonesia.
+3. Pastikan `pytest -q` (backend) serta `npm run typecheck` dan `npm run build` (frontend) lulus.
+4. Buka Pull Request ke `main` dan jelaskan apa yang berubah beserta tangkapan layarnya.
+
+Aturan yang dijaga: semua AI tetap lokal, tidak ada log berisi isi curhatan, dan semua teks UI memakai Bahasa Indonesia yang hangat.
+
+---
+
+## Lisensi
+
+Kode Keluh App dirilis dengan [Lisensi MIT](LICENSE). Dataset, bobot model, dan rekaman suara pihak ketiga
+mengikuti lisensinya masing-masing (lihat [Atribusi Dataset & Model](#atribusi-dataset--model)); sebagian di antaranya
+hanya untuk penggunaan non-komersial.
 
 ---
 
