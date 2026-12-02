@@ -312,7 +312,10 @@ Apabila LLM tidak tersedia, sistem menggunakan detektor pola Bahasa Indonesia se
 
 | Komponen | Teknologi |
 |:---|:---|
-| Frontend | Next.js 15, React, Tailwind CSS 4 |
+| Frontend | Next.js 15 (static export), React, Tailwind CSS 4 |
+| Ruang curhat (PWA) | HTML + JavaScript tanpa framework, Tailwind 4 terkompilasi |
+| Speech-to-text di perangkat | transformers.js + Whisper (WebGPU, cadangan wasm) |
+| Animasi logo | Canvas 2D (splash), Remotion (video) |
 | Backend | Python, FastAPI |
 | Audio Processing | FFmpeg, NumPy, SciPy |
 | Feature Extraction | MFCC, Prosody, Spectral Analysis |
@@ -330,12 +333,12 @@ Apabila LLM tidak tersedia, sistem menggunakan detektor pola Bahasa Indonesia se
 Model analisis suara dikembangkan menggunakan beberapa dataset penelitian:
 
 - RAVDESS
-- TESS
 - CREMA-D
 - IndoWaveSentiment
 - Indonesian Emotional Speech (Actor subset)
 
-Dataset digunakan sesuai ketentuan lisensi masing-masing.
+Validasi dilakukan per pembicara, termasuk uji lintas bahasa (latih Inggris, uji Indonesia). Dataset digunakan
+sesuai ketentuan lisensi masing-masing dan tidak didistribusikan ulang di repo ini (lihat [Atribusi](#atribusi-dataset--model)).
 
 ---
 
@@ -354,7 +357,9 @@ Cerita yang disampaikan pengguna merupakan informasi personal. Karena itu, Keluh
 | AI inference | Infrastruktur sendiri |
 | Third-party AI API | Tidak digunakan |
 
-Audio tidak ditulis sebagai file sementara ke disk. Data sesi berada di memori server dan dihapus ketika sesi diakhiri atau kedaluwarsa.
+Audio diproses di memori lewat pipa ffmpeg; file sementara hanya dipakai sebagai cadangan bila pipa gagal dan langsung dihapus. Data sesi berada di memori server dan dihapus ketika sesi diakhiri atau kedaluwarsa.
+
+Di sisi pengguna, riwayat ruang curhat dan catatan momen hanya tersimpan di `localStorage` perangkat, tidak dikirim ke server, dan bisa dihapus dari Pengaturan.
 
 Frontend menggunakan static export, sementara service worker hanya menyimpan aset aplikasi dan tidak menyimpan hasil analisis maupun request API.
 
@@ -432,10 +437,16 @@ KeluhApp/
 │   └── tests/
 │
 ├── frontend/
-│   ├── app/
+│   ├── app/                 # landing, /pasang, /tentang (Next.js)
 │   ├── components/
+│   │   └── landing/         # hero langit, coba, cara kerja, napas
 │   ├── lib/
+│   ├── motion/              # animasi logo (Remotion)
 │   ├── public/
+│   │   ├── ruang/           # ruang curhat (PWA): app.js, caption, STT Whisper
+│   │   ├── maskot/          # 15 ekspresi Awan
+│   │   ├── awan/            # tepian awan untuk transisi
+│   │   └── awan-transisi.js
 │   └── scripts/
 │
 ├── deploy/
