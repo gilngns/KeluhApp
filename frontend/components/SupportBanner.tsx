@@ -3,10 +3,10 @@ import type { Support } from "@/lib/types";
 const FALLBACK: Support = {
   title: "Kamu tidak harus menghadapinya sendirian",
   message:
-    "Sepertinya kamu sedang menanggung sesuatu yang sangat berat. EchoMirror hanyalah alat refleksi, bukan pengganti bantuan profesional. Bicara dengan konselor bisa membantu, dan layanannya gratis.",
+    "Sepertinya kamu sedang menanggung sesuatu yang sangat berat. Keluh hanyalah alat refleksi, bukan pengganti bantuan profesional. Bicara dengan konselor bisa membantu, dan layanannya gratis.",
   contacts: [
     { name: "Healing119 (Kemenkes), 24 jam", value: "119 ext 8", href: "tel:119" },
-    { name: "Healing119, chat & telepon online", value: "healing119.id", href: "https://healing119.id" },
+    { name: "Healing119, chat & telepon online", value: "healing119.id", href: "https://www.healing119.id/" },
     { name: "Keadaan darurat", value: "112", href: "tel:112" },
   ],
 };
