@@ -115,7 +115,7 @@ KeluhApp/
 │   ├── motion/       # animasi logo (Remotion)
 │   └── public/
 │       ├── ruang/    # ruang curhat (PWA): app.js, caption, STT Whisper
-│       ├── maskot/   # 15 ekspresi Awan
+│       ├── maskot/   # 15 ekspresi Nuvo
 │       └── awan/     # tepian awan untuk transisi
 ├── deploy/           # nginx, systemd, setup_vps.sh, duckdns.sh
 ├── docs/
