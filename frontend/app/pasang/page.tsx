@@ -3,24 +3,28 @@ import InstallPanel from "@/components/InstallPanel";
 import VoicePicker from "@/components/VoicePicker";
 
 export const metadata: Metadata = {
-  title: "Pasang EchoMirror di HP",
-  description: "Buka EchoMirror dalam satu ketukan saat kepala penuh. Tanpa akun.",
+  title: "Pasang Keluh di HP",
+  description: "Buka Keluh dalam satu ketukan saat kepala penuh. Tanpa akun.",
 };
 
 const POIN = [
   ["Satu ketukan", "Langsung ke tombol rekam saat kepala penuh atau mau checkout."],
   ["Rekaman tidak disimpan permanen", "Yang tersimpan di HP hanya tampilan aplikasi. Rekaman dibuang setelah dianalisis, dan hasilnya terhapus dari server saat sesi diakhiri."],
-  ["Butuh internet saat analisis", "AI berjalan di server EchoMirror sendiri, bukan layanan pihak ketiga."],
+  ["Butuh internet saat analisis", "AI berjalan di server Keluh sendiri, bukan layanan pihak ketiga."],
 ];
 
 export default function PasangPage() {
   return (
     <main className="mx-auto w-full max-w-3xl px-5 pb-20 md:px-8">
-      <header className="py-8 md:py-12">
-        <h1 className="font-display text-[clamp(2rem,4.5vw,3.2rem)] font-semibold leading-tight tracking-[-0.02em] text-ink">
-          Pasang EchoMirror di HP
-        </h1>
-        <p className="mt-3 text-lg leading-relaxed text-ink-soft">Buka dalam satu ketukan saat kamu butuh jeda. Tanpa akun.</p>
+      <header className="flex items-center gap-6 py-8 md:py-12">
+        <div>
+          <p className="eyebrow">Pasang sebagai PWA</p>
+          <h1 className="mt-3 font-display text-[clamp(2rem,4.5vw,3.2rem)] leading-tight tracking-[-0.02em] text-ink">
+            Pasang Keluh <span className="text-lagoon">di HP</span>
+          </h1>
+          <p className="mt-3 text-lg leading-relaxed text-ink-soft">Buka dalam satu ketukan saat kamu butuh jeda. Tanpa akun.</p>
+        </div>
+        <img src="/maskot/mengintip.webp" alt="" width={150} height={150} className="awan-float ml-auto hidden h-36 w-36 flex-none sm:block" />
       </header>
 
       <InstallPanel />
@@ -43,7 +47,7 @@ export default function PasangPage() {
       </section>
 
       <p className="mt-10 text-xs leading-relaxed text-ink-soft">
-        EchoMirror adalah alat refleksi diri, bukan diagnosis medis atau pengganti psikolog. Jika beban terasa terlalu berat,
+        Keluh adalah alat refleksi diri, bukan diagnosis medis atau pengganti psikolog. Jika beban terasa terlalu berat,
         hubungi Healing119 di 119 ext 8.
       </p>
     </main>

@@ -12,7 +12,7 @@ export interface ExportData {
 export function toMarkdown(d: ExportData): string {
   const tanggal = d.date.toLocaleString("id-ID", { dateStyle: "full", timeStyle: "short" });
   const lines: string[] = [
-    `# Refleksi EchoMirror`,
+    `# Refleksi Keluh`,
     ``,
     `${tanggal}`,
     ``,
@@ -53,7 +53,7 @@ export function toMarkdown(d: ExportData): string {
   lines.push(
     ``,
     `---`,
-    `_Dibuat oleh EchoMirror. Ini alat refleksi diri, bukan diagnosis. Jika kamu butuh dukungan, hubungi Healing119 (119 ext 8) atau healing119.id._`,
+    `_Dibuat oleh Keluh. Ini alat refleksi diri, bukan diagnosis. Jika kamu butuh dukungan, hubungi Healing119 (119 ext 8) atau healing119.id._`,
     ``,
   );
   return lines.join("\n");

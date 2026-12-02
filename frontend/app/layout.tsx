@@ -1,88 +1,113 @@
 import type { Metadata, Viewport } from "next";
 import type { ReactNode } from "react";
-import { Atkinson_Hyperlegible, Bricolage_Grotesque } from "next/font/google";
+import { Newsreader, Plus_Jakarta_Sans } from "next/font/google";
 import PwaRegister from "@/components/PwaRegister";
+import Splash from "@/components/Splash";
 import "./globals.css";
 
 // next/font meng-hosting font di server kita sendiri saat build — browser pengguna
 // tidak pernah menghubungi Google Fonts (sejalan dengan prinsip zero-cloud).
-const display = Bricolage_Grotesque({ subsets: ["latin"], variable: "--font-bricolage", display: "swap" });
-const body = Atkinson_Hyperlegible({ subsets: ["latin"], weight: ["400", "700"], style: ["normal", "italic"], variable: "--font-atkinson", display: "swap" });
+const display = Newsreader({ subsets: ["latin"], weight: ["400", "500", "600"], variable: "--font-newsreader", display: "swap" });
+const body = Plus_Jakarta_Sans({ subsets: ["latin"], weight: ["400", "500", "600", "700"], variable: "--font-jakarta", display: "swap" });
 
 export const metadata: Metadata = {
-  title: "EchoMirror — refleksi suara yang menjaga privasimu",
-  description: "Rekam curhatan 30–45 detik. EchoMirror membaca ketegangan nada suara dan membantu meninjau ulang pola pikir, sepenuhnya di server mandiri.",
-  applicationName: "EchoMirror",
+  title: "Keluh — refleksi suara yang menjaga privasimu",
+  description: "Rekam curhatan 30–45 detik. Keluh membaca ketegangan nada suara dan membantu meninjau ulang pola pikir, sepenuhnya di server mandiri.",
+  applicationName: "Keluh",
   manifest: "/manifest.webmanifest",
   icons: {
     icon: [{ url: "/favicon.svg", type: "image/svg+xml" }, { url: "/icons/icon-192.png", sizes: "192x192", type: "image/png" }],
     apple: "/icons/apple-touch-icon.png",
   },
   // iOS: buka layar penuh tanpa bilah Safari saat dijalankan dari layar utama
-  appleWebApp: { capable: true, title: "EchoMirror", statusBarStyle: "default" },
+  appleWebApp: { capable: true, title: "Keluh", statusBarStyle: "default" },
   formatDetection: { telephone: false },
 };
 
-export const viewport: Viewport = { themeColor: "#EEF1F6", width: "device-width", initialScale: 1, viewportFit: "cover" };
+export const viewport: Viewport = { themeColor: "#F3F6FB", width: "device-width", initialScale: 1, viewportFit: "cover" };
 
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
-    <html lang="id" className={`${display.variable} ${body.variable}`}>
+    <html lang="id" className={`${display.variable} ${body.variable}`} suppressHydrationWarning>
+      <head>
+        {/* splash sudah tampil di tab ini: sembunyikan sebelum render pertama supaya tidak berkedip */}
+        <script dangerouslySetInnerHTML={{ __html: "try{sessionStorage.getItem('keluh-splash')&&document.documentElement.classList.add('no-splash')}catch(e){}" }} />
+        {/* transisi awan masuk/keluar ruang curhat (dipakai juga oleh public/ruang/index.html). Sengaja <script> sinkron di
+            <head>, bukan next/script: beforeInteractive di App Router baru jalan setelah halaman tampil, jadi halaman
+            sempat terlihat utuh sebelum tirai awan muncul. */}
+        {/* eslint-disable-next-line @next/next/no-sync-scripts */}
+        <script src="/awan-transisi.js" />
+      </head>
       <body className="min-h-screen bg-mist font-body text-ink antialiased">
         <PwaRegister />
-        <header className="mx-auto flex w-full max-w-6xl items-center justify-between px-5 py-5 md:px-8 print:hidden">
-          <a href="/" className="flex items-center gap-2.5 rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lagoon/40">
-            <svg viewBox="0 0 32 32" className="h-8 w-8" aria-hidden="true">
-              <circle cx="16" cy="16" r="4" fill="var(--color-dusk)" />
-              <path d="M9 9a10 10 0 0 0 0 14M23 9a10 10 0 0 1 0 14" fill="none" stroke="var(--color-dusk)" strokeWidth="2" strokeLinecap="round" />
-              <path d="M5 5a15.5 15.5 0 0 0 0 22M27 5a15.5 15.5 0 0 1 0 22" fill="none" stroke="var(--color-lagoon)" strokeWidth="2" strokeLinecap="round" />
-            </svg>
-            <span className="font-display text-xl font-semibold tracking-[-0.01em]">EchoMirror</span>
-          </a>
-          <nav className="flex items-center gap-5 text-sm text-ink-soft">
-            <a href="/pasang/" className="underline-offset-4 hover:text-ink hover:underline">
-              Pasang di HP
+        <Splash />
+        {/* header berbentuk pil melayang; di landing jadi fixed lewat globals.css (main.langit) */}
+        <header className="pointer-events-none sticky top-0 z-40 px-3 pt-3 print:hidden">
+          <div className="pointer-events-auto mx-auto flex w-full max-w-5xl items-center justify-between gap-4 rounded-full border border-white/70 bg-white/75 py-2 pl-4 pr-2 shadow-[0_12px_32px_-20px_rgba(11,33,73,0.55)] backdrop-blur-md">
+            <a href="/" className="flex items-center gap-2 rounded-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lagoon/40">
+              <img src="/logo-keluh.svg" alt="" className="h-7 w-7" />
+              <span className="font-display text-lg text-ink">Keluh</span>
             </a>
-            <a href="/tentang/" className="underline-offset-4 hover:text-ink hover:underline">
-              Tentang model
+            <nav className="hidden items-center gap-7 text-sm text-ink md:flex">
+              <a href="/#coba" className="underline-offset-4 hover:underline">Coba</a>
+              <a href="/#cara-kerja" className="underline-offset-4 hover:underline">Cara kerja</a>
+              <a href="/#ruang-napas" className="underline-offset-4 hover:underline">Ruang napas</a>
+              <a href="/#faq" className="underline-offset-4 hover:underline">FAQ</a>
+              <a href="/#pasang" className="underline-offset-4 hover:underline">Pasang</a>
+            </nav>
+            <a href="/ruang/index.html" className="rounded-full bg-ink px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-dusk">
+              Mulai cerita
             </a>
-            <a href="#cara-kerja" className="hidden underline-offset-4 hover:text-ink hover:underline sm:inline">
-              Cara kerja &amp; privasi
-            </a>
-          </nav>
+          </div>
         </header>
         {children}
-        <footer id="cara-kerja" className="border-t border-line bg-white/60 print:hidden">
-          <div className="mx-auto grid max-w-6xl gap-10 px-5 py-12 md:grid-cols-[1fr_2fr] md:px-8">
-            <div>
-              <h2 className="font-display text-2xl font-semibold">Cara kerja &amp; privasi</h2>
-              <p className="mt-3 max-w-sm text-sm leading-relaxed text-ink-soft">
-                Semua model AI berjalan di server EchoMirror sendiri. Tidak ada API AI berbayar, tidak ada akun, dan server
-                tidak menyimpan apa pun secara permanen.
+        <footer id="lainnya" className="bg-night text-white print:hidden">
+          <div className="bintang relative isolate">
+            <div className="mx-auto flex w-full max-w-[90rem] flex-col items-center px-5 pb-20 pt-24 text-center md:px-10 md:pt-28">
+              <img src="/maskot/menyemangati.webp" alt="" width={128} height={128} className="awan-float h-28 w-28" loading="lazy" />
+              <p className="mt-6 font-display text-[clamp(2.6rem,6vw,5rem)] leading-none tracking-[-0.03em]">
+                Siap untuk <span className="text-sea">curhat?</span>
               </p>
-              <p className="mt-3 max-w-sm text-sm leading-relaxed text-ink-soft">
-                Browser-mu hanya mencatat waktu dan skor tiap sesi (tanpa isi cerita) untuk menghitung jeda yang kamu ambil.
-                Catatan itu tidak dikirim ke server dan bisa kamu hapus dari halaman awal.
+              <p className="mt-4 text-lg text-white/70">Awan udah siap dengerin. Kamu tinggal mulai.</p>
+              <a href="/ruang/index.html" className="btn-glow mt-8 px-8 py-4 text-lg">
+                Ayo cerita
+              </a>
+            </div>
+          </div>
+          <div className="mx-auto grid w-full max-w-[90rem] grid-cols-3 gap-x-6 gap-y-10 border-t border-white/10 px-5 py-12 md:grid-cols-[1.6fr_1fr_1fr_1fr] md:px-10 md:py-14">
+            <div className="col-span-3 max-w-sm md:col-span-1">
+              <a href="/" className="flex items-center gap-2">
+                <img src="/logo-keluh.svg" alt="" className="h-9 w-9" />
+                <span className="font-display text-2xl">Keluh</span>
+              </a>
+              <p className="mt-3 leading-relaxed text-white/65">Ruang curhat lewat suara. Cerita aja, Awan dengerin, tanpa dihakimi.</p>
+              <p className="mt-5 rounded-2xl bg-white/[0.07] px-4 py-3 text-sm leading-relaxed text-white/85">
+                Keluh bukan pengganti psikolog. Kalau beban terasa terlalu berat, hubungi{" "}
+                <a href="https://www.healing119.id/" target="_blank" rel="noopener noreferrer" className="font-semibold text-sea underline underline-offset-4">Healing119 di 119 ext 8</a> (24 jam).
               </p>
             </div>
-            <ol className="grid gap-6 text-sm leading-relaxed sm:grid-cols-3">
-              <li>
-                <p className="font-display text-base font-semibold">1. Kamu bicara</p>
-                <p className="mt-1 text-ink-soft">Browser merekam suaramu dan mengirimnya lewat koneksi terenkripsi (HTTPS).</p>
-              </li>
-              <li>
-                <p className="font-display text-base font-semibold">2. Dua AI lokal menganalisis</p>
-                <p className="mt-1 text-ink-soft">
-                  Model emosi suara yang kami latih sendiri membaca nada. Whisper dan LLM lokal membaca kata-kata dan pola pikirmu.
-                </p>
-              </li>
-              <li>
-                <p className="font-display text-base font-semibold">3. Data dihapus</p>
-                <p className="mt-1 text-ink-soft">
-                  Audio dibuang segera setelah dianalisis. Transkrip hanya hidup di memori server dan terhapus saat kamu mengakhiri sesi atau setelah 30 menit.
-                </p>
-              </li>
-            </ol>
+            {[
+              ["Jelajahi", [["Coba", "/#coba"], ["Cara kerja", "/#cara-kerja"], ["Ruang napas", "/#ruang-napas"], ["FAQ", "/#faq"], ["Pasang di HP", "/#pasang"]]],
+              ["Aplikasi", [["Mulai cerita", "/ruang/index.html"], ["Panduan pasang", "/pasang/"], ["Tentang model", "/tentang/"]]],
+              ["Privasi", [["Tanpa akun", "/#faq"], ["Server sendiri", "/tentang/"], ["Data dihapus", "/#faq"]]],
+            ].map(([judul, links]) => (
+              <nav key={judul as string} aria-label={judul as string}>
+                <p className="font-display text-lg text-white">{judul as string}</p>
+                <ul className="mt-3 space-y-2 text-[0.95rem] text-white/65">
+                  {(links as string[][]).map(([t, href]) => (
+                    <li key={t}>
+                      <a href={href} className="underline-offset-4 hover:text-white hover:underline">{t}</a>
+                    </li>
+                  ))}
+                </ul>
+              </nav>
+            ))}
+          </div>
+          <div className="border-t border-white/10">
+            <div className="mx-auto flex w-full max-w-[90rem] flex-col gap-2 px-5 py-5 text-sm text-white/50 sm:flex-row sm:items-center sm:justify-between md:px-10">
+              <span>© 2026 Keluh. Dibuat untuk Techcomfest 2027.</span>
+              <span>Diproses di server mandiri, tanpa AI pihak ketiga.</span>
+            </div>
           </div>
         </footer>
       </body>

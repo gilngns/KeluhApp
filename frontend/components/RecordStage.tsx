@@ -3,12 +3,13 @@
 import InstallHint from "./InstallHint";
 import MomentsNote from "./MomentsNote";
 import Pond from "./Pond";
+import Contours from "./landing/Contours";
 import { MIN_SECONDS, TARGET_SECONDS, useRecorder } from "@/lib/useRecorder";
 
 const PROMPTS = [
-  "Lagi pengen checkout sesuatu sekarang? Ceritakan kenapa.",
+  "Lagi pengen checkout sesuatu? Ceritain kenapa.",
   "Apa yang bikin kepalamu penuh barusan?",
-  "Ada kejadian yang terus terulang di pikiranmu?",
+  "Ada kejadian yang terus keulang di pikiran?",
 ];
 
 function clock(s: number) {
@@ -27,85 +28,92 @@ export default function RecordStage({ onRecorded, notice }: Props) {
 
   let status: string;
   if (recording) {
-    status = elapsed < MIN_SECONDS ? "Mendengarkan…" : elapsed < 30 ? "Lanjutkan, aku mendengarkan." : "Sudah cukup. Tekan tombol untuk selesai, atau teruskan.";
+    status = elapsed < MIN_SECONDS ? "Awan dengerin…" : elapsed < 30 ? "Lanjutin, Awan masih dengerin." : "Udah cukup. Tekan tombol buat selesai, atau terusin.";
   } else if (state === "requesting") {
     status = "Izinkan akses mikrofon di browsermu.";
   } else {
     status = "Tekan tombol dan mulai bicara.";
   }
 
+  // Ekspresi Awan mengikuti keadaan perekaman
+  const awan = recording ? "headphone" : state === "requesting" ? "mengintip" : state === "denied" || state === "unsupported" ? "sedih" : "menyapa";
+  const masalah =
+    state === "denied"
+      ? "Akses mikrofon ditolak. Izinkan lewat ikon gembok di bilah alamat, lalu tekan tombol lagi."
+      : state === "unsupported"
+        ? "Browser ini belum bisa merekam suara. Pakai Chrome, Edge, Firefox, atau Safari versi terbaru."
+        : notice && state === "idle"
+          ? notice
+          : null;
+
   return (
-    <section className="grid gap-x-16 gap-y-10 py-6 md:grid-cols-[1.1fr_1fr] md:grid-rows-[auto_1fr] md:py-14">
-      <div className="max-w-xl md:col-start-1 md:row-start-1 md:self-end">
-        <h1 className="font-display text-[clamp(2.4rem,5.4vw,4.1rem)] font-semibold leading-[1.02] tracking-[-0.025em] text-ink">
-          Kepala penuh atau mau checkout? Ambil jeda 30 detik dulu.
-        </h1>
-        <p className="mt-6 text-lg leading-relaxed text-ink-soft">
-          Ceritakan apa yang sedang terjadi, 30–45 detik saja. EchoMirror membaca ketegangan di nada suaramu dan pola pikir
-          yang mungkin menjebak, lalu memberi rem kecil sebelum kamu memutuskan sesuatu. Tidak perlu dipakai setiap hari,
-          cukup saat kamu butuh.
-        </p>
-      </div>
+    <div className="py-4 md:py-6">
+      <section className="malam rounded-[2rem] md:rounded-[2.5rem]">
+        <Contours className="contour-drift pointer-events-none absolute inset-0 -z-10 h-full w-full text-[#a8ece2]/15" rings={38} cx={300} cy={220} />
+        <div className="grid items-center gap-10 px-6 py-10 md:grid-cols-[1.05fr_1fr] md:px-12 md:py-14">
+          <div>
+            <div className="flex items-end gap-3">
+              <img key={awan} src={`/maskot/${awan}.webp`} alt="" width={112} height={112} className={`maskot-pop h-24 w-24 flex-none md:h-28 md:w-28 ${recording ? "awan-float" : ""}`} />
+              <p className="bubble-say mb-6 text-sm" aria-live="polite">
+                {status}
+              </p>
+            </div>
+            <h1 className="mt-6 font-display text-[clamp(2.1rem,4.6vw,3.4rem)] leading-[1.06] tracking-[-0.02em]">
+              Kepala penuh? <span className="text-sea">Ambil jeda</span> 30 detik dulu.
+            </h1>
+            <p className="mt-5 max-w-md leading-relaxed text-white/75">
+              Ceritain yang lagi terjadi, 30–45 detik. Keluh membaca ketegangan di suaramu dan pola pikir yang mungkin menjebak, lalu kasih rem kecil
+              sebelum kamu memutuskan sesuatu.
+            </p>
+            <div className="mt-7">
+              <p className="text-sm text-white/60">Bingung mulai dari mana? Coba jawab salah satu:</p>
+              <ul className="mt-3 flex flex-col gap-2">
+                {PROMPTS.map((p) => (
+                  <li key={p} className="w-fit rounded-full border border-white/20 bg-white/5 px-4 py-1.5 text-[0.95rem] text-white/90">
+                    {p}
+                  </li>
+                ))}
+              </ul>
+            </div>
+          </div>
 
-      <div className="text-center md:col-start-2 md:row-span-2 md:row-start-1 md:self-center">
-        <Pond
-          levelRef={levelRef}
-          active={recording}
-          progress={elapsed / TARGET_SECONDS}
-          onPress={recording ? stop : start}
-          disabled={state === "requesting"}
-          label={recording ? "Selesai merekam" : "Mulai merekam"}
-        />
-        <p className="mt-4 font-display text-3xl font-medium tabular-nums text-ink" aria-live="off">
-          {clock(recording ? elapsed : 0)}
-          <span className="text-ink-soft/60"> / {clock(TARGET_SECONDS)}</span>
-        </p>
-        <p className="mt-1 min-h-[1.5rem] text-ink-soft" aria-live="polite">
-          {status}
-        </p>
-        {state === "denied" && (
-          <p role="alert" className="mx-auto mt-4 max-w-sm rounded-lg bg-white px-4 py-3 text-sm text-ink">
-            Akses mikrofon ditolak. Izinkan mikrofon lewat ikon gembok di bilah alamat browser, lalu tekan tombol lagi.
-          </p>
-        )}
-        {state === "unsupported" && (
-          <p role="alert" className="mx-auto mt-4 max-w-sm rounded-lg bg-white px-4 py-3 text-sm text-ink">
-            Browser ini belum bisa merekam suara. Gunakan Chrome, Edge, Firefox, atau Safari versi terbaru.
-          </p>
-        )}
-        {notice && state === "idle" && (
-          <p role="alert" className="mx-auto mt-4 max-w-sm rounded-lg bg-white px-4 py-3 text-sm text-ink">
-            {notice}
-          </p>
-        )}
-      </div>
-      <div className="max-w-xl md:col-start-1 md:row-start-2">
-        <div className="border-l-2 border-lagoon/50 pl-5">
-          <p className="text-sm text-ink-soft">Bingung mulai dari mana? Coba jawab salah satu:</p>
-          <ul className="mt-2 space-y-1.5 text-[1.05rem] text-ink">
-            {PROMPTS.map((p) => (
-              <li key={p}>{p}</li>
-            ))}
-          </ul>
+          <div className="text-center">
+            <Pond
+              levelRef={levelRef}
+              active={recording}
+              progress={elapsed / TARGET_SECONDS}
+              onPress={recording ? stop : start}
+              disabled={state === "requesting"}
+              label={recording ? "Selesai merekam" : "Mulai merekam"}
+            />
+            <p className="mt-2 font-display text-4xl tabular-nums" aria-live="off">
+              {clock(recording ? elapsed : 0)}
+              <span className="text-white/40"> / {clock(TARGET_SECONDS)}</span>
+            </p>
+            {masalah && (
+              <p role="alert" className="mx-auto mt-5 max-w-sm rounded-2xl bg-white px-4 py-3 text-sm text-ink">
+                {masalah}
+              </p>
+            )}
+          </div>
         </div>
+      </section>
 
-        <p className="mt-8 flex items-start gap-3 text-sm leading-relaxed text-ink-soft">
+      <div className="mt-6 grid gap-4 md:grid-cols-[1.2fr_1fr]">
+        <p className="flex items-start gap-3 rounded-3xl bg-white px-6 py-5 text-sm leading-relaxed text-ink-soft">
           <svg viewBox="0 0 24 24" className="mt-0.5 h-5 w-5 flex-none text-lagoon" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true">
             <path d="M12 3 5 6v5c0 4.4 3 8.3 7 10 4-1.7 7-5.6 7-10V6l-7-3Z" />
             <path d="m9 12 2 2 4-4" strokeLinecap="round" strokeLinejoin="round" />
           </svg>
           <span>
-            Tanpa akun. Suaramu diproses di server kami sendiri, tidak dikirim ke layanan AI pihak ketiga,
-            dan dihapus saat kamu mengakhiri sesi.
+            Tanpa akun. Suaramu diproses di server Keluh sendiri, nggak dikirim ke layanan AI pihak ketiga, dan dihapus saat kamu mengakhiri sesi.
           </span>
         </p>
-
-        <div className="mt-6 space-y-4">
+        <div className="space-y-4">
           <MomentsNote />
           <InstallHint />
         </div>
       </div>
-
-    </section>
+    </div>
   );
 }

@@ -1,0 +1,577 @@
+<!DOCTYPE html><html lang="id"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>Keluh — Ruang Curhat</title>
+  <meta name="description" content="Keluh: ruang aman buat curhat, lewat suara atau tulisan.">
+  <meta name="theme-color" content="#F8F9FF">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icons/icon-192.png">
+  <link rel="apple-touch-icon" href="icons/icon-180.png">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Keluh">
+  <link rel="preload" as="image" href="/logo-b.svg">
+  <script src="/awan-transisi.js"></script>
+  <link rel="stylesheet" href="ruang.css">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="">
+  <link href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,500;6..72,600&amp;family=Plus+Jakarta+Sans:wght@400;600;700&amp;family=Source+Code+Pro:wght@500&amp;display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@300..600,0..1&amp;display=block" rel="stylesheet" media="print" onload="this.media='all'">
+  <noscript>
+    <link href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,500;6..72,600&amp;family=Plus+Jakarta+Sans:wght@400;600;700&amp;family=Source+Code+Pro:wght@500&amp;display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@300..600,0..1&amp;display=block" rel="stylesheet">
+  </noscript>
+  <style>
+    /* Scrollbar disembunyikan di semua perangkat; konten tetap bisa di-scroll */
+    html, body, * { scrollbar-width: none; -ms-overflow-style: none; }
+    *::-webkit-scrollbar { display: none; width: 0; height: 0; }
+    /* Two themes only: white (default) and deep navy. Navy mode = the `dark` class on <html>. */
+    :root {
+      --d-surface: #0B1C30; --d-surface-container: #152D4F; --d-surface-container-low: #102440;
+      --d-outline-variant: #274570; --d-primary-container: #1E4478; --d-on-surface-variant: #B9CBE6;
+    }
+    #theme-switch span { transition: transform 180ms ease-out; }
+    .stats summary::-webkit-details-marker { display: none; }
+    /* Pengaturan: muncul & hilang dengan fade (opacity + geser kecil; hanya properti compositor) */
+    #settings { visibility: hidden; opacity: 0; transition: opacity 300ms ease, visibility 0s linear 300ms; }
+    #settings.is-open { visibility: visible; opacity: 1; transition: opacity 300ms ease; }
+    /* transform (bukan translate): properti translate dipakai Tailwind untuk memusatkan panel di desktop */
+    :root { interpolate-size: allow-keywords; }
+    .stats::details-content { block-size: 0; overflow: hidden; transition: block-size 420ms cubic-bezier(0.22, 1, 0.36, 1), content-visibility 420ms allow-discrete; }
+    .stats[open]::details-content { block-size: auto; }
+    .stats .stats-isi { opacity: 0; transform: translate3d(0, -6px, 0); transition: opacity 260ms ease, transform 420ms cubic-bezier(0.22, 1, 0.36, 1); }
+    .stats[open] .stats-isi { opacity: 1; transform: none; transition-delay: 80ms; }
+    #settings .settings-panel { opacity: 0; transform: translate3d(0, 18px, 0) scale(0.985); transition: opacity 300ms ease, transform 380ms cubic-bezier(0.22, 1, 0.36, 1); will-change: opacity, transform; }
+    #settings.is-open .settings-panel { opacity: 1; transform: none; }
+    /* detail hari di statistik: tinggi tetap 2 baris, supaya kartu pengaturan tidak membesar-mengecil saat ganti hari */
+    #settings-detail-doom { min-height: 2.7em; line-height: 1.35; }
+    /* Konfirmasi hapus milik app sendiri (confirm() bawaan browser menampilkan "localhost says") */
+    #konfirmasi { position: fixed; inset: 0; z-index: 60; display: grid; place-items: center; padding: 1.25rem; visibility: hidden; opacity: 0; transition: opacity 220ms ease, visibility 0s linear 220ms; }
+    #konfirmasi.is-open { visibility: visible; opacity: 1; transition: opacity 220ms ease; }
+    #konfirmasi .konf-panel { position: relative; width: min(100%, 23rem); border-radius: 1.75rem; padding: 1.5rem; transform: translate3d(0, 14px, 0) scale(0.97); transition: transform 320ms cubic-bezier(0.22, 1, 0.36, 1); }
+    #konfirmasi.is-open .konf-panel { transform: none; }
+    #konfirmasi .konf-ikon { display: grid; place-items: center; width: 3rem; height: 3rem; border-radius: 999px; background: rgba(186, 26, 26, 0.1); color: #ba1a1a; }
+    .dark #konfirmasi .konf-ikon { background: rgba(255, 180, 171, 0.14); color: #ffb4ab; }
+    #konfirmasi .konf-aksi { display: flex; gap: 0.6rem; margin-top: 1.5rem; }
+    #konfirmasi .konf-aksi button { flex: 1; border-radius: 999px; padding: 0.75rem 1rem; font-weight: 700; transition: filter 150ms ease, background-color 150ms ease; }
+    #konfirmasi #konf-ya { background: #ba1a1a; color: #fff; }
+    #konfirmasi #konf-ya:hover { filter: brightness(1.1); }
+    .dark #konfirmasi #konf-ya { background: #ffb4ab; color: #690005; }
+    #konfirmasi .konf-aksi button:focus-visible { outline: 3px solid rgba(45, 80, 142, 0.45); outline-offset: 2px; }
+    @media (prefers-reduced-motion: reduce) { #konfirmasi, #konfirmasi .konf-panel { transition: none; } }
+    /* Live caption: centred, both edges fade out; new words get a quick glow, shown words stay plain. */
+    #caption {
+      --glow: #2BBFAA;
+      -webkit-mask-image: linear-gradient(to right, transparent 0, #000 16%, #000 84%, transparent 100%);
+      mask-image: linear-gradient(to right, transparent 0, #000 16%, #000 84%, transparent 100%);
+    }
+    .dark #caption { --glow: #72F8E9; }
+    #caption .caption-track { transition: transform var(--dur, 220ms) cubic-bezier(0.2, 0, 0, 1); }
+    #caption .word { display: inline-block; margin: 0 0.14em; }
+    /* listening, no words yet */
+    #caption .caption-track:empty::after { content: '• • •'; letter-spacing: 2px; color: var(--glow); animation: listening 1.2s ease-in-out infinite; }
+    @keyframes listening { 0%, 100% { opacity: 0.3; } 50% { opacity: 1; } }
+    #caption .word.new { animation: wordIn var(--dur, 220ms) ease-out backwards; }
+    @keyframes wordIn {
+      from { opacity: 0; text-shadow: 0 0 14px var(--glow), 0 0 4px var(--glow); }
+      40% { opacity: 1; }
+      to { text-shadow: 0 0 0 transparent; }
+    }
+    #theme-switch[aria-checked="true"] span { transform: translateX(20px); }
+    .material-symbols-outlined {
+      display: inline-block;
+      width: 1em;
+      height: 1em;
+      line-height: 1 !important;
+      box-sizing: content-box;
+      overflow: hidden;
+      white-space: nowrap;
+      direction: ltr;
+      vertical-align: middle;
+    }
+    @keyframes waveIdle {
+      0%, 100% { transform: scaleY(0.58); opacity: 0.8; }
+      50% { transform: scaleY(1.1); opacity: 1; }
+    }
+    @keyframes waveActive {
+      0%, 100% { transform: scaleY(0.38); }
+      50% { transform: scaleY(1.22); }
+    }
+    #waveform { contain: layout style; }
+    .wave-bar {
+      transform-origin: center;
+      will-change: transform, opacity;
+      transition: transform 280ms cubic-bezier(0.2, 0, 0, 1), opacity 280ms cubic-bezier(0.2, 0, 0, 1), background-color 280ms ease-out;
+    }
+    .wave-idle .wave-bar:nth-child(1) { animation: waveIdle 1.6s ease-in-out 0.0s infinite; }
+    .wave-idle .wave-bar:nth-child(2) { animation: waveIdle 1.4s ease-in-out 0.18s infinite; }
+    .wave-idle .wave-bar:nth-child(3) { animation: waveIdle 1.8s ease-in-out 0.34s infinite; }
+    .wave-idle .wave-bar:nth-child(4) { animation: waveIdle 1.5s ease-in-out 0.12s infinite; }
+    .wave-idle .wave-bar:nth-child(5) { animation: waveIdle 1.7s ease-in-out 0.44s infinite; }
+    .wave-idle .wave-bar:nth-child(6) { animation: waveIdle 1.45s ease-in-out 0.24s infinite; }
+    .wave-idle .wave-bar:nth-child(7) { animation: waveIdle 1.75s ease-in-out 0.08s infinite; }
+    .wave-idle .wave-bar:nth-child(8) { animation: waveIdle 1.55s ease-in-out 0.38s infinite; }
+    .wave-idle .wave-bar:nth-child(9) { animation: waveIdle 1.65s ease-in-out 0.16s infinite; }
+    .wave-active .wave-bar:nth-child(1) { animation: waveActive 0.68s ease-in-out 0.05s infinite; }
+    .wave-active .wave-bar:nth-child(2) { animation: waveActive 0.58s ease-in-out 0.16s infinite; }
+    .wave-active .wave-bar:nth-child(3) { animation: waveActive 0.78s ease-in-out 0.02s infinite; }
+    .wave-active .wave-bar:nth-child(4) { animation: waveActive 0.54s ease-in-out 0.22s infinite; }
+    .wave-active .wave-bar:nth-child(5) { animation: waveActive 0.72s ease-in-out 0.1s infinite; }
+    .wave-active .wave-bar:nth-child(6) { animation: waveActive 0.64s ease-in-out 0.26s infinite; }
+    .wave-active .wave-bar:nth-child(7) { animation: waveActive 0.7s ease-in-out 0.08s infinite; }
+    .wave-active .wave-bar:nth-child(8) { animation: waveActive 0.6s ease-in-out 0.18s infinite; }
+    .wave-active .wave-bar:nth-child(9) { animation: waveActive 0.76s ease-in-out 0.04s infinite; }
+    .smooth-stage {
+      transition: transform 280ms cubic-bezier(0.2, 0, 0, 1), opacity 280ms cubic-bezier(0.2, 0, 0, 1);
+    }
+    /* Animasi kirim pesan: muncul halus dari bawah (transform + opacity saja, tanpa blur/regangan) */
+    .msg-send-fly { animation: msgSendIn 300ms cubic-bezier(0.22, 1, 0.36, 1) both; }
+    @keyframes msgSendIn {
+      0% { opacity: 0; transform: translate3d(0, 14px, 0); }
+      100% { opacity: 1; transform: translate3d(0, 0, 0); }
+    }
+    .msg-ai-in {
+      will-change: transform, opacity;
+      animation: msgAiIn 360ms cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+    @keyframes msgAiIn {
+      0% { opacity: 0; transform: translate3d(-10px, 8px, 0) scale(0.98); }
+      100% { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
+    }
+    .btn-send-swoosh {
+      will-change: transform, opacity;
+      animation: sendArrowSwoosh 320ms cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    @keyframes sendArrowSwoosh {
+      0% { transform: translate3d(0, 0, 0); opacity: 1; }
+      40% { transform: translate3d(0, -10px, 0); opacity: 0; }
+      45% { transform: translate3d(0, 10px, 0); opacity: 0; }
+      100% { transform: translate3d(0, 0, 0); opacity: 1; }
+    }
+    /* Dynamic Island Statistik Mood. Pulau selalu berukuran terbuka; yang dianimasikan hanya area terlihatnya
+       (clip-path dari bentuk pil ke kotak penuh), jadi tidak ada hitung ulang layout tiap frame. */
+    .mood-island-anchor {
+      --pill-w: 176px;
+      position: relative;
+      height: 38px;
+      width: var(--pill-w);
+      /* garis tepi + bayangan mengikuti bentuk yang terlihat (clip-path memotong border/box-shadow) */
+      filter: drop-shadow(0 0 0.6px rgba(15, 56, 117, 0.45)) drop-shadow(0 8px 18px rgba(15, 56, 117, 0.14));
+    }
+    @media (min-width: 1024px) {
+      .mood-island-anchor { --pill-w: 196px; }
+    }
+    .dark .mood-island-anchor {
+      filter: drop-shadow(0 0 0.6px rgba(120, 160, 220, 0.55)) drop-shadow(0 12px 26px rgba(3, 9, 20, 0.6));
+    }
+    .mood-island {
+      --island-w: min(540px, calc(100vw - 20rem));
+      --island-glide: cubic-bezier(0.22, 1, 0.36, 1);
+      position: absolute;
+      top: 0;
+      left: 50%;
+      transform: translate3d(-50%, 0, 0);
+      width: var(--island-w);
+      height: 284px;
+      background: #FFFFFF;
+      color: #0B1C30;
+      overflow: hidden;
+      cursor: pointer;
+      clip-path: inset(0 calc(50% - var(--pill-w) / 2) calc(100% - 38px) calc(50% - var(--pill-w) / 2) round 19px);
+      transition: clip-path 460ms cubic-bezier(0.4, 0, 0.2, 1) 30ms;
+    }
+    .dark .mood-island { background: #102440; color: #EAF1FF; }
+    .mood-island.is-hovered,
+    .mood-island:focus-visible,
+    .mood-island.is-open {
+      clip-path: inset(0 0 0 0 round 26px);
+      cursor: default;
+      transition: clip-path 560ms var(--island-glide);
+    }
+    .mood-island-compact {
+      position: absolute;
+      top: 0;
+      left: 50%;
+      width: var(--pill-w);
+      height: 38px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 0 14px;
+      white-space: nowrap;
+      transform: translate3d(-50%, 0, 0);
+      transition: opacity 220ms ease-out 240ms;
+    }
+    .mood-island.is-hovered .mood-island-compact,
+    .mood-island:focus-visible .mood-island-compact,
+    .mood-island.is-open .mood-island-compact {
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 120ms ease-out;
+    }
+    .mood-island-expanded {
+      position: absolute;
+      top: 0;
+      left: 50%;
+      width: var(--island-w);
+      height: 284px;
+      padding: 16px 18px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      opacity: 0;
+      transform: translate3d(-50%, -6px, 0);
+      pointer-events: none;
+      transition: opacity 120ms ease-out, transform 120ms ease-out;
+    }
+    .mood-island.is-hovered .mood-island-expanded,
+    .mood-island:focus-visible .mood-island-expanded,
+    .mood-island.is-open .mood-island-expanded {
+      opacity: 1;
+      transform: translate3d(-50%, 0, 0);
+      pointer-events: auto;
+      transition: opacity 300ms ease-out 140ms, transform 420ms var(--island-glide) 120ms;
+    }
+    .mood-island-bar {
+      transition: opacity 150ms ease-out, box-shadow 150ms ease-out;
+    }
+    .voice-shift {
+      will-change: transform;
+      transform: translate3d(0, 0, 0);
+      transition: transform 740ms cubic-bezier(0.22, 1, 0.36, 1) 120ms;
+    }
+    @media (min-width: 768px) {
+      #workspace:has(.mood-island.is-hovered, .mood-island.is-open, .mood-island:focus-visible) .voice-shift,
+      #workspace.island-active .voice-shift {
+        transform: translate3d(0, clamp(86px, 12vh, 124px), 0);
+        transition: transform 860ms cubic-bezier(0.22, 1, 0.36, 1) 500ms;
+      }
+    }
+    #chat-thread { will-change: transform; transition: transform 740ms cubic-bezier(0.22, 1, 0.36, 1) 120ms, opacity 280ms cubic-bezier(0.2, 0, 0, 1), translate 280ms cubic-bezier(0.2, 0, 0, 1); }
+    @media (min-width: 768px) {
+      /* chat dekat atas layar: turun setinggi island terbuka (284px) dikurangi tinggi header, bersamaan dengan island */
+      #workspace:has(.mood-island.is-hovered, .mood-island.is-open, .mood-island:focus-visible) #chat-thread,
+      #workspace.island-active #chat-thread {
+        transform: translate3d(0, 246px, 0);
+        transition: transform 700ms cubic-bezier(0.18, 0.9, 0.28, 1) 60ms, opacity 280ms cubic-bezier(0.2, 0, 0, 1), translate 280ms cubic-bezier(0.2, 0, 0, 1);
+      }
+    }
+    .mood-island-card-left {
+      background: linear-gradient(155deg, #EFF4FF 0%, #DCE9FF 100%);
+      border: 1px solid #C8D9F6;
+    }
+    .dark .mood-island-card-left {
+      background: linear-gradient(155deg, #16335B 0%, #0D203B 100%);
+      border-color: #274570;
+    }
+    .mood-island-card-right {
+      background: #F8F9FF;
+      border: 1px solid #D8E2FF;
+    }
+    .dark .mood-island-card-right {
+      background: #0B1C30;
+      border-color: #233E66;
+    }
+    /* Splash: particle morph is drawn by splash.js; these only handle the final fades. */
+    #splash { transition: opacity 420ms cubic-bezier(0.3, 0, 1, 1), transform 420ms cubic-bezier(0.3, 0, 1, 1); }
+    #splash.out { opacity: 0; transform: scale(1.04); }
+    #splash canvas { position: absolute; inset: 0; }
+    #splash .logo-final, #splash .wordmark { position: absolute; opacity: 0; transition: opacity 500ms ease-out, transform 500ms cubic-bezier(0.2, 0, 0, 1); }
+    #splash .wordmark { left: 0; right: 0; text-align: center; transform: translateY(10px); }
+    #splash .logo-old { transition-duration: 220ms; }
+    #splash .show { opacity: 1; transform: none; }
+    @media (prefers-reduced-motion: reduce) {
+      .stats::details-content, .stats .stats-isi { transition: none !important; }
+      .wave-bar, .smooth-stage, .voice-shift, #chat-thread, .msg-send-fly, .msg-ai-in, .btn-send-swoosh, #caption .word, #caption .caption-track, .mood-island, .mood-island-compact, .mood-island-expanded, .mood-island-bar { animation: none !important; transition: none !important; filter: none !important; }
+      #splash { display: none; }
+    }
+  </style>
+</head>
+<body class="bg-light-surface dark:bg-dark-surface text-light-on-surface dark:text-dark-on-surface font-body antialiased selection:bg-light-secondary-container selection:text-light-on-secondary-container">
+  <div id="splash" class="fixed inset-0 z-50 bg-light-surface dark:bg-dark-surface" aria-hidden="true">
+    <canvas></canvas>
+    <img class="logo-final logo-old" src="icons/logo-a.svg" alt="">
+    <img class="logo-final logo-new" src="icons/logo-b.svg" alt="">
+    <span class="wordmark font-headline text-headline-lg text-light-on-surface dark:text-dark-on-surface">Keluh</span>
+  </div>
+  <script src="splash.js"></script>
+
+  <div id="workspace" class="min-h-dvh md:flex bg-light-surface dark:bg-dark-surface">
+  <!-- Sidebar: saved sessions (this device only) + settings (auto-active on desktop) -->
+  <div id="drawer-backdrop" class="fixed inset-0 z-30 bg-black/40 opacity-0 pointer-events-none transition-opacity duration-surface-enter md:hidden"></div>
+  <aside id="drawer" aria-label="Riwayat curhat" class="fixed inset-y-0 left-0 z-40 w-[86vw] max-w-sm -translate-x-full transition-transform duration-surface-enter ease-surface-enter flex flex-col bg-light-surface dark:bg-dark-surface-container-low text-light-on-surface dark:text-dark-on-surface shadow-[8px_0_40px_-20px_rgba(11,33,73,0.45)] md:sticky md:top-0 md:translate-x-0 md:w-72 lg:w-80 md:max-w-none md:shrink-0 md:h-dvh md:z-10 md:rounded-none md:shadow-none md:bg-light-surface-container-low dark:md:bg-dark-surface-container-low md:border-r md:border-light-outline-variant dark:md:border-dark-outline-variant">
+    <div class="flex items-center justify-between px-5 pt-5 pb-4 md:hidden">
+      <span class="flex items-center gap-2">
+        <img src="icons/logo-a.svg" alt="" class="w-8 h-8">
+        <span class="font-headline text-headline-md">Keluh</span>
+      </span>
+      <button id="btn-drawer-close" type="button" aria-label="Tutup riwayat" class="w-10 h-10 rounded-full flex items-center justify-center text-light-on-surface-variant dark:text-dark-on-surface-variant hover:bg-light-surface-container dark:hover:bg-dark-surface-container">
+        <span class="material-symbols-outlined text-[22px]">close</span>
+      </button>
+    </div>
+    <div class="px-5 md:pt-5">
+      <button id="btn-new" type="button" class="w-full flex items-center justify-center gap-2 rounded-2xl py-3 bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary font-label text-label-lg shadow-[0_10px_24px_-14px_rgba(15,56,117,0.9)] hover:-translate-y-px transition-transform">
+        <span class="material-symbols-outlined text-[20px]">edit_square</span>Obrolan baru
+      </button>
+    </div>
+    <div class="flex items-center justify-between px-5 pt-6 pb-2">
+      <span class="font-label text-label-lg">Riwayat curhat</span>
+      <span id="session-count" class="font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant"></span>
+    </div>
+    <nav id="session-list" class="flex-1 min-h-0 overflow-y-auto px-3 pb-3 flex flex-col" aria-label="Obrolan tersimpan"></nav>
+    <div id="session-empty" class="hidden flex-1 flex flex-col items-center justify-center px-8 pb-10 text-center">
+      <img src="/maskot/mengintip.webp" alt="" width="140" height="140" class="w-32 h-32">
+      <p class="mt-2 font-headline text-headline-md">Belum ada cerita</p>
+      <p class="mt-1 font-body text-body-md text-light-on-surface-variant dark:text-dark-on-surface-variant">Curhatanmu nanti tersimpan di sini, cuma di perangkat ini.</p>
+    </div>
+    <div class="shrink-0 border-t border-light-outline-variant dark:border-dark-outline-variant px-4 pt-3.5 pb-[max(0.875rem,env(safe-area-inset-bottom))] flex items-center justify-between gap-2">
+      <a href="/" data-awan class="inline-flex items-center gap-1.5 whitespace-nowrap font-label text-[13px] font-bold text-light-primary dark:text-dark-primary hover:underline underline-offset-4">
+        <span class="material-symbols-outlined text-[18px] shrink-0">arrow_back</span>Beranda Keluh
+      </a>
+      <button id="btn-settings-side" type="button" class="inline-flex items-center gap-1.5 whitespace-nowrap shrink-0 rounded-full px-3 py-1.5 font-label text-[13px] font-bold text-light-on-surface-variant dark:text-dark-on-surface-variant hover:bg-light-surface-container dark:hover:bg-dark-surface-container">
+        <span class="material-symbols-outlined text-[18px] shrink-0">settings</span>Pengaturan
+      </button>
+    </div>
+  </aside>
+
+  <!-- Pengaturan: lembar bawah di HP, kartu di tengah di desktop -->
+  <div id="settings" class="fixed inset-0 z-50" aria-hidden="true" role="dialog" aria-modal="true" aria-labelledby="settings-title">
+    <div id="settings-backdrop" class="absolute inset-0 bg-black/40"></div>
+    <div class="settings-panel absolute inset-x-0 bottom-0 max-h-[88dvh] overflow-y-auto overscroll-contain md:inset-auto md:left-1/2 md:top-1/2 md:-translate-x-1/2 md:-translate-y-1/2 md:w-[29rem] rounded-t-[2rem] md:rounded-[2rem] bg-light-surface dark:bg-dark-surface-container-low text-light-on-surface dark:text-dark-on-surface px-6 pt-4 pb-7 shadow-2xl">
+      <div class="mx-auto mb-3 h-1.5 w-10 rounded-full bg-light-outline-variant md:hidden"></div>
+      <div class="flex items-center justify-between">
+        <h2 id="settings-title" class="font-headline text-headline-lg">Pengaturan</h2>
+        <button id="btn-settings-close" type="button" aria-label="Tutup pengaturan" class="w-10 h-10 rounded-full flex items-center justify-center text-light-on-surface-variant dark:text-dark-on-surface-variant hover:bg-light-surface-container dark:hover:bg-dark-surface-container">
+          <span class="material-symbols-outlined text-[22px]">close</span>
+        </button>
+      </div>
+      <div class="mt-4 flex flex-col gap-3">
+        <div class="flex items-center gap-3 rounded-2xl bg-light-surface-container-lowest dark:bg-dark-surface-container px-4 py-3">
+          <span class="material-symbols-outlined text-[22px] text-light-primary dark:text-dark-primary">dark_mode</span>
+          <span id="theme-switch-label" class="flex-1 font-body text-body-md">Mode biru tua</span>
+          <button id="theme-switch" type="button" role="switch" aria-checked="false" aria-labelledby="theme-switch-label" class="relative w-11 h-6 rounded-full bg-light-outline-variant dark:bg-dark-secondary transition-colors">
+            <span class="absolute top-0.5 left-0.5 w-5 h-5 rounded-full bg-white shadow"></span>
+          </button>
+        </div>
+        <!-- Statistik mood & doomspending: interaktif per hari & jam -->
+        <details class="stats group rounded-2xl bg-light-surface-container-lowest dark:bg-dark-surface-container">
+          <summary class="flex cursor-pointer list-none items-center gap-3 px-4 py-3">
+            <span class="material-symbols-outlined text-[22px] text-light-secondary dark:text-dark-secondary">insights</span>
+            <span class="flex-1 font-body text-body-md">Statistik mood &amp; rem belanja</span>
+            <span class="material-symbols-outlined text-[22px] text-light-on-surface-variant dark:text-dark-on-surface-variant transition-transform duration-300 group-open:rotate-180">expand_more</span>
+          </summary>
+          <div class="stats-isi flex flex-col gap-3 px-4 pb-4">
+            <!-- ringkasan: label kecil di atas, angka di bawah, tinggi seragam -->
+            <div class="grid grid-cols-3 gap-2">
+              <div class="rounded-xl bg-light-surface-container-low dark:bg-dark-surface-container-low px-3 py-2.5"><p class="font-label text-[11px] text-light-on-surface-variant dark:text-dark-on-surface-variant">Minggu ini</p><p class="mt-0.5 whitespace-nowrap font-headline text-[22px] leading-7"><span id="settings-stat-count">5</span><span class="ml-1 font-body text-[11px] text-light-on-surface-variant dark:text-dark-on-surface-variant">cerita</span></p></div>
+              <div class="rounded-xl bg-light-surface-container-low dark:bg-dark-surface-container-low px-3 py-2.5"><p class="font-label text-[11px] text-light-on-surface-variant dark:text-dark-on-surface-variant">Rata-rata</p><p class="mt-0.5 font-headline text-[22px] leading-7"><span id="settings-stat-avg">38</span><span class="ml-0.5 font-body text-[11px] text-light-on-surface-variant dark:text-dark-on-surface-variant">dtk</span></p></div>
+              <div class="rounded-xl bg-light-surface-container-low dark:bg-dark-surface-container-low px-3 py-2.5"><p class="font-label text-[11px] text-light-on-surface-variant dark:text-dark-on-surface-variant">Paling sering</p><p class="mt-0.5 flex items-center gap-1 font-body text-[13px] font-semibold leading-7"><img id="settings-stat-img" src="/maskot/berselimut.webp" alt="" class="h-6 w-6"><span id="settings-stat-top" class="capitalize">lelah</span></p></div>
+            </div>
+            <!-- rem belanja -->
+            <div class="flex items-start gap-2.5 rounded-xl bg-light-surface-container-low dark:bg-dark-surface-container-low px-3 py-2.5">
+              <span class="material-symbols-outlined mt-0.5 text-[20px] text-light-secondary dark:text-dark-secondary shrink-0">shield</span>
+              <div class="min-w-0">
+                <p class="font-label text-[13px] font-bold">Rem belanja</p>
+                <p id="settings-doom-summary" class="font-body text-[12px] text-light-on-surface-variant dark:text-dark-on-surface-variant">2x jeda diambil · rawan jam 21.00–23.59 WIB</p>
+              </div>
+            </div>
+            <!-- grafik 7 hari + rincian hari terpilih -->
+            <div class="rounded-xl bg-light-surface-container-low dark:bg-dark-surface-container-low px-3 py-2.5">
+              <div class="flex items-center justify-between">
+                <p class="font-label text-[13px] font-bold">Mood 7 hari terakhir</p>
+                <span id="settings-day-badge" class="rounded-full bg-light-surface-container-lowest dark:bg-dark-surface-container px-2 py-0.5 font-mono text-[11px] text-light-primary dark:text-dark-primary"></span>
+              </div>
+              <div id="settings-bars" class="mt-3 flex h-20 items-end justify-between gap-1.5" role="group" aria-label="Pilih hari untuk melihat jam dan kondisi rem belanja"></div>
+              <div class="mt-3 border-t border-light-outline-variant dark:border-dark-outline-variant pt-2.5">
+                <div class="flex items-center justify-between gap-2 font-label text-[12px]">
+                  <span id="settings-detail-when" class="truncate text-light-on-surface dark:text-dark-on-surface"></span>
+                  <span id="settings-detail-mood" class="shrink-0 font-semibold text-light-secondary dark:text-dark-secondary"></span>
+                </div>
+                <p id="settings-detail-doom" class="mt-0.5 font-body text-[12px] text-light-on-surface-variant dark:text-dark-on-surface-variant"></p>
+              </div>
+            </div>
+            <p id="settings-stat-source" class="px-1 font-label text-[11px] text-light-on-surface-variant dark:text-dark-on-surface-variant">Makin tinggi = makin lega · Contoh data, belum dari ceritamu</p>
+          </div>
+        </details>
+        <button id="btn-clear-all" type="button" class="flex items-center gap-3 rounded-2xl px-4 py-3 text-left text-light-error dark:text-dark-error hover:bg-light-error-container/40">
+          <span class="material-symbols-outlined text-[22px]">delete_sweep</span>
+          <span class="font-label text-label-lg">Hapus semua riwayat</span>
+        </button>
+        <p class="px-1 font-body text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">Riwayat dan pengaturan cuma tersimpan di perangkat ini.</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Konfirmasi hapus permanen (dipakai app.js: tanya()) -->
+  <div id="konfirmasi" aria-hidden="true" role="alertdialog" aria-modal="true" aria-labelledby="konf-judul" aria-describedby="konf-pesan">
+    <div class="absolute inset-0 bg-black/40" data-batal></div>
+    <div class="konf-panel bg-light-surface dark:bg-dark-surface-container-low text-light-on-surface dark:text-dark-on-surface shadow-2xl">
+      <span class="konf-ikon"><span class="material-symbols-outlined text-[24px]">delete_forever</span></span>
+      <h2 id="konf-judul" class="mt-4 font-headline text-headline-lg">Hapus permanen?</h2>
+      <p id="konf-pesan" class="mt-2 font-body text-body-md text-light-on-surface-variant dark:text-dark-on-surface-variant"></p>
+      <div class="konf-aksi">
+        <button type="button" data-batal class="bg-light-surface-container dark:bg-dark-surface-container text-light-on-surface dark:text-dark-on-surface font-label">Batal</button>
+        <button type="button" id="konf-ya" class="font-label">Hapus</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="app-shell" class="min-h-dvh w-full max-w-md mx-auto md:max-w-none md:mx-0 md:flex-1 md:min-w-0 flex flex-col justify-between bg-light-surface dark:bg-dark-surface" data-stitch-vh="min-h-[884px]===min-h-screen">
+    <!-- Header: mobile compact, desktop 3-column (Keluh logo left, Dynamic Island center, New & Settings right) -->
+    <header class="sticky top-0 z-20 flex items-center justify-between md:grid md:grid-cols-[1fr_auto_1fr] md:items-center gap-3 px-page-margin md:px-6 lg:px-8 py-gutter-md md:py-4 bg-light-surface dark:bg-dark-surface">
+      <div class="flex items-center gap-gutter-sm md:gap-2.5 lg:gap-3 md:justify-self-start">
+        <button id="btn-menu" type="button" aria-label="Buka riwayat curhat" aria-controls="drawer" aria-expanded="false" class="md:hidden w-10 h-10 -ml-2 rounded-full flex items-center justify-center text-light-on-surface-variant dark:text-dark-on-surface-variant hover:bg-light-surface-container dark:hover:bg-dark-surface-container transition-colors duration-state-change">
+          <span class="material-symbols-outlined text-[22px]">menu</span>
+        </button>
+        <img src="icons/logo-a.svg" alt="Logo Keluh" class="w-9 h-9 md:w-11 md:h-11 lg:w-12 lg:h-12 object-contain shrink-0">
+        <span class="font-headline text-headline-md md:text-[24px] lg:text-[26px] md:leading-none md:font-semibold text-light-on-surface dark:text-dark-on-surface" data-design-text-token="headline-md">Keluh</span>
+      </div>
+
+      <!-- Dynamic Island: Statistik mood & rem doomspending interaktif (hover smooth, selaras tema terang & navy) -->
+      <div class="hidden md:flex md:justify-self-center items-center justify-center">
+        <div class="mood-island-anchor">
+          <div id="mood-island" class="mood-island" tabindex="0" role="region" aria-label="Statistik mood dan rem doomspending">
+            <div class="mood-island-compact">
+              <span class="w-2 h-2 rounded-full bg-light-secondary dark:bg-dark-secondary shadow-[0_0_8px_rgba(0,106,98,0.45)] dark:shadow-[0_0_8px_#51DBCD]"></span>
+              <span class="material-symbols-outlined text-[16px] text-light-secondary dark:text-dark-secondary">insights</span>
+              <span class="font-label text-[13px] font-semibold tracking-tight text-light-on-surface dark:text-dark-on-surface">Statistik mood</span>
+              <span class="flex items-end gap-[2px] h-3 ml-0.5" aria-hidden="true">
+                <span class="w-[2.5px] h-1.5 rounded-full bg-light-primary-container dark:bg-dark-primary"></span>
+                <span class="w-[2.5px] h-2.5 rounded-full bg-light-secondary dark:bg-dark-secondary"></span>
+                <span class="w-[2.5px] h-2 rounded-full bg-light-primary dark:bg-dark-primary-container"></span>
+              </span>
+            </div>
+
+            <div class="mood-island-expanded">
+              <div class="flex items-center justify-between gap-2 min-w-0">
+                <span class="inline-flex items-center gap-2 font-label text-[13px] font-semibold text-light-on-surface dark:text-dark-on-surface truncate">
+                  <span class="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-light-relief-container text-light-secondary dark:bg-dark-secondary-container dark:text-dark-secondary">
+                    <span class="material-symbols-outlined text-[14px]">insights</span>
+                  </span>
+                  Statistik mood &amp; rem belanja
+                </span>
+                <span id="island-time-pill" class="shrink-0 rounded-full px-2.5 py-0.5 font-mono text-[11px] bg-light-surface-container-low text-light-primary dark:bg-dark-surface-container dark:text-dark-primary"></span>
+              </div>
+
+              <div class="grid grid-cols-[1fr_1.48fr] gap-2.5 min-w-0">
+                <div class="mood-island-card-left min-w-0 overflow-hidden rounded-[18px] p-3 flex flex-col justify-between">
+                  <div>
+                    <p class="font-headline text-[23px] leading-none font-semibold text-light-primary dark:text-dark-on-surface"><span id="island-count">5</span> <span class="font-body text-[12px] font-normal text-light-on-surface-variant dark:text-dark-on-surface-variant">cerita</span></p>
+                    <p class="mt-0.5 font-body text-[11px] text-light-on-surface-variant dark:text-dark-on-surface-variant">Rata-rata <span id="island-avg">38</span> dtk</p>
+                    <div class="mt-2 flex items-center gap-2">
+                      <img id="island-mood-img" src="/maskot/berselimut.webp" alt="" class="w-7 h-7 shrink-0">
+                      <div class="min-w-0">
+                        <p class="font-label text-[10px] text-light-on-surface-variant dark:text-dark-on-surface-variant leading-tight">Paling sering</p>
+                        <p id="island-mood-top" class="font-label text-[12px] font-semibold text-light-secondary dark:text-dark-secondary truncate">Lelah</p>
+                      </div>
+                    </div>
+                  </div>
+                  <div class="mt-2 pt-2 border-t border-[#C8D9F6] dark:border-[#274570]">
+                    <p class="inline-flex items-center gap-1 font-label text-[10.5px] font-bold text-light-primary dark:text-dark-primary">
+                      <span class="material-symbols-outlined text-[13px] text-light-secondary dark:text-dark-secondary">shield</span>
+                      Rem doomspending
+                    </p>
+                    <p id="island-doom-main" class="mt-0.5 font-body text-[10.5px] leading-snug text-light-on-surface dark:text-dark-on-surface truncate">2x jeda · checkout tertunda</p>
+                    <p id="island-doom-peak" class="mt-0.5 font-body text-[10px] leading-snug text-light-on-surface-variant dark:text-dark-on-surface-variant truncate">Rawan: 21.00–23.59 WIB</p>
+                  </div>
+                </div>
+
+                <div class="mood-island-card-right min-w-0 overflow-hidden rounded-[18px] p-3 flex flex-col justify-between">
+                  <div class="flex items-center justify-between gap-2 min-w-0">
+                    <p class="font-label text-[11px] font-semibold text-light-on-surface dark:text-dark-on-surface truncate">Mood &amp; jam cerita</p>
+                    <span class="font-label text-[10px] text-light-on-surface-variant dark:text-dark-on-surface-variant shrink-0">Arahkan ke bar</span>
+                  </div>
+                  <div id="island-bars" class="mt-1 flex h-[76px] items-end justify-between gap-1" role="group" aria-label="Arahkan ke batang hari untuk melihat jam dan kondisi doomspending"></div>
+                  <div class="mt-1.5 min-w-0 rounded-xl px-2.5 py-1.5 bg-light-surface-container-low dark:bg-dark-surface-container-low border border-[#D3E4FE] dark:border-[#274570]">
+                    <div class="flex items-center justify-between gap-1.5 font-label text-[10.5px] min-w-0">
+                      <span id="island-detail-when" class="text-light-on-surface dark:text-dark-on-surface truncate"></span>
+                      <span id="island-detail-mood" class="text-light-secondary dark:text-dark-secondary shrink-0"></span>
+                    </div>
+                    <p id="island-detail-doom" class="mt-0.5 font-body text-[10.5px] leading-snug text-light-on-surface-variant dark:text-dark-on-surface-variant truncate"></p>
+                  </div>
+                </div>
+              </div>
+
+              <div class="flex items-center justify-between gap-2 font-label text-[10.5px] text-light-on-surface-variant dark:text-dark-on-surface-variant opacity-85 min-w-0">
+                <span class="truncate">Makin tinggi = makin lega</span>
+                <span id="island-source" class="shrink-0">Contoh data, belum dari ceritamu</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-1 md:gap-2 md:justify-self-end">
+        <button id="btn-clear" type="button" title="Obrolan baru" aria-label="Mulai obrolan baru" class="w-10 h-10 md:w-11 md:h-11 rounded-full flex items-center justify-center text-light-on-surface-variant dark:text-dark-on-surface-variant hover:bg-light-surface-container dark:hover:bg-dark-surface-container transition-colors duration-state-change">
+          <span class="material-symbols-outlined text-[22px] md:text-[24px]">edit_square</span>
+        </button>
+        <button id="btn-settings" type="button" title="Pengaturan" aria-label="Pengaturan" aria-haspopup="dialog" class="w-10 h-10 md:w-11 md:h-11 -mr-2 md:mr-0 rounded-full flex items-center justify-center text-light-on-surface-variant dark:text-dark-on-surface-variant hover:bg-light-surface-container dark:hover:bg-dark-surface-container transition-colors duration-state-change">
+          <span class="material-symbols-outlined text-[22px] md:text-[24px]">settings</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Main Direct Curhat Space -->
+    <main class="flex-1 flex flex-col px-page-margin md:px-10 pt-gutter-md pb-gutter-md gap-gutter-lg">
+      <!-- Center Voice-First Stage (Bar only, no box/modal, no button text) -->
+      <section id="voice-stage" class="smooth-stage flex-1 flex flex-col justify-center items-center text-center">
+        <div class="voice-shift flex flex-col items-center gap-gutter-xl">
+        <h1 id="welcome-heading" class="smooth-stage font-headline text-display-md-mobile md:text-display-md text-light-on-surface dark:text-dark-on-surface max-w-[300px] md:max-w-lg text-balance" data-design-text-token="display-md-mobile">
+          Ceritain aja apa yang lagi kamu rasain.
+        </h1>
+
+        <!-- Pure Central Audio Bar -->
+        <div class="flex flex-col items-center gap-gutter-lg">
+          <button id="btn-voice-toggle" type="button" aria-pressed="false" aria-label="Ketuk bar audio untuk mulai bicara" class="smooth-stage px-gutter-lg py-gutter-md rounded-xl flex items-center justify-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary dark:focus-visible:ring-dark-primary active:scale-95">
+            <div id="waveform" class="wave-idle flex items-center justify-center gap-2.5 md:gap-3 h-28 md:h-32" aria-hidden="true">
+              <span class="wave-bar w-3 md:w-3.5 h-7 md:h-8 rounded-full bg-light-primary-container dark:bg-dark-primary"></span>
+              <span class="wave-bar w-3 md:w-3.5 h-12 md:h-14 rounded-full bg-light-primary-container dark:bg-dark-primary"></span>
+              <span class="wave-bar w-3 md:w-3.5 h-20 md:h-24 rounded-full bg-light-primary dark:bg-dark-primary"></span>
+              <span class="wave-bar w-3 md:w-3.5 h-24 md:h-28 rounded-full bg-light-secondary dark:bg-dark-secondary"></span>
+              <span class="wave-bar w-3 md:w-3.5 h-28 md:h-32 rounded-full bg-light-secondary dark:bg-dark-secondary"></span>
+              <span class="wave-bar w-3 md:w-3.5 h-24 md:h-28 rounded-full bg-light-secondary dark:bg-dark-secondary"></span>
+              <span class="wave-bar w-3 md:w-3.5 h-16 md:h-20 rounded-full bg-light-primary-container dark:bg-dark-primary"></span>
+              <span class="wave-bar w-3 md:w-3.5 h-10 md:h-12 rounded-full bg-light-secondary dark:bg-dark-secondary"></span>
+              <span class="wave-bar w-3 md:w-3.5 h-6 md:h-7 rounded-full bg-light-primary-container dark:bg-dark-primary"></span>
+            </div>
+          </button>
+
+          <!-- Live caption of what is being said (decorative: the final text is posted to the chat) -->
+          <div id="caption" aria-hidden="true" class="smooth-stage opacity-0 w-[min(420px,90vw)] md:w-[min(560px,60vw)] h-10 overflow-hidden flex justify-center items-center">
+            <div class="caption-track shrink-0 flex whitespace-nowrap font-body font-semibold text-[20px] leading-10 tracking-[0.1px] text-light-on-surface dark:text-dark-on-surface"></div>
+          </div>
+
+          <button id="btn-stop-send" type="button" class="smooth-stage opacity-0 scale-90 pointer-events-none px-gutter-lg py-gutter-sm rounded-full bg-light-secondary dark:bg-dark-secondary text-light-on-secondary dark:text-dark-on-secondary font-label text-label-lg" data-design-text-token="label-lg">
+            Selesai
+          </button>
+          <!-- e.g. on-device voice model download progress -->
+          <p id="voice-status" role="status" class="min-h-[16px] font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant"></p>
+        </div>
+        </div>
+      </section>
+
+      <!-- Conversation Thread (fades in smoothly once user speaks or types) -->
+      <section id="chat-thread" class="smooth-stage hidden opacity-0 translate-y-2 w-full max-w-2xl lg:max-w-3xl mx-auto flex-1 flex flex-col gap-gutter-md pb-gutter-sm" aria-live="polite"></section>
+    </main>
+
+    <!-- Quiet Bottom Text Input (minimizes & fades smoothly during voice input) -->
+    <footer id="bottom-dock" class="smooth-stage sticky bottom-0 z-20 px-page-margin md:px-8 pt-gutter-sm pb-gutter-lg md:pb-8 bg-light-surface dark:bg-dark-surface">
+      <form id="text-form" class="w-full max-w-2xl lg:max-w-3xl mx-auto rounded-full bg-light-surface-container-lowest dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant pl-gutter-md md:pl-5 pr-gutter-xs md:pr-2 py-gutter-xs md:py-1.5 flex items-center gap-gutter-sm">
+        <input id="text-input" type="text" placeholder="Atau ketik curhatanmu di sini..." class="flex-1 bg-transparent border-0 p-0 font-body text-body-md text-light-on-surface dark:text-dark-on-surface placeholder:text-light-on-surface-variant dark:placeholder:text-dark-on-surface-variant focus:ring-0">
+        <button id="btn-mini-mic" type="button" aria-label="Kembali ke bar suara" class="hidden w-9 h-9 rounded-full bg-light-surface-container dark:bg-dark-surface-container text-light-primary dark:text-dark-primary flex items-center justify-center shrink-0 hover:bg-light-secondary dark:hover:bg-dark-secondary hover:text-light-on-secondary transition-colors duration-state-change">
+          <span class="material-symbols-outlined text-[20px]" style="font-variation-settings: 'FILL' 1;">graphic_eq</span>
+        </button>
+        <button type="submit" aria-label="Kirim tulisan" class="w-9 h-9 rounded-full bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary flex items-center justify-center shrink-0 hover:bg-light-primary-container transition-colors duration-state-change">
+          <span class="material-symbols-outlined text-[20px]">arrow_upward</span>
+        </button>
+      </form>
+    </footer>
+  </div>
+  </div>
+
+  <script src="caption.js"></script>
+  <script src="stt-local.js"></script>
+  <script src="app.js"></script>
+
+
+</body></html>

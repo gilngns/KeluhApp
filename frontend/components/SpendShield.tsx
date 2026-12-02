@@ -127,7 +127,7 @@ const SpendShield = forwardRef<HTMLElement, Props>(function SpendShield({ shield
       </div>
 
       <p className="mt-5 text-xs text-ink-soft">
-        EchoMirror tidak meminta dan tidak menyimpan data keuangan apa pun. Timer ini hanya berjalan di layarmu.
+        Keluh tidak meminta dan tidak menyimpan data keuangan apa pun. Timer ini hanya berjalan di layarmu.
       </p>
     </section>
   );
