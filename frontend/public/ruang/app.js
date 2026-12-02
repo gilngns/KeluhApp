@@ -147,6 +147,37 @@
       lastFocus.focus();
     }
   }
+  // ---- Konfirmasi hapus permanen (pengganti confirm() bawaan browser) ----
+  var konfirmasi = document.getElementById('konfirmasi');
+  konfirmasi.inert = true;
+  var konfJawab = null, konfFokus = null;
+  function jawabKonfirmasi(ya) {
+    if (!konfJawab) return;
+    var cb = konfJawab;
+    konfJawab = null;
+    konfirmasi.classList.remove('is-open');
+    konfirmasi.setAttribute('aria-hidden', 'true');
+    konfirmasi.inert = true;
+    if (konfFokus && document.contains(konfFokus)) konfFokus.focus();
+    cb(ya);
+  }
+  // tanya(pesan, label, lanjut): lanjut() hanya dipanggil bila pengguna menekan tombol hapus
+  function tanya(pesan, label, lanjut) {
+    if (konfJawab) jawabKonfirmasi(false);
+    konfFokus = document.activeElement;
+    document.getElementById('konf-pesan').textContent = pesan;
+    document.getElementById('konf-ya').textContent = label;
+    konfJawab = function (ya) { if (ya) lanjut(); };
+    konfirmasi.inert = false;
+    konfirmasi.setAttribute('aria-hidden', 'false');
+    konfirmasi.classList.add('is-open');
+    konfirmasi.querySelector('[data-batal].font-label').focus(); // fokus awal di Batal: aman kalau Enter tidak sengaja
+  }
+  konfirmasi.querySelectorAll('[data-batal]').forEach(function (el) {
+    el.addEventListener('click', function () { jawabKonfirmasi(false); });
+  });
+  document.getElementById('konf-ya').addEventListener('click', function () { jawabKonfirmasi(true); });
+
   document.getElementById('btn-settings').addEventListener('click', function () { setSettings(true); });
   document.getElementById('btn-settings-side').addEventListener('click', function () { setSettings(true); });
   document.getElementById('btn-settings-close').addEventListener('click', function () { setSettings(false); });
