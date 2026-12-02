@@ -1,0 +1,206 @@
+(function () {
+  var htmlEl = document.documentElement;
+  var themeMeta = document.querySelector('meta[name="theme-color"]');
+  var themeSwitch = document.getElementById('theme-switch');
+  var drawer = document.getElementById('drawer');
+  var backdrop = document.getElementById('drawer-backdrop');
+  var btnMenu = document.getElementById('btn-menu');
+  var sessionList = document.getElementById('session-list');
+  var sessionEmpty = document.getElementById('session-empty');
+  var caption = document.getElementById('caption');
+  var btnClear = document.getElementById('btn-clear');
+  var voiceStage = document.getElementById('voice-stage');
+  var welcomeHeading = document.getElementById('welcome-heading');
+  var chatThread = document.getElementById('chat-thread');
+  var bottomDock = document.getElementById('bottom-dock');
+  var btnVoiceToggle = document.getElementById('btn-voice-toggle');
+  var btnMiniMic = document.getElementById('btn-mini-mic');
+  var btnStopSend = document.getElementById('btn-stop-send');
+  var waveform = document.getElementById('waveform');
+  var textForm = document.getElementById('text-form');
+  var textInput = document.getElementById('text-input');
+  var defaultHeading = welcomeHeading.textContent.trim();
+
+  var isRecording = false;
+  var replyIndex = 0;
+  var transcript = '';
+
+  // shortcut: canned empathetic replies, no AI yet; swap getReply() for a backend call when the API exists.
+  var replies = [
+    'Kedengarannya ini berat banget buat kamu. Wajar kok merasa kewalahan. Mau cerita bagian mana yang paling bikin sesak dulu?',
+    'Makasih udah mau cerita di sini. Kamu nggak harus nyelesain semuanya sekarang. Ambil napas pelan dulu, aku dengerin.',
+    'Perasaanmu itu valid. Boleh ceritain lebih lanjut, apa yang paling kamu butuhin saat ini?',
+    'Aku di sini. Pelan-pelan aja ceritanya, nggak ada yang buru-buru.'
+  ];
+  var crisisWords = /bunuh diri|mau mati|pengen mati|ingin mati|akhiri hidup|menyakiti diri|nyakitin diri|self.?harm|suicide/i;
+  var crisisReply = 'Aku khawatir sama kamu, dan aku senang kamu mau bilang. Kamu nggak sendirian. Tolong hubungi Layanan Sehat Jiwa (SEJIWA) di 119 ekstensi 8, atau 112 kalau keadaannya darurat. Kalau bisa, kabari juga orang yang kamu percaya sekarang.';
+
+  function getReply(text) {
+    if (crisisWords.test(text)) return crisisReply;
+    return replies[replyIndex++ % replies.length];
+  }
+
+  function showChatStage(onShown) {
+    if (onShown) chatRevealQueue.push(onShown);
+    voiceStage.classList.add('opacity-0', 'scale-90', 'pointer-events-none');
+    if (chatRevealTimer) return;
+    chatRevealTimer = setTimeout(function () {
+      chatRevealTimer = null;
+      voiceStage.classList.add('hidden');
+      chatThread.classList.remove('hidden', 'opacity-0', 'translate-y-2');
+      btnMiniMic.classList.remove('hidden');
+      var queue = chatRevealQueue.splice(0);
+      queue.forEach(function (fn) { fn(); });
+    }, 200);
+  }
+
+  function showVoiceStage(startRecording) {
+    if (chatRevealTimer) { clearTimeout(chatRevealTimer); chatRevealTimer = null; }
+    chatRevealQueue = [];
+    chatThread.classList.add('opacity-0', 'translate-y-2');
+    setTimeout(function () {
+      chatThread.classList.add('hidden');
+      btnMiniMic.classList.add('hidden');
+      voiceStage.classList.remove('hidden');
+      requestAnimationFrame(function () {
+        voiceStage.classList.remove('opacity-0', 'scale-90', 'pointer-events-none');
+        if (startRecording) startVoice();
+      });
+    }, 220);
+  }
+
+  function speak(text, label) {
+    var synth = window.speechSynthesis;
+    if (!synth) { label.textContent = 'Suara tidak didukung'; return; }
+    if (synth.speaking) { synth.cancel(); return; }
+    var u = new SpeechSynthesisUtterance(text);
+    u.lang = 'id-ID';
+    u.rate = 0.95;
+    u.onstart = function () { label.textContent = 'Memutar suara...'; };
+    u.onend = u.onerror = function () { label.textContent = 'Dengarkan suara'; };
+    synth.speak(u);
+  }
+
+  // Bubble pesan baru muncul halus dari bawah. Tanpa mengukur posisi (getBoundingClientRect) supaya tidak memaksa layout.
+  function launchSendFly(bubble, wrapper) {
+    bubble.style.opacity = '';
+    wrapper.scrollIntoView({ behavior: 'smooth', block: 'end' });
+    if (reduceMotionMQ.matches) return;
+    bubble.classList.add('msg-send-fly');
+    bubble.addEventListener('animationend', function () { bubble.classList.remove('msg-send-fly'); }, { once: true });
+  }
+
+  function appendMessage(role, text, animate) {
+    var shouldAnimate = animate !== false && !reduceMotionMQ.matches;
+    var hiddenThread = chatThread.classList.contains('hidden');
+
+    var wrapper = document.createElement('div');
+    wrapper.className = role === 'user' ? 'flex justify-end' : 'flex justify-start';
+
+    var bubble = document.createElement('div');
+    if (role === 'user') {
+      bubble.className = 'max-w-[85%] rounded-lg rounded-br-sm px-gutter-md py-gutter-sm bg-light-primary-container dark:bg-dark-primary-container text-light-on-primary-container dark:text-dark-on-primary-container font-body text-body-md text-pretty';
+    } else {
+      bubble.className = 'max-w-[88%] rounded-lg rounded-bl-sm px-gutter-md py-gutter-sm bg-light-surface-container-lowest dark:bg-dark-surface-container border border-light-outline-variant dark:border-dark-outline-variant text-light-on-surface dark:text-dark-on-surface font-body text-body-md text-pretty flex flex-col gap-gutter-sm';
+    }
+
+    var p = document.createElement('p');
+    p.textContent = text;
+    bubble.appendChild(p);
+
+    if (role === 'ai') {
+      var playRow = document.createElement('button');
+      playRow.type = 'button';
+      playRow.className = 'self-start inline-flex items-center gap-gutter-xs text-light-secondary dark:text-dark-secondary font-label text-label-sm hover:opacity-80 transition-opacity duration-state-change';
+      playRow.innerHTML = '<span class="material-symbols-outlined text-[18px]" style="font-variation-settings: \'FILL\' 1;">volume_up</span><span>Dengarkan suara</span>';
+      playRow.addEventListener('click', function () {
+        speak(text, playRow.querySelector('span:last-child'));
+      });
+      bubble.appendChild(playRow);
+    }
+
+    wrapper.appendChild(bubble);
+    chatThread.appendChild(wrapper);
+
+    if (hiddenThread) {
+      if (shouldAnimate && role === 'user') {
+        bubble.style.opacity = '0';
+        showChatStage(function () { launchSendFly(bubble, wrapper); });
+      } else {
+        showChatStage(function () { wrapper.scrollIntoView({ behavior: 'auto', block: 'end' }); });
+      }
+      return;
+    }
+
+    if (shouldAnimate && role === 'user') {
+      launchSendFly(bubble, wrapper);
+    } else if (shouldAnimate && role === 'ai') {
+      wrapper.scrollIntoView({ behavior: 'smooth', block: 'end' });
+      bubble.classList.add('msg-ai-in');
+      bubble.addEventListener('animationend', function () { bubble.classList.remove('msg-ai-in'); }, { once: true });
+    } else {
+      wrapper.scrollIntoView({ behavior: animate === false ? 'auto' : 'smooth', block: 'end' });
+    }
+  }
+
+  function send(text, sourceEl) {
+    text = text.trim();
+    if (!/[\p{L}\p{N}]/u.test(text)) return; // mis. "..." dari pengenal suara saat audio tidak jelas
+    appendMessage('user', text, true);
+    var session = record(current, 'user', text);
+    setTimeout(function () {
+      var reply = getReply(text);
+      record(session, 'ai', reply);
+      // only show it if the user is still looking at that chat
+      if (current === session) appendMessage('ai', reply, true);
+    }, 600);
+  }
+
+  function setRecordingUI(active) {
+    isRecording = active;
+    btnVoiceToggle.setAttribute('aria-pressed', active ? 'true' : 'false');
+    waveform.classList.toggle('wave-idle', !active);
+    waveform.classList.toggle('wave-active', active);
+    btnVoiceToggle.classList.toggle('scale-105', active);
+    ['opacity-0', 'scale-95', 'pointer-events-none'].forEach(function (c) {
+      welcomeHeading.classList.toggle(c, active);
+      bottomDock.classList.toggle(c, active);
+    });
+    ['opacity-0', 'scale-90', 'pointer-events-none'].forEach(function (c) {
+      btnStopSend.classList.toggle(c, !active);
+    });
+    caption.classList.toggle('opacity-0', !active);
+  }
+
+  textInput.addEventListener('focus', function () {
+    if (!voiceStage.classList.contains('hidden') && !isRecording) {
+      welcomeHeading.classList.add('opacity-30', 'scale-95');
+      btnVoiceToggle.classList.add('opacity-30', 'scale-90');
+    }
+  });
+  textInput.addEventListener('blur', function () {
+    if (!textInput.value.trim() && !isRecording) {
+      welcomeHeading.classList.remove('opacity-30', 'scale-95');
+      btnVoiceToggle.classList.remove('opacity-30', 'scale-90');
+    }
+  });
+
+  var sendArrow = textForm.querySelector('button[type="submit"] .material-symbols-outlined');
+  textForm.addEventListener('submit', function (e) {
+    e.preventDefault();
+    var val = textInput.value;
+    if (!/[\p{L}\p{N}]/u.test(val.trim())) return;
+    textInput.value = '';
+    welcomeHeading.classList.remove('opacity-30', 'scale-95');
+    btnVoiceToggle.classList.remove('opacity-30', 'scale-90');
+    if (sendArrow && !reduceMotionMQ.matches) {
+      sendArrow.classList.remove('btn-send-swoosh');
+      void sendArrow.offsetWidth;
+      sendArrow.classList.add('btn-send-swoosh');
+    }
+    send(val, textForm);
+  });
+
+  btnClear.addEventListener('click', newChat);
+
+})();
