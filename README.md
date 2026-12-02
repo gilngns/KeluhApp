@@ -5,12 +5,12 @@
 <h1 align="center">Keluh App</h1>
 
 <p align="center">
-  <strong>Cerita aja, Awan dengerin.</strong><br/>
+  <strong>Cerita aja, Nuvo dengerin.</strong><br/>
   <sub>Aplikasi refleksi diri berbasis suara. Tanpa akun, tanpa dihakimi.</sub>
 </p>
 
 <p align="center">
-  <img src="docs/images/keluh-banner.webp" alt="Keluh App di empat layar HP bersama Awan" width="100%"/>
+  <img src="docs/images/keluh-banner.webp" alt="Keluh App di empat layar HP bersama Nuvo" width="100%"/>
 </p>
 
 <p align="center">
@@ -38,7 +38,7 @@ Keluh hadir di titik paling awal: saat seseorang hanya butuh didengar, sebelum b
 
 ## Tentang
 
-Ceritakan isi pikiranmu 30–45 detik ke Awan, lewat suara atau tulisan. Keluh lalu:
+Ceritakan isi pikiranmu 30–45 detik ke Nuvo, lewat suara atau tulisan. Keluh lalu:
 
 - **mendengarkan** ketegangan di nada suaramu dan pola pikir di kata-katamu (pendekatan CBT),
 - **memberi sudut pandang baru** dan satu langkah kecil yang bisa dilakukan sekarang,
