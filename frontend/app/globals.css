@@ -28,6 +28,9 @@ body {
   line-height: 1.6;
 }
 
+/* Judul serif paling enak di berat 500; komponen lama memakai font-semibold pada judul */
+:is(h1, h2, h3, p, span).font-display { font-weight: 500; }
+
 ::selection {
   background: color-mix(in srgb, var(--color-amber) 45%, transparent);
 }
