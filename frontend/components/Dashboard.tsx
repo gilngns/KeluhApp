@@ -78,7 +78,7 @@ export default function Dashboard(p: Props) {
 
   const exportMd = () =>
     downloadText(
-      `echomirror-${fileStamp(p.createdAt)}.md`,
+      `keluh-app-${fileStamp(p.createdAt)}.md`,
       toMarkdown({ date: p.createdAt, vocal: p.vocal, transcript: p.transcript, reframe: p.reframe, mirror: p.mirror, ownReframes: own }),
     );
 
