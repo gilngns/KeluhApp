@@ -3,12 +3,12 @@
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import MedanSuara, { PALET, type Mood } from "./MedanSuara";
 
-// Tiap suasana hati: ekspresi Awan saat menebak, ekspresi saat membalas, dan balasannya.
+// Tiap suasana hati: ekspresi Nuvo saat menebak, ekspresi saat membalas, dan balasannya.
 const MOOD: Record<Mood, { awan: string; balasAwan: string; balas: string }> = {
-  netral: { awan: "mendengarkan", balasAwan: "mendengarkan", balas: "Awan dengerin. Mau lanjut cerita lebih panjang?" },
+  netral: { awan: "mendengarkan", balasAwan: "mendengarkan", balas: "Nuvo dengerin. Mau lanjut cerita lebih panjang?" },
   capek: { awan: "mengantuk", balasAwan: "menyemangati", balas: "Kamu udah jalan jauh banget hari ini. Boleh kok berhenti sebentar." },
   cemas: { awan: "kewalahan", balasAwan: "memeluk", balas: "Pikiranmu lagi lari ke banyak arah. Tarik napas, nanti kita urai satu-satu." },
-  kesel: { awan: "terkejut", balasAwan: "mendengarkan", balas: "Wajar kesel. Keluarin aja semuanya, Awan nggak bakal ngehakimin." },
+  kesel: { awan: "terkejut", balasAwan: "mendengarkan", balas: "Wajar kesel. Keluarin aja semuanya, Nuvo nggak bakal ngehakimin." },
   sedih: { awan: "sedih", balasAwan: "memeluk", balas: "Makasih udah cerita. Sedihmu valid, dan kamu nggak sendirian." },
   lega: { awan: "bahagia", balasAwan: "bahagia", balas: "Ikut lega! Apa yang bikin harimu lebih ringan?" },
 };
@@ -26,7 +26,7 @@ const tebak = (teks: string): Mood | null => KATA.find(([, re]) => re.test(teks)
 // pendek supaya muat 2 baris di HP; yang terakhir hanya tampil di layar lebar
 const SARAN = ["capek, kerjaan numpuk", "takut gagal", "kesel sama temen", "akhirnya lega", "sedih tanpa alasan"];
 
-/** Bagian "coba dulu": satu kalimat besar yang bisa diketik. Awan menebak rasanya, garis latar ikut berubah warna. */
+/** Bagian "coba dulu": satu kalimat besar yang bisa diketik. Nuvo menebak rasanya, garis latar ikut berubah warna. */
 export default function Coba() {
   const [mood, setMood] = useState<Mood>("netral");
   const [teks, setTeks] = useState("");
@@ -38,7 +38,7 @@ export default function Coba() {
   const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
 
   useEffect(() => {
-    // muat semua ekspresi lebih dulu supaya pergantian Awan tidak berkedip
+    // muat semua ekspresi lebih dulu supaya pergantian Nuvo tidak berkedip
     const id = setTimeout(() => {
       new Set(Object.values(MOOD).flatMap((m) => [m.awan, m.balasAwan]).concat("berpikir", "headphone")).forEach((n) => {
         new Image().src = `/maskot/${n}.webp`;
@@ -123,8 +123,8 @@ export default function Coba() {
   return (
     <section id="coba" className="relative isolate overflow-hidden bg-[linear-gradient(180deg,#fbfcfd_0%,#f1f5fb_100%)]">
       <MedanSuara mood={mood} energi={energi} />
-      {/* HP: judul -> Awan + balon (balasan langsung kelihatan di atas kolom ketik) -> kalimat -> chip geser -> tombol.
-          Desktop: judul & form di kiri, Awan di kolom kanan. */}
+      {/* HP: judul -> Nuvo + balon (balasan langsung kelihatan di atas kolom ketik) -> kalimat -> chip geser -> tombol.
+          Desktop: judul & form di kiri, Nuvo di kolom kanan. */}
       <div className="layar-penuh mx-auto grid w-full max-w-[90rem] content-center gap-6 px-5 py-20 md:grid-cols-[1.35fr_1fr] md:items-center md:gap-x-14 md:gap-y-0 md:px-10 md:py-24">
         <h2 className="max-w-lg font-display text-[clamp(1.8rem,3.2vw,2.6rem)] leading-tight text-ink md:col-start-1 md:row-start-1 md:self-end">
           Coba dulu. Satu kalimat cukup.
@@ -148,7 +148,7 @@ export default function Coba() {
           {tahap === "balas" && (
             <div className="rise-in mt-4 flex flex-wrap items-center gap-x-3 gap-y-2 md:mt-6 md:flex-col">
               <a href="/ruang/index.html" className="btn-primary">
-                Lanjut cerita ke Awan
+                Lanjut cerita ke Nuvo
               </a>
               <p className="text-xs text-ink-soft">Ini contoh balasan. Yang asli ada di ruang curhat.</p>
             </div>
@@ -187,7 +187,7 @@ export default function Coba() {
           </div>
           <div className="mt-6 flex items-center gap-3 md:mt-8 md:flex-wrap">
             <button type="submit" disabled={!teks.trim()} className="btn-primary flex-1 justify-center md:flex-none">
-              Kirim ke Awan
+              Kirim ke Nuvo
             </button>
             <button
               type="button"
