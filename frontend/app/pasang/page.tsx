@@ -24,7 +24,7 @@ export default function PasangPage() {
           </h1>
           <p className="mt-3 text-lg leading-relaxed text-ink-soft">Buka dalam satu ketukan saat kamu butuh jeda. Tanpa akun.</p>
         </div>
-        <img src="/maskot/mengintip.webp" alt="" width={150} height={150} className="awan-float ml-auto hidden h-36 w-36 flex-none sm:block" />
+        <img src="/maskot/mengintip.webp" alt="" width={150} height={150} className="nuvo-float ml-auto hidden h-36 w-36 flex-none sm:block" />
       </header>
 
       <InstallPanel />
