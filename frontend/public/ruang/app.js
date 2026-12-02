@@ -458,7 +458,7 @@
     var hasAnyReal = moodDays.some(function (d) { return d.hasReal; });
     var pauses = 2;
     try {
-      var mRaw = JSON.parse(localStorage.getItem('echomirror.momen.v1') || '[]');
+      var mRaw = JSON.parse(localStorage.getItem('keluh-app.momen.v1') || '[]');
       if (Array.isArray(mRaw) && mRaw.length) {
         pauses = mRaw.filter(function (m) { return m && m.paused; }).length || pauses;
       }
