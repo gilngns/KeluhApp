@@ -28,6 +28,17 @@
     }
     #theme-switch span { transition: transform 180ms ease-out; }
     .stats summary::-webkit-details-marker { display: none; }
+    /* Pengaturan: muncul & hilang dengan fade (opacity + geser kecil; hanya properti compositor) */
+    #settings { visibility: hidden; opacity: 0; transition: opacity 300ms ease, visibility 0s linear 300ms; }
+    #settings.is-open { visibility: visible; opacity: 1; transition: opacity 300ms ease; }
+    /* transform (bukan translate): properti translate dipakai Tailwind untuk memusatkan panel di desktop */
+    :root { interpolate-size: allow-keywords; }
+    .stats::details-content { block-size: 0; overflow: hidden; transition: block-size 420ms cubic-bezier(0.22, 1, 0.36, 1), content-visibility 420ms allow-discrete; }
+    .stats[open]::details-content { block-size: auto; }
+    .stats .stats-isi { opacity: 0; transform: translate3d(0, -6px, 0); transition: opacity 260ms ease, transform 420ms cubic-bezier(0.22, 1, 0.36, 1); }
+    .stats[open] .stats-isi { opacity: 1; transform: none; transition-delay: 80ms; }
+    #settings .settings-panel { opacity: 0; transform: translate3d(0, 18px, 0) scale(0.985); transition: opacity 300ms ease, transform 380ms cubic-bezier(0.22, 1, 0.36, 1); will-change: opacity, transform; }
+    #settings.is-open .settings-panel { opacity: 1; transform: none; }
     /* Animasi kirim pesan: muncul halus dari bawah (transform + opacity saja, tanpa blur/regangan) */
     .msg-send-fly { animation: msgSendIn 300ms cubic-bezier(0.22, 1, 0.36, 1) both; }
     @keyframes msgSendIn {
