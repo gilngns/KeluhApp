@@ -222,6 +222,203 @@
     sessionList.appendChild(frag);
   }
 
+  // ---- Statistik mood interaktif (hari, jam sekian, & rem doomspending) ----
+  var HARI_SINGKAT = ['Min', 'Sen', 'Sel', 'Rab', 'Kam', 'Jum', 'Sab'];
+  var BULAN_SINGKAT = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'];
+  var SAMPLE_PATTERN = [
+    { time: '19.20 WIB', duration: '40 dtk', mood: 'Cukup tenang', mascot: 'berpikir', height: 32, tone: 'mid', doom: 'Aman · tidak ada pemicu belanja impulsif' },
+    { time: '22.10 WIB', duration: '45 dtk', mood: 'Kewalahan', mascot: 'kewalahan', height: 20, tone: 'low', doom: 'Waspada · ingin jajan malam (jeda 5 mnt)' },
+    { time: '20.35 WIB', duration: '32 dtk', mood: 'Mulai lega', mascot: 'lega', height: 40, tone: 'good', doom: 'Aman · dorongan checkout mereda' },
+    { time: '16.45 WIB', duration: '38 dtk', mood: 'Lelah', mascot: 'berselimut', height: 28, tone: 'mid', doom: 'Sedang · rawan belanja saat capek (jeda 5 mnt)' },
+    { time: '23.15 WIB', duration: '48 dtk', mood: 'Stres tinggi', mascot: 'menangis', height: 15, tone: 'low', doom: 'Rawan doomspending · jeda 10 mnt selesai' },
+    { time: '11.20 WIB', duration: '30 dtk', mood: 'Lega', mascot: 'lega', height: 44, tone: 'good', doom: 'Aman · keputusan lebih sadar' },
+    { time: '20.50 WIB', duration: '33 dtk', mood: 'Mulai lega', mascot: 'bahagia', height: 50, tone: 'peak', doom: 'Aman · tidak ada dorongan belanja' }
+  ];
+  var TONE_CLASS = {
+    low: 'bg-light-primary dark:bg-[#3A68B0]',
+    mid: 'bg-light-primary-container dark:bg-[#5B8EE6]',
+    good: 'bg-light-secondary dark:bg-dark-secondary',
+    peak: 'bg-light-relief dark:bg-[#72F8E9]'
+  };
+  var activeMoodIdx = 6;
+  var moodDays = [];
+
+  function dayKey(d) {
+    return d.getFullYear() + '-' + d.getMonth() + '-' + d.getDate();
+  }
+
+  function buildMoodDays() {
+    var now = new Date();
+    var byDay = {};
+    sessions.forEach(function (s) {
+      var d = new Date(s.updatedAt);
+      var k = dayKey(d);
+      if (!byDay[k]) byDay[k] = [];
+      byDay[k].push(s);
+    });
+    var days = [];
+    for (var i = 6; i >= 0; i--) {
+      var d = new Date(now.getFullYear(), now.getMonth(), now.getDate() - i);
+      var k = dayKey(d);
+      var idx = 6 - i;
+      var base = SAMPLE_PATTERN[idx];
+      var real = byDay[k];
+      var dateLabel = (i === 0 ? 'Hari ini, ' : '') + HARI_SINGKAT[d.getDay()] + ' ' + d.getDate() + ' ' + BULAN_SINGKAT[d.getMonth()];
+      if (real && real.length) {
+        var latest = new Date(real[0].updatedAt);
+        var hh = String(latest.getHours()).padStart(2, '0');
+        var mm = String(latest.getMinutes()).padStart(2, '0');
+        var isLate = latest.getHours() >= 21 || latest.getHours() < 5;
+        days.push({
+          day: HARI_SINGKAT[d.getDay()],
+          dateLabel: dateLabel,
+          time: hh + '.' + mm + ' WIB',
+          duration: real.length + ' sesi lokal',
+          mood: base.mood,
+          height: base.height,
+          tone: base.tone,
+          doom: isLate ? 'Jam rawan malam (' + hh + '.' + mm + ') · cek rem jeda sebelum checkout' : 'Tercatat pukul ' + hh + '.' + mm + ' · kondisi relatif stabil',
+          hasReal: true
+        });
+      } else {
+        days.push({
+          day: HARI_SINGKAT[d.getDay()],
+          dateLabel: dateLabel,
+          time: base.time,
+          duration: base.duration,
+          mood: base.mood,
+          height: base.height,
+          tone: base.tone,
+          doom: base.doom,
+          hasReal: false
+        });
+      }
+    }
+    return days;
+  }
+
+  function renderBarGroup(containerId, days, isIsland) {
+    var box = document.getElementById(containerId);
+    if (!box) return;
+    box.textContent = '';
+    days.forEach(function (d, i) {
+      var active = i === activeMoodIdx;
+      var btn = document.createElement('button');
+      btn.type = 'button';
+      btn.setAttribute('data-day-idx', String(i));
+      btn.setAttribute('aria-pressed', active ? 'true' : 'false');
+      btn.setAttribute('aria-label', d.dateLabel + ' pukul ' + d.time + ': ' + d.mood);
+      btn.className = 'flex flex-1 flex-col items-center gap-1 rounded-lg py-0.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-secondary dark:focus-visible:ring-dark-secondary cursor-pointer';
+
+      var bar = document.createElement('span');
+      bar.className = (isIsland ? 'mood-island-bar ' : '') + 'w-2.5 rounded-full transition-opacity duration-150 ' + TONE_CLASS[d.tone] +
+        (active ? ' opacity-100 ring-2 ring-light-secondary dark:ring-dark-secondary ring-offset-1 ring-offset-white dark:ring-offset-[#0B1C30]' : ' opacity-65');
+      bar.style.height = (isIsland ? d.height : Math.round(d.height * 1.05)) + 'px';
+
+      var lbl = document.createElement('span');
+      lbl.className = 'font-label font-semibold text-[10px] transition-colors duration-150 ' + (active
+        ? 'text-light-primary dark:text-dark-on-surface'
+        : 'text-light-on-surface-variant dark:text-dark-on-surface-variant');
+      lbl.textContent = d.day;
+
+      btn.appendChild(bar);
+      btn.appendChild(lbl);
+      btn.addEventListener('mouseenter', function () { selectMoodDay(i); });
+      btn.addEventListener('click', function () { selectMoodDay(i); });
+      box.appendChild(btn);
+    });
+  }
+
+  function updateMoodReadout() {
+    var d = moodDays[activeMoodIdx];
+    if (!d) return;
+    var whenText = d.dateLabel + ' · ' + d.time;
+    var moodText = d.duration + ' · ' + d.mood;
+
+    var islandPill = document.getElementById('island-time-pill');
+    var islandWhen = document.getElementById('island-detail-when');
+    var islandMood = document.getElementById('island-detail-mood');
+    var islandDoom = document.getElementById('island-detail-doom');
+    if (islandPill) islandPill.textContent = d.day + ' · ' + d.time;
+    if (islandWhen) islandWhen.textContent = whenText;
+    if (islandMood) islandMood.textContent = moodText;
+    if (islandDoom) islandDoom.textContent = 'Rem doomspending: ' + d.doom;
+
+    var setBadge = document.getElementById('settings-day-badge');
+    var setWhen = document.getElementById('settings-detail-when');
+    var setMood = document.getElementById('settings-detail-mood');
+    var setDoom = document.getElementById('settings-detail-doom');
+    if (setBadge) setBadge.textContent = d.time;
+    if (setWhen) setWhen.textContent = whenText;
+    if (setMood) setMood.textContent = moodText;
+    if (setDoom) setDoom.textContent = 'Rem belanja: ' + d.doom;
+  }
+
+  function selectMoodDay(idx) {
+    if (activeMoodIdx === idx) return;
+    activeMoodIdx = idx;
+    ['island-bars', 'settings-bars'].forEach(function (id) {
+      var box = document.getElementById(id);
+      if (!box) return;
+      var btns = box.querySelectorAll('button[data-day-idx]');
+      btns.forEach(function (btn, i) {
+        var active = i === activeMoodIdx;
+        btn.setAttribute('aria-pressed', active ? 'true' : 'false');
+        var bar = btn.firstElementChild;
+        var lbl = btn.lastElementChild;
+        if (bar) {
+          bar.classList.toggle('ring-2', active);
+          bar.classList.toggle('ring-light-secondary', active);
+          bar.classList.toggle('dark:ring-dark-secondary', active);
+          bar.classList.toggle('ring-offset-1', active);
+          bar.classList.toggle('ring-offset-white', active);
+          bar.classList.toggle('dark:ring-offset-[#0B1C30]', active);
+          bar.classList.toggle('opacity-100', active);
+          bar.classList.toggle('opacity-65', !active);
+        }
+        if (lbl) {
+          lbl.className = 'font-label font-semibold text-[10px] transition-colors duration-150 ' + (active
+            ? 'text-light-primary dark:text-dark-on-surface'
+            : 'text-light-on-surface-variant dark:text-dark-on-surface-variant');
+        }
+      });
+    });
+    updateMoodReadout();
+  }
+
+  function refreshMoodStats() {
+    moodDays = buildMoodDays();
+    var hasAnyReal = moodDays.some(function (d) { return d.hasReal; });
+    var pauses = 2;
+    try {
+      var mRaw = JSON.parse(localStorage.getItem('echomirror.momen.v1') || '[]');
+      if (Array.isArray(mRaw) && mRaw.length) {
+        pauses = mRaw.filter(function (m) { return m && m.paused; }).length || pauses;
+      }
+    } catch (e) {}
+
+    var countVal = sessions.length ? Math.max(5, sessions.length) : 5;
+    var countText = String(countVal);
+    var srcText = hasAnyReal ? 'Contoh pola + jam sesi lokal' : 'Contoh data, belum dari ceritamu';
+
+    var ic = document.getElementById('island-count');
+    var sc = document.getElementById('settings-stat-count');
+    var idm = document.getElementById('island-doom-main');
+    var sds = document.getElementById('settings-doom-summary');
+    var isrc = document.getElementById('island-source');
+    var ssrc = document.getElementById('settings-stat-source');
+    if (ic) ic.textContent = countText;
+    if (sc) sc.textContent = countText;
+    if (idm) idm.textContent = pauses + 'x jeda diambil · checkout tertunda';
+    if (sds) sds.textContent = pauses + 'x jeda diambil · rawan jam 21.00–23.59 WIB';
+    if (isrc) isrc.textContent = srcText;
+    if (ssrc) ssrc.textContent = 'Makin tinggi = makin lega · ' + srcText;
+
+    renderBarGroup('island-bars', moodDays, true);
+    renderBarGroup('settings-bars', moodDays, false);
+    updateMoodReadout();
+  }
+
   function syncLayout() {
     if (isDesktop()) {
       drawer.inert = false;
