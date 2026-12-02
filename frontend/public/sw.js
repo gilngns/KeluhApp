@@ -1,4 +1,4 @@
-/* Service worker EchoMirror: hanya menyimpan CANGKANG aplikasi (HTML, JS/CSS, font, ikon) agar terbuka cepat di HP.
+/* Service worker Keluh: hanya menyimpan CANGKANG aplikasi (HTML, JS/CSS, font, ikon) agar terbuka cepat di HP.
  *
  * Yang TIDAK PERNAH masuk cache:
  *  - apa pun di /api/ (rekaman audio, transkrip, skor, hasil analisis, sesi)
@@ -6,8 +6,8 @@
  *  - request ke origin lain (mis. API di domain/port berbeda saat development)
  *  - blob:, data:, dan media stream mikrofon (tidak lewat fetch sama sekali)
  */
-const VERSION = "echomirror-shell-v1";
-const SHELL = ["/", "/tentang/", "/pasang/", "/manifest.webmanifest", "/favicon.svg", "/icons/icon-192.png", "/icons/icon-512.png"];
+const VERSION = "keluh-shell-v22";
+const SHELL = ["/", "/ruang/index.html", "/ruang/ruang.css", "/tentang/", "/pasang/", "/manifest.webmanifest", "/favicon.svg", "/icons/icon-192.png", "/icons/icon-512.png", "/logo-keluh.svg", "/logo-b.svg", "/awan-transisi.js", "/awan/atas.webp", "/awan/bawah.webp"];
 
 self.addEventListener("install", (event) => {
   event.waitUntil(
