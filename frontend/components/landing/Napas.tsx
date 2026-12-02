@@ -47,7 +47,7 @@ export default function Napas() {
 
   const fase = FASE[f];
   const skala = jalan ? fase.skala : 0.62;
-  const awan = selesai ? "bahagia" : jalan ? "lega" : "memeluk";
+  const nuvo = selesai ? "bahagia" : jalan ? "lega" : "memeluk";
 
   return (
     <div className="flex flex-col items-center text-center">
@@ -63,7 +63,7 @@ export default function Napas() {
             }}
           />
         ))}
-        <img key={awan} src={`/maskot/${awan}.webp`} alt="" width={176} height={176} className="maskot-pop relative h-36 w-36 sm:h-44 sm:w-44" />
+        <img key={nuvo} src={`/maskot/${nuvo}.webp`} alt="" width={176} height={176} className="maskot-pop relative h-36 w-36 sm:h-44 sm:w-44" />
       </div>
 
       <p aria-live="polite" className="mt-6 min-h-[2.6rem] font-display text-[clamp(1.6rem,3vw,2.2rem)] text-ink">
