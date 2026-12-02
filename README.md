@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="docs/images/keluh-logo.gif" alt="Logo Keluh App beranimasi" width="200"/>
+  <img src="docs/images/keluh-logo.svg" alt="Logo Keluh App beranimasi" width="200"/>
 </p>
 
 <h1 align="center">Keluh App</h1>
@@ -10,7 +10,7 @@
 </p>
 
 <p align="center">
-  <img src="docs/images/keluh-banner.jpg" alt="Keluh App di empat layar HP bersama Awan" width="100%"/>
+  <img src="docs/images/keluh-banner.webp" alt="Keluh App di empat layar HP bersama Awan" width="100%"/>
 </p>
 
 <p align="center">
