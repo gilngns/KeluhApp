@@ -36,18 +36,16 @@ Buka **http://localhost:3000**. Butuh Python 3.10+, Node.js 20+, FFmpeg, dan Oll
 
 ## Tim
 
-<table>
-  <tr>
-    <td align="center" width="200">
-      <a href="https://github.com/gilngns"><img src="https://github.com/gilngns.png" width="72" alt="gilngns"/><br/><b>gilngns</b></a><br/>
-      <sub>AI Engineer</sub>
-    </td>
-    <td align="center" width="200">
-      <a href="https://github.com/azbytex"><img src="https://github.com/azbytex.png" width="72" alt="azbytex"/><br/><b>azbytex</b></a><br/>
-      <sub>Frontend Engineer, UI/UX Desainer</sub>
-    </td>
-  </tr>
-</table>
+<p align="center">
+  <a href="https://github.com/gilngns"><img src="https://images.weserv.nl/?url=github.com/gilngns.png&w=144&h=144&fit=cover&mask=circle" width="72" alt="gilngns"/></a>
+  &nbsp;&nbsp;&nbsp;&nbsp;
+  <a href="https://github.com/azbytex"><img src="https://images.weserv.nl/?url=github.com/azbytex.png&w=144&h=144&fit=cover&mask=circle" width="72" alt="azbytex"/></a>
+</p>
+
+<p align="center">
+  <a href="https://github.com/gilngns"><b>gilngns</b></a> · AI Engineer<br/>
+  <a href="https://github.com/azbytex"><b>azbytex</b></a> · Frontend Engineer, UI/UX Desainer
+</p>
 
 ---
 
