@@ -1,0 +1,448 @@
+"""E3-D1: normalisasi F0 per penutur saat inferensi pada model produksi yang dibekukan (INESCO). Protokol: protokol_e3d1.json.
+
+Dari folder backend (venv lab):
+    python -I data/eksperimen/ser_inesco/e3d_rencana/e3d1.py --bagian fitur      # ekstraksi fitur jalur /analyze (TANPA model)
+    python -I data/eksperimen/ser_inesco/e3d_rencana/e3d1.py --bagian praujian   # uji transformasi (TANPA model; joblib/sklearn diblokir)
+    python -I data/eksperimen/ser_inesco/e3d_rencana/e3d1.py --bagian inferensi --konfirmasi-inferensi   # HANYA setelah dikunci + disetujui
+
+Bagian 'fitur' dan 'praujian' tidak memuat model, tidak memanggil predict/predict_proba, dan tidak melatih apa pun.
+Bagian 'inferensi' menolak jalan kecuali protokol berstatus 'dikunci', terlacak git tanpa perubahan lokal, praujian lulus
+dengan SHA protokol yang sama, dan flag --konfirmasi-inferensi diberikan. Semua keluaran di e3d_rencana/run/ (tanpa menimpa).
+"""
+import argparse
+import builtins
+import hashlib
+import json
+import subprocess
+import sys
+import time
+from pathlib import Path
+
+import numpy as np
+import pandas as pd
+
+sys.stdout.reconfigure(encoding="utf-8")
+ap = argparse.ArgumentParser()
+ap.add_argument("--bagian", required=True, choices=["fitur", "praujian", "inferensi"])
+ap.add_argument("--konfirmasi-inferensi", action="store_true")
+arg = ap.parse_args()
+
+BACKEND = Path.cwd().resolve()
+assert (BACKEND / "app" / "features.py").exists(), "jalankan dari folder backend"
+sys.path.insert(0, str(BACKEND))
+EKS = BACKEND / "data" / "eksperimen" / "ser_inesco"
+OUT = EKS / "e3d_rencana"
+RUN = OUT / "run"
+RUN.mkdir(exist_ok=True)
+PROT_PATH = OUT / "protokol_e3d1.json"
+PROT = json.loads(PROT_PATH.read_text(encoding="utf-8"))
+FITUR_NPZ = RUN / "fitur_inesco_em1.npz"
+PRAUJIAN_JSON = RUN / "praujian_e3d1.json"
+PENUTUR, KELAS3 = ["fcim", "fyat", "mbaz", "mdpa"], ["angry", "happy", "sad"]
+I_F0 = [93, 94, 95, 96, 97]
+I_CENT = [85, 86]
+sha = lambda p: hashlib.sha256(Path(p).read_bytes()).hexdigest()
+
+
+def git(*a):
+    return subprocess.run(["git", *a], cwd=BACKEND.parent, capture_output=True, text=True)
+
+
+def tulis(path: Path, data) -> None:
+    assert not path.exists(), f"{path.name} sudah ada: tidak ditimpa"
+    if isinstance(data, pd.DataFrame):
+        data.to_csv(path, index=False)
+    else:
+        path.write_text(json.dumps(data, indent=1, ensure_ascii=False, default=float), encoding="utf-8")
+
+
+# ------------------------------------------------ data dasar (tanpa model) ------------------------------------------------
+def muat_manifest() -> pd.DataFrame:
+    m = pd.read_csv(BACKEND / "data" / "inesco" / "manifest.csv")
+    df = m[m["status"] == "ok"].copy().reset_index(drop=True)
+    assert len(df) == 2398
+    df["label"] = df["emosi"].map({"anger": "angry", "happiness": "happy", "sadness": "sad"})
+    df["y3"] = df["label"].map({k: i for i, k in enumerate(KELAS3)}).astype(int)
+    df["pi"] = df["penutur"].map({p: i for i, p in enumerate(PENUTUR)}).astype(int)
+    return df
+
+
+def bagian_fitur():
+    from app import audio, features
+    from app.config import settings
+    assert features.FEATURE_VERSION == PROT["model"]["feature_version_wajib"]
+    seg_s = PROT["fitur"]["segment_seconds"]
+    assert settings.segment_seconds == seg_s, f"segment_seconds {settings.segment_seconds} != protokol {seg_s}"
+    for n, i in {**PROT["fitur"]["diubah"], "voiced_ratio": 98, "f0_jitter": 99}.items():
+        assert features.FEATURE_NAMES[i] == n, f"indeks {n} tidak cocok"
+    assert not FITUR_NPZ.exists(), "fitur sudah diekstrak: tidak ditimpa"
+    df = muat_manifest()
+    X, utt, rms, t0 = [], [], [], time.time()
+    for i, r in df.iterrows():
+        y = audio.decode_bytes((BACKEND / "data" / "inesco" / r["path"]).read_bytes())   # jalur /analyze
+        a, b = audio.voiced_bounds(y)
+        y = audio.peak_normalize(y[a:b])
+        for _, s in features.segments(y, features.SR, seg_s):
+            X.append(features.extract(s, features.SR))
+            utt.append(i)
+            rms.append(float(np.sqrt(np.mean(s.astype(np.float64) ** 2))))      # = energy di emotion.analyze
+        if (i + 1) % 400 == 0:
+            print(f"  {i + 1}/{len(df)} ucapan, {time.time() - t0:.0f} dtk", flush=True)
+    np.savez(FITUR_NPZ, X=np.stack(X).astype(np.float32), utt=np.array(utt), rms=np.array(rms), path=df["path"].to_numpy().astype(str),
+             feature_version=np.array(features.FEATURE_VERSION), sha256_features_py=np.array(sha(BACKEND / "app" / "features.py")),
+             sha256_audio_py=np.array(sha(BACKEND / "app" / "audio.py")))
+    print(f"selesai: {len(X)} potongan dari {len(df)} ucapan, {time.time() - t0:.0f} dtk -> {FITUR_NPZ.name}")
+
+
+def muat_fitur(df):
+    z = np.load(FITUR_NPZ, allow_pickle=False)
+    assert str(z["feature_version"]) == PROT["model"]["feature_version_wajib"]
+    assert (z["path"] == df["path"].to_numpy().astype(str)).all(), "urutan ucapan berbeda dari manifest"
+    return z["X"], z["utt"], z["rms"]
+
+
+def acuan_latih():
+    """Acuan populasi + 127 acuan penutur latih dari fitur_cache.npz (data, bukan model)."""
+    z = np.load(BACKEND / "data" / "fitur_cache.npz", allow_pickle=False)
+    assert "fitur em-feat-v1" in str(z["kunci"])
+    X, g, aug = z["X"], z["g"], z["is_aug"]
+    f0 = X[~aug, I_F0[0]].astype(np.float64)
+    gg = g[~aug]
+    ok = f0 > 0
+    per = pd.Series(np.log2(f0[ok])).groupby(gg[ok]).median()
+    rng_latih = [float(f0[ok].min()), float(f0[ok].max())]
+    return float(per.median()), per.sort_index(), rng_latih
+
+
+# ------------------------------------------------ kondisi & transformasi (tanpa model) ------------------------------------------------
+def acuan_penutur(X, utt, utt_mask):
+    seg = utt_mask[utt] & (X[:, I_F0[0]] > 0)
+    assert seg.sum() > 0, "tidak ada potongan bersuara untuk acuan"
+    return float(np.median(np.log2(X[seg, I_F0[0]].astype(np.float64))))
+
+
+def rencana_kondisi(df, X, utt, pop, ref_latih):
+    """Daftar kondisi deterministik. Setiap kondisi: r per penutur (dict), kolom diubah, mask evaluasi per ucapan."""
+    n = len(df)
+    semua = np.ones(n, bool)
+    oracle = {p: acuan_penutur(X, utt, (df.penutur == p).to_numpy()) for p in PENUTUR}
+    r_or = {p: 2.0 ** (pop - oracle[p]) for p in PENUTUR}
+    K = [{"kondisi": "a_baseline", "undian": -1, "r": {p: 1.0 for p in PENUTUR}, "kolom": [], "eval": semua, "kal": {}},
+         {"kondisi": "b_oracle", "undian": -1, "r": r_or, "kolom": I_F0, "eval": semua, "kal": {}},
+         {"kondisi": "e2_tanda_terbalik", "undian": -1, "r": {p: 1.0 / r_or[p] for p in PENUTUR}, "kolom": I_F0, "eval": semua, "kal": {}},
+         {"kondisi": "f_kontrol_non_f0", "undian": -1, "r": r_or, "kolom": I_CENT, "eval": semua, "kal": {}}]
+    kode = {"c10": 1, "c20": 2, "d_angry": 3, "d_happy": 4, "d_sad": 5}
+    assert PROT["rng"]["kalibrasi"].count("c10 = 1") == 1 and "d_sad = 5" in PROT["rng"]["kalibrasi"]
+    for nama, kd in kode.items():
+        N = 20 if nama == "c20" else 10
+        for u in range(20):
+            ev, kal, r = semua.copy(), {}, {}
+            for pi, p in enumerate(PENUTUR):
+                pool = df.index[(df.penutur == p) & ((df.label == nama[2:]) if nama.startswith("d_") else True)].to_numpy()
+                pilih = np.sort(np.random.default_rng([20261204, pi, kd, u]).choice(pool, N, replace=False))
+                m = np.zeros(n, bool)
+                m[pilih] = True
+                r[p] = 2.0 ** (pop - acuan_penutur(X, utt, m))
+                ev[pilih] = False
+                kal[p] = pilih
+            K.append({"kondisi": f"c_kalibrasi_campuran_N{N}" if nama.startswith("c") else f"d_kalibrasi_{nama[2:]}_N10",
+                      "undian": u, "r": r, "kolom": I_F0, "eval": ev, "kal": kal})
+    refs = ref_latih.to_numpy()
+    for u in range(50):
+        r, ditarik = {}, {}
+        for pi, p in enumerate(PENUTUR):
+            ref = float(np.random.default_rng([20261205, pi, u]).choice(refs))
+            r[p], ditarik[p] = 2.0 ** (pop - ref), ref
+        K.append({"kondisi": "e1_plasebo_acak", "undian": u, "r": r, "kolom": I_F0, "eval": semua, "kal": {}, "ref_ditarik": ditarik})
+    return K, oracle, r_or
+
+
+def terapkan(X, utt, df, k):
+    """Matriks fitur kondisi k. Kolom terubah: float32(float64(x) * r_penutur); kolom lain disalin persis."""
+    Y = X.copy()
+    if k["kolom"]:
+        r_seg = df["penutur"].map(k["r"]).to_numpy()[utt]
+        Y[:, k["kolom"]] = (X[:, k["kolom"]].astype(np.float64) * r_seg[:, None]).astype(np.float32)
+    return Y
+
+
+# ------------------------------------------------ praujian (tanpa model) ------------------------------------------------
+def pasang_penjaga_impor():
+    asli = builtins.__import__
+
+    def penjaga(nama, *a, **k):
+        if nama.split(".")[0] in ("joblib", "sklearn", "torch"):
+            raise RuntimeError(f"praujian dilarang mengimpor '{nama}'")
+        return asli(nama, *a, **k)
+    builtins.__import__ = penjaga
+
+
+def bagian_praujian():
+    pasang_penjaga_impor()
+    hasil, t0 = {"cek": {}}, time.time()
+    cek = hasil["cek"]
+    # 0. struktur skrip: joblib / predict_proba hanya di fungsi bagian_inferensi dan turunannya
+    import ast
+    pohon = ast.parse(Path(__file__).read_text(encoding="utf-8"))
+    lokasi = []
+    for fn in [n for n in pohon.body if isinstance(n, ast.FunctionDef)]:          # fungsi tingkat atas (termasuk isi bersarangnya)
+        for n in ast.walk(fn):
+            if (isinstance(n, ast.Attribute) and n.attr in ("predict_proba", "predict", "fit", "partial_fit")) or \
+               (isinstance(n, ast.Name) and n.id == "joblib") or (isinstance(n, ast.Import) and any(a.name == "joblib" for a in n.names)):
+                lokasi.append(fn.name)
+    modul_atas = [n for n in pohon.body if not isinstance(n, ast.FunctionDef)]
+    di_modul = any((isinstance(n, ast.Attribute) and n.attr in ("predict_proba", "predict", "fit")) or (isinstance(n, ast.Name) and n.id == "joblib")
+                   for m in modul_atas for n in ast.walk(m))
+    cek["predict_dan_joblib_hanya_di_bagian_inferensi"] = set(lokasi) == {"bagian_inferensi"} and not di_modul
+    # 1. ambang konfigurasi = teks AUDIT §7 (tidak diubah)
+    audit = (OUT / "AUDIT_E3D_NORMALISASI_F0.md").read_text(encoding="utf-8")
+    Kr = PROT["kriteria"]
+    fmt = lambda x: f"{x:.2f}".replace(".", ",")
+    cek["ambang_sama_dengan_AUDIT"] = all(s in audit for s in [
+        f"BA rata ≥ +{fmt(Kr['K_oracle']['ba_naik_min'])}", f"turun ≥ {fmt(Kr['K_oracle']['porsi_bias_turun_min'])}",
+        f"(a) − {fmt(Kr['K_oracle']['penutur_lain_turun_maks'])}", f"{int(Kr['K_plasebo']['kelipatan'])} × manfaat plasebo",
+        f"≥ {int(Kr['K_realistis']['porsi_manfaat_oracle_min'] * 100)}% manfaat", f"(a) − {fmt(Kr['K_satu_emosi']['ba_turun_maks'])}",
+        f"turun > {fmt(Kr['K_satu_emosi']['recall_kelas_turun_maks'])}"])
+    # 2. acuan populasi & 127 acuan latih
+    pop_hitung, ref_latih, rng_latih = acuan_latih()
+    pop = PROT["acuan_populasi"]["nilai_terkunci"]["log2"]          # NILAI TERKUNCI dipakai; hitung ulang hanya verifikasi
+    hasil["acuan_populasi_hitung_ulang_beda_st"] = 12 * (pop_hitung - pop)
+    cek["acuan_populasi_sama_protokol"] = abs(pop_hitung - pop) < 1e-6        # float64 vs float32 terkunci: ~1e-7
+    cek["rentang_latih_sama_protokol"] = np.allclose(rng_latih, PROT["acuan_populasi"]["rentang_latih_f0_mean_hz"], rtol=0, atol=1e-6)
+    r1 = pd.read_csv(OUT / "r1_cache_per_penutur.csv").set_index("g")["med_lf0"].sort_index()
+    cek["127_acuan_latih_sama_r1"] = len(ref_latih) == 127 and np.allclose(ref_latih.to_numpy(), r1.reindex(ref_latih.index).to_numpy(), atol=1e-6)
+    # 3. fitur INESCO
+    df = muat_manifest()
+    X, utt, rms = muat_fitur(df)
+    hasil["fitur"] = {"potongan": int(len(X)), "ucapan": int(len(np.unique(utt))), "potongan_per_ucapan_maks": int(np.bincount(utt).max()),
+                      "potongan_tak_bersuara": int((X[:, I_F0[0]] <= 0).sum()), "nan_inf": int((~np.isfinite(X)).sum())}
+    cek["semua_ucapan_punya_potongan"] = hasil["fitur"]["ucapan"] == len(df)
+    cek["fitur_baseline_finite"] = hasil["fitur"]["nan_inf"] == 0
+    # silang: ucapan 1 potongan -> f0_mean potongan = F0 produksi per ucapan dari audit_f0.py (pitch_track pada sinyal yang sama)
+    P = pd.read_csv(OUT / "f0_produksi_per_ucapan.csv").set_index("path")
+    satu = np.bincount(utt) == 1
+    seg1 = np.flatnonzero(satu[utt])
+    a = X[seg1, I_F0[0]].astype(np.float64)
+    b = P.loc[df["path"].to_numpy()[utt[seg1]], "f0_mean_prod"].fillna(0).to_numpy()
+    cek["silang_f0_mean_vs_audit_f0_ucapan_1_potongan"] = bool(np.allclose(a, b, rtol=1e-5, atol=1e-3))
+    hasil["silang"] = {"n_ucapan_1_potongan": int(satu.sum()), "beda_maks_hz": float(np.abs(a - b).max())}
+    # 4. kondisi
+    K, oracle, r_or = rencana_kondisi(df, X, utt, pop, ref_latih)
+    K2, _, _ = rencana_kondisi(df, X, utt, pop, ref_latih)
+    cek["rencana_kondisi_deterministik"] = all(k1["r"] == k2["r"] and all(np.array_equal(k1["kal"][p], k2["kal"][p]) for p in k1["kal"])
+                                              and np.array_equal(k1["eval"], k2["eval"]) for k1, k2 in zip(K, K2))
+    hasil["n_kondisi"] = pd.Series([k["kondisi"] for k in K]).value_counts().to_dict()
+    cek["jumlah_undian_sesuai"] = hasil["n_kondisi"] == {"e1_plasebo_acak": 50, "c_kalibrasi_campuran_N10": 20, "c_kalibrasi_campuran_N20": 20,
+                                                          "d_kalibrasi_angry_N10": 20, "d_kalibrasi_happy_N10": 20, "d_kalibrasi_sad_N10": 20,
+                                                          "a_baseline": 1, "b_oracle": 1, "e2_tanda_terbalik": 1, "f_kontrol_non_f0": 1}
+    hasil["oracle"] = {p: {"acuan_hz": 2 ** oracle[p], "r": r_or[p], "geser_st": 12 * np.log2(r_or[p])} for p in PENUTUR}
+    rows, ok_semua = [], {"identik": True, "valid": True, "skala": True, "nol_tetap": True}
+    voiced = X[:, I_F0[0]] > 0
+    for k in K:
+        Y = terapkan(X, utt, df, k)
+        lain = [j for j in range(X.shape[1]) if j not in k["kolom"]]
+        identik = np.array_equal(Y[:, lain], X[:, lain])
+        sub = Y[:, k["kolom"]] if k["kolom"] else Y[:, I_F0]
+        valid = bool(np.isfinite(sub).all() and (sub >= 0).all())
+        skala = nol = True
+        for p in PENUTUR:
+            m = (df.penutur == p).to_numpy()[utt]
+            for j in k["kolom"]:
+                pos = m & (X[:, j] > 0)
+                skala &= bool(np.allclose(Y[pos, j].astype(np.float64) / X[pos, j].astype(np.float64), k["r"][p], rtol=1e-6))
+                nol &= bool((Y[m & (X[:, j] == 0), j] == 0).all())
+        ok_semua["identik"] &= identik
+        ok_semua["valid"] &= valid
+        ok_semua["skala"] &= skala
+        ok_semua["nol_tetap"] &= nol
+        if k["kondisi"] in ("c_kalibrasi_campuran_N10", "c_kalibrasi_campuran_N20") or k["kondisi"].startswith("d_"):
+            for p in PENUTUR:
+                assert not k["eval"][k["kal"][p]].any(), "ucapan kalibrasi ikut dievaluasi"
+                sisa = k["eval"] & (df.penutur == p).to_numpy()
+                assert all((df.loc[sisa, "label"] == c).sum() >= 20 for c in KELAS3), "kelas evaluasi terlalu sedikit"
+        f0m, f0x = Y[voiced, I_F0[0]], Y[voiced, I_F0[3]]
+        pen_seg = df["penutur"].to_numpy()[utt][voiced]
+        for p in PENUTUR:
+            mp = pen_seg == p
+            rows.append({"kondisi": k["kondisi"], "undian": k["undian"], "penutur": p, "r": k["r"][p],
+                         "geser_st": 12 * np.log2(k["r"][p]), "kolom": "F0" if k["kolom"] == I_F0 else ("centroid" if k["kolom"] else "-"),
+                         "porsi_f0_mean_di_luar_latih": float(np.mean((f0m[mp] < rng_latih[0]) | (f0m[mp] > rng_latih[1]))),
+                         "porsi_f0_max_gt_400": float(np.mean(f0x[mp] > 400.0)),
+                         "n_eval_ucapan": int((k["eval"] & (df.penutur == p).to_numpy()).sum()),
+                         **({"ref_ditarik_hz": 2 ** k["ref_ditarik"][p]} if "ref_ditarik" in k else {})})
+    cek |= {"fitur_di_luar_kolom_terubah_identik_semua_kondisi": ok_semua["identik"], "fitur_terubah_tanpa_negatif_nan_inf": ok_semua["valid"],
+            "skala_tepat_r_semua_kondisi": ok_semua["skala"], "potongan_tak_bersuara_tetap_nol": ok_semua["nol_tetap"]}
+    G = pd.DataFrame(rows)
+    # e1: acuan ditarik dari 127 acuan latih; e2 = 1/oracle
+    e1 = G[G.kondisi == "e1_plasebo_acak"]
+    cek["e1_acuan_dari_127_latih"] = bool(np.isin(np.round(np.log2(e1["ref_ditarik_hz"]), 9), np.round(ref_latih.to_numpy(), 9)).all())
+    e2 = G[G.kondisi == "e2_tanda_terbalik"].set_index("penutur")["r"]
+    cek["e2_tepat_kebalikan_oracle"] = all(abs(e2[p] * r_or[p] - 1) < 1e-12 for p in PENUTUR)
+    bor = G[G.kondisi == "b_oracle"].set_index("penutur")
+    cek["geser_oracle_sama_review_r2_dalam_0_5_st"] = bool(np.allclose(
+        bor.loc[PENUTUR, "geser_st"].to_numpy(),
+        pd.read_csv(OUT / "r2_pergeseran_per_kondisi.csv").set_index("penutur").loc[PENUTUR, "oracle_st"].to_numpy(), atol=0.5))
+    cek["joblib_sklearn_torch_tidak_diimpor"] = not any(m.split(".")[0] in ("joblib", "sklearn", "torch") for m in sys.modules)
+    ring = G.groupby(["kondisi", "penutur"]).agg(undian=("undian", "nunique"), geser_st_rata=("geser_st", "mean"),
+                                                 geser_st_min=("geser_st", "min"), geser_st_maks=("geser_st", "max"),
+                                                 luar_latih_rata=("porsi_f0_mean_di_luar_latih", "mean"),
+                                                 f0max_gt400_rata=("porsi_f0_max_gt_400", "mean"), n_eval_rata=("n_eval_ucapan", "mean")).reset_index()
+    hasil["lulus"] = bool(all(cek.values()))
+    hasil |= {"sha256_protokol": sha(PROT_PATH), "sha256_skrip": sha(Path(__file__)), "sha256_fitur_npz": sha(FITUR_NPZ),
+              "detik": round(time.time() - t0, 1), "model_dimuat": False, "inferensi": False}
+    tulis(RUN / "praujian_pergeseran_per_kondisi.csv", G)
+    tulis(RUN / "praujian_ringkas_per_kondisi.csv", ring)
+    tulis(PRAUJIAN_JSON, hasil)
+    pd.set_option("display.width", 230)
+    print(json.dumps({k: v for k, v in hasil.items() if k != "oracle"}, indent=1, default=float))
+    print(json.dumps(hasil["oracle"], indent=1, default=float))
+    print(ring.round(4).to_string())
+    print("PRAUJIAN", "LULUS" if hasil["lulus"] else "GAGAL: " + str([k for k, v in cek.items() if not v]))
+
+
+# ------------------------------------------------ inferensi (HANYA setelah dikunci + disetujui) ------------------------------------------------
+def ba_berbobot(y, yhat, w):
+    rec = [np.sum(w * ((y == c) & (yhat == c))) / np.sum(w * (y == c)) for c in range(3) if np.sum(w * (y == c)) > 0]
+    return float(np.mean(rec))
+
+
+def metrik(df, p3, mask, w=None):
+    """Per penutur: BA, recall per kelas, porsi bias; rata 4 penutur. w = bobot ucapan (bootstrap); default 1."""
+    w = np.ones(len(df)) if w is None else w
+    yhat, y = p3.argmax(1), df["y3"].to_numpy()
+    out = {}
+    for p in PENUTUR:
+        m = mask & (df.penutur == p).to_numpy() & (w > 0)
+        out[p] = {"ba": ba_berbobot(y[m], yhat[m], w[m]),
+                  **{f"recall_{c}": float(np.sum(w[m] * ((y[m] == i) & (yhat[m] == i))) / np.sum(w[m] * (y[m] == i))) for i, c in enumerate(KELAS3)}}
+        bias = {"fcim": 0, "mbaz": 1}.get(p)
+        if bias is not None:
+            lain = m & (y != bias)
+            out[p]["porsi_bias"] = float(np.sum(w[lain] * (yhat[lain] == bias)) / np.sum(w[lain]))
+    out["rata"] = {"ba": float(np.mean([out[p]["ba"] for p in PENUTUR])),
+                   **{f"recall_{c}": float(np.mean([out[p][f"recall_{c}"] for p in PENUTUR])) for c in KELAS3}}
+    return out
+
+
+def bagian_inferensi():
+    assert arg.konfirmasi_inferensi, "butuh --konfirmasi-inferensi (persetujuan terpisah pemilik proyek)"
+    assert PROT["status"].startswith("dikunci"), "protokol belum dikunci"
+    rel = PROT_PATH.relative_to(BACKEND.parent).as_posix()
+    assert git("ls-files", "--error-unmatch", rel).returncode == 0 and git("diff", "--quiet", "HEAD", "--", rel).returncode == 0, \
+        "protokol harus di-commit tanpa perubahan lokal"
+    pu = json.loads(PRAUJIAN_JSON.read_text(encoding="utf-8"))
+    assert pu["lulus"] and pu["sha256_protokol"] == sha(PROT_PATH) and pu["sha256_skrip"] == sha(Path(__file__)), \
+        "praujian harus lulus dengan protokol dan skrip yang sama"
+    import joblib
+    from sklearn.metrics import f1_score, roc_auc_score
+    bundle = joblib.load(BACKEND / "models" / "emotion.joblib")
+    assert bundle.get("feature_version") == PROT["model"]["feature_version_wajib"]
+    pipe, labels = bundle["pipeline"], [str(x) for x in bundle["labels"]]
+    i3 = [labels.index(c) for c in KELAS3]                                   # MENURUT NAMA
+    df = muat_manifest()
+    X, utt, rms = muat_fitur(df)
+    pop_hitung, ref_latih, rng_latih = acuan_latih()
+    pop = PROT["acuan_populasi"]["nilai_terkunci"]["log2"]
+    assert abs(pop_hitung - pop) < 1e-6
+    K, oracle, r_or = rencana_kondisi(df, X, utt, pop, ref_latih)
+    # bobot energi per potongan seperti emotion.analyze: w = rms / maks per ucapan; < 0,15 -> 0; semua 0 -> 1
+    w = np.zeros(len(rms))
+    for u in range(len(df)):
+        m = utt == u
+        e = rms[m] / (rms[m].max() + 1e-9)
+        e = np.where(e < 0.15, 0.0, e)
+        w[m] = e if e.sum() > 0 else 1.0
+
+    def p3_dari(Y):
+        P = pipe.predict_proba(Y)
+        P7 = np.zeros((len(df), P.shape[1]))
+        np.add.at(P7, utt, P * w[:, None])
+        P7 /= np.bincount(utt, weights=w)[:, None]
+        p = P7[:, i3]
+        return p / p.sum(1, keepdims=True), P7
+
+    base, base7 = p3_dari(terapkan(X, utt, df, K[0]))
+    base_ulang, _ = p3_dari(terapkan(X, utt, df, K[0]))
+    G_integritas = bool(np.array_equal(base, base_ulang)) and json.loads(PRAUJIAN_JSON.read_text(encoding="utf-8"))["lulus"]
+    hasil_k, prob_k = [], {}
+    for k in K:
+        p3, _ = (base, None) if k["kondisi"] == "a_baseline" else p3_dari(terapkan(X, utt, df, k))
+        prob_k[(k["kondisi"], k["undian"])] = p3
+        mk, ma = metrik(df, p3, k["eval"]), metrik(df, base, k["eval"])
+        mo = metrik(df, prob_k[("b_oracle", -1)] if ("b_oracle", -1) in prob_k else p3, k["eval"])
+        y = df["y3"].to_numpy()
+        hasil_k.append({"kondisi": k["kondisi"], "undian": k["undian"], "ba": mk["rata"]["ba"], "ba_baseline_subset": ma["rata"]["ba"],
+                        "ba_oracle_subset": mo["rata"]["ba"], "manfaat": mk["rata"]["ba"] - ma["rata"]["ba"],
+                        "manfaat_oracle_subset": mo["rata"]["ba"] - ma["rata"]["ba"],
+                        **{f"{p}_ba": mk[p]["ba"] for p in PENUTUR}, **{f"{p}_ba_baseline": ma[p]["ba"] for p in PENUTUR},
+                        "fcim_porsi_angry": mk["fcim"]["porsi_bias"], "mbaz_porsi_happy": mk["mbaz"]["porsi_bias"],
+                        "fcim_porsi_angry_baseline": ma["fcim"]["porsi_bias"], "mbaz_porsi_happy_baseline": ma["mbaz"]["porsi_bias"],
+                        **{f"recall_{c}": mk["rata"][f"recall_{c}"] for c in KELAS3}, **{f"recall_{c}_baseline": ma["rata"][f"recall_{c}"] for c in KELAS3},
+                        "macro_f1": float(f1_score(y[k["eval"]], p3[k["eval"]].argmax(1), average="macro")),
+                        "auc_ovr": float(roc_auc_score(y[k["eval"]], p3[k["eval"]], multi_class="ovr"))})
+    H = pd.DataFrame(hasil_k)
+    # sekunder deskriptif untuk kondisi tetap: confusion per penutur + skor stress produksi (7 kelas)
+    from app.emotion import stress_from_probs
+    sek = []
+    for n in ("a_baseline", "b_oracle", "e2_tanda_terbalik", "f_kontrol_non_f0"):
+        kk = next(k for k in K if k["kondisi"] == n)
+        _, P7 = p3_dari(terapkan(X, utt, df, kk))
+        stress = np.array([stress_from_probs(dict(zip(labels, row))) for row in P7])
+        yhat = prob_k[(n, -1)].argmax(1)
+        for p in PENUTUR:
+            m = (df.penutur == p).to_numpy()
+            for i, c in enumerate(KELAS3):
+                mm = m & (df["y3"].to_numpy() == i)
+                sek.append({"kondisi": n, "penutur": p, "label": c, **{f"pred_{c2}": int((yhat[mm] == j).sum()) for j, c2 in enumerate(KELAS3)},
+                            "stress_rata": float(stress[mm].mean())})
+    tulis(RUN / "e3d1_confusion_stress.csv", pd.DataFrame(sek))
+    # bootstrap klaster nomor kalimat, stratifikasi emosi, untuk kondisi tetap b, e2, f
+    rngb = np.random.default_rng(20261206)
+    kal = df["kalimat_no"].to_numpy()
+    per_emosi = {c: np.unique(kal[df.label == c]) for c in KELAS3}
+    boot = {n: [] for n in ("b_oracle", "e2_tanda_terbalik", "f_kontrol_non_f0")}
+    for _ in range(1000):
+        cnt = pd.Series(np.concatenate([rngb.choice(v, len(v), replace=True) for v in per_emosi.values()])).value_counts()
+        wb = pd.Series(kal).map(cnt).fillna(0).to_numpy()
+        ba_a = metrik(df, base, np.ones(len(df), bool), wb)["rata"]["ba"]
+        for n in boot:
+            boot[n].append(metrik(df, prob_k[(n, -1)], np.ones(len(df), bool), wb)["rata"]["ba"] - ba_a)
+    ci = {n: np.percentile(v, [2.5, 97.5]).tolist() for n, v in boot.items()}
+    # kriteria (angka dari protokol)
+    Kr = PROT["kriteria"]
+    b = H[H.kondisi == "b_oracle"].iloc[0]
+    K_oracle = {"ba": b["manfaat"] >= Kr["K_oracle"]["ba_naik_min"],
+                "fcim_bias": b["fcim_porsi_angry_baseline"] - b["fcim_porsi_angry"] >= Kr["K_oracle"]["porsi_bias_turun_min"],
+                "mbaz_bias": b["mbaz_porsi_happy_baseline"] - b["mbaz_porsi_happy"] >= Kr["K_oracle"]["porsi_bias_turun_min"],
+                **{f"{p}_tidak_turun": b[f"{p}_ba"] >= b[f"{p}_ba_baseline"] - Kr["K_oracle"]["penutur_lain_turun_maks"] for p in Kr["K_oracle"]["penutur_lain"]}}
+    m_e1 = H[H.kondisi == "e1_plasebo_acak"]["manfaat"].mean()
+    m_f = H[H.kondisi == "f_kontrol_non_f0"]["manfaat"].iloc[0]
+    K_plasebo = {"vs_e1": b["manfaat"] > Kr["K_plasebo"]["kelipatan"] * m_e1, "vs_f": b["manfaat"] > Kr["K_plasebo"]["kelipatan"] * m_f}
+    c10 = H[H.kondisi == "c_kalibrasi_campuran_N10"]
+    K_realistis = {"porsi_manfaat": bool(c10["manfaat_oracle_subset"].mean() > 0 and
+                                         c10["manfaat"].mean() / c10["manfaat_oracle_subset"].mean() >= Kr["K_realistis"]["porsi_manfaat_oracle_min"])}
+    K_satu = {}
+    for c in KELAS3:
+        d = H[H.kondisi == f"d_kalibrasi_{c}_N10"]
+        K_satu[f"{c}_ba"] = d["ba"].mean() >= d["ba_baseline_subset"].mean() - Kr["K_satu_emosi"]["ba_turun_maks"]
+        K_satu[f"{c}_recall"] = all(d[f"recall_{k}_baseline"].mean() - d[f"recall_{k}"].mean() <= Kr["K_satu_emosi"]["recall_kelas_turun_maks"] for k in KELAS3)
+    lol = {"G_integritas": G_integritas, "K_oracle": all(K_oracle.values()), "K_plasebo": all(K_plasebo.values()),
+           "K_realistis": all(K_realistis.values()), "K_satu_emosi": all(K_satu.values())}
+    if not lol["G_integritas"]:
+        verdict = "berhenti"
+    elif not (lol["K_oracle"] and lol["K_plasebo"]):
+        verdict = "hentikan_hipotesis"
+    elif lol["K_realistis"] and lol["K_satu_emosi"]:
+        verdict = "GO_ke_rancangan_training"
+    else:
+        verdict = "riset_saja"
+    tulis(RUN / "e3d1_hasil_per_kondisi.csv", H)
+    tulis(RUN / "e3d1_verdict.json", {"verdict": verdict, "lolos": lol, "K_oracle": K_oracle, "K_plasebo": K_plasebo,
+                                      "manfaat_e1_rata": m_e1, "manfaat_f": m_f, "K_realistis": K_realistis, "K_satu_emosi": K_satu,
+                                      "ci95_bootstrap_klaster_kalimat": ci, "catatan": "evaluasi subset 3 kelas dari model 7 kelas; INESCO; bukan akurasi pengguna nyata",
+                                      "sha256_protokol": sha(PROT_PATH), "sha256_skrip": sha(Path(__file__))})
+    print(verdict, json.dumps(lol))
+
+
+if __name__ == "__main__":
+    {"fitur": bagian_fitur, "praujian": bagian_praujian, "inferensi": bagian_inferensi}[arg.bagian]()

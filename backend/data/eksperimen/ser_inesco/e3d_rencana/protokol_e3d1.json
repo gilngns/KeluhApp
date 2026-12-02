@@ -1,41 +1,65 @@
 {
  "eksperimen": "E3-D1: normalisasi F0 per penutur saat inferensi pada model produksi yang dibekukan (INESCO, inferensi saja)",
- "status": "USULAN, belum dikunci. Dua keputusan pemilik proyek tertunda (lihat REVIEW_PROTOKOL_E3D1.md §6). Ambang GO/NO-GO sama dengan AUDIT_E3D_NORMALISASI_F0.md §7 dan TIDAK diubah.",
- "rujukan": ["AUDIT_E3D_NORMALISASI_F0.md", "REVIEW_PROTOKOL_E3D1.md"],
- "model": {"berkas": "models/emotion.joblib (dibekukan; hanya predict_proba)", "feature_version_wajib": "em-feat-v1",
+ "status": "keputusan pemilik proyek diberikan 2026-12-03; BELUM DIKUNCI sampai pemeriksaan pra-inferensi selesai dan disetujui. Ambang GO/NO-GO sama dengan AUDIT_E3D_NORMALISASI_F0.md §7 dan TIDAK diubah.",
+ "rujukan": ["AUDIT_E3D_NORMALISASI_F0.md", "REVIEW_PROTOKOL_E3D1.md", "AUDIT_PRAINFERENSI_E3D1.md"],
+ "keputusan_pemilik": {
+  "tanggal": "2026-12-03",
+  "plasebo": "DISETUJUI: e1 = acuan penutur acak dari 127 acuan penutur latih produksi, 50 undian per penutur, RNG default_rng([20261205, indeks_penutur, undian]); e2 = pembalikan tanda (r -> 1/r), HANYA deskriptif, bukan kriteria. Ambang K-plasebo tidak berubah",
+  "mbaz": "OPSI A: hipotesis, K-oracle, ambang, dan semua kriteria asli dipertahankan; mbaz TIDAK dikecualikan; acuan populasi TIDAK diganti acuan relatif INESCO. Bila kriteria mbaz gagal, dilaporkan sebagai kegagalan hipotesis normalisasi LEVEL F0 untuk mengatasi bias mbaz; ambang tidak diubah setelah melihat hasil"
+ },
+ "model": {"berkas": "models/emotion.joblib (dibekukan; hanya predict_proba, HANYA di bagian inferensi yang terkunci)", "feature_version_wajib": "em-feat-v1",
            "label": "diambil dari bundle['labels'] (= classes_ sklearn, urut abjad); kolom angry/happy/sad dipilih MENURUT NAMA, tidak menurut indeks"},
  "fitur": {
-  "ekstraksi": "app.features.extract apa adanya, per potongan app.features.segments(y, 16000, settings.segment_seconds) setelah decode_bytes -> trim_silence -> peak_normalize (sama dengan /analyze)",
+  "ekstraksi": "jalur /analyze: app.audio.decode_bytes -> voiced_bounds -> peak_normalize(y[awal:akhir]) -> app.features.segments(y, 16000, segment_seconds) -> app.features.extract (apa adanya); energi potongan = sqrt(mean(s^2)) seperti emotion.analyze",
+  "segment_seconds": 3.0,
   "diubah": {"f0_mean": 93, "f0_std": 94, "f0_min": 95, "f0_max": 96, "f0_range": 97},
   "tidak_diubah": {"voiced_ratio": 98, "f0_jitter": 99, "lainnya": "indeks 0-92"},
-  "transformasi": "x' = x * r untuk 5 fitur di atas, r = 2^(acuan_populasi_log2 - acuan_penutur_log2) > 0; potongan tak bersuara (f0_mean = 0) tetap 0. Setara menskala seluruh kontur F0 bersuara dengan r: mean, min, max, range (= max - min) dan std semuanya terskala tepat r; voiced_ratio dan jitter (= rata|dF0|/rata F0) invarian skala",
-  "validasi_wajib": ["95 fitur lain identik bit per bit dengan baseline (np.array_equal) untuk setiap potongan dan kondisi",
-                     "tidak ada nilai < 0, NaN, atau inf pada 5 fitur terubah",
-                     "porsi potongan dengan f0_max' > 400 atau f0_mean' di luar [87,05; 391,76] Hz (rentang latih non-aug) DILAPORKAN per kondisi; TIDAK dipotong/clip"]
+  "transformasi": "x' = float32(float64(x) * r) untuk 5 fitur di atas, r = 2^(acuan_populasi_log2 - acuan_penutur_log2) > 0; potongan tak bersuara (f0_mean = 0) tetap 0. Setara menskala seluruh kontur F0 bersuara dengan r; voiced_ratio dan jitter invarian skala",
+  "validasi_wajib": ["95 fitur lain identik bit per bit dengan baseline (np.array_equal) untuk setiap potongan dan kondisi (kondisi f: 98 fitur selain centroid_mean/std identik)",
+                     "tidak ada nilai < 0, NaN, atau inf pada fitur terubah",
+                     "porsi potongan bersuara dengan f0_max' > 400 atau f0_mean' di luar rentang latih non-aug [87,05; 391,76] Hz DILAPORKAN per kondisi; TIDAK di-clip"]
  },
  "acuan_populasi": {
   "sumber": "data/fitur_cache.npz (kunci '--ravdess ... --indo-actor ... | fitur em-feat-v1'), hanya baris is_aug = False dan f0_mean > 0",
   "rumus": "acuan = median atas penutur g dari [ median atas baris penutur g dari log2(f0_mean) ] (bobot sama per penutur)",
   "nilai_terkunci": {"log2": 7.625189781188965, "hz": 197.43},
+  "rentang_latih_f0_mean_hz": [87.05005645751953, 391.76324462890625],
   "catatan": "definisi berbobot per baris memberi 197,74 Hz (selisih 0,03 st); duplikat 7 baris non-aug tidak mengubah median"
  },
- "acuan_penutur_inesco": "median atas potongan BERSUARA penutur itu dari log2(f0_mean) potongan (estimator produksi). Oracle = semua potongan penutur (transduktif, batas atas)",
+ "acuan_penutur_inesco": "median atas potongan BERSUARA (f0_mean > 0) dari log2(f0_mean) potongan (estimator produksi). Oracle = semua potongan penutur (transduktif, batas atas); kalibrasi = potongan ucapan kalibrasi saja",
  "kondisi": {
   "a_baseline": "tanpa perubahan",
   "b_oracle": "acuan dari semua potongan penutur",
   "c_kalibrasi_campuran": "N = 10 dan 20 ucapan acak (tanpa memandang label) dari penutur itu, 20 undian; ucapan kalibrasi DIKELUARKAN dari evaluasi",
   "d_kalibrasi_satu_emosi": "N = 10 ucapan acak dari satu emosi (angry/happy/sad), 20 undian per emosi; ucapan kalibrasi dikeluarkan dari evaluasi",
-  "e_plasebo": "MENUNGGU KEPUTUSAN (REVIEW §6.1). Usulan e1 (utama): acuan penutur ditarik acak dari 127 acuan penutur latih produksi (r1_cache_per_penutur.csv), 50 undian per penutur, default_rng([20261205, indeks_penutur, undian]); e2 (deskriptif): tanda pergeseran dibalik (r -> 1/r)",
+  "e1_plasebo": "acuan penutur ditarik acak (dengan pengembalian antar undian) dari 127 acuan penutur latih produksi (median log2 per penutur, sama dengan r1_cache_per_penutur.csv), 50 undian per penutur; KRITERIA K-plasebo memakai rata manfaat 50 undian",
+  "e2_tanda_terbalik": "r -> 1/r_oracle; DESKRIPTIF SAJA, bukan kriteria",
   "f_kontrol_non_f0": "centroid_mean (85) dan centroid_std (86) dikali r oracle penutur itu (besar log-pergeseran sama); 5 fitur F0 tidak diubah"
  },
- "rng": {"kalibrasi": "default_rng([20261204, indeks_penutur, kode_kondisi, undian])", "bootstrap": "default_rng(20261206)"},
+ "rng": {"kalibrasi": "default_rng([20261204, indeks_penutur, kode_kondisi, undian]); kode_kondisi: c10 = 1, c20 = 2, d_angry = 3, d_happy = 4, d_sad = 5; indeks_penutur: fcim 0, fyat 1, mbaz 2, mdpa 3",
+         "plasebo_e1": "default_rng([20261205, indeks_penutur, undian])", "bootstrap": "default_rng(20261206)"},
  "evaluasi": {
-  "agregasi_ucapan": "probabilitas 7 kelas per potongan, dirata per ucapan dengan bobot energi seperti emotion.analyze (w = rms/maks; w < 0,15 -> 0; semua 0 -> 1). Bobot tidak bergantung pada F0, jadi sama di semua kondisi",
+  "agregasi_ucapan": "probabilitas 7 kelas per potongan, dirata per ucapan dengan bobot energi seperti emotion.analyze (w = rms/maks per ucapan; w < 0,15 -> 0; semua 0 -> 1). Bobot tidak bergantung pada F0, jadi sama di semua kondisi",
   "tiga_kelas": "p3 = [p_angry, p_happy, p_sad] / jumlahnya; prediksi = argmax p3. Ini EVALUASI SUBSET 3 KELAS dari model 7 kelas, BUKAN akurasi model secara keseluruhan",
   "metrik_utama": "BA 3 kelas per penutur, lalu rata 4 penutur; selisih berpasangan (ucapan sama) terhadap baseline",
   "metrik_sekunder": ["macro-F1 3 kelas", "recall per kelas per penutur", "porsi prediksi kelas bias (fcim->angry, mbaz->happy) pada label lain", "confusion per penutur", "AUC one-vs-rest pada p3", "skor stress_from_probs 7 kelas (deskriptif)", "besar pergeseran aktual (st) per penutur per kondisi"],
-  "bootstrap": "1.000 sampel ulang KLASTER NOMOR KALIMAT (setiap nomor kalimat dibaca keempat penutur dan terikat satu emosi), distratifikasi per emosi; dihitung ulang BA rata antarpenutur untuk baseline dan kondisi pada klaster yang sama; CI 95% persentil dari selisih",
-  "pasangan_kalibrasi": "untuk setiap undian (c)/(d), baseline dan oracle dihitung pada SUBSET evaluasi yang sama (tanpa ucapan kalibrasi). K-realistis = rata manfaat (c) / rata manfaat oracle pada subset yang sama"
+  "bootstrap": "1.000 sampel ulang KLASTER NOMOR KALIMAT, distratifikasi per emosi (nomor kalimat terikat satu emosi), dihitung untuk selisih kondisi tetap (b, e2, f) terhadap a; BA rata antarpenutur dihitung berbobot jumlah kemunculan; CI 95% persentil",
+  "kondisi_berundian": "untuk c, d, e1: metrik dihitung per undian; dilaporkan rata dan persentil 2,5/97,5 antar undian (variasi undian), tanpa bootstrap tambahan",
+  "pasangan_kalibrasi": "untuk setiap undian c/d, baseline dan oracle dihitung pada SUBSET evaluasi yang sama (tanpa ucapan kalibrasi). K-realistis = rata manfaat c(N=10) / rata manfaat oracle pada subset yang sama",
+  "recall_kelas_untuk_K_satu_emosi": "recall per kelas dirata atas 4 penutur, lalu dirata atas undian; dibandingkan baseline pada subset yang sama"
  },
- "kriteria_tidak_diubah": "AUDIT_E3D_NORMALISASI_F0.md §7: G-integritas, K-oracle, K-plasebo, K-realistis, K-satu-emosi, dan aturan verdict"
+ "kriteria": {
+  "sumber": "AUDIT_E3D_NORMALISASI_F0.md §7 (angka disalin tanpa perubahan; skrip mencocokkan angka dengan teks AUDIT)",
+  "G_integritas": "fitur di luar kolom yang diubah identik bit per bit; baseline (a) diprediksi 2x dan identik",
+  "K_oracle": {"ba_naik_min": 0.03, "porsi_bias_turun_min": 0.05, "penutur_bias": {"fcim": "angry", "mbaz": "happy"},
+               "penutur_lain": ["fyat", "mdpa"], "penutur_lain_turun_maks": 0.03},
+  "K_plasebo": {"kelipatan": 2.0, "pembanding": ["e1 (rata 50 undian)", "f"], "aturan": "manfaat BA oracle > kelipatan x manfaat e1 DAN > kelipatan x manfaat f"},
+  "K_realistis": {"N": 10, "porsi_manfaat_oracle_min": 0.5},
+  "K_satu_emosi": {"ba_turun_maks": 0.01, "recall_kelas_turun_maks": 0.10},
+  "verdict": {"GO_ke_rancangan_training": "K_oracle, K_plasebo, K_realistis, K_satu_emosi semua lolos",
+              "riset_saja": "K_oracle dan K_plasebo lolos, K_realistis atau K_satu_emosi gagal",
+              "hentikan_hipotesis": "K_oracle atau K_plasebo gagal",
+              "berhenti": "G_integritas gagal"}
+ },
+ "gerbang_inferensi": "skrip menolak bagian inferensi kecuali: status protokol diawali 'dikunci', protokol terlacak git tanpa perubahan lokal, praujian_e3d1.json lulus dengan SHA protokol yang sama, dan flag --konfirmasi-inferensi diberikan"
 }
