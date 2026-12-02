@@ -1,0 +1,62 @@
+{
+ "eksperimen": "E3-B lengan A1: CMVN per pita pada desain B E2-C",
+ "status": "dikunci 2026-12-02 sebelum model A1 pertama dilatih (persetujuan pemilik proyek: A1 saja; tahap 2a = G1 + seed 42). Ambang dan kriteria tidak diubah setelah melihat hasil; perubahan desain harus dilaporkan dan disetujui dulu.",
+ "keputusan_pemilik": {"cakupan": "A1 saja", "B1_vtlp": "ditunda sampai A1 dievaluasi", "B2_pitch": "tidak dilanjutkan",
+                       "tahap_2a": "G1 lalu A1 seed 42; berhenti dan lapor; seed 7 dan 2027 butuh persetujuan baru"},
+ "sumber": {
+  "rencana": "../e3b_tahap1/konfigurasi_rencana.json",
+  "sha256_rencana_tahap1": "a4b98f1ec1bd4cde8f783de96f5b85c879599d84ba4f0e52e7bab9bd1ea67785",
+  "pengaman": "PENGAMAN_METODOLOGIS.md",
+  "sha256_pengaman": "9a276431f2b7419f65c1c964f313a0bfe11eccefe5085f57343018567856270c",
+  "notebook": "notebooks/ser_training_inesco.ipynb (sel 3, 9, 14, 37, 45 dibaca lewat AST; tidak diubah)",
+  "sha256_notebook_lf": "dc0a8735e7f43209cd15f5675137b38cb368c97dd2933505c1c35e47ae04bb20",
+  "tahap0c": "e3a_tahap0c/kode/tahap0c.py (kalibrasi_baru, model_dari, cek_bobot, siapkan_eval, prob_eval, metrik lewat AST; tidak diubah)",
+  "sha256_tahap0c_lf": "15472ae0d49f9f40f99b41df495ca4bbd60a915120fdd000553260289a169689"
+ },
+ "desain": {
+  "dasar": "E2-C desain B: split e2c_77505a7fea/manifest_split.csv (sidik 7ed66e1ff60adcec), model M(s,g) pada penutur != s DAN lipatan kalimat != g",
+  "seed_rancangan": [42, 7, 2027],
+  "model_per_seed": 20,
+  "epoch": 20,
+  "epoch_catat": [10, 20],
+  "hyperparameter": "konstanta notebook sel 3/9 (dicocokkan otomatis dengan loso_209850ca5e/config.json)",
+  "evaluasi": ["kalimat_baru (utama)", "kalimat_terlihat (delta hafalan)"],
+  "kontrol_durasi": "kontrol_durasi_ba dari e2c_77505a7fea/hasil.csv (split identik, tidak bergantung normalisasi)"
+ },
+ "lengan": {
+  "kontrol": "fungsi notebook apa adanya (CMN per ucapan); hanya untuk gerbang G1",
+  "a1_cmvn_pita": "sama dengan kontrol, KECUALI cmn(x) diganti (x - rata_pita(x)) / (sd_pita(x) + 1e-5) di seluruh frame ucapan; dipakai statistik_normalisasi, normalisasi (training, evaluasi, snapshot_bn). Lihat PENGAMAN_METODOLOGIS.md"
+ },
+ "evaluasi_lengan": {
+  "snapshot": "BN EMA asli bobot epoch 20 (deskriptif)",
+  "snapshot_bn": "gabungan_berlapis (kalibrasi_baru tahap 0c) dari jendela data latih model itu, normalisasi lengan itu, tanpa augmentasi (DASAR VERDICT)",
+  "metrik": "metrik tahap 0c (BA, macro-F1, recall/porsi per kelas, TIDAK LAYAK dengan aturan nilai_kelayakan E2-C) + AUC makro"
+ },
+ "gerbang": {
+  "G1": {"model": [[42, "fcim", 0], [7, "mbaz", 2]],
+         "syarat": "lengan kontrol dilatih ulang: bobot epoch 10 dan 20 identik bit per bit (torch.equal semua tensor) dengan checkpoint E2-C; statistik normalisasi identik (np.array_equal); prob snapshot vs prob E2-C dan prob snapshot_bn vs prob tahap 0c <= 1e-6",
+         "bila_gagal": "berhenti, laporkan penyebab, A1 TIDAK dijalankan, tidak diperbaiki diam-diam"},
+  "G2": "estimator dapat dipakai ulang: lulus (e3b_tahap1/analisis/uji_pakai_ulang_bn.json)",
+  "G4": "cek_sel_e2c notebook untuk 20 sel B (sama untuk semua seed)",
+  "statis": "bagian 'statis' skrip: konstanta = LOSO rujukan, split, stat kontrol = checkpoint E2-C, jalur evaluasi kontrol = prob tersimpan, rentang CMVN"
+ },
+ "pembanding": {
+  "verdict": "snapshot_bn gabungan_berlapis E2-C (e3a_tahap0c): 0,6493; fcim 0,4911, fyat 0,7335, mbaz 0,5784, mdpa 0,7944; TIDAK LAYAK 12/60; sd maks 0,101",
+  "seed_42": "snapshot_bn 0,6288 (fcim 0,434, fyat 0,723, mbaz 0,582, mdpa 0,776), TIDAK LAYAK 5/20; snapshot EMA 0,5751, TIDAK LAYAK 12/20",
+  "deskriptif": "snapshot EMA E2-C 0,5946, TIDAK LAYAK 28/60"
+ },
+ "kriteria": {
+  "catatan": "dinilai SETELAH 3 seed (60 model) pada snapshot_bn A1, kalimat_baru. Tidak diubah setelah hasil terlihat",
+  "K1": "TIDAK LAYAK <= 6/60",
+  "K2": "BA rata >= 0,6793",
+  "K3": "fcim >= 0,5411 DAN mbaz >= 0,6284",
+  "K4": "fyat >= 0,7035 DAN mdpa >= 0,7644",
+  "K5": "sd BA antar 15 model per penutur, maks < 0,07",
+  "P1": "delta hafalan (kalimat_terlihat - kalimat_baru) tidak 'berarti' menurut aturan E2-C (d >= 0,05 dan tanda sama >= 10/12 pasang seed x penutur)",
+  "verdict": {"berhasil": "K1-K5 + P1", "sebagian": "K1 dan K4 lulus, K2 atau K3 tidak", "gagal": "selain itu", "tidak_sah": "P1 gagal"}
+ },
+ "tahap_2a": {"seed_diizinkan": [42], "catatan": "seed 7 dan 2027 butuh persetujuan baru; skrip menolak seed lain"},
+ "aturan_henti_seed42": {"ba_kurang_dari": 0.5988, "tidak_layak_minimal": 5,
+                         "arti": "bila A1 seed 42 snapshot_bn BA rata < 0,5988 (baseline seed 42 - 0,03) DAN TIDAK LAYAK >= 5/20: disarankan berhenti; keputusan di pemilik proyek"},
+ "batasan": "tanpa unduhan; tidak mengubah notebook, folder eksperimen lama (loso, diag_e1, e1b, e2a, e2c, e3a_tahap0/0b/0c, e3b_tahap1; SHA-256 dicek sebelum & sesudah setiap bagian), SER produksi, TTS, folder E, API, database, frontend; tanpa commit/push. Hasil INESCO bukan akurasi pengguna nyata."
+}
