@@ -271,7 +271,7 @@ export default function Dashboard(p: Props) {
       </section>
 
       <p className="text-xs leading-relaxed text-ink-soft">
-        EchoMirror adalah alat refleksi diri, bukan diagnosis medis atau pengganti psikolog. Skor suara adalah perkiraan model dan
+        Keluh adalah alat refleksi diri, bukan diagnosis medis atau pengganti psikolog. Skor suara adalah perkiraan model dan
         bisa keliru. Jika beban terasa terlalu berat, hubungi Healing119 di 119 ext 8.
       </p>
     </div>
