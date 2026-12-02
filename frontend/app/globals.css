@@ -208,6 +208,10 @@ body {
 .maskot-pop { animation: maskot-pop 0.45s cubic-bezier(0.2, 0, 0, 1.4) both; }
 @keyframes maskot-pop { from { opacity: 0; transform: translateY(12px) scale(0.86); } to { opacity: 1; transform: none; } }
 
+/* kontur bergeser pelan seperti air */
+.contour-drift { animation: contour-drift 40s ease-in-out infinite alternate; transform-origin: 60% 55%; }
+@keyframes contour-drift { from { transform: rotate(-4deg) scale(1.02); } to { transform: rotate(5deg) scale(1.08); } }
+
 @media (prefers-reduced-motion: reduce) {
   .awan-float, .maskot-body, .maskot-arm, .maskot-arcs, .maskot-eye, .maskot-shadow, .maskot-pop, .contour-drift, .wave-bar, .reveal, .bubble-in { animation: none !important; }
   #splash { display: none; }
