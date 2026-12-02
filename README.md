@@ -10,7 +10,12 @@
 </p>
 
 <p align="center">
-  <img src="docs/images/keluh-banner.webp" alt="Keluh App di empat layar HP bersama Nuvo" width="100%"/>
+  <img src="docs/images/keluh-carousel.svg" alt="Logo Keluh App berubah jadi carousel tujuh layar HP yang terus berputar" width="100%"/>
+</p>
+
+<p align="center">
+  <a href="docs/media/keluh-carousel.webm"><img src="https://img.shields.io/badge/Video%20transparan-WebM%201080p60-0f2d5c?style=flat-square" alt="Unduh video transparan WebM 1080p60"/></a>
+  <a href="docs/media/keluh-carousel.mp4"><img src="https://img.shields.io/badge/Video-MP4%201080p60-2b7a80?style=flat-square" alt="Unduh video MP4 1080p60"/></a>
 </p>
 
 <p align="center">
