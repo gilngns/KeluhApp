@@ -37,7 +37,9 @@ RUN.mkdir(exist_ok=True)
 PROT_PATH = OUT / "protokol_e3d1.json"
 PROT = json.loads(PROT_PATH.read_text(encoding="utf-8"))
 FITUR_NPZ = RUN / "fitur_inesco_em1.npz"
-PRAUJIAN_JSON = RUN / "praujian_e3d1.json"
+PRAUJIAN_DIR = RUN / "praujian_U"          # definisi U (median per ucapan); hasil definisi P lama tetap di run/ sebagai riwayat
+PRAUJIAN_DIR.mkdir(exist_ok=True)
+PRAUJIAN_JSON = PRAUJIAN_DIR / "praujian_e3d1.json"
 PENUTUR, KELAS3 = ["fcim", "fyat", "mbaz", "mdpa"], ["angry", "happy", "sad"]
 I_F0 = [93, 94, 95, 96, 97]
 I_CENT = [85, 86]
@@ -116,9 +118,13 @@ def acuan_latih():
 
 # ------------------------------------------------ kondisi & transformasi (tanpa model) ------------------------------------------------
 def acuan_penutur(X, utt, utt_mask):
+    """Definisi U (revisi 2026-12-03): (1) per ucapan, median log2(f0_mean) atas potongan BERSUARA ucapan itu;
+    (2) acuan = median atas ucapan dari nilai (1). Setiap ucapan berbobot sama, terlepas dari jumlah potongan/durasinya.
+    Ucapan tanpa potongan bersuara tidak ikut (tidak ada di INESCO: 0 potongan tak bersuara)."""
     seg = utt_mask[utt] & (X[:, I_F0[0]] > 0)
     assert seg.sum() > 0, "tidak ada potongan bersuara untuk acuan"
-    return float(np.median(np.log2(X[seg, I_F0[0]].astype(np.float64))))
+    per_ucapan = pd.Series(np.log2(X[seg, I_F0[0]].astype(np.float64))).groupby(utt[seg]).median()
+    return float(np.median(per_ucapan.to_numpy()))
 
 
 def rencana_kondisi(df, X, utt, pop, ref_latih):
@@ -282,6 +288,25 @@ def bagian_praujian():
     cek["geser_oracle_sama_review_r2_dalam_0_5_st"] = bool(np.allclose(
         bor.loc[PENUTUR, "geser_st"].to_numpy(),
         pd.read_csv(OUT / "r2_pergeseran_per_kondisi.csv").set_index("penutur").loc[PENUTUR, "oracle_st"].to_numpy(), atol=0.5))
+    # 19. bobot ucapan sama: (i) potongan setiap ucapan digandakan 1-6x secara acak -> acuan TIDAK berubah (tepat);
+    #     (ii) implementasi independen (loop eksplisit per ucapan) memberi nilai identik; (iii) dicatat beda terhadap definisi P lama
+    rng19 = np.random.default_rng(19)
+    ulang = rng19.integers(1, 7, size=len(df))
+    idx_dup = np.concatenate([np.repeat(np.flatnonzero(utt == u), ulang[u]) for u in range(len(df))])
+    bobot = {}
+    for p in PENUTUR:
+        m = (df.penutur == p).to_numpy()
+        a_u = acuan_penutur(X, utt, m)
+        a_dup = acuan_penutur(X[idx_dup], utt[idx_dup], m)
+        per = [np.median(np.log2(X[(utt == u) & (X[:, I_F0[0]] > 0), I_F0[0]].astype(np.float64))) for u in np.flatnonzero(m)]
+        a_loop = float(np.median(per))
+        seg = m[utt] & (X[:, I_F0[0]] > 0)
+        a_p = float(np.median(np.log2(X[seg, I_F0[0]].astype(np.float64))))
+        bobot[p] = {"acuan_U_hz": 2 ** a_u, "acuan_P_lama_hz": 2 ** a_p, "beda_U_minus_P_st": 12 * (a_u - a_p),
+                    "invarian_penggandaan": a_u == a_dup, "sama_implementasi_loop": a_u == a_loop}
+    hasil["bobot_ucapan"] = bobot
+    cek["bobot_ucapan_sama_invarian_penggandaan_potongan"] = all(v["invarian_penggandaan"] for v in bobot.values())
+    cek["bobot_ucapan_sama_implementasi_independen"] = all(v["sama_implementasi_loop"] for v in bobot.values())
     cek["joblib_sklearn_torch_tidak_diimpor"] = not any(m.split(".")[0] in ("joblib", "sklearn", "torch") for m in sys.modules)
     ring = G.groupby(["kondisi", "penutur"]).agg(undian=("undian", "nunique"), geser_st_rata=("geser_st", "mean"),
                                                  geser_st_min=("geser_st", "min"), geser_st_maks=("geser_st", "max"),
@@ -290,8 +315,8 @@ def bagian_praujian():
     hasil["lulus"] = bool(all(cek.values()))
     hasil |= {"sha256_protokol": sha(PROT_PATH), "sha256_skrip": sha(Path(__file__)), "sha256_fitur_npz": sha(FITUR_NPZ),
               "detik": round(time.time() - t0, 1), "model_dimuat": False, "inferensi": False}
-    tulis(RUN / "praujian_pergeseran_per_kondisi.csv", G)
-    tulis(RUN / "praujian_ringkas_per_kondisi.csv", ring)
+    tulis(PRAUJIAN_DIR / "praujian_pergeseran_per_kondisi.csv", G)
+    tulis(PRAUJIAN_DIR / "praujian_ringkas_per_kondisi.csv", ring)
     tulis(PRAUJIAN_JSON, hasil)
     pd.set_option("display.width", 230)
     print(json.dumps({k: v for k, v in hasil.items() if k != "oracle"}, indent=1, default=float))

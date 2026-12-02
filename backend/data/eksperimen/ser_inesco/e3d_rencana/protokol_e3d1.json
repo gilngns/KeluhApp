@@ -26,7 +26,15 @@
   "rentang_latih_f0_mean_hz": [87.05005645751953, 391.76324462890625],
   "catatan": "definisi berbobot per baris memberi 197,74 Hz (selisih 0,03 st); duplikat 7 baris non-aug tidak mengubah median"
  },
- "acuan_penutur_inesco": "median atas potongan BERSUARA (f0_mean > 0) dari log2(f0_mean) potongan (estimator produksi). Oracle = semua potongan penutur (transduktif, batas atas); kalibrasi = potongan ucapan kalibrasi saja",
+ "acuan_penutur_inesco": "DEFINISI U (revisi 2026-12-03): (1) untuk setiap ucapan, median log2(f0_mean) atas seluruh potongan BERSUARA (f0_mean > 0) ucapan itu (estimator produksi); (2) acuan penutur = median atas ucapan dari nilai (1). Setiap ucapan berbobot sama, terlepas dari jumlah potongan atau durasinya. Berlaku untuk oracle (semua ucapan penutur; transduktif, batas atas) dan SEMUA kondisi kalibrasi c/d (ucapan kalibrasi saja)",
+ "revisi_definisi": [
+  {"tanggal": "2026-12-03", "oleh": "pemilik proyek", "jenis": "revisi definisi acuan penutur (BUKAN perubahan hipotesis atau ambang)",
+   "dari": "P: median log2(f0_mean) atas seluruh potongan bersuara penutur",
+   "ke": "U: median atas ucapan dari median per ucapan",
+   "alasan": "definisi P memberi bobot lebih pada ucapan yang lebih panjang (lebih banyak potongan 3 dtk), sehingga acuan condong ke emosi berucapan panjang (fyat: sad 2,42 vs angry 1,27 potongan per ucapan; acuan 241,6 vs 255,7 Hz) dan satuannya tidak setara dengan acuan populasi yang kurang lebih berbobot per klip",
+   "diketahui_sebelum_inferensi": "ya; ditemukan pada praujian run 1-2 (AUDIT_PRAINFERENSI_E3D1.md §3), tanpa hasil model",
+   "tidak_berubah": ["acuan populasi 197,43 Hz", "kriteria dan ambang GO/NO-GO", "mbaz opsi A", "e1 (127 acuan latih, 50 undian)", "e2 deskriptif", "kontrol non-F0", "model/fitur produksi, /analyze"]}
+ ],
  "kondisi": {
   "a_baseline": "tanpa perubahan",
   "b_oracle": "acuan dari semua potongan penutur",

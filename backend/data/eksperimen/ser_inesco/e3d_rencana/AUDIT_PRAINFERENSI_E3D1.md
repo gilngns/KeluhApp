@@ -188,3 +188,107 @@ folder yang di-gitignore.
 - Tidak ada training.
 - Model produksi, fitur produksi, `/analyze`, TTS, dan folder E tidak diubah.
 - Tidak ada commit atau push. Protokol belum dikunci.
+
+---
+
+## 7. Revisi definisi U (keputusan pemilik proyek 2026-12-03) dan praujian ulang
+
+**Keputusan:** acuan penutur = **median atas ucapan** dari [median log₂(f0_mean) potongan bersuara ucapan itu]. Setiap
+ucapan berbobot sama. Berlaku untuk oracle dan semua kalibrasi c/d.
+
+**Alasan:** definisi P memberi bobot lebih pada ucapan panjang (bias komposisi emosi), dan satuannya tidak setara dengan
+acuan populasi yang kurang lebih berbobot per klip (§3).
+
+**Yang tidak berubah:**
+- acuan populasi 197,43 Hz;
+- kriteria dan ambang GO/NO-GO;
+- mbaz opsi A;
+- e1 (127 acuan, 50 undian);
+- e2 deskriptif;
+- kontrol non-F0.
+
+**Perubahan berkas:**
+- `protokol_e3d1.json`:
+  - `acuan_penutur_inesco` = definisi U;
+  - blok baru `revisi_definisi`: tanggal, dari/ke, alasan, ditemukan sebelum inferensi tanpa hasil model, daftar yang
+    tidak berubah;
+  - status tetap **belum dikunci**.
+- `e3d1.py`:
+  - `acuan_penutur` mengikuti definisi U (dipakai oleh oracle dan semua c/d);
+  - keluaran praujian ditulis ke `run/praujian_U/`. Hasil run 1–2 (definisi P) tetap di `run/` sebagai riwayat;
+  - gerbang inferensi membaca `run/praujian_U/praujian_e3d1.json`;
+  - tambahan pemeriksaan #18–19 (bobot ucapan sama).
+
+### Hasil praujian run 3 (definisi U): **20/20 PASS**
+
+| # | pemeriksaan | hasil |
+|---|---|---|
+| 1 | predict/predict_proba/fit/joblib hanya di `bagian_inferensi` (AST) | PASS |
+| 2 | ambang protokol = teks AUDIT §7 | PASS |
+| 3 | acuan populasi = nilai terkunci (hitung ulang beda 8,6·10⁻⁷ st) | PASS |
+| 4 | rentang latih f0_mean = protokol | PASS |
+| 5 | 127 acuan latih = `r1` | PASS |
+| 6 | semua 2.398 ucapan punya potongan | PASS |
+| 7 | fitur baseline tanpa NaN/inf | PASS |
+| 8 | silang F0 vs audit E3-D (1.488 ucapan, beda maks 1,5·10⁻⁵ Hz) | PASS |
+| 9 | rencana kondisi deterministik | PASS |
+| 10 | jumlah undian sesuai (154) | PASS |
+| 11 | fitur di luar kolom terubah identik bit per bit di semua kondisi | PASS |
+| 12 | fitur terubah tanpa negatif/NaN/inf | PASS |
+| 13 | skala tepat r di semua kondisi | PASS |
+| 14 | potongan tak bersuara tetap 0 | PASS |
+| 15 | e1 dari 127 acuan latih | PASS |
+| 16 | e2 = 1/oracle | PASS |
+| 17 | pergeseran oracle ≈ indikatif REVIEW (± 0,5 st) | **PASS** (FAIL di definisi P) |
+| 18 | **baru:** bobot ucapan sama, invarian penggandaan. Potongan setiap ucapan digandakan acak 1–6×, acuan **tidak berubah** (persis) | PASS |
+| 19 | **baru:** bobot ucapan sama, implementasi independen. Loop eksplisit per ucapan memberi acuan **identik** | PASS |
+| 20 | joblib/sklearn/torch tidak diimpor | PASS |
+
+### Perubahan acuan dan pergeseran oracle per penutur
+
+| penutur | acuan P (lama) | **acuan U** | U − P | geser oracle P | **geser oracle U** |
+|---|---|---|---|---|---|
+| fcim | 284,8 Hz | **282,2 Hz** | −0,16 st | −6,34 st | **−6,18 st** |
+| fyat | 241,6 Hz | **255,7 Hz** | +0,98 st | −3,50 st | **−4,47 st** |
+| mbaz | 189,3 Hz | **193,3 Hz** | +0,37 st | +0,73 st | **+0,36 st** |
+| mdpa | 191,8 Hz | **197,5 Hz** | +0,51 st | +0,50 st | **−0,01 st** |
+
+### Pergeseran per kondisi (rata; min…maks; semiton) dan nilai di luar rentang latih
+
+Sumber: `run/praujian_U/praujian_ringkas_per_kondisi.csv`.
+
+| kondisi | fcim | fyat | mbaz | mdpa |
+|---|---|---|---|---|
+| b oracle | −6,18 | −4,47 | +0,36 | −0,01 |
+| c N = 10 | −6,34 (−7,2…−5,2) | −3,69 (−6,0…−0,4) | +0,11 (−2,9…+2,0) | −0,68 (−4,4…+2,5) |
+| c N = 20 | −6,10 (−7,0…−4,9) | −4,52 (−5,6…−3,2) | −0,13 (−1,5…+1,4) | +0,00 (−2,6…+2,1) |
+| d *angry* | −6,82 | −6,17 | −3,13 | −6,20 |
+| d *happy* | −4,18 | −1,02 | +0,95 | +1,71 |
+| d *sad* | −7,56 | −4,63 | +2,36 | +1,50 |
+| e1 plasebo | −0,74 (−5,3…+6,6) | −0,85 (−5,3…+4,7) | −0,32 (−6,1…+7,6) | +0,22 (−5,1…+7,6) |
+| e2 | +6,18 | +4,47 | −0,36 | +0,01 |
+| f kontrol | −6,18 | −4,47 | +0,36 | −0,01 |
+
+Nilai di luar rentang latih:
+- **Oracle:** f0_mean di luar rentang latih 0% untuk semua penutur. f0_max > 400 Hz hanya pada **mbaz 15,5%** (r = 1,021);
+  mdpa kini 0%.
+- **e2:** fcim 60% f0_mean di luar rentang dan 99,6% f0_max > 400; fyat 14% / 82%; mdpa 16% f0_max > 400.
+- **d *happy* / *sad*** pada mbaz/mdpa: 18–34% f0_max > 400.
+
+Catatan untuk opsi A: dengan definisi U, oracle **hampir tidak menggeser mbaz (+0,36 st) dan mdpa (−0,01 st)**. Temuan
+desain di REVIEW §6.2 tetap berlaku. Kegagalan bagian mbaz dari K-oracle akan dilaporkan sebagai kegagalan hipotesis
+normalisasi level F0 untuk bias mbaz, sesuai keputusan opsi A.
+
+### Status: **siap dikunci, menunggu persetujuan**
+
+Semua pemeriksaan pra-inferensi PASS. Langkah berikutnya, masing-masing butuh persetujuan terpisah:
+1. Kunci protokol (status diawali "dikunci") dan commit.
+2. Jalankan ulang praujian (SHA protokol berubah setelah dikunci, sehingga gerbang inferensi membutuhkan praujian
+   dengan SHA baru).
+3. Jalankan inferensi dengan `--konfirmasi-inferensi`.
+
+**Konfirmasi:**
+- Tidak ada model yang dimuat dan tidak ada predict/predict_proba.
+- Tidak ada training atau inferensi.
+- Bagian inferensi diuji tanpa flag dan menolak di baris pertama.
+- Tidak ada commit atau push.
