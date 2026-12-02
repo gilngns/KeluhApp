@@ -1,0 +1,219 @@
+{
+ "lengan_sekunder_tidak_ikut_verdict": [
+  "adabn_n20",
+  "adabn_ucapan",
+  "adabn_timpang"
+ ],
+ "pengembangan": {
+  "per_lengan": {
+   "snapshot": {
+    "n_lipatan": 20,
+    "tidak_layak": 9.0,
+    "runtuh": 9.0,
+    "ba_rata_antar_penutur": 0.6473525568109864,
+    "ba_penutur_terburuk": 0.5660249451098432,
+    "std_antar_seed_maks": 0.12717669176708402,
+    "macro_f1_rata": 0.5985213576363073,
+    "auc_makro_rata": 0.9172928055773621,
+    "ba_per_penutur": {
+     "fcim": 0.6229,
+     "fyat": 0.6379,
+     "mbaz": 0.566,
+     "mdpa": 0.7626
+    }
+   },
+   "snapshot_bn": {
+    "n_lipatan": 20,
+    "tidak_layak": 5.0,
+    "runtuh": 5.0,
+    "ba_rata_antar_penutur": 0.6785182757405641,
+    "ba_penutur_terburuk": 0.5535805022924666,
+    "std_antar_seed_maks": 0.10852587279244988,
+    "macro_f1_rata": 0.6510074374824644,
+    "auc_makro_rata": 0.9258582519989921,
+    "ba_per_penutur": {
+     "fcim": 0.5536,
+     "fyat": 0.7489,
+     "mbaz": 0.5899,
+     "mdpa": 0.8217
+    }
+   },
+   "adabn_penutur": {
+    "n_lipatan": 20,
+    "tidak_layak": 0.0,
+    "runtuh": 0.0,
+    "ba_rata_antar_penutur": 0.7982177447750971,
+    "ba_penutur_terburuk": 0.7306889147658973,
+    "std_antar_seed_maks": 0.03577950635964064,
+    "macro_f1_rata": 0.7944929014775605,
+    "auc_makro_rata": 0.9334726401118913,
+    "ba_per_penutur": {
+     "fcim": 0.778,
+     "fyat": 0.7307,
+     "mbaz": 0.8494,
+     "mdpa": 0.8347
+    }
+   },
+   "adabn_n20": {
+    "n_lipatan": 20,
+    "tidak_layak": 0.6000000000000001,
+    "runtuh": 0.6000000000000001,
+    "ba_rata_antar_penutur": 0.7441805297598452,
+    "ba_penutur_terburuk": 0.6852850951356098,
+    "std_antar_seed_maks": 0.06344942618914562,
+    "macro_f1_rata": 0.7323950070204219,
+    "auc_makro_rata": 0.9281066798149713,
+    "ba_per_penutur": {
+     "fcim": 0.6864,
+     "fyat": 0.6853,
+     "mbaz": 0.8105,
+     "mdpa": 0.7945
+    }
+   },
+   "adabn_ucapan": {
+    "n_lipatan": 20,
+    "tidak_layak": 16.0,
+    "runtuh": 10.0,
+    "ba_rata_antar_penutur": 0.44177734683032854,
+    "ba_penutur_terburuk": 0.39912300874298856,
+    "std_antar_seed_maks": 0.08896223820833872,
+    "macro_f1_rata": 0.3786022015468737,
+    "auc_makro_rata": 0.7239622500825713,
+    "ba_per_penutur": {
+     "fcim": 0.3991,
+     "fyat": 0.4642,
+     "mbaz": 0.4725,
+     "mdpa": 0.4313
+    }
+   },
+   "adabn_timpang": {
+    "n_lipatan": 20,
+    "tidak_layak": 0.0,
+    "runtuh": 0.0,
+    "ba_rata_antar_penutur": 0.7761624254549594,
+    "ba_penutur_terburuk": 0.7215295818913308,
+    "std_antar_seed_maks": 0.04140927380345197,
+    "macro_f1_rata": 0.7702044595195694,
+    "auc_makro_rata": 0.9311062011230212,
+    "ba_per_penutur": {
+     "fcim": 0.7465,
+     "fyat": 0.7215,
+     "mbaz": 0.8234,
+     "mdpa": 0.8132
+    }
+   }
+  },
+  "selisih_ba_adabn_vs_snapshot_bn_rata": 0.11969946903453295,
+  "lipatan_adabn_lebih_baik": 13
+ },
+ "konfirmasi": {
+  "per_lengan": {
+   "snapshot": {
+    "n_lipatan": 8,
+    "tidak_layak": 2.0,
+    "runtuh": 2.0,
+    "ba_rata_antar_penutur": 0.6827089509959199,
+    "ba_penutur_terburuk": 0.6308696663353042,
+    "std_antar_seed_maks": 0.20155491190088107,
+    "macro_f1_rata": 0.6507282477098821,
+    "auc_makro_rata": 0.9260766112950706,
+    "ba_per_penutur": {
+     "fcim": 0.6309,
+     "fyat": 0.7167,
+     "mbaz": 0.6957,
+     "mdpa": 0.6876
+    }
+   },
+   "snapshot_bn": {
+    "n_lipatan": 8,
+    "tidak_layak": 0.0,
+    "runtuh": 0.0,
+    "ba_rata_antar_penutur": 0.6911136947774468,
+    "ba_penutur_terburuk": 0.5776083414472835,
+    "std_antar_seed_maks": 0.02550465814284433,
+    "macro_f1_rata": 0.6690754245257524,
+    "auc_makro_rata": 0.9333964028813589,
+    "ba_per_penutur": {
+     "fcim": 0.5776,
+     "fyat": 0.7616,
+     "mbaz": 0.6154,
+     "mdpa": 0.8099
+    }
+   },
+   "adabn_penutur": {
+    "n_lipatan": 8,
+    "tidak_layak": 0.0,
+    "runtuh": 0.0,
+    "ba_rata_antar_penutur": 0.8166742160341831,
+    "ba_penutur_terburuk": 0.746584882506822,
+    "std_antar_seed_maks": 0.026558972927419402,
+    "macro_f1_rata": 0.8114858816296846,
+    "auc_makro_rata": 0.9382589117189517,
+    "ba_per_penutur": {
+     "fcim": 0.8034,
+     "fyat": 0.7466,
+     "mbaz": 0.8716,
+     "mdpa": 0.8452
+    }
+   },
+   "adabn_n20": {
+    "n_lipatan": 8,
+    "tidak_layak": 0.2,
+    "runtuh": 0.2,
+    "ba_rata_antar_penutur": 0.7455979380991247,
+    "ba_penutur_terburuk": 0.6873518586530389,
+    "std_antar_seed_maks": 0.05601046356702159,
+    "macro_f1_rata": 0.7338209522670995,
+    "auc_makro_rata": 0.9290693346786338,
+    "ba_per_penutur": {
+     "fcim": 0.7171,
+     "fyat": 0.6874,
+     "mbaz": 0.796,
+     "mdpa": 0.7819
+    }
+   },
+   "adabn_ucapan": {
+    "n_lipatan": 8,
+    "tidak_layak": 5.0,
+    "runtuh": 4.0,
+    "ba_rata_antar_penutur": 0.5214834638512436,
+    "ba_penutur_terburuk": 0.4618758547038009,
+    "std_antar_seed_maks": 0.0590148973230411,
+    "macro_f1_rata": 0.4799593164673551,
+    "auc_makro_rata": 0.766690096809469,
+    "ba_per_penutur": {
+     "fcim": 0.4973,
+     "fyat": 0.5848,
+     "mbaz": 0.5419,
+     "mdpa": 0.4619
+    }
+   },
+   "adabn_timpang": {
+    "n_lipatan": 8,
+    "tidak_layak": 0.0,
+    "runtuh": 0.0,
+    "ba_rata_antar_penutur": 0.7970842287999514,
+    "ba_penutur_terburuk": 0.7318391658968326,
+    "std_antar_seed_maks": 0.020930268112437554,
+    "macro_f1_rata": 0.790572654615187,
+    "auc_makro_rata": 0.9357326840512092,
+    "ba_per_penutur": {
+     "fcim": 0.7872,
+     "fyat": 0.7318,
+     "mbaz": 0.8456,
+     "mdpa": 0.8236
+    }
+   }
+  },
+  "selisih_ba_adabn_vs_snapshot_bn_rata": 0.1255605212567364,
+  "lipatan_adabn_lebih_baik": 6
+ },
+ "kriteria": {
+  "K1 TIDAK LAYAK adabn_penutur (pengembangan) ≤ 2": true,
+  "K2 BA ≥ snapshot_bn + 3 poin DAN BA fcim, mbaz ≥ 0,65": true,
+  "K3 BA fyat, mdpa ≥ snapshot_bn − 2 poin": true,
+  "K4 konfirmasi: TIDAK LAYAK ≤ snapshot_bn DAN BA ≥ snapshot_bn": true,
+  "K5 simpangan BA antar-seed maks per penutur (pengembangan) < 0,05": true
+ },
+ "verdict": "berhasil"
+}
