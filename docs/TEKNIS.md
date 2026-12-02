@@ -116,7 +116,7 @@ KeluhApp/
 │   └── public/
 │       ├── ruang/    # ruang curhat (PWA): app.js, caption, STT Whisper
 │       ├── maskot/   # 15 ekspresi Nuvo
-│       └── awan/     # tepian awan untuk transisi
+│       └── nuvo/     # tepian nuvo untuk transisi
 ├── deploy/           # nginx, systemd, setup_vps.sh, duckdns.sh
 ├── docs/
 ├── dev.sh
