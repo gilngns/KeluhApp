@@ -5,10 +5,12 @@ perubahan perlu menjaga dua hal: privasi pengguna dan nada yang hangat tanpa men
 
 ## Tim
 
-| Kontributor | Peran |
-|:---|:---|
-| [gilngns](https://github.com/gilngns) | AI Engineer |
-| [azbytex](https://github.com/azbytex) | Frontend Engineer, UI/UX Desainer |
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/images/tim-gelap.png"/>
+    <img src="docs/images/tim-terang.png" width="560" alt="gilngns, AI Engineer · azbytex, Frontend Engineer dan UI/UX Desainer"/>
+  </picture>
+</p>
 
 ## Menyiapkan proyek
 
