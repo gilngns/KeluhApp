@@ -1,0 +1,198 @@
+{
+ "sidik_kode": "d10343876b",
+ "seed_dijalankan": [
+  42
+ ],
+ "epoch": 20,
+ "epoch_catat": [
+  10,
+  20
+ ],
+ "K": 5,
+ "sidik_isi_split": "7ed66e1ff60adcec",
+ "loso": "loso_209850ca5e",
+ "batch_bn": 64,
+ "adabn": "statistik BN dari log-mel seluruh ucapan penutur test (tanpa label); bobot tetap",
+ "config": {
+  "SEED": 42,
+  "DEVICE": "cpu",
+  "N_THREADS": 4,
+  "EPOCHS": 40,
+  "BATCH_SIZE": 32,
+  "LEARNING_RATE": 0.001,
+  "WEIGHT_DECAY": 0.0001,
+  "DROPOUT": 0.3,
+  "EARLY_STOP_PATIENCE": 8,
+  "EARLY_STOP_MIN_DELTA": 0.002,
+  "CROP_DETIK": 1.5,
+  "N_MELS": 64,
+  "SPEC_AUGMENT": true,
+  "CMN_PER_UCAPAN": true,
+  "BOBOT_KELAS": true,
+  "PENUTUR_TRAIN": [
+   "fyat",
+   "mbaz"
+  ],
+  "PENUTUR_VAL": [
+   "mdpa"
+  ],
+  "PENUTUR_TEST": [
+   "fcim"
+  ],
+  "JALANKAN_SPLIT_TETAP": false,
+  "AMBANG_RECALL_MIN": 0.1,
+  "AMBANG_DOMINASI": 0.8,
+  "MARGIN_ACAK": 0.05,
+  "RUN_LOSO": false,
+  "LOSO_SEEDS": [
+   42,
+   7,
+   2027
+  ],
+  "LOSO_EPOCHS": 25,
+  "LOSO_HALUS": 3,
+  "DIAG_E1": false,
+  "DIAG_E1_LIPATAN": [
+   [
+    7,
+    "fyat"
+   ],
+   [
+    7,
+    "mbaz"
+   ],
+   [
+    7,
+    "mdpa"
+   ],
+   [
+    2027,
+    "mbaz"
+   ]
+  ],
+  "DIAG_E1_PEMBANDING": [
+   [
+    42,
+    "mbaz"
+   ]
+  ],
+  "E1B_JALANKAN": false,
+  "E1B_SWA_K": 5,
+  "E1B_SEED_LAMA": [
+   42,
+   7,
+   2027
+  ],
+  "E1B_SEED_BARU": [
+   11,
+   2026
+  ],
+  "E2A_JALANKAN": false,
+  "E2A_SEED_PENGEMBANGAN": [
+   42,
+   7,
+   2027,
+   11,
+   2026
+  ],
+  "E2A_SEED_KONFIRMASI": [
+   314,
+   2718
+  ],
+  "E2A_N20": 20,
+  "E2A_N20_UNDIAN": 5,
+  "E2A_TIMPANG": [
+   0.6,
+   0.2,
+   0.2
+  ],
+  "E2A_SEED_UNDIAN": 2002,
+  "E2C_JALANKAN": true,
+  "E2C_SEED": [
+   42
+  ],
+  "EVAL_OPUS": false,
+  "OPUS_KBPS": 32,
+  "PAKAI_CACHE": true,
+  "SR": 16000,
+  "HOP": 160,
+  "N_FFT": 400,
+  "CROP": 150,
+  "KELAS": [
+   "angry",
+   "happy",
+   "sad"
+  ],
+  "DIAG_E1_LOSO_RUJUKAN": "loso_209850ca5e",
+  "E1B_LOSO_RUJUKAN": "loso_209850ca5e",
+  "E1B_LENGAN": [
+   "snapshot",
+   "snapshot_bn",
+   "swa"
+  ],
+  "E1B_BATCH_BN": 64,
+  "E1B_SIDIK_KODE": "196c3ba888",
+  "E2A_LOSO_RUJUKAN": "loso_209850ca5e",
+  "E2A_E1B_RUJUKAN": "e1b_a572ce1adc",
+  "E2A_E1A_RUJUKAN": "diag_e1_20261202_002213",
+  "E2A_E1B_SIDIK_KODE": "196c3ba888",
+  "E2A_LENGAN_UTAMA": [
+   "snapshot",
+   "snapshot_bn",
+   "adabn_penutur"
+  ],
+  "E2A_LENGAN_SEKUNDER": [
+   "adabn_n20",
+   "adabn_ucapan",
+   "adabn_timpang"
+  ],
+  "E2A_TOLERANSI": 1e-09,
+  "E2A_SIDIK_KODE": "9c82be4d1c",
+  "LENGAN": [
+   "snapshot",
+   "snapshot_bn",
+   "adabn_penutur",
+   "adabn_n20",
+   "adabn_ucapan",
+   "adabn_timpang"
+  ],
+  "LENGAN_CM": [
+   "snapshot",
+   "snapshot_bn",
+   "adabn_penutur",
+   "adabn_ucapan"
+  ],
+  "E2C_FOLDER": "e2c_77505a7fea",
+  "E2C_SIDIK_ISI_SPLIT": "7ed66e1ff60adcec",
+  "E2C_K": 5,
+  "E2C_EPOCH": 20,
+  "E2C_EPOCH_CATAT": [
+   10,
+   20
+  ],
+  "E2C_SEED_RANCANGAN": [
+   42,
+   7,
+   2027
+  ],
+  "E2C_LOSO_RUJUKAN": "loso_209850ca5e",
+  "E2C_E1B_SIDIK_KODE": "196c3ba888",
+  "E2C_RUJUKAN": [
+   "loso_209850ca5e",
+   "diag_e1_20261202_002213",
+   "e1b_a572ce1adc",
+   "e2a_a58f4dcbd1"
+  ],
+  "E2C_BERKAS_AUDIT": [
+   "manifest_split.csv",
+   "kalimat_dan_kelompok.csv",
+   "audit_split.json",
+   "konfigurasi.json",
+   "AUDIT_E2C.md"
+  ],
+  "E2C_MIN_PER_KELAS": 20,
+  "E2C_SIDIK_KODE": "d10343876b",
+  "BACKEND": "C:\\Users\\NITRO 5\\Downloads\\echomirror\\echomirror\\backend",
+  "DATA_DIR": "C:\\Users\\NITRO 5\\Downloads\\echomirror\\echomirror\\backend\\data\\inesco"
+ }
+}

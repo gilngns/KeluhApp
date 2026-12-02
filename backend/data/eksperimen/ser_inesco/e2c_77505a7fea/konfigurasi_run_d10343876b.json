@@ -1,7 +1,8 @@
 {
  "sidik_kode": "d10343876b",
  "seed_dijalankan": [
-  42
+  7,
+  2027
  ],
  "epoch": 20,
  "epoch_catat": [
@@ -109,7 +110,8 @@
   "E2A_SEED_UNDIAN": 2002,
   "E2C_JALANKAN": true,
   "E2C_SEED": [
-   42
+   7,
+   2027
   ],
   "EVAL_OPUS": false,
   "OPUS_KBPS": 32,

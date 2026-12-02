@@ -1,0 +1,181 @@
+seed,desain,model,test_penutur,lipatan,lengan,evaluasi,epoch,n_eval,balanced_accuracy,status,runtuh,alasan
+42,B,B_fcim_g0,fcim,0.0,snapshot_e10,kalimat_baru,10.0,119.0,0.515036465036465,ADA SINYAL (terbatas),False,
+42,B,B_fcim_g0,fcim,0.0,snapshot_e20,kalimat_baru,20.0,119.0,0.3686936936936937,TIDAK LAYAK,True,recall 'angry' 8% < 10% (kelas ini praktis tidak pernah dikenali) | recall 'sad' 2% < 10% (kelas ini praktis tidak pernah dikenali) | 97% prediksi jatuh ke 'happy' (> 80%): model hampir selalu menebak satu kelas | balanced accuracy 36.9% < acak 33.3% + 5% | tidak lebih baik dari kontrol 'durasi saja' (49.5%)
+42,B,B_fcim_g0,fcim,0.0,snapshot_bn,kalimat_baru,20.0,119.0,0.5574538824538825,TIDAK LAYAK,True,recall 'sad' 2% < 10% (kelas ini praktis tidak pernah dikenali)
+42,B,B_fcim_g0,fcim,0.0,adabn_penutur,kalimat_baru,20.0,119.0,0.7032711282711283,ADA SINYAL (terbatas),False,
+42,B,B_fcim_g0,fcim,0.0,snapshot_e10,kalimat_terlihat,10.0,480.0,0.6045135563220507,ADA SINYAL (terbatas),False,
+42,B,B_fcim_g0,fcim,0.0,snapshot_e20,kalimat_terlihat,20.0,480.0,0.3746138144102394,TIDAK LAYAK,True,recall 'angry' 10% < 10% (kelas ini praktis tidak pernah dikenali) | recall 'sad' 3% < 10% (kelas ini praktis tidak pernah dikenali) | 95% prediksi jatuh ke 'happy' (> 80%): model hampir selalu menebak satu kelas | balanced accuracy 37.5% < acak 33.3% + 5% | tidak lebih baik dari kontrol 'durasi saja' (52.7%)
+42,B,B_fcim_g0,fcim,0.0,snapshot_bn,kalimat_terlihat,20.0,480.0,0.6132341525168659,TIDAK LAYAK,True,recall 'sad' 8% < 10% (kelas ini praktis tidak pernah dikenali)
+42,B,B_fcim_g0,fcim,0.0,adabn_penutur,kalimat_terlihat,20.0,480.0,0.6585286949277477,ADA SINYAL (terbatas),False,
+42,B,B_fcim_g1,fcim,1.0,snapshot_e10,kalimat_baru,10.0,120.0,0.4277360066833751,TIDAK LAYAK,True,recall 'sad' 0% < 10% (kelas ini praktis tidak pernah dikenali) | 88% prediksi jatuh ke 'angry' (> 80%): model hampir selalu menebak satu kelas | tidak lebih baik dari kontrol 'durasi saja' (52.6%)
+42,B,B_fcim_g1,fcim,1.0,snapshot_e20,kalimat_baru,20.0,120.0,0.6243943191311613,ADA SINYAL (terbatas),False,
+42,B,B_fcim_g1,fcim,1.0,snapshot_bn,kalimat_baru,20.0,120.0,0.42063492063492064,TIDAK LAYAK,True,recall 'sad' 0% < 10% (kelas ini praktis tidak pernah dikenali) | 91% prediksi jatuh ke 'angry' (> 80%): model hampir selalu menebak satu kelas | tidak lebih baik dari kontrol 'durasi saja' (52.6%)
+42,B,B_fcim_g1,fcim,1.0,adabn_penutur,kalimat_baru,20.0,120.0,0.7200083542188805,ADA SINYAL (terbatas),False,
+42,B,B_fcim_g1,fcim,1.0,snapshot_e10,kalimat_terlihat,10.0,479.0,0.4142011834319526,TIDAK LAYAK,True,recall 'sad' 0% < 10% (kelas ini praktis tidak pernah dikenali) | 90% prediksi jatuh ke 'angry' (> 80%): model hampir selalu menebak satu kelas | tidak lebih baik dari kontrol 'durasi saja' (52.0%)
+42,B,B_fcim_g1,fcim,1.0,snapshot_e20,kalimat_terlihat,20.0,479.0,0.6573456222818481,ADA SINYAL (terbatas),False,
+42,B,B_fcim_g1,fcim,1.0,snapshot_bn,kalimat_terlihat,20.0,479.0,0.42677979978415387,TIDAK LAYAK,True,recall 'sad' 4% < 10% (kelas ini praktis tidak pernah dikenali) | 90% prediksi jatuh ke 'angry' (> 80%): model hampir selalu menebak satu kelas | tidak lebih baik dari kontrol 'durasi saja' (52.0%)
+42,B,B_fcim_g1,fcim,1.0,adabn_penutur,kalimat_terlihat,20.0,479.0,0.8066356280103048,ADA SINYAL (terbatas),False,
+42,B,B_fcim_g2,fcim,2.0,snapshot_e10,kalimat_baru,10.0,120.0,0.3333333333333333,TIDAK LAYAK,True,recall 'happy' 0% < 10% (kelas ini praktis tidak pernah dikenali) | recall 'sad' 0% < 10% (kelas ini praktis tidak pernah dikenali) | 100% prediksi jatuh ke 'angry' (> 80%): model hampir selalu menebak satu kelas | balanced accuracy 33.3% < acak 33.3% + 5% | tidak lebih baik dari kontrol 'durasi saja' (52.2%)
+42,B,B_fcim_g2,fcim,2.0,snapshot_e20,kalimat_baru,20.0,120.0,0.4186046511627907,TIDAK LAYAK,True,recall 'sad' 0% < 10% (kelas ini praktis tidak pernah dikenali) | 90% prediksi jatuh ke 'angry' (> 80%): model hampir selalu menebak satu kelas | tidak lebih baik dari kontrol 'durasi saja' (52.2%)
+42,B,B_fcim_g2,fcim,2.0,snapshot_bn,kalimat_baru,20.0,120.0,0.4186046511627907,TIDAK LAYAK,True,recall 'sad' 0% < 10% (kelas ini praktis tidak pernah dikenali) | 90% prediksi jatuh ke 'angry' (> 80%): model hampir selalu menebak satu kelas | tidak lebih baik dari kontrol 'durasi saja' (52.2%)
+42,B,B_fcim_g2,fcim,2.0,adabn_penutur,kalimat_baru,20.0,120.0,0.7705070667126971,ADA SINYAL (terbatas),False,
+42,B,B_fcim_g2,fcim,2.0,snapshot_e10,kalimat_terlihat,10.0,479.0,0.345734126984127,TIDAK LAYAK,True,recall 'happy' 1% < 10% (kelas ini praktis tidak pernah dikenali) | recall 'sad' 3% < 10% (kelas ini praktis tidak pernah dikenali) | 99% prediksi jatuh ke 'angry' (> 80%): model hampir selalu menebak satu kelas | balanced accuracy 34.6% < acak 33.3% + 5% | tidak lebih baik dari kontrol 'durasi saja' (52.2%)
+42,B,B_fcim_g2,fcim,2.0,snapshot_e20,kalimat_terlihat,20.0,479.0,0.44365079365079363,TIDAK LAYAK,True,recall 'sad' 8% < 10% (kelas ini praktis tidak pernah dikenali) | 87% prediksi jatuh ke 'angry' (> 80%): model hampir selalu menebak satu kelas | tidak lebih baik dari kontrol 'durasi saja' (52.2%)
+42,B,B_fcim_g2,fcim,2.0,snapshot_bn,kalimat_terlihat,20.0,479.0,0.42529761904761904,TIDAK LAYAK,True,recall 'sad' 4% < 10% (kelas ini praktis tidak pernah dikenali) | 90% prediksi jatuh ke 'angry' (> 80%): model hampir selalu menebak satu kelas | tidak lebih baik dari kontrol 'durasi saja' (52.2%)
+42,B,B_fcim_g2,fcim,2.0,adabn_penutur,kalimat_terlihat,20.0,479.0,0.8192144959529065,ADA SINYAL (terbatas),False,
+42,B,B_fcim_g3,fcim,3.0,snapshot_e10,kalimat_baru,10.0,120.0,0.3333333333333333,TIDAK LAYAK,True,recall 'happy' 0% < 10% (kelas ini praktis tidak pernah dikenali) | recall 'sad' 0% < 10% (kelas ini praktis tidak pernah dikenali) | 100% prediksi jatuh ke 'angry' (> 80%): model hampir selalu menebak satu kelas | balanced accuracy 33.3% < acak 33.3% + 5% | tidak lebih baik dari kontrol 'durasi saja' (53.3%)
+42,B,B_fcim_g3,fcim,3.0,snapshot_e20,kalimat_baru,20.0,120.0,0.48888888888888893,TIDAK LAYAK,True,81% prediksi jatuh ke 'angry' (> 80%): model hampir selalu menebak satu kelas | tidak lebih baik dari kontrol 'durasi saja' (53.3%)
+42,B,B_fcim_g3,fcim,3.0,snapshot_bn,kalimat_baru,20.0,120.0,0.398015873015873,TIDAK LAYAK,True,recall 'sad' 8% < 10% (kelas ini praktis tidak pernah dikenali) | 93% prediksi jatuh ke 'angry' (> 80%): model hampir selalu menebak satu kelas | tidak lebih baik dari kontrol 'durasi saja' (53.3%)
+42,B,B_fcim_g3,fcim,3.0,adabn_penutur,kalimat_baru,20.0,120.0,0.855576441102757,ADA SINYAL (terbatas),False,
+42,B,B_fcim_g3,fcim,3.0,snapshot_e10,kalimat_terlihat,10.0,479.0,0.3333333333333333,TIDAK LAYAK,True,recall 'happy' 0% < 10% (kelas ini praktis tidak pernah dikenali) | recall 'sad' 0% < 10% (kelas ini praktis tidak pernah dikenali) | 100% prediksi jatuh ke 'angry' (> 80%): model hampir selalu menebak satu kelas | balanced accuracy 33.3% < acak 33.3% + 5% | tidak lebih baik dari kontrol 'durasi saja' (51.9%)
+42,B,B_fcim_g3,fcim,3.0,snapshot_e20,kalimat_terlihat,20.0,479.0,0.47352164043020356,TIDAK LAYAK,True,83% prediksi jatuh ke 'angry' (> 80%): model hampir selalu menebak satu kelas | tidak lebih baik dari kontrol 'durasi saja' (51.9%)
+42,B,B_fcim_g3,fcim,3.0,snapshot_bn,kalimat_terlihat,20.0,479.0,0.3909046927914852,TIDAK LAYAK,True,recall 'sad' 2% < 10% (kelas ini praktis tidak pernah dikenali) | 94% prediksi jatuh ke 'angry' (> 80%): model hampir selalu menebak satu kelas | tidak lebih baik dari kontrol 'durasi saja' (51.9%)
+42,B,B_fcim_g3,fcim,3.0,adabn_penutur,kalimat_terlihat,20.0,479.0,0.8348759419031144,ADA SINYAL (terbatas),False,
+42,B,B_fcim_g4,fcim,4.0,snapshot_e10,kalimat_baru,10.0,120.0,0.3412698412698412,TIDAK LAYAK,True,recall 'happy' 2% < 10% (kelas ini praktis tidak pernah dikenali) | recall 'sad' 0% < 10% (kelas ini praktis tidak pernah dikenali) | 98% prediksi jatuh ke 'angry' (> 80%): model hampir selalu menebak satu kelas | balanced accuracy 34.1% < acak 33.3% + 5% | tidak lebih baik dari kontrol 'durasi saja' (52.8%)
+42,B,B_fcim_g4,fcim,4.0,snapshot_e20,kalimat_baru,20.0,120.0,0.610672514619883,TIDAK LAYAK,True,recall 'sad' 2% < 10% (kelas ini praktis tidak pernah dikenali)
+42,B,B_fcim_g4,fcim,4.0,snapshot_bn,kalimat_baru,20.0,120.0,0.4452380952380952,TIDAK LAYAK,True,recall 'sad' 5% < 10% (kelas ini praktis tidak pernah dikenali) | 88% prediksi jatuh ke 'angry' (> 80%): model hampir selalu menebak satu kelas | tidak lebih baik dari kontrol 'durasi saja' (52.8%)
+42,B,B_fcim_g4,fcim,4.0,adabn_penutur,kalimat_baru,20.0,120.0,0.7842105263157896,ADA SINYAL (terbatas),False,
+42,B,B_fcim_g4,fcim,4.0,snapshot_e10,kalimat_terlihat,10.0,479.0,0.34591194968553457,TIDAK LAYAK,True,recall 'happy' 0% < 10% (kelas ini praktis tidak pernah dikenali) | recall 'sad' 4% < 10% (kelas ini praktis tidak pernah dikenali) | 98% prediksi jatuh ke 'angry' (> 80%): model hampir selalu menebak satu kelas | balanced accuracy 34.6% < acak 33.3% + 5% | tidak lebih baik dari kontrol 'durasi saja' (51.9%)
+42,B,B_fcim_g4,fcim,4.0,snapshot_e20,kalimat_terlihat,20.0,479.0,0.5740034370740164,TIDAK LAYAK,True,recall 'sad' 4% < 10% (kelas ini praktis tidak pernah dikenali)
+42,B,B_fcim_g4,fcim,4.0,snapshot_bn,kalimat_terlihat,20.0,479.0,0.44453127907409473,TIDAK LAYAK,True,recall 'sad' 4% < 10% (kelas ini praktis tidak pernah dikenali) | 88% prediksi jatuh ke 'angry' (> 80%): model hampir selalu menebak satu kelas | tidak lebih baik dari kontrol 'durasi saja' (51.9%)
+42,B,B_fcim_g4,fcim,4.0,adabn_penutur,kalimat_terlihat,20.0,479.0,0.7850437906955176,ADA SINYAL (terbatas),False,
+42,B,B_fyat_g0,fyat,0.0,snapshot_e10,kalimat_baru,10.0,120.0,0.6756892230576441,ADA SINYAL (terbatas),False,
+42,B,B_fyat_g0,fyat,0.0,snapshot_e20,kalimat_baru,20.0,120.0,0.5773182957393483,ADA SINYAL (terbatas),False,
+42,B,B_fyat_g0,fyat,0.0,snapshot_bn,kalimat_baru,20.0,120.0,0.702172096908939,ADA SINYAL (terbatas),False,
+42,B,B_fyat_g0,fyat,0.0,adabn_penutur,kalimat_baru,20.0,120.0,0.6859022556390978,ADA SINYAL (terbatas),False,
+42,B,B_fyat_g0,fyat,0.0,snapshot_e10,kalimat_terlihat,10.0,480.0,0.7076394724110712,ADA SINYAL (terbatas),False,
+42,B,B_fyat_g0,fyat,0.0,snapshot_e20,kalimat_terlihat,20.0,480.0,0.5613282629744321,ADA SINYAL (terbatas),False,
+42,B,B_fyat_g0,fyat,0.0,snapshot_bn,kalimat_terlihat,20.0,480.0,0.7302872332854764,ADA SINYAL (terbatas),False,
+42,B,B_fyat_g0,fyat,0.0,adabn_penutur,kalimat_terlihat,20.0,480.0,0.7224117241113651,ADA SINYAL (terbatas),False,
+42,B,B_fyat_g1,fyat,1.0,snapshot_e10,kalimat_baru,10.0,120.0,0.3412698412698412,TIDAK LAYAK,True,recall 'angry' 0% < 10% (kelas ini praktis tidak pernah dikenali) | recall 'happy' 2% < 10% (kelas ini praktis tidak pernah dikenali) | 99% prediksi jatuh ke 'sad' (> 80%): model hampir selalu menebak satu kelas | balanced accuracy 34.1% < acak 33.3% + 5% | tidak lebih baik dari kontrol 'durasi saja' (47.6%)
+42,B,B_fyat_g1,fyat,1.0,snapshot_e20,kalimat_baru,20.0,120.0,0.7252297410192147,ADA SINYAL (terbatas),False,
+42,B,B_fyat_g1,fyat,1.0,snapshot_bn,kalimat_baru,20.0,120.0,0.7536758563074352,ADA SINYAL (terbatas),False,
+42,B,B_fyat_g1,fyat,1.0,adabn_penutur,kalimat_baru,20.0,120.0,0.8050751879699248,ADA SINYAL (terbatas),False,
+42,B,B_fyat_g1,fyat,1.0,snapshot_e10,kalimat_terlihat,10.0,480.0,0.3563531610090314,TIDAK LAYAK,True,recall 'angry' 4% < 10% (kelas ini praktis tidak pernah dikenali) | recall 'happy' 3% < 10% (kelas ini praktis tidak pernah dikenali) | 98% prediksi jatuh ke 'sad' (> 80%): model hampir selalu menebak satu kelas | balanced accuracy 35.6% < acak 33.3% + 5% | tidak lebih baik dari kontrol 'durasi saja' (51.2%)
+42,B,B_fyat_g1,fyat,1.0,snapshot_e20,kalimat_terlihat,20.0,480.0,0.7196211822959206,ADA SINYAL (terbatas),False,
+42,B,B_fyat_g1,fyat,1.0,snapshot_bn,kalimat_terlihat,20.0,480.0,0.7261197423427199,ADA SINYAL (terbatas),False,
+42,B,B_fyat_g1,fyat,1.0,adabn_penutur,kalimat_terlihat,20.0,480.0,0.6981622560550832,ADA SINYAL (terbatas),False,
+42,B,B_fyat_g2,fyat,2.0,snapshot_e10,kalimat_baru,10.0,120.0,0.6524286267248324,ADA SINYAL (terbatas),False,
+42,B,B_fyat_g2,fyat,2.0,snapshot_e20,kalimat_baru,20.0,120.0,0.7286298632687861,ADA SINYAL (terbatas),False,
+42,B,B_fyat_g2,fyat,2.0,snapshot_bn,kalimat_baru,20.0,120.0,0.77387042442122,ADA SINYAL (terbatas),False,
+42,B,B_fyat_g2,fyat,2.0,adabn_penutur,kalimat_baru,20.0,120.0,0.7121059954597286,ADA SINYAL (terbatas),False,
+42,B,B_fyat_g2,fyat,2.0,snapshot_e10,kalimat_terlihat,10.0,480.0,0.6524958228905597,ADA SINYAL (terbatas),False,
+42,B,B_fyat_g2,fyat,2.0,snapshot_e20,kalimat_terlihat,20.0,480.0,0.7405962823725982,ADA SINYAL (terbatas),False,
+42,B,B_fyat_g2,fyat,2.0,snapshot_bn,kalimat_terlihat,20.0,480.0,0.7578477443609023,ADA SINYAL (terbatas),False,
+42,B,B_fyat_g2,fyat,2.0,adabn_penutur,kalimat_terlihat,20.0,480.0,0.7244204260651629,ADA SINYAL (terbatas),False,
+42,B,B_fyat_g3,fyat,3.0,snapshot_e10,kalimat_baru,10.0,120.0,0.7303258145363408,ADA SINYAL (terbatas),False,
+42,B,B_fyat_g3,fyat,3.0,snapshot_e20,kalimat_baru,20.0,120.0,0.7194653299916457,ADA SINYAL (terbatas),False,
+42,B,B_fyat_g3,fyat,3.0,snapshot_bn,kalimat_baru,20.0,120.0,0.7287593984962406,ADA SINYAL (terbatas),False,
+42,B,B_fyat_g3,fyat,3.0,adabn_penutur,kalimat_baru,20.0,120.0,0.7388053467000835,ADA SINYAL (terbatas),False,
+42,B,B_fyat_g3,fyat,3.0,snapshot_e10,kalimat_terlihat,10.0,480.0,0.6646082615641854,ADA SINYAL (terbatas),False,
+42,B,B_fyat_g3,fyat,3.0,snapshot_e20,kalimat_terlihat,20.0,480.0,0.7321478937379174,ADA SINYAL (terbatas),False,
+42,B,B_fyat_g3,fyat,3.0,snapshot_bn,kalimat_terlihat,20.0,480.0,0.7448646783495153,ADA SINYAL (terbatas),False,
+42,B,B_fyat_g3,fyat,3.0,adabn_penutur,kalimat_terlihat,20.0,480.0,0.7353614279269309,ADA SINYAL (terbatas),False,
+42,B,B_fyat_g4,fyat,4.0,snapshot_e10,kalimat_baru,10.0,120.0,0.5693817878028404,ADA SINYAL (terbatas),False,
+42,B,B_fyat_g4,fyat,4.0,snapshot_e20,kalimat_baru,20.0,120.0,0.6195279866332498,ADA SINYAL (terbatas),False,
+42,B,B_fyat_g4,fyat,4.0,snapshot_bn,kalimat_baru,20.0,120.0,0.7303049289891396,ADA SINYAL (terbatas),False,
+42,B,B_fyat_g4,fyat,4.0,adabn_penutur,kalimat_baru,20.0,120.0,0.7316624895572265,ADA SINYAL (terbatas),False,
+42,B,B_fyat_g4,fyat,4.0,snapshot_e10,kalimat_terlihat,10.0,480.0,0.6077541039155889,ADA SINYAL (terbatas),False,
+42,B,B_fyat_g4,fyat,4.0,snapshot_e20,kalimat_terlihat,20.0,480.0,0.6721623846747978,ADA SINYAL (terbatas),False,
+42,B,B_fyat_g4,fyat,4.0,snapshot_bn,kalimat_terlihat,20.0,480.0,0.7164228278447972,ADA SINYAL (terbatas),False,
+42,B,B_fyat_g4,fyat,4.0,adabn_penutur,kalimat_terlihat,20.0,480.0,0.7061068085531458,ADA SINYAL (terbatas),False,
+42,B,B_mbaz_g0,mbaz,0.0,snapshot_e10,kalimat_baru,10.0,119.0,0.4673085151904151,TIDAK LAYAK,True,recall 'angry' 3% < 10% (kelas ini praktis tidak pernah dikenali)
+42,B,B_mbaz_g0,mbaz,0.0,snapshot_e20,kalimat_baru,20.0,119.0,0.45,TIDAK LAYAK,True,recall 'angry' 0% < 10% (kelas ini praktis tidak pernah dikenali) | 84% prediksi jatuh ke 'happy' (> 80%): model hampir selalu menebak satu kelas
+42,B,B_mbaz_g0,mbaz,0.0,snapshot_bn,kalimat_baru,20.0,119.0,0.5043859649122807,TIDAK LAYAK,True,82% prediksi jatuh ke 'happy' (> 80%): model hampir selalu menebak satu kelas
+42,B,B_mbaz_g0,mbaz,0.0,adabn_penutur,kalimat_baru,20.0,119.0,0.8328305519897304,ADA SINYAL (terbatas),False,
+42,B,B_mbaz_g0,mbaz,0.0,snapshot_e10,kalimat_terlihat,10.0,480.0,0.49106174595060087,TIDAK LAYAK,True,recall 'angry' 9% < 10% (kelas ini praktis tidak pernah dikenali)
+42,B,B_mbaz_g0,mbaz,0.0,snapshot_e20,kalimat_terlihat,20.0,480.0,0.43680299703521763,TIDAK LAYAK,True,recall 'angry' 0% < 10% (kelas ini praktis tidak pernah dikenali) | 82% prediksi jatuh ke 'happy' (> 80%): model hampir selalu menebak satu kelas | tidak lebih baik dari kontrol 'durasi saja' (47.2%)
+42,B,B_mbaz_g0,mbaz,0.0,snapshot_bn,kalimat_terlihat,20.0,480.0,0.4910483616655796,TIDAK LAYAK,True,81% prediksi jatuh ke 'happy' (> 80%): model hampir selalu menebak satu kelas
+42,B,B_mbaz_g0,mbaz,0.0,adabn_penutur,kalimat_terlihat,20.0,480.0,0.8171660963655464,ADA SINYAL (terbatas),False,
+42,B,B_mbaz_g1,mbaz,1.0,snapshot_e10,kalimat_baru,10.0,120.0,0.6487259816207184,TIDAK LAYAK,True,recall 'happy' 2% < 10% (kelas ini praktis tidak pernah dikenali)
+42,B,B_mbaz_g1,mbaz,1.0,snapshot_e20,kalimat_baru,20.0,120.0,0.709795321637427,ADA SINYAL (terbatas),False,
+42,B,B_mbaz_g1,mbaz,1.0,snapshot_bn,kalimat_baru,20.0,120.0,0.6253550543024227,ADA SINYAL (terbatas),False,
+42,B,B_mbaz_g1,mbaz,1.0,adabn_penutur,kalimat_baru,20.0,120.0,0.806265664160401,ADA SINYAL (terbatas),False,
+42,B,B_mbaz_g1,mbaz,1.0,snapshot_e10,kalimat_terlihat,10.0,479.0,0.7234517110386028,ADA SINYAL (terbatas),False,
+42,B,B_mbaz_g1,mbaz,1.0,snapshot_e20,kalimat_terlihat,20.0,479.0,0.7320758657650416,ADA SINYAL (terbatas),False,
+42,B,B_mbaz_g1,mbaz,1.0,snapshot_bn,kalimat_terlihat,20.0,479.0,0.6517413817562775,ADA SINYAL (terbatas),False,
+42,B,B_mbaz_g1,mbaz,1.0,adabn_penutur,kalimat_terlihat,20.0,479.0,0.8231821692596272,ADA SINYAL (terbatas),False,
+42,B,B_mbaz_g2,mbaz,2.0,snapshot_e10,kalimat_baru,10.0,120.0,0.732620908263503,ADA SINYAL (terbatas),False,
+42,B,B_mbaz_g2,mbaz,2.0,snapshot_e20,kalimat_baru,20.0,120.0,0.6697423343690173,ADA SINYAL (terbatas),False,
+42,B,B_mbaz_g2,mbaz,2.0,snapshot_bn,kalimat_baru,20.0,120.0,0.7437257425017524,ADA SINYAL (terbatas),False,
+42,B,B_mbaz_g2,mbaz,2.0,adabn_penutur,kalimat_baru,20.0,120.0,0.8340290200755317,ADA SINYAL (terbatas),False,
+42,B,B_mbaz_g2,mbaz,2.0,snapshot_e10,kalimat_terlihat,10.0,479.0,0.7672805704380713,ADA SINYAL (terbatas),False,
+42,B,B_mbaz_g2,mbaz,2.0,snapshot_e20,kalimat_terlihat,20.0,479.0,0.6995128164723186,ADA SINYAL (terbatas),False,
+42,B,B_mbaz_g2,mbaz,2.0,snapshot_bn,kalimat_terlihat,20.0,479.0,0.6839669345519487,ADA SINYAL (terbatas),False,
+42,B,B_mbaz_g2,mbaz,2.0,adabn_penutur,kalimat_terlihat,20.0,479.0,0.8543419739468431,ADA SINYAL (terbatas),False,
+42,B,B_mbaz_g3,mbaz,3.0,snapshot_e10,kalimat_baru,10.0,120.0,0.7503341687552214,ADA SINYAL (terbatas),False,
+42,B,B_mbaz_g3,mbaz,3.0,snapshot_e20,kalimat_baru,20.0,120.0,0.3763157894736842,TIDAK LAYAK,True,recall 'angry' 8% < 10% (kelas ini praktis tidak pernah dikenali) | recall 'sad' 5% < 10% (kelas ini praktis tidak pernah dikenali) | 96% prediksi jatuh ke 'happy' (> 80%): model hampir selalu menebak satu kelas | balanced accuracy 37.6% < acak 33.3% + 5% | tidak lebih baik dari kontrol 'durasi saja' (48.5%)
+42,B,B_mbaz_g3,mbaz,3.0,snapshot_bn,kalimat_baru,20.0,120.0,0.5889515455304929,ADA SINYAL (terbatas),False,
+42,B,B_mbaz_g3,mbaz,3.0,adabn_penutur,kalimat_baru,20.0,120.0,0.8864661654135338,ADA SINYAL (terbatas),False,
+42,B,B_mbaz_g3,mbaz,3.0,snapshot_e10,kalimat_terlihat,10.0,479.0,0.7518501442284958,ADA SINYAL (terbatas),False,
+42,B,B_mbaz_g3,mbaz,3.0,snapshot_e20,kalimat_terlihat,20.0,479.0,0.3923507668542425,TIDAK LAYAK,True,recall 'sad' 1% < 10% (kelas ini praktis tidak pernah dikenali) | 94% prediksi jatuh ke 'happy' (> 80%): model hampir selalu menebak satu kelas | tidak lebih baik dari kontrol 'durasi saja' (46.0%)
+42,B,B_mbaz_g3,mbaz,3.0,snapshot_bn,kalimat_terlihat,20.0,479.0,0.6552308444066139,ADA SINYAL (terbatas),False,
+42,B,B_mbaz_g3,mbaz,3.0,adabn_penutur,kalimat_terlihat,20.0,479.0,0.8616608344761275,ADA SINYAL (terbatas),False,
+42,B,B_mbaz_g4,mbaz,4.0,snapshot_e10,kalimat_baru,10.0,120.0,0.6314536340852129,ADA SINYAL (terbatas),False,
+42,B,B_mbaz_g4,mbaz,4.0,snapshot_e20,kalimat_baru,20.0,120.0,0.45307017543859646,TIDAK LAYAK,True,88% prediksi jatuh ke 'happy' (> 80%): model hampir selalu menebak satu kelas | tidak lebih baik dari kontrol 'durasi saja' (46.2%)
+42,B,B_mbaz_g4,mbaz,4.0,snapshot_bn,kalimat_baru,20.0,120.0,0.5578947368421052,ADA SINYAL (terbatas),False,
+42,B,B_mbaz_g4,mbaz,4.0,adabn_penutur,kalimat_baru,20.0,120.0,0.8289264828738513,ADA SINYAL (terbatas),False,
+42,B,B_mbaz_g4,mbaz,4.0,snapshot_e10,kalimat_terlihat,10.0,479.0,0.6392376381204584,ADA SINYAL (terbatas),False,
+42,B,B_mbaz_g4,mbaz,4.0,snapshot_e20,kalimat_terlihat,20.0,479.0,0.48299601204268533,TIDAK LAYAK,True,84% prediksi jatuh ke 'happy' (> 80%): model hampir selalu menebak satu kelas
+42,B,B_mbaz_g4,mbaz,4.0,snapshot_bn,kalimat_terlihat,20.0,479.0,0.6080275373969515,ADA SINYAL (terbatas),False,
+42,B,B_mbaz_g4,mbaz,4.0,adabn_penutur,kalimat_terlihat,20.0,479.0,0.8346633092164373,ADA SINYAL (terbatas),False,
+42,B,B_mdpa_g0,mdpa,0.0,snapshot_e10,kalimat_baru,10.0,120.0,0.38849206349206344,TIDAK LAYAK,True,recall 'angry' 0% < 10% (kelas ini praktis tidak pernah dikenali) | 87% prediksi jatuh ke 'sad' (> 80%): model hampir selalu menebak satu kelas | tidak lebih baik dari kontrol 'durasi saja' (49.2%)
+42,B,B_mdpa_g0,mdpa,0.0,snapshot_e20,kalimat_baru,20.0,120.0,0.4105263157894737,TIDAK LAYAK,True,92% prediksi jatuh ke 'happy' (> 80%): model hampir selalu menebak satu kelas | tidak lebih baik dari kontrol 'durasi saja' (49.2%)
+42,B,B_mdpa_g0,mdpa,0.0,snapshot_bn,kalimat_baru,20.0,120.0,0.746345029239766,ADA SINYAL (terbatas),False,
+42,B,B_mdpa_g0,mdpa,0.0,adabn_penutur,kalimat_baru,20.0,120.0,0.7590016708437761,ADA SINYAL (terbatas),False,
+42,B,B_mdpa_g0,mdpa,0.0,snapshot_e10,kalimat_terlihat,10.0,480.0,0.38806395990721104,TIDAK LAYAK,True,recall 'angry' 0% < 10% (kelas ini praktis tidak pernah dikenali) | 87% prediksi jatuh ke 'sad' (> 80%): model hampir selalu menebak satu kelas | tidak lebih baik dari kontrol 'durasi saja' (50.6%)
+42,B,B_mdpa_g0,mdpa,0.0,snapshot_e20,kalimat_terlihat,20.0,480.0,0.4262108860592551,TIDAK LAYAK,True,90% prediksi jatuh ke 'happy' (> 80%): model hampir selalu menebak satu kelas | tidak lebih baik dari kontrol 'durasi saja' (50.6%)
+42,B,B_mdpa_g0,mdpa,0.0,snapshot_bn,kalimat_terlihat,20.0,480.0,0.7985172170872269,ADA SINYAL (terbatas),False,
+42,B,B_mdpa_g0,mdpa,0.0,adabn_penutur,kalimat_terlihat,20.0,480.0,0.7872233288740813,ADA SINYAL (terbatas),False,
+42,B,B_mdpa_g1,mdpa,1.0,snapshot_e10,kalimat_baru,10.0,120.0,0.39223057644110276,TIDAK LAYAK,True,recall 'happy' 7% < 10% (kelas ini praktis tidak pernah dikenali) | 94% prediksi jatuh ke 'sad' (> 80%): model hampir selalu menebak satu kelas | tidak lebih baik dari kontrol 'durasi saja' (50.1%)
+42,B,B_mdpa_g1,mdpa,1.0,snapshot_e20,kalimat_baru,20.0,120.0,0.6662698412698412,TIDAK LAYAK,True,recall 'happy' 2% < 10% (kelas ini praktis tidak pernah dikenali)
+42,B,B_mdpa_g1,mdpa,1.0,snapshot_bn,kalimat_baru,20.0,120.0,0.791624895572264,ADA SINYAL (terbatas),False,
+42,B,B_mdpa_g1,mdpa,1.0,adabn_penutur,kalimat_baru,20.0,120.0,0.8051169590643275,ADA SINYAL (terbatas),False,
+42,B,B_mdpa_g1,mdpa,1.0,snapshot_e10,kalimat_terlihat,10.0,480.0,0.3953856534828195,TIDAK LAYAK,True,recall 'happy' 4% < 10% (kelas ini praktis tidak pernah dikenali) | 94% prediksi jatuh ke 'sad' (> 80%): model hampir selalu menebak satu kelas | tidak lebih baik dari kontrol 'durasi saja' (50.4%)
+42,B,B_mdpa_g1,mdpa,1.0,snapshot_e20,kalimat_terlihat,20.0,480.0,0.6372200154474236,TIDAK LAYAK,True,recall 'happy' 0% < 10% (kelas ini praktis tidak pernah dikenali)
+42,B,B_mdpa_g1,mdpa,1.0,snapshot_bn,kalimat_terlihat,20.0,480.0,0.7924458116001926,ADA SINYAL (terbatas),False,
+42,B,B_mdpa_g1,mdpa,1.0,adabn_penutur,kalimat_terlihat,20.0,480.0,0.7798148822803165,ADA SINYAL (terbatas),False,
+42,B,B_mdpa_g2,mdpa,2.0,snapshot_e10,kalimat_baru,10.0,120.0,0.7449706556193704,ADA SINYAL (terbatas),False,
+42,B,B_mdpa_g2,mdpa,2.0,snapshot_e20,kalimat_baru,20.0,120.0,0.6305589555283558,TIDAK LAYAK,True,recall 'happy' 2% < 10% (kelas ini praktis tidak pernah dikenali)
+42,B,B_mdpa_g2,mdpa,2.0,snapshot_bn,kalimat_baru,20.0,120.0,0.819095293391499,ADA SINYAL (terbatas),False,
+42,B,B_mdpa_g2,mdpa,2.0,adabn_penutur,kalimat_baru,20.0,120.0,0.8664281454979129,ADA SINYAL (terbatas),False,
+42,B,B_mdpa_g2,mdpa,2.0,snapshot_e10,kalimat_terlihat,10.0,480.0,0.7314327485380118,ADA SINYAL (terbatas),False,
+42,B,B_mdpa_g2,mdpa,2.0,snapshot_e20,kalimat_terlihat,20.0,480.0,0.6457863408521304,TIDAK LAYAK,True,recall 'happy' 4% < 10% (kelas ini praktis tidak pernah dikenali)
+42,B,B_mdpa_g2,mdpa,2.0,snapshot_bn,kalimat_terlihat,20.0,480.0,0.7636487050960735,ADA SINYAL (terbatas),False,
+42,B,B_mdpa_g2,mdpa,2.0,adabn_penutur,kalimat_terlihat,20.0,480.0,0.7941259398496241,ADA SINYAL (terbatas),False,
+42,B,B_mdpa_g3,mdpa,3.0,snapshot_e10,kalimat_baru,10.0,120.0,0.41104845446950705,TIDAK LAYAK,True,recall 'happy' 5% < 10% (kelas ini praktis tidak pernah dikenali) | 89% prediksi jatuh ke 'sad' (> 80%): model hampir selalu menebak satu kelas | tidak lebih baik dari kontrol 'durasi saja' (51.9%)
+42,B,B_mdpa_g3,mdpa,3.0,snapshot_e20,kalimat_baru,20.0,120.0,0.6320593149540518,TIDAK LAYAK,True,recall 'happy' 2% < 10% (kelas ini praktis tidak pernah dikenali)
+42,B,B_mdpa_g3,mdpa,3.0,snapshot_bn,kalimat_baru,20.0,120.0,0.7741228070175438,ADA SINYAL (terbatas),False,
+42,B,B_mdpa_g3,mdpa,3.0,adabn_penutur,kalimat_baru,20.0,120.0,0.790079365079365,ADA SINYAL (terbatas),False,
+42,B,B_mdpa_g3,mdpa,3.0,snapshot_e10,kalimat_terlihat,10.0,480.0,0.41577130696563896,TIDAK LAYAK,True,recall 'happy' 8% < 10% (kelas ini praktis tidak pernah dikenali) | 92% prediksi jatuh ke 'sad' (> 80%): model hampir selalu menebak satu kelas | tidak lebih baik dari kontrol 'durasi saja' (50.1%)
+42,B,B_mdpa_g3,mdpa,3.0,snapshot_e20,kalimat_terlihat,20.0,480.0,0.6735497800733459,TIDAK LAYAK,True,recall 'happy' 5% < 10% (kelas ini praktis tidak pernah dikenali)
+42,B,B_mdpa_g3,mdpa,3.0,snapshot_bn,kalimat_terlihat,20.0,480.0,0.8129139743034784,ADA SINYAL (terbatas),False,
+42,B,B_mdpa_g3,mdpa,3.0,adabn_penutur,kalimat_terlihat,20.0,480.0,0.8265842259998551,ADA SINYAL (terbatas),False,
+42,B,B_mdpa_g4,mdpa,4.0,snapshot_e10,kalimat_baru,10.0,120.0,0.6567251461988305,ADA SINYAL (terbatas),False,
+42,B,B_mdpa_g4,mdpa,4.0,snapshot_e20,kalimat_baru,20.0,120.0,0.6219715956558062,TIDAK LAYAK,True,recall 'happy' 2% < 10% (kelas ini praktis tidak pernah dikenali)
+42,B,B_mdpa_g4,mdpa,4.0,snapshot_bn,kalimat_baru,20.0,120.0,0.7507101086048454,ADA SINYAL (terbatas),False,
+42,B,B_mdpa_g4,mdpa,4.0,adabn_penutur,kalimat_baru,20.0,120.0,0.7733709273182957,ADA SINYAL (terbatas),False,
+42,B,B_mdpa_g4,mdpa,4.0,snapshot_e10,kalimat_terlihat,10.0,480.0,0.6846235620870867,ADA SINYAL (terbatas),False,
+42,B,B_mdpa_g4,mdpa,4.0,snapshot_e20,kalimat_terlihat,20.0,480.0,0.6469988678853548,TIDAK LAYAK,True,recall 'happy' 1% < 10% (kelas ini praktis tidak pernah dikenali)
+42,B,B_mdpa_g4,mdpa,4.0,snapshot_bn,kalimat_terlihat,20.0,480.0,0.7671920324983498,ADA SINYAL (terbatas),False,
+42,B,B_mdpa_g4,mdpa,4.0,adabn_penutur,kalimat_terlihat,20.0,480.0,0.7894686242978963,ADA SINYAL (terbatas),False,
+42,A,A_g0,semua,0.0,snapshot_e10,A_kalimat_baru_penutur_terlihat,10.0,478.0,0.7338511718285283,ADA SINYAL (terbatas),False,
+42,A,A_g0,semua,0.0,snapshot_e20,A_kalimat_baru_penutur_terlihat,20.0,478.0,0.7930542887734466,ADA SINYAL (terbatas),False,
+42,A,A_g1,semua,1.0,snapshot_e10,A_kalimat_baru_penutur_terlihat,10.0,480.0,0.5147243107769424,TIDAK LAYAK,True,recall 'angry' 3% < 10% (kelas ini praktis tidak pernah dikenali)
+42,A,A_g1,semua,1.0,snapshot_e20,A_kalimat_baru_penutur_terlihat,20.0,480.0,0.744674185463659,ADA SINYAL (terbatas),False,
+42,A,A_g2,semua,2.0,snapshot_e10,A_kalimat_baru_penutur_terlihat,10.0,480.0,0.5553868645973908,ADA SINYAL (terbatas),False,
+42,A,A_g2,semua,2.0,snapshot_e20,A_kalimat_baru_penutur_terlihat,20.0,480.0,0.8485612884327695,ADA SINYAL (terbatas),False,
+42,A,A_g3,semua,3.0,snapshot_e10,A_kalimat_baru_penutur_terlihat,10.0,480.0,0.37865497076023386,TIDAK LAYAK,True,recall 'angry' 5% < 10% (kelas ini praktis tidak pernah dikenali) | recall 'happy' 8% < 10% (kelas ini praktis tidak pernah dikenali) | 95% prediksi jatuh ke 'sad' (> 80%): model hampir selalu menebak satu kelas | balanced accuracy 37.9% < acak 33.3% + 5% | tidak lebih baik dari kontrol 'durasi saja' (52.0%)
+42,A,A_g3,semua,3.0,snapshot_e20,A_kalimat_baru_penutur_terlihat,20.0,480.0,0.8998120300751881,ADA SINYAL (terbatas),False,
+42,A,A_g4,semua,4.0,snapshot_e10,A_kalimat_baru_penutur_terlihat,10.0,480.0,0.5225563909774437,TIDAK LAYAK,True,recall 'angry' 9% < 10% (kelas ini praktis tidak pernah dikenali)
+42,A,A_g4,semua,4.0,snapshot_e20,A_kalimat_baru_penutur_terlihat,20.0,480.0,0.9071010860484545,ADA SINYAL (terbatas),False,
+42,acak,acak_g0,semua,0.0,snapshot_e10,acak_per_file,10.0,483.0,0.5908869395711501,ADA SINYAL (terbatas),False,
+42,acak,acak_g0,semua,0.0,snapshot_e20,acak_per_file,20.0,483.0,0.8515229044834308,ADA SINYAL (terbatas),False,
+42,acak,acak_g1,semua,1.0,snapshot_e10,acak_per_file,10.0,480.0,0.4781746031746032,TIDAK LAYAK,True,82% prediksi jatuh ke 'sad' (> 80%): model hampir selalu menebak satu kelas
+42,acak,acak_g1,semua,1.0,snapshot_e20,acak_per_file,20.0,480.0,0.8699039264828738,ADA SINYAL (terbatas),False,
+42,acak,acak_g2,semua,2.0,snapshot_e10,acak_per_file,10.0,480.0,0.5138888888888888,TIDAK LAYAK,True,recall 'angry' 0% < 10% (kelas ini praktis tidak pernah dikenali) | tidak lebih baik dari kontrol 'durasi saja' (51.4%)
+42,acak,acak_g2,semua,2.0,snapshot_e20,acak_per_file,20.0,480.0,0.9212823725981621,ADA SINYAL (terbatas),False,
+42,acak,acak_g3,semua,3.0,snapshot_e10,acak_per_file,10.0,480.0,0.4466374269005848,TIDAK LAYAK,True,recall 'angry' 1% < 10% (kelas ini praktis tidak pernah dikenali) | 84% prediksi jatuh ke 'sad' (> 80%): model hampir selalu menebak satu kelas | tidak lebih baik dari kontrol 'durasi saja' (52.2%)
+42,acak,acak_g3,semua,3.0,snapshot_e20,acak_per_file,20.0,480.0,0.7078164160401003,ADA SINYAL (terbatas),False,
+42,acak,acak_g4,semua,4.0,snapshot_e10,acak_per_file,10.0,475.0,0.724071917780527,ADA SINYAL (terbatas),False,
+42,acak,acak_g4,semua,4.0,snapshot_e20,acak_per_file,20.0,475.0,0.7413872918839806,ADA SINYAL (terbatas),False,
