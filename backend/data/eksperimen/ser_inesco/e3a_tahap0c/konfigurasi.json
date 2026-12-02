@@ -1,0 +1,49 @@
+{
+ "eksperimen": "E3-A tahap 0c: audit dan perbaikan estimator statistik BatchNorm (inferensi saja, tanpa training)",
+ "dibuat": "2026-12-02",
+ "status": "dikunci SEBELUM eksperimen dijalankan; metode dan kriteria tidak diubah setelah melihat hasil",
+ "rujukan": ["../e3a_tahap0b/LAPORAN_TAHAP0B.md", "../e2a_a58f4dcbd1/LAPORAN_E2A.md", "../e2c_77505a7fea/LAPORAN_E2C_FINAL.md",
+             "../e1b_a572ce1adc/ringkasan.json"],
+ "audit_metode_lama": {
+  "nama": "lama (hitung_ulang_bn, notebook sel 37; dipakai E1-B swa/snapshot_bn, E2-A, E2-C, E3-A 0b)",
+  "cara": "reset buffer, momentum None, hanya BN mode train, jendela diproses berurutan (urutan indeks df) dalam batch 64",
+  "keterbatasan": [
+   "K-a: running_mean/var = rata BOBOT SAMA dari statistik per batch (PyTorch: faktor 1/num_batches_tracked); batch terakhir yang kecil berbobot sama dengan batch penuh",
+   "K-b: running_var = rata varians DI DALAM batch; varians antar batch (beda rata antar batch) tidak ikut. Karena urutan df mengelompok per penutur lalu per emosi, batch cenderung satu emosi/penutur, jadi varians antar emosi/penutur hilang",
+   "K-c: selama kalibrasi semua BN mode train, sehingga lapis 1-3 menormalkan dengan statistik BATCH itu sendiri; statistik lapis 2-4 diukur pada aktivasi yang dinormalkan per batch, bukan seperti saat evaluasi (BN memakai running stats)",
+   "K-d: akibat K-a..K-c hasil bergantung pada urutan dan ukuran batch"
+  ]
+ },
+ "metode_baru": {
+  "nama": "gabungan_berlapis",
+  "cara": "lapis demi lapis l = 1..4: semua BN mode eval; BN < l sudah memakai statistik gabungan hasil langkah sebelumnya; aktivasi masukan BN l (keluaran Conv2d blok l) dari SELURUH jendela dijumlah dalam float64 per kanal (jumlah, jumlah kuadrat, cacah = jendela x F x T); mean = jumlah/cacah; var = (jumlah kuadrat/cacah - mean^2) x cacah/(cacah-1) (tak bias, seperti running_var PyTorch); disalin ke running_mean/var BN l",
+  "sifat": "setara dengan statistik populasi seluruh jendela, termasuk varians antar batch; tidak bergantung urutan atau ukuran batch (hanya pembulatan float64); lapis dalam diukur pada aktivasi yang dinormalkan persis seperti saat evaluasi",
+  "ukuran_batch_hitung": 256
+ },
+ "metode_ablasi": {
+  "nama": "gabungan_satu_lintasan",
+  "cara": "seperti metode lama (batch 64 berurutan, semua BN mode train) tetapi statistik tiap lapis dijumlah gabungan atas semua jendela (memperbaiki K-a, K-b; TIDAK memperbaiki K-c)",
+  "dipakai_untuk": "snapshot_bn dan adabn penuh E2-C saja, untuk memisahkan efek K-b dari K-c"
+ },
+ "cakupan": {
+  "E2C": "60 checkpoint B (seed 42/7/2027): snapshot_bn (data latih), adabn_penutur (+/- 600, transduktif seperti E2-C), adabn_kumpulan (+/- 480, non-transduktif), campuran N=3,5,10,20,50 (10 undian) dan satu emosi (5 undian) dengan subset IDENTIK tahap 0b (RNG default_rng([20261203, seed, indeks_penutur, lipatan]) diputar ulang dengan urutan panggilan sama; komposisi/detik/jendela dicocokkan dengan per_kalibrasi tahap 0b). Evaluasi: kalimat_baru (dan kalimat_terlihat untuk snapshot_bn/adabn_penutur)",
+  "E2A": "28 checkpoint snapshot E* (20 pengembangan + 8 konfirmasi): snapshot_bn (3 penutur latih), adabn_penutur (seluruh penutur test), adabn_n20 (5 subset IDENTIK dari sub20_path prob E2-A). Evaluasi: seluruh ucapan penutur test (protokol E2-A)",
+  "E1B": "20 checkpoint SWA: swa dengan BN dihitung ulang dari penutur latih. Evaluasi: seluruh ucapan penutur test"
+ },
+ "uji_reproduksi_metode_lama": "lama dihitung ulang dan dibandingkan dengan prob tersimpan (E2-C prob_snapshot_bn/prob_adabn_penutur; E2-A prob_snapshot_bn/prob_adabn_penutur/prob_adabn_n20; E1-B prob_swa): selisih maks <= 1e-4, bila tidak berhenti. Untuk N kecil E2-C, metrik lama dibaca dari per_kalibrasi tahap 0b (bukan dihitung ulang)",
+ "uji_urutan": {
+  "model": "12 checkpoint E2-C lipatan g0 (3 seed x 4 penutur)",
+  "kondisi": ["snapshot_bn", "adabn_penutur", "campuran N=20 undian 0", "campuran N=50 undian 0"],
+  "urutan": "urutan asli (indeks df) + 3 permutasi acak (RNG default_rng([20261204, seed, indeks_penutur]))",
+  "ukuran_batch_baru": [256, 17],
+  "kriteria_tidak_bergantung_urutan": "metode baru: selisih probabilitas maks <= 1e-5 terhadap urutan asli di semua uji DAN BA identik",
+  "metode_lama": "dilaporkan rentang BA dan selisih prob antar permutasi"
+ },
+ "uji_determinisme": "1 model E2-C (42/B_fcim_g0) dijalankan ulang penuh ke folder scratch; harus identik",
+ "kriteria_perubahan": {
+  "berarti": "perbandingan lama vs baru (pasangan sama): |delta BA rata antarpenutur| >= 0,02, ATAU |delta| >= 0,05 pada salah satu penutur, ATAU jumlah TIDAK LAYAK berubah >= 3 (dari 60) / >= 2 (dari 20 atau 28)",
+  "kesimpulan_berubah": "verdict praregistrasi studi asal dihitung ulang dengan metode baru (semua lengan BN memakai metode baru): E2-A K1-K5 + verdict; E2-C 'AdaBN bertahan' (adabn - snapshot_bn kalimat_baru >= 0,03 rata 12 pasang DAN fcim, mbaz naik; BA gabungan prediksi 5 lipatan per penutur seperti 13i); E3-A 0b bermanfaat/stabil/N_minimum/mendekati_penuh/verdict satu emosi; E1-B K1-K4 + verdict (snapshot EMA tidak berubah). Kesimpulan dinyatakan BERUBAH bila verdict berbeda"
+ },
+ "metrik": "BA, macro-F1, recall per emosi, porsi prediksi, status kelayakan (aturan nilai_kelayakan; kontrol durasi dari hasil.csv studi asal), per penutur dan rata",
+ "batasan": "tanpa training; hanya membaca checkpoint/prob/hasil.csv E1-B, E2-A, E2-C, per_kalibrasi tahap 0b, cache_logmel64.npz, manifest; menulis hanya ke e3a_tahap0c/. SHA-256 folder e1b, e2a, e2c, e3a_tahap0, e3a_tahap0b dicek sebelum & sesudah. Hasil INESCO bukan akurasi pengguna nyata."
+}
