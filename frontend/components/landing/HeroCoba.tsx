@@ -3,12 +3,12 @@
 import { useEffect, useRef, useState, type FormEvent, type ReactNode } from "react";
 import MedanSuara, { PALET, type Mood } from "./MedanSuara";
 
-// Pilihan suasana hati: ekspresi Awan saat dipilih, sapaan Awan, dan ekspresi saat membalas.
+// Pilihan suasana hati: ekspresi Nuvo saat dipilih, sapaan Nuvo, dan ekspresi saat membalas.
 const MOOD: Record<Mood, { label: string; awan: string; sapa: string; balasAwan: string; balas: string }> = {
-  netral: { label: "Biasa aja", awan: "menyapa", sapa: "Hai! Hari ini gimana?", balasAwan: "mendengarkan", balas: "Awan dengerin. Kalau mau, ceritain lebih panjang di ruang curhat." },
+  netral: { label: "Biasa aja", awan: "menyapa", sapa: "Hai! Hari ini gimana?", balasAwan: "mendengarkan", balas: "Nuvo dengerin. Kalau mau, ceritain lebih panjang di ruang curhat." },
   capek: { label: "Capek", awan: "mengantuk", sapa: "Capek ya? Sini, rehat bentar.", balasAwan: "menyemangati", balas: "Kedengarannya kamu udah jalan jauh banget hari ini. Boleh kok berhenti sebentar." },
   cemas: { label: "Cemas", awan: "kewalahan", sapa: "Pelan-pelan, kita urai bareng.", balasAwan: "memeluk", balas: "Pikiranmu lagi lari ke banyak arah, ya. Tarik napas dulu, nanti kita urai satu-satu." },
-  kesel: { label: "Kesel", awan: "terkejut", sapa: "Keluarin aja, aku nggak nge-judge.", balasAwan: "mendengarkan", balas: "Wajar kok kesel. Ceritain aja semuanya, Awan nggak bakal ngehakimin." },
+  kesel: { label: "Kesel", awan: "terkejut", sapa: "Keluarin aja, aku nggak nge-judge.", balasAwan: "mendengarkan", balas: "Wajar kok kesel. Ceritain aja semuanya, Nuvo nggak bakal ngehakimin." },
   sedih: { label: "Sedih", awan: "sedih", sapa: "Aku di sini, nggak ke mana-mana.", balasAwan: "memeluk", balas: "Makasih udah mau cerita. Sedihmu valid, dan kamu nggak sendirian." },
   lega: { label: "Lega", awan: "bahagia", sapa: "Wah, ikut seneng dengernya!", balasAwan: "bahagia", balas: "Ikut lega! Apa yang bikin harimu terasa lebih ringan?" },
 };
@@ -37,7 +37,7 @@ export default function HeroCoba({ children }: { children: ReactNode }) {
   const micRef = useRef<{ stop: () => void } | null>(null);
   const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
 
-  // muat semua ekspresi lebih dulu supaya pergantian Awan tidak berkedip
+  // muat semua ekspresi lebih dulu supaya pergantian Nuvo tidak berkedip
   useEffect(() => {
     const id = setTimeout(() => {
       new Set(Object.values(MOOD).flatMap((m) => [m.awan, m.balasAwan]).concat("headphone", "berpikir")).forEach((n) => {
@@ -162,7 +162,7 @@ export default function HeroCoba({ children }: { children: ReactNode }) {
                         <p className="rise-in text-[0.6rem] text-[#6b7080]">Contoh balasan. Yang asli ada di ruang curhat.</p>
                       </>
                     ) : (
-                      <p className="flex w-14 justify-center gap-1 rounded-2xl rounded-bl-md border border-[#D3E4FE] bg-white py-2.5" aria-label="Awan sedang mengetik">
+                      <p className="flex w-14 justify-center gap-1 rounded-2xl rounded-bl-md border border-[#D3E4FE] bg-white py-2.5" aria-label="Nuvo sedang mengetik">
                         {[0, 1, 2].map((i) => (
                           <span key={i} className="dot-pulse" style={{ animationDelay: `${i * 0.15}s` }} />
                         ))}
