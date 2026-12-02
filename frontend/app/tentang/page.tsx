@@ -139,7 +139,7 @@ export default function TentangPage() {
         <div className="max-w-2xl">
           <p className="eyebrow">Untuk juri dan yang penasaran</p>
           <h1 className="mt-3 font-display text-[clamp(2rem,4vw,3rem)] leading-tight tracking-[-0.02em] text-ink">
-            Gimana Awan <span className="text-lagoon">mendengarkan</span>
+            Gimana Nuvo <span className="text-lagoon">mendengarkan</span>
           </h1>
           <p className="mt-3 text-lg leading-relaxed text-ink-soft">
             Semua angka di halaman ini diambil langsung dari server yang sedang berjalan, bukan ditulis tangan.
