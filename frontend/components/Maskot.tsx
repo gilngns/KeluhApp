@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 
-/** Maskot awan hidup: bernapas, berkedip, melambai, matanya mengikuti kursor, dan memantul saat diketuk. */
+/** Nuvo, maskot awan Keluh yang hidup: bernapas, berkedip, melambai, matanya mengikuti kursor, dan memantul saat diketuk. */
 export default function Maskot({ className = "" }: { className?: string }) {
   const svg = useRef<SVGSVGElement>(null);
   const [pupil, setPupil] = useState({ dx: 0, dy: 0 });
