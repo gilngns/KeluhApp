@@ -1,0 +1,14 @@
+Keluh App
+Copyright (c) 2026 Tim Keluh App
+
+Kode sumber Keluh App dirilis dengan Lisensi MIT (lihat berkas LICENSE).
+
+Lisensi MIT tidak berlaku untuk materi pihak ketiga yang dipakai proyek ini. Dataset,
+bobot model, dan rekaman suara mengikuti lisensinya masing-masing, dan sebagian hanya
+boleh dipakai untuk keperluan non-komersial. Contohnya:
+
+  - RAVDESS: CC BY-NC-SA 4.0
+  - Bobot F5-TTS Bahasa Indonesia (Eempostor/F5-TTS-INDO-FINETUNE-V2): CC BY-NC 4.0
+
+Dataset tidak didistribusikan ulang di repositori ini. Daftar lengkap sumber, sitasi,
+dan lisensinya ada di docs/ATRIBUSI.md.
