@@ -52,7 +52,7 @@ export default function Landing() {
             <a href="/tentang/" className="mt-5 inline-block font-semibold text-sea underline-offset-4 hover:underline">
               Tentang model
             </a>
-            <img src="/maskot/mengantuk.webp" alt="" width={180} height={180} className="awan-float mt-8 hidden h-44 w-44 md:block" loading="lazy" />
+            <img src="/maskot/mengantuk.webp" alt="" width={180} height={180} className="nuvo-float mt-8 hidden h-44 w-44 md:block" loading="lazy" />
           </div>
           <div className="divide-y divide-white/15 border-y border-white/15">
             {FAQ.map(([q, a]) => (
@@ -82,7 +82,7 @@ export default function Landing() {
             </div>
           </div>
           <div className="reveal flex justify-center">
-            <img src="/maskot/berselimut.webp" alt="" width={360} height={360} className="awan-float h-60 w-60 lg:h-80 lg:w-80" loading="lazy" />
+            <img src="/maskot/berselimut.webp" alt="" width={360} height={360} className="nuvo-float h-60 w-60 lg:h-80 lg:w-80" loading="lazy" />
           </div>
         </div>
       </section>
