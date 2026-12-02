@@ -56,6 +56,43 @@
 </head>
 <body class="bg-light-surface dark:bg-dark-surface text-light-on-surface dark:text-dark-on-surface font-body antialiased selection:bg-light-secondary-container selection:text-light-on-secondary-container">
   <div id="workspace" class="min-h-dvh md:flex bg-light-surface dark:bg-dark-surface">
+  <!-- Sidebar: saved sessions (this device only) + settings (auto-active on desktop) -->
+  <div id="drawer-backdrop" class="fixed inset-0 z-30 bg-black/40 opacity-0 pointer-events-none transition-opacity duration-surface-enter md:hidden"></div>
+  <aside id="drawer" aria-label="Riwayat curhat" class="fixed inset-y-0 left-0 z-40 w-[86vw] max-w-sm -translate-x-full transition-transform duration-surface-enter ease-surface-enter flex flex-col bg-light-surface dark:bg-dark-surface-container-low text-light-on-surface dark:text-dark-on-surface shadow-[8px_0_40px_-20px_rgba(11,33,73,0.45)] md:sticky md:top-0 md:translate-x-0 md:w-72 lg:w-80 md:max-w-none md:shrink-0 md:h-dvh md:z-10 md:rounded-none md:shadow-none md:bg-light-surface-container-low dark:md:bg-dark-surface-container-low md:border-r md:border-light-outline-variant dark:md:border-dark-outline-variant">
+    <div class="flex items-center justify-between px-5 pt-5 pb-4 md:hidden">
+      <span class="flex items-center gap-2">
+        <img src="icons/logo-a.svg" alt="" class="w-8 h-8">
+        <span class="font-headline text-headline-md">Keluh</span>
+      </span>
+      <button id="btn-drawer-close" type="button" aria-label="Tutup riwayat" class="w-10 h-10 rounded-full flex items-center justify-center text-light-on-surface-variant dark:text-dark-on-surface-variant hover:bg-light-surface-container dark:hover:bg-dark-surface-container">
+        <span class="material-symbols-outlined text-[22px]">close</span>
+      </button>
+    </div>
+    <div class="px-5 md:pt-5">
+      <button id="btn-new" type="button" class="w-full flex items-center justify-center gap-2 rounded-2xl py-3 bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary font-label text-label-lg shadow-[0_10px_24px_-14px_rgba(15,56,117,0.9)] hover:-translate-y-px transition-transform">
+        <span class="material-symbols-outlined text-[20px]">edit_square</span>Obrolan baru
+      </button>
+    </div>
+    <div class="flex items-center justify-between px-5 pt-6 pb-2">
+      <span class="font-label text-label-lg">Riwayat curhat</span>
+      <span id="session-count" class="font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant"></span>
+    </div>
+    <nav id="session-list" class="flex-1 min-h-0 overflow-y-auto px-3 pb-3 flex flex-col" aria-label="Obrolan tersimpan"></nav>
+    <div id="session-empty" class="hidden flex-1 flex flex-col items-center justify-center px-8 pb-10 text-center">
+      <img src="/maskot/mengintip.webp" alt="" width="140" height="140" class="w-32 h-32">
+      <p class="mt-2 font-headline text-headline-md">Belum ada cerita</p>
+      <p class="mt-1 font-body text-body-md text-light-on-surface-variant dark:text-dark-on-surface-variant">Curhatanmu nanti tersimpan di sini, cuma di perangkat ini.</p>
+    </div>
+    <div class="shrink-0 border-t border-light-outline-variant dark:border-dark-outline-variant px-4 pt-3.5 pb-[max(0.875rem,env(safe-area-inset-bottom))] flex items-center justify-between gap-2">
+      <a href="/" data-awan class="inline-flex items-center gap-1.5 whitespace-nowrap font-label text-[13px] font-bold text-light-primary dark:text-dark-primary hover:underline underline-offset-4">
+        <span class="material-symbols-outlined text-[18px] shrink-0">arrow_back</span>Beranda Keluh
+      </a>
+      <button id="btn-settings-side" type="button" class="inline-flex items-center gap-1.5 whitespace-nowrap shrink-0 rounded-full px-3 py-1.5 font-label text-[13px] font-bold text-light-on-surface-variant dark:text-dark-on-surface-variant hover:bg-light-surface-container dark:hover:bg-dark-surface-container">
+        <span class="material-symbols-outlined text-[18px] shrink-0">settings</span>Pengaturan
+      </button>
+    </div>
+  </aside>
+
   <div id="app-shell" class="min-h-dvh w-full max-w-md mx-auto md:max-w-none md:mx-0 md:flex-1 md:min-w-0 flex flex-col justify-between bg-light-surface dark:bg-dark-surface" data-stitch-vh="min-h-[884px]===min-h-screen">
     <!-- Header: mobile compact, desktop 3-column (Keluh logo left, Dynamic Island center, New & Settings right) -->
     <header class="sticky top-0 z-20 flex items-center justify-between md:grid md:grid-cols-[1fr_auto_1fr] md:items-center gap-3 px-page-margin md:px-6 lg:px-8 py-gutter-md md:py-4 bg-light-surface dark:bg-dark-surface">
