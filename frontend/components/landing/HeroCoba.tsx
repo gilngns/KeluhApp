@@ -4,13 +4,13 @@ import { useEffect, useRef, useState, type FormEvent, type ReactNode } from "rea
 import MedanSuara, { PALET, type Mood } from "./MedanSuara";
 
 // Pilihan suasana hati: ekspresi Nuvo saat dipilih, sapaan Nuvo, dan ekspresi saat membalas.
-const MOOD: Record<Mood, { label: string; awan: string; sapa: string; balasAwan: string; balas: string }> = {
-  netral: { label: "Biasa aja", awan: "menyapa", sapa: "Hai! Hari ini gimana?", balasAwan: "mendengarkan", balas: "Nuvo dengerin. Kalau mau, ceritain lebih panjang di ruang curhat." },
-  capek: { label: "Capek", awan: "mengantuk", sapa: "Capek ya? Sini, rehat bentar.", balasAwan: "menyemangati", balas: "Kedengarannya kamu udah jalan jauh banget hari ini. Boleh kok berhenti sebentar." },
-  cemas: { label: "Cemas", awan: "kewalahan", sapa: "Pelan-pelan, kita urai bareng.", balasAwan: "memeluk", balas: "Pikiranmu lagi lari ke banyak arah, ya. Tarik napas dulu, nanti kita urai satu-satu." },
-  kesel: { label: "Kesel", awan: "terkejut", sapa: "Keluarin aja, aku nggak nge-judge.", balasAwan: "mendengarkan", balas: "Wajar kok kesel. Ceritain aja semuanya, Nuvo nggak bakal ngehakimin." },
-  sedih: { label: "Sedih", awan: "sedih", sapa: "Aku di sini, nggak ke mana-mana.", balasAwan: "memeluk", balas: "Makasih udah mau cerita. Sedihmu valid, dan kamu nggak sendirian." },
-  lega: { label: "Lega", awan: "bahagia", sapa: "Wah, ikut seneng dengernya!", balasAwan: "bahagia", balas: "Ikut lega! Apa yang bikin harimu terasa lebih ringan?" },
+const MOOD: Record<Mood, { label: string; nuvo: string; sapa: string; balasNuvo: string; balas: string }> = {
+  netral: { label: "Biasa aja", nuvo: "menyapa", sapa: "Hai! Hari ini gimana?", balasNuvo: "mendengarkan", balas: "Nuvo dengerin. Kalau mau, ceritain lebih panjang di ruang curhat." },
+  capek: { label: "Capek", nuvo: "mengantuk", sapa: "Capek ya? Sini, rehat bentar.", balasNuvo: "menyemangati", balas: "Kedengarannya kamu udah jalan jauh banget hari ini. Boleh kok berhenti sebentar." },
+  cemas: { label: "Cemas", nuvo: "kewalahan", sapa: "Pelan-pelan, kita urai bareng.", balasNuvo: "memeluk", balas: "Pikiranmu lagi lari ke banyak arah, ya. Tarik napas dulu, nanti kita urai satu-satu." },
+  kesel: { label: "Kesel", nuvo: "terkejut", sapa: "Keluarin aja, aku nggak nge-judge.", balasNuvo: "mendengarkan", balas: "Wajar kok kesel. Ceritain aja semuanya, Nuvo nggak bakal ngehakimin." },
+  sedih: { label: "Sedih", nuvo: "sedih", sapa: "Aku di sini, nggak ke mana-mana.", balasNuvo: "memeluk", balas: "Makasih udah mau cerita. Sedihmu valid, dan kamu nggak sendirian." },
+  lega: { label: "Lega", nuvo: "bahagia", sapa: "Wah, ikut seneng dengernya!", balasNuvo: "bahagia", balas: "Ikut lega! Apa yang bikin harimu terasa lebih ringan?" },
 };
 const URUTAN: Mood[] = ["capek", "cemas", "kesel", "sedih", "lega"];
 
@@ -40,7 +40,7 @@ export default function HeroCoba({ children }: { children: ReactNode }) {
   // muat semua ekspresi lebih dulu supaya pergantian Nuvo tidak berkedip
   useEffect(() => {
     const id = setTimeout(() => {
-      new Set(Object.values(MOOD).flatMap((m) => [m.awan, m.balasAwan]).concat("headphone", "berpikir")).forEach((n) => {
+      new Set(Object.values(MOOD).flatMap((m) => [m.nuvo, m.balasNuvo]).concat("headphone", "berpikir")).forEach((n) => {
         new Image().src = `/maskot/${n}.webp`;
       });
     }, 1200);
@@ -111,12 +111,12 @@ export default function HeroCoba({ children }: { children: ReactNode }) {
     }
   };
 
-  const awan =
+  const nuvo =
     mic === "aktif" ? "headphone"
     : chat && !chat.dibalas ? "berpikir"
-    : chat ? MOOD[chat.mood].balasAwan
+    : chat ? MOOD[chat.mood].balasNuvo
     : fokus && teks ? "mendengarkan"
-    : MOOD[mood].awan;
+    : MOOD[mood].nuvo;
   const bubble =
     mic === "aktif" ? "Ngomong aja, aku dengerin."
     : mic === "ditolak" ? "Mic-nya belum diizinkan. Ketik aja, ya."
@@ -137,7 +137,7 @@ export default function HeroCoba({ children }: { children: ReactNode }) {
               <p className="bubble-say mb-1 max-w-[11rem] text-sm" aria-live="polite">
                 {bubble}
               </p>
-              <img key={awan} src={`/maskot/${awan}.webp`} alt="" width={256} height={256} className="maskot-pop h-28 w-28 sm:h-40 sm:w-40 md:h-44 md:w-44 lg:h-52 lg:w-52" />
+              <img key={nuvo} src={`/maskot/${nuvo}.webp`} alt="" width={256} height={256} className="maskot-pop h-28 w-28 sm:h-40 sm:w-40 md:h-44 md:w-44 lg:h-52 lg:w-52" />
             </div>
 
             {/* HP berisi layar PWA Keluh yang bisa dicoba langsung */}
