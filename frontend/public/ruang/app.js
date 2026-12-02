@@ -95,6 +95,42 @@
     else if (!isDesktop() && !drawer.inert) setDrawer(false);
   });
 
+  // ---- Dynamic Island Statistik Mood & Rem Doomspending (hover smooth + histeresis anti-kedip) ----
+  if (moodIsland) {
+    moodIsland.addEventListener('mouseenter', function () {
+      if (hoverTimer) { clearTimeout(hoverTimer); hoverTimer = null; }
+      moodIsland.classList.add('is-hovered');
+      syncIslandShift();
+    });
+    moodIsland.addEventListener('mouseleave', function () {
+      if (hoverTimer) clearTimeout(hoverTimer);
+      hoverTimer = setTimeout(function () {
+        moodIsland.classList.remove('is-hovered', 'is-open');
+        syncIslandShift();
+      }, 95);
+    });
+    moodIsland.addEventListener('click', function (e) {
+      if (window.matchMedia('(hover: none)').matches && !e.target.closest('button')) {
+        e.stopPropagation();
+        moodIsland.classList.toggle('is-open');
+        syncIslandShift();
+      }
+    });
+    moodIsland.addEventListener('keydown', function (e) {
+      if ((e.key === 'Enter' || e.key === ' ') && e.target === moodIsland) {
+        e.preventDefault();
+        moodIsland.classList.toggle('is-open');
+        syncIslandShift();
+      }
+    });
+    document.addEventListener('click', function (e) {
+      if (!moodIsland.contains(e.target)) {
+        moodIsland.classList.remove('is-open', 'is-hovered');
+        syncIslandShift();
+      }
+    });
+  }
+
   // ---- Pengaturan (lembar bawah / kartu) ----
   var settings = document.getElementById('settings');
   settings.inert = true;
