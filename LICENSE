@@ -19,10 +19,3 @@ AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
 LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
-
----
-
-Catatan: lisensi MIT di atas berlaku untuk kode sumber Keluh App. Dataset, bobot model,
-dan rekaman suara pihak ketiga mengikuti lisensinya masing-masing (sebagian non-komersial,
-mis. RAVDESS CC BY-NC-SA 4.0 dan bobot F5-TTS Bahasa Indonesia CC BY-NC 4.0).
-Rinciannya ada di docs/ATRIBUSI.md.
