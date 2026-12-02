@@ -35,7 +35,7 @@ export default function InstallPanel() {
   return (
     <div>
       <div className="flex flex-wrap items-center gap-3">
-        <a href="/" className="btn-primary text-lg">
+        <a href="/ruang/index.html" className="btn-primary text-lg">
           Langsung pakai sekarang
         </a>
         {status === "available" && (
@@ -53,7 +53,7 @@ export default function InstallPanel() {
       <div className="mt-8 rounded-2xl bg-white p-6 md:p-7" aria-live="polite">
         {status === "installed" && (
           <p className="text-[1.05rem] leading-relaxed text-ink">
-            <strong>Sudah terpasang.</strong> Buka EchoMirror dari ikon di layar utama atau daftar aplikasimu.
+            <strong>Sudah terpasang.</strong> Buka Keluh dari ikon di layar utama atau daftar aplikasimu.
           </p>
         )}
 
@@ -74,7 +74,7 @@ export default function InstallPanel() {
               items={[
                 <>Ketuk tombol <strong>Bagikan</strong> <ShareIcon /> di bawah layar.</>,
                 <>Pilih <strong>Tambahkan ke Layar Utama</strong> (Add to Home Screen).</>,
-                <>Ketuk <strong>Tambah</strong>. Ikon EchoMirror muncul di layar utama.</>,
+                <>Ketuk <strong>Tambah</strong>. Ikon Keluh muncul di layar utama.</>,
               ]}
             />
             <p className="mt-4 text-sm text-ink-soft">Kalau tidak ada pilihan itu, buka halaman ini dengan Safari dulu.</p>
