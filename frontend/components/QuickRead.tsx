@@ -31,7 +31,7 @@ export default function QuickRead(p: Props) {
       ].join(" ")
     : "";
   const shieldOn = !!p.mirror?.shield.active && !p.crisis;
-  // Awan menanggapi berat-ringannya cerita: memeluk saat berat, menyemangati saat sedang, lega saat ringan
+  // Nuvo menanggapi berat-ringannya cerita: memeluk saat berat, menyemangati saat sedang, lega saat ringan
   const skor = p.mirror?.final ?? p.vocal.stress;
   const awan = !r && !p.reframeError ? "mendengarkan" : p.crisis || skor >= 67 ? "memeluk" : skor >= 40 ? "menyemangati" : "lega";
 
