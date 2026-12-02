@@ -171,6 +171,17 @@ body {
 }
 .rise-in { animation: rise-in 0.45s ease-out both; }
 
+/* Splash pembuka (components/Splash.tsx): partikel digambar di canvas, kelas ini hanya mengatur fade. */
+#splash { transition: opacity 420ms cubic-bezier(0.3, 0, 1, 1), transform 420ms cubic-bezier(0.3, 0, 1, 1); }
+#splash.out { opacity: 0; transform: scale(1.04); }
+#splash canvas { position: absolute; inset: 0; }
+#splash .logo-final, #splash .wordmark { position: absolute; opacity: 0; transition: opacity 500ms ease-out, transform 500ms cubic-bezier(0.2, 0, 0, 1); }
+#splash .wordmark { left: 0; right: 0; text-align: center; transform: translateY(10px); }
+#splash .logo-old { transition-duration: 220ms; }
+#splash .show { opacity: 1; transform: none; }
+.no-splash #splash { display: none; }
+
+
 @media (prefers-reduced-motion: reduce) {
   .awan-float, .maskot-body, .maskot-arm, .maskot-arcs, .maskot-eye, .maskot-shadow, .maskot-pop, .contour-drift, .wave-bar, .reveal, .bubble-in { animation: none !important; }
   #splash { display: none; }
