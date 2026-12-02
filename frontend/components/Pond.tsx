@@ -58,7 +58,7 @@ export default function Pond({ levelRef, active, busy, progress, onPress, label,
       <svg viewBox={`0 0 ${SIZE} ${SIZE}`} className="absolute inset-0 h-full w-full" aria-hidden="true">
         <defs>
           <radialGradient id="pond-water" cx="50%" cy="45%" r="55%">
-            <stop offset="0%" stopColor="var(--color-lagoon)" stopOpacity="0.16" />
+            <stop offset="0%" stopColor="var(--color-sea)" stopOpacity="0.18" />
             <stop offset="100%" stopColor="var(--color-lagoon)" stopOpacity="0" />
           </radialGradient>
         </defs>
@@ -74,7 +74,7 @@ export default function Pond({ levelRef, active, busy, progress, onPress, label,
               cy={C}
               r={BASE_R + 16 + i * 17}
               fill="none"
-              stroke="var(--color-dusk)"
+              stroke="var(--color-sea)"
               strokeWidth={i === 0 ? 2 : 1.25}
             />
           ))}
@@ -85,7 +85,7 @@ export default function Pond({ levelRef, active, busy, progress, onPress, label,
             cy={C}
             r={PROGRESS_R}
             fill="none"
-            stroke="var(--color-lagoon)"
+            stroke="var(--color-amber)"
             strokeWidth="3"
             strokeLinecap="round"
             strokeDasharray={CIRC}
@@ -100,8 +100,8 @@ export default function Pond({ levelRef, active, busy, progress, onPress, label,
         onClick={onPress}
         disabled={disabled}
         aria-label={label}
-        className={`absolute left-1/2 top-1/2 flex h-[34%] w-[34%] -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full text-white shadow-[0_10px_30px_-10px_rgba(29,35,64,0.6)] transition-colors focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-lagoon/40 disabled:cursor-not-allowed disabled:opacity-60 ${
-          active ? "bg-ink hover:bg-ink-soft" : "bg-dusk hover:bg-[#6a4f93]"
+        className={`absolute left-1/2 top-1/2 flex h-[34%] w-[34%] -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full text-night shadow-[0_0_40px_-6px_rgba(114,217,204,0.55)] transition-colors focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-white/60 disabled:cursor-not-allowed disabled:opacity-60 ${
+          active ? "bg-amber hover:bg-[#f0c26b]" : "bg-sea hover:bg-[#8fe6db]"
         }`}
       >
         {active ? (
