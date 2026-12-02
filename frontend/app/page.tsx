@@ -35,7 +35,7 @@ export default function Landing() {
       <section id="ruang-napas" className="layar-penuh flex flex-col justify-center bg-[linear-gradient(180deg,#fde7d3_0%,#f0cdd0_38%,#a99bd0_78%,#2f437f_100%)]">
         <div className="mx-auto w-full max-w-[90rem] px-5 pb-28 pt-24 md:px-10">
           <h2 className={`${judul2} reveal mx-auto max-w-2xl text-center text-ink`}>
-            Belum siap cerita? <span className="text-dusk">Napas dulu</span> bareng Awan.
+            Belum siap cerita? <span className="text-dusk">Napas dulu</span> bareng Nuvo.
           </h2>
           <div className="mt-8">
             <Napas />
