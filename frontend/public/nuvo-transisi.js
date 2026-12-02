@@ -1,86 +1,86 @@
-// Transisi awan antarhalaman (landing <-> ruang curhat).
-// 1. Klik tautan: awan mulai menutup dan animasi logo (partikel berudu -> logo lama -> logo baru) langsung ikut muncul.
+// Transisi nuvo antarhalaman (landing <-> ruang curhat).
+// 1. Klik tautan: nuvo mulai menutup dan animasi logo (partikel berudu -> logo lama -> logo baru) langsung ikut muncul.
 // 2. Setelah animasi logo selesai, pindah halaman.
-// 3. Halaman tujuan dibuka tertutup awan dengan logo akhir; logo memudar bersamaan dengan awan membelah.
-// Awan: gambar WebP transparan (public/awan/) yang dirender sekali dari gumpalan bergradasi + filter noise SVG.
+// 3. Halaman tujuan dibuka tertutup nuvo dengan logo akhir; logo memudar bersamaan dengan nuvo membelah.
+// Nuvo: gambar WebP transparan (public/nuvo/) yang dirender sekali dari gumpalan bergradasi + filter noise SVG.
 // Animasinya hanya menggeser gambar (transform), jadi ringan dan mulus di HP maupun desktop.
-// Tautan yang memicu: href="/ruang/index.html" atau atribut data-awan.
+// Tautan yang memicu: href="/ruang/index.html" atau atribut data-nuvo.
 (function () {
-  var KEY = 'keluh-awan';
+  var KEY = 'keluh-nuvo';
   var CLOSE_MS = 800, OPEN_MS = 1000;
   var reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-  // Tiba lewat transisi? Tirai awan halaman tujuan dibuat dari CSS saja (pseudo-elemen <html>/<body>), jadi sudah
+  // Tiba lewat transisi? Tirai nuvo halaman tujuan dibuat dari CSS saja (pseudo-elemen <html>/<body>), jadi sudah
   // ikut terlukis di frame PERTAMA, sebelum <body> selesai di-parse. Dulu tirai dibuat lewat JS saat DOMContentLoaded,
   // sehingga ada jeda layar kosong 150-400 ms di antara dua halaman.
   var datang = false;
   try { datang = sessionStorage.getItem(KEY) === '1'; sessionStorage.removeItem(KEY); } catch (e) {}
   if (datang && !reduce) {
-    window.__keluhAwanDatang = true;
-    document.documentElement.classList.add('awan-datang', 'no-splash');
+    window.__keluhNuvoDatang = true;
+    document.documentElement.classList.add('nuvo-datang', 'no-splash');
     var G = '#dfe5ef', E = 'cubic-bezier(.65,0,.25,1)';
     var dini = document.createElement('style');
-    dini.id = 'awan-dini';
+    dini.id = 'nuvo-dini';
     dini.textContent =
-      'html.awan-datang{background:' + G + '}' +
-      'html.awan-datang:not(.awan-isi) body>*{visibility:hidden}' +
-      'html.awan-datang #splash{display:none!important}' +
-      // dua tepian awan: posisi & ukuran sama persis dengan .bank di tirai halaman asal
-      'html.awan-datang::before,html.awan-datang::after{content:"";position:fixed;left:-12vw;right:-12vw;height:64vh;height:64dvh;z-index:9999;pointer-events:none;' +
-      'background:url(/awan/atas.webp) no-repeat 50% 100%/cover;will-change:transform;transition:transform ' + OPEN_MS + 'ms ' + E + '}' +
-      'html.awan-datang::before{top:0}' +
-      'html.awan-datang::after{bottom:0;background-image:url(/awan/bawah.webp);background-position:50% 0}' +
+      'html.nuvo-datang{background:' + G + '}' +
+      'html.nuvo-datang:not(.nuvo-isi) body>*{visibility:hidden}' +
+      'html.nuvo-datang #splash{display:none!important}' +
+      // dua tepian nuvo: posisi & ukuran sama persis dengan .bank di tirai halaman asal
+      'html.nuvo-datang::before,html.nuvo-datang::after{content:"";position:fixed;left:-12vw;right:-12vw;height:64vh;height:64dvh;z-index:9999;pointer-events:none;' +
+      'background:url(/nuvo/atas.webp) no-repeat 50% 100%/cover;will-change:transform;transition:transform ' + OPEN_MS + 'ms ' + E + '}' +
+      'html.nuvo-datang::before{top:0}' +
+      'html.nuvo-datang::after{bottom:0;background-image:url(/nuvo/bawah.webp);background-position:50% 0}' +
       // latar abu di tengah + logo akhir (sama dengan akhir animasi logo di halaman asal)
-      'html.awan-datang body::before{content:"";position:fixed;inset:0;z-index:9998;background:' + G + ';pointer-events:none;transition:opacity ' + OPEN_MS * 0.6 + 'ms ease}' +
-      'html.awan-datang body::after{content:"";position:fixed;z-index:10000;left:50%;top:calc(50% - 24px);width:min(55vw,240px);height:min(55vw,240px);' +
+      'html.nuvo-datang body::before{content:"";position:fixed;inset:0;z-index:9998;background:' + G + ';pointer-events:none;transition:opacity ' + OPEN_MS * 0.6 + 'ms ease}' +
+      'html.nuvo-datang body::after{content:"";position:fixed;z-index:10000;left:50%;top:calc(50% - 24px);width:min(55vw,240px);height:min(55vw,240px);' +
       'transform:translate(-50%,-50%);background:url(/logo-b.svg) no-repeat center/contain;pointer-events:none;transition:opacity ' + OPEN_MS * 0.7 + 'ms ease}' +
-      'html.awan-buka::before{transform:translate3d(0,-104%,0)}html.awan-buka::after{transform:translate3d(0,104%,0)}' +
-      'html.awan-buka body::before,html.awan-buka body::after{opacity:0}';
+      'html.nuvo-buka::before{transform:translate3d(0,-104%,0)}html.nuvo-buka::after{transform:translate3d(0,104%,0)}' +
+      'html.nuvo-buka body::before,html.nuvo-buka body::after{opacity:0}';
     (document.head || document.documentElement).appendChild(dini);
   }
 
   var css =
-    '#awan-tirai{position:fixed;inset:0;z-index:9999;pointer-events:none;overflow:hidden}' +
-    '#awan-tirai.aktif{pointer-events:auto}' +
-    '#awan-tirai .bank{position:absolute;left:-12vw;right:-12vw;height:64vh;height:64dvh;will-change:transform;backface-visibility:hidden}' +
-    '#awan-tirai .atas{top:0;transform:translate3d(0,-104%,0)}' +
-    '#awan-tirai .bawah{bottom:0;transform:translate3d(0,104%,0)}' +
-    '#awan-tirai.tutup .atas,#awan-tirai.tutup .bawah{transform:translate3d(0,0,0)}' +
-    '#awan-tirai .bank img{display:block;width:100%;height:100%;object-fit:cover;object-position:50% 100%;pointer-events:none;user-select:none}' +
-    '#awan-tirai .bawah img{object-position:50% 0}' +
-    '#awan-tirai .logo-anim{position:absolute;inset:0;opacity:0;transition:opacity .35s ease;will-change:opacity}' +
-    '#awan-tirai .logo-anim.tampil{opacity:1}' +
-    '#awan-tirai .logo-anim canvas{position:absolute;inset:0}' +
-    '#awan-tirai .logo-anim img{position:absolute;opacity:0;transition:opacity .3s ease;will-change:opacity}' +
-    '#awan-tirai .logo-anim img.show{opacity:1}';
+    '#nuvo-tirai{position:fixed;inset:0;z-index:9999;pointer-events:none;overflow:hidden}' +
+    '#nuvo-tirai.aktif{pointer-events:auto}' +
+    '#nuvo-tirai .bank{position:absolute;left:-12vw;right:-12vw;height:64vh;height:64dvh;will-change:transform;backface-visibility:hidden}' +
+    '#nuvo-tirai .atas{top:0;transform:translate3d(0,-104%,0)}' +
+    '#nuvo-tirai .bawah{bottom:0;transform:translate3d(0,104%,0)}' +
+    '#nuvo-tirai.tutup .atas,#nuvo-tirai.tutup .bawah{transform:translate3d(0,0,0)}' +
+    '#nuvo-tirai .bank img{display:block;width:100%;height:100%;object-fit:cover;object-position:50% 100%;pointer-events:none;user-select:none}' +
+    '#nuvo-tirai .bawah img{object-position:50% 0}' +
+    '#nuvo-tirai .logo-anim{position:absolute;inset:0;opacity:0;transition:opacity .35s ease;will-change:opacity}' +
+    '#nuvo-tirai .logo-anim.tampil{opacity:1}' +
+    '#nuvo-tirai .logo-anim canvas{position:absolute;inset:0}' +
+    '#nuvo-tirai .logo-anim img{position:absolute;opacity:0;transition:opacity .3s ease;will-change:opacity}' +
+    '#nuvo-tirai .logo-anim img.show{opacity:1}';
 
-  // Gambar awan dimuat & di-decode lebih dulu supaya saat menutup tidak ada frame kosong.
-  var AWAN = ['/awan/atas.webp', '/awan/bawah.webp'];
-  var awanSiap = Promise.all(AWAN.map(function (u) {
+  // Gambar nuvo dimuat & di-decode lebih dulu supaya saat menutup tidak ada frame kosong.
+  var NUVO = ['/nuvo/atas.webp', '/nuvo/bawah.webp'];
+  var nuvoSiap = Promise.all(NUVO.map(function (u) {
     var i = new Image();
     i.src = u;
     return i.decode ? i.decode().catch(function () {}) : Promise.resolve();
   }));
 
-  // Satu tepian awan = satu gambar; tepi bergelombang menghadap ke tengah layar.
+  // Satu tepian nuvo = satu gambar; tepi bergelombang menghadap ke tengah layar.
   function bank(atas) {
     var b = document.createElement('div');
     b.className = 'bank ' + (atas ? 'atas' : 'bawah');
-    b.innerHTML = '<img src="' + AWAN[atas ? 0 : 1] + '" alt="" decoding="sync">';
+    b.innerHTML = '<img src="' + NUVO[atas ? 0 : 1] + '" alt="" decoding="sync">';
     return b;
   }
 
   function buat(tertutup) {
-    var old = document.getElementById('awan-tirai');
+    var old = document.getElementById('nuvo-tirai');
     if (old) old.remove();
-    if (!document.getElementById('awan-tirai-css')) {
+    if (!document.getElementById('nuvo-tirai-css')) {
       var st = document.createElement('style');
-      st.id = 'awan-tirai-css';
+      st.id = 'nuvo-tirai-css';
       st.textContent = css;
       document.head.appendChild(st);
     }
     var t = document.createElement('div');
-    t.id = 'awan-tirai';
+    t.id = 'nuvo-tirai';
     t.setAttribute('aria-hidden', 'true');
     var a = bank(true), b = bank(false);
     var dur = (tertutup ? OPEN_MS : CLOSE_MS) + 'ms';
@@ -92,7 +92,7 @@
     return t;
   }
 
-  // ---------- Animasi logo di tengah awan (sama dengan splash Keluh) ----------
+  // ---------- Animasi logo di tengah nuvo (sama dengan splash Keluh) ----------
   function animasiLogo(wadah, selesai) {
     var box = document.createElement('div');
     box.className = 'logo-anim';
@@ -184,7 +184,7 @@
     }).catch(selesai);
   }
 
-  // Tutup awan; animasi logo mulai selagi awan masih bergerak menutup.
+  // Tutup nuvo; animasi logo mulai selagi nuvo masih bergerak menutup.
   function tutupLaluPergi(href) {
     if (reduce) return (location.href = href);
     var t = buat(false);
@@ -192,8 +192,8 @@
     // latar tengah ikut memudar ke warna yang sama dengan halaman tujuan, supaya saat pindah halaman tidak ada lompatan
     t.style.transition = 'background-color ' + CLOSE_MS + 'ms ease';
     t.style.backgroundColor = 'rgba(223,229,239,0)';
-    // tunggu gambar awan siap (maks 150 ms) lalu 2 frame, supaya transisi dimulai dari posisi yang sudah terlukis
-    Promise.race([awanSiap, new Promise(function (ok) { setTimeout(ok, 150); })]).then(function () {
+    // tunggu gambar nuvo siap (maks 150 ms) lalu 2 frame, supaya transisi dimulai dari posisi yang sudah terlukis
+    Promise.race([nuvoSiap, new Promise(function (ok) { setTimeout(ok, 150); })]).then(function () {
       requestAnimationFrame(function () {
         requestAnimationFrame(function () {
           t.classList.add('tutup');
@@ -212,7 +212,7 @@
   // Tiba lewat transisi: tirai CSS sudah terlukis. Tunggu halaman & gambar siap di baliknya, munculkan isi halaman
   // (masih tertutup latar abu) satu frame lebih dulu supaya render pertamanya tidak memotong animasi, lalu buka.
   function tunggu(ms) { return new Promise(function (ok) { setTimeout(ok, ms); }); }
-  function bukaAwan() {
+  function bukaNuvo() {
     if (!datang || reduce) return;
     var root = document.documentElement;
     var logo = new Image();
@@ -223,14 +223,14 @@
       window.addEventListener('load', ok, { once: true });
       setTimeout(ok, 320);
     });
-    Promise.all([pageReady, Promise.race([logoSiap, tunggu(180)]), Promise.race([awanSiap, tunggu(200)])]).then(function () {
-      root.classList.add('awan-isi');
+    Promise.all([pageReady, Promise.race([logoSiap, tunggu(180)]), Promise.race([nuvoSiap, tunggu(200)])]).then(function () {
+      root.classList.add('nuvo-isi');
       requestAnimationFrame(function () {
         requestAnimationFrame(function () {
-          root.classList.add('awan-buka');
+          root.classList.add('nuvo-buka');
           setTimeout(function () {
-            root.classList.remove('awan-datang', 'awan-isi', 'awan-buka');
-            var d = document.getElementById('awan-dini');
+            root.classList.remove('nuvo-datang', 'nuvo-isi', 'nuvo-buka');
+            var d = document.getElementById('nuvo-dini');
             if (d) d.remove();
           }, OPEN_MS + 80);
         });
@@ -239,7 +239,7 @@
   }
 
   document.addEventListener('click', function (e) {
-    var a = e.target.closest && e.target.closest('a[href="/ruang/index.html"], a[data-awan]');
+    var a = e.target.closest && e.target.closest('a[href="/ruang/index.html"], a[data-nuvo]');
     if (!a || e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || a.target === '_blank') return;
     e.preventDefault();
     tutupLaluPergi(a.getAttribute('href'));
@@ -247,8 +247,8 @@
 
   // Kembali lewat tombol back (bfcache): jangan sisakan tirai tertutup.
   window.addEventListener('pageshow', function (e) {
-    if (e.persisted) { var t = document.getElementById('awan-tirai'); if (t) t.remove(); }
+    if (e.persisted) { var t = document.getElementById('nuvo-tirai'); if (t) t.remove(); }
   });
 
-  bukaAwan();
+  bukaNuvo();
 })();
