@@ -36,7 +36,7 @@ export default function RecordStage({ onRecorded, notice }: Props) {
   }
 
   // Ekspresi Nuvo mengikuti keadaan perekaman
-  const awan = recording ? "headphone" : state === "requesting" ? "mengintip" : state === "denied" || state === "unsupported" ? "sedih" : "menyapa";
+  const nuvo = recording ? "headphone" : state === "requesting" ? "mengintip" : state === "denied" || state === "unsupported" ? "sedih" : "menyapa";
   const masalah =
     state === "denied"
       ? "Akses mikrofon ditolak. Izinkan lewat ikon gembok di bilah alamat, lalu tekan tombol lagi."
@@ -53,7 +53,7 @@ export default function RecordStage({ onRecorded, notice }: Props) {
         <div className="grid items-center gap-10 px-6 py-10 md:grid-cols-[1.05fr_1fr] md:px-12 md:py-14">
           <div>
             <div className="flex items-end gap-3">
-              <img key={awan} src={`/maskot/${awan}.webp`} alt="" width={112} height={112} className={`maskot-pop h-24 w-24 flex-none md:h-28 md:w-28 ${recording ? "awan-float" : ""}`} />
+              <img key={nuvo} src={`/maskot/${nuvo}.webp`} alt="" width={112} height={112} className={`maskot-pop h-24 w-24 flex-none md:h-28 md:w-28 ${recording ? "nuvo-float" : ""}`} />
               <p className="bubble-say mb-6 text-sm" aria-live="polite">
                 {status}
               </p>
