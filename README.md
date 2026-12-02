@@ -82,6 +82,7 @@ Buka **http://localhost:3000**. Butuh Python 3.10+, Node.js 20+, FFmpeg, dan Oll
   <a href="docs/TEKNIS.md"><img src="https://img.shields.io/badge/Detail%20teknis-0f2d5c?style=flat-square" alt="Detail teknis"/></a>
   <a href="docs/ATRIBUSI.md"><img src="https://img.shields.io/badge/Atribusi-2d508e?style=flat-square" alt="Atribusi"/></a>
   <a href="SECURITY.md"><img src="https://img.shields.io/badge/Keamanan-2b7a80?style=flat-square" alt="Keamanan"/></a>
+  <a href="CONTRIBUTING.md"><img src="https://img.shields.io/badge/Berkontribusi-4a5878?style=flat-square" alt="Berkontribusi"/></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/Lisensi%20MIT-72d9cc?style=flat-square" alt="Lisensi MIT"/></a>
 </p>
 
