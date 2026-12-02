@@ -14,7 +14,7 @@ html, body, * { scrollbar-width: none; -ms-overflow-style: none; }
   --color-dusk: #2d508e;
   --color-lagoon: #2b7a80;
   --color-amber: #e8b04b;
-  /* malam: permukaan saat bicara; awan: warna maskot; laut: aksen teal terang di permukaan gelap */
+  /* malam: permukaan saat bicara; nuvo: warna maskot; laut: aksen teal terang di permukaan gelap */
   --color-night: #0b2149;
   --color-cloud: #dcebfc;
   --color-sea: #72d9cc;
@@ -219,8 +219,8 @@ body {
 .faq .faq-a { opacity: 0; transform: translateY(-6px); transition: opacity 0.3s ease, transform 0.35s cubic-bezier(0.2, 0, 0, 1); }
 .faq[open] .faq-a { opacity: 1; transform: none; }
 /* maskot ekspresi (gambar) mengambang pelan */
-.awan-float { animation: awan-float 5s ease-in-out infinite; }
-@keyframes awan-float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-10px); } }
+.nuvo-float { animation: nuvo-float 5s ease-in-out infinite; }
+@keyframes nuvo-float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-10px); } }
 /* gelembung ucapan maskot */
 .bubble-say { position: relative; border-radius: 1.25rem; background: #fff; color: var(--color-ink); padding: 0.7rem 1rem; box-shadow: 0 14px 30px -18px rgba(11, 33, 73, 0.6); }
 .bubble-say::after { content: ""; position: absolute; left: 1.6rem; bottom: -7px; width: 14px; height: 14px; background: #fff; transform: rotate(45deg); border-radius: 2px; }
@@ -263,7 +263,7 @@ body {
 @keyframes reveal { from { opacity: 0; transform: translateY(24px); } to { opacity: 1; transform: none; } }
 
 @media (prefers-reduced-motion: reduce) {
-  .awan-float, .maskot-body, .maskot-arm, .maskot-arcs, .maskot-eye, .maskot-shadow, .maskot-pop, .contour-drift, .wave-bar, .reveal, .bubble-in { animation: none !important; }
+  .nuvo-float, .maskot-body, .maskot-arm, .maskot-arcs, .maskot-eye, .maskot-shadow, .maskot-pop, .contour-drift, .wave-bar, .reveal, .bubble-in { animation: none !important; }
   #splash { display: none; }
   .pond-breathe, .pond-busy, .dot-pulse, .skeleton, .rise-in { animation: none; }
 }
