@@ -182,6 +182,9 @@ body {
 .no-splash #splash { display: none; }
 
 
+/* gelembung ucapan maskot */
+.bubble-say { position: relative; border-radius: 1.25rem; background: #fff; color: var(--color-ink); padding: 0.7rem 1rem; box-shadow: 0 14px 30px -18px rgba(11, 33, 73, 0.6); }
+.bubble-say::after { content: ""; position: absolute; left: 1.6rem; bottom: -7px; width: 14px; height: 14px; background: #fff; transform: rotate(45deg); border-radius: 2px; }
 @media (prefers-reduced-motion: reduce) {
   .awan-float, .maskot-body, .maskot-arm, .maskot-arcs, .maskot-eye, .maskot-shadow, .maskot-pop, .contour-drift, .wave-bar, .reveal, .bubble-in { animation: none !important; }
   #splash { display: none; }
