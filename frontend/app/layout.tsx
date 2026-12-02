@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import type { ReactNode } from "react";
 import { Newsreader, Plus_Jakarta_Sans } from "next/font/google";
 import PwaRegister from "@/components/PwaRegister";
+import Splash from "@/components/Splash";
 import "./globals.css";
 
 // next/font meng-hosting font di server kita sendiri saat build — browser pengguna
@@ -32,6 +33,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
       </head>
       <body className="min-h-screen bg-mist font-body text-ink antialiased">
         <PwaRegister />
+        <Splash />
       </body>
     </html>
   );
