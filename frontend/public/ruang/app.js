@@ -95,6 +95,112 @@
     else if (!isDesktop() && !drawer.inert) setDrawer(false);
   });
 
+  // ---- Saved sessions (localStorage, this device only) ----
+  // Shape: [{ id, title, updatedAt, messages: [{ role: 'user' | 'ai', text }] }], newest first.
+  var STORE = 'keluh-sessions';
+  var MAX_SESSIONS = 50;
+  var sessions = [];
+  var current = null;
+  try { sessions = JSON.parse(localStorage.getItem(STORE)) || []; } catch (e) { sessions = []; }
+  if (!Array.isArray(sessions)) sessions = [];
+
+  function saveSessions() {
+    try { localStorage.setItem(STORE, JSON.stringify(sessions)); } catch (e) { /* storage full or blocked: chat still works, just not saved */ }
+  }
+
+  // Add a message to a session (creates the current one on first message) and move it to the top.
+  function record(session, role, text) {
+    if (!session) {
+      session = { id: Date.now().toString(36) + Math.random().toString(36).slice(2, 6), title: text.slice(0, 60), updatedAt: 0, messages: [] };
+      current = session;
+    }
+    session.messages.push({ role: role, text: text });
+    session.updatedAt = Date.now();
+    sessions = [session].concat(sessions.filter(function (s) { return s.id !== session.id; })).slice(0, MAX_SESSIONS);
+    saveSessions();
+    setTimeout(function () {
+      if (isDesktop() || !drawer.inert) renderSessions();
+      if (typeof refreshMoodStats === 'function') refreshMoodStats();
+    }, 520); // setelah animasi kirim (420 ms) supaya render sidebar/statistik tidak bikin patah
+    return session;
+  }
+
+  // Label kelompok tanggal untuk daftar riwayat
+  function kelompok(ts) {
+    var d = new Date(ts), now = new Date();
+    var hari = function (x) { return new Date(x.getFullYear(), x.getMonth(), x.getDate()).getTime(); };
+    var selisih = Math.round((hari(now) - hari(d)) / 864e5);
+    return selisih <= 0 ? 'Hari ini' : selisih === 1 ? 'Kemarin' : selisih < 7 ? '7 hari terakhir' : 'Sebelumnya';
+  }
+
+  function renderSessions() {
+    var frag = document.createDocumentFragment();
+    sessionEmpty.classList.toggle('hidden', sessions.length > 0);
+    sessionList.classList.toggle('hidden', sessions.length === 0);
+    document.getElementById('session-count').textContent = sessions.length ? sessions.length + ' cerita' : '';
+    var label = null;
+    sessions.forEach(function (s) {
+      var g = kelompok(s.updatedAt);
+      if (g !== label) {
+        label = g;
+        var h = document.createElement('p');
+        h.className = 'px-3 pt-4 pb-1.5 font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant';
+        h.textContent = g;
+        frag.appendChild(h);
+      }
+      var row = document.createElement('div');
+      var active = current && current.id === s.id;
+      row.className = 'group relative flex items-center gap-1 rounded-2xl transition-colors ' + (active ? 'bg-light-surface-container dark:bg-dark-surface-container' : 'hover:bg-light-surface-container-low dark:hover:bg-dark-surface-container');
+      if (active) {
+        var bar = document.createElement('span');
+        bar.className = 'absolute left-0 top-3 bottom-3 w-1 rounded-full bg-light-secondary dark:bg-dark-secondary';
+        row.appendChild(bar);
+      }
+
+      var open = document.createElement('button');
+      open.type = 'button';
+      open.className = 'flex-1 min-w-0 text-left pl-4 pr-1 py-2.5';
+      if (active) open.setAttribute('aria-current', 'true');
+      var title = document.createElement('span');
+      title.className = 'block truncate font-body text-body-md font-semibold';
+      title.textContent = s.title; // user text: textContent only, never innerHTML
+      var last = s.messages[s.messages.length - 1];
+      var meta = document.createElement('span');
+      meta.className = 'mt-0.5 flex items-center gap-1.5 font-label text-label-sm font-normal text-light-on-surface-variant dark:text-dark-on-surface-variant';
+      var jam = document.createElement('span');
+      jam.className = 'shrink-0';
+      jam.textContent = new Date(s.updatedAt).toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' });
+      var cuplik = document.createElement('span');
+      cuplik.className = 'truncate';
+      cuplik.textContent = last && last.role === 'ai' ? '· ' + last.text : '';
+      meta.appendChild(jam);
+      meta.appendChild(cuplik);
+      open.appendChild(title);
+      open.appendChild(meta);
+      open.addEventListener('click', function () { openSession(s.id); });
+
+      var del = document.createElement('button');
+      del.type = 'button';
+      del.setAttribute('aria-label', 'Hapus obrolan: ' + s.title);
+      del.className = 'mr-1 w-9 h-9 shrink-0 rounded-full flex items-center justify-center text-light-on-surface-variant dark:text-dark-on-surface-variant opacity-60 group-hover:opacity-100 focus-visible:opacity-100 hover:text-light-error dark:hover:text-dark-error';
+      del.innerHTML = '<span class="material-symbols-outlined text-[20px]">delete</span>';
+      del.addEventListener('click', function () {
+        tanya('Obrolan "' + s.title + '" akan dihapus dari perangkat ini dan tidak bisa dikembalikan.', 'Hapus', function () {
+          sessions = sessions.filter(function (x) { return x.id !== s.id; });
+          saveSessions();
+          if (current && current.id === s.id) newChat();
+          renderSessions();
+        });
+      });
+
+      row.appendChild(open);
+      row.appendChild(del);
+      frag.appendChild(row);
+    });
+    sessionList.textContent = '';
+    sessionList.appendChild(frag);
+  }
+
   function syncLayout() {
     if (isDesktop()) {
       drawer.inert = false;
@@ -112,6 +218,55 @@
   refreshMoodStats();
   if (desktopMQ.addEventListener) desktopMQ.addEventListener('change', syncLayout);
   else if (desktopMQ.addListener) desktopMQ.addListener(syncLayout);
+
+  function resetChat() {
+    if (isRecording) stopVoice(false);
+    if (window.speechSynthesis) window.speechSynthesis.cancel();
+    chatThread.innerHTML = '';
+    chatThread.style.opacity = '';
+  }
+
+  function newChat() {
+    resetChat();
+    current = null;
+    showVoiceStage(false);
+    if (isDesktop() || !drawer.inert) renderSessions();
+  }
+
+  function openSession(id) {
+    var s = sessions.find(function (x) { return x.id === id; });
+    if (!s) return;
+    if (current === s) { if (!isDesktop()) setDrawer(false); return; }
+    current = s;
+    if (isDesktop()) renderSessions();
+    else setDrawer(false);
+    var tampilkan = function () {
+      resetChat();
+      chatThread.style.opacity = '0';
+      s.messages.forEach(function (m) { appendMessage(m.role, m.text, false); });
+      requestAnimationFrame(function () { chatThread.style.opacity = ''; }); // fade masuk (transisi opacity #chat-thread)
+    };
+    // obrolan lama memudar dulu, baru isi obrolan yang dipilih
+    if (chatThread.classList.contains('hidden') || reduceMotionMQ.matches) return tampilkan();
+    chatThread.style.opacity = '0';
+    setTimeout(function () { if (current === s) tampilkan(); }, 200);
+  }
+
+  document.getElementById('btn-new').addEventListener('click', function () { newChat(); if (!isDesktop()) setDrawer(false); });
+  document.getElementById('btn-clear-all').addEventListener('click', function () {
+    if (!sessions.length) return;
+    tanya('Semua ' + sessions.length + ' cerita di perangkat ini akan dihapus dan tidak bisa dikembalikan.', 'Hapus semua', function () {
+      sessions = [];
+      try { localStorage.removeItem(STORE); } catch (e) {}
+      newChat();
+      renderSessions();
+      refreshMoodStats();
+    });
+  });
+
+  var chatRevealQueue = [];
+  var chatRevealTimer = null;
+  var reduceMotionMQ = window.matchMedia('(prefers-reduced-motion: reduce)');
 
   function showChatStage(onShown) {
     if (onShown) chatRevealQueue.push(onShown);
