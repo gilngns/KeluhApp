@@ -54,6 +54,65 @@
     try { localStorage.setItem('keluh-theme', blue ? 'blue' : 'light'); } catch (e) {}
   });
 
+  // ---- Sidebar (otomatis aktif di desktop, drawer geser di HP) ----
+  var desktopMQ = window.matchMedia('(min-width: 768px)');
+  function isDesktop() { return desktopMQ.matches; }
+  var workspace = document.getElementById('workspace');
+  var moodIsland = document.getElementById('mood-island');
+  var hoverTimer = null;
+  function syncIslandShift() {
+    if (!workspace || !moodIsland) return;
+    workspace.classList.toggle('island-active', moodIsland.classList.contains('is-hovered') || moodIsland.classList.contains('is-open'));
+  }
+
+  function setDrawer(open) {
+    if (isDesktop()) {
+      drawer.inert = false;
+      drawer.classList.remove('-translate-x-full');
+      backdrop.classList.add('opacity-0', 'pointer-events-none');
+      btnMenu.setAttribute('aria-expanded', 'true');
+      renderSessions();
+      return;
+    }
+    drawer.classList.toggle('-translate-x-full', !open);
+    drawer.inert = !open;
+    backdrop.classList.toggle('opacity-0', !open);
+    backdrop.classList.toggle('pointer-events-none', !open);
+    btnMenu.setAttribute('aria-expanded', open ? 'true' : 'false');
+    if (open) { renderSessions(); document.getElementById('btn-new').focus(); } else { btnMenu.focus(); }
+  }
+  btnMenu.addEventListener('click', function () { setDrawer(true); });
+  document.getElementById('btn-drawer-close').addEventListener('click', function () { setDrawer(false); });
+  backdrop.addEventListener('click', function () { setDrawer(false); });
+  document.addEventListener('keydown', function (e) {
+    if (e.key !== 'Escape') return;
+    if (konfirmasi.classList.contains('is-open')) jawabKonfirmasi(false); // tutup dialog konfirmasi dulu, pengaturan tetap terbuka
+    else if (settings.classList.contains('is-open')) setSettings(false);
+    else if (moodIsland && (moodIsland.classList.contains('is-open') || moodIsland.classList.contains('is-hovered'))) {
+      moodIsland.classList.remove('is-open', 'is-hovered');
+      syncIslandShift();
+    }
+    else if (!isDesktop() && !drawer.inert) setDrawer(false);
+  });
+
+  function syncLayout() {
+    if (isDesktop()) {
+      drawer.inert = false;
+      drawer.classList.remove('-translate-x-full');
+      backdrop.classList.add('opacity-0', 'pointer-events-none');
+      btnMenu.setAttribute('aria-expanded', 'true');
+      renderSessions();
+    } else {
+      var open = !drawer.classList.contains('-translate-x-full');
+      drawer.inert = !open;
+      btnMenu.setAttribute('aria-expanded', open ? 'true' : 'false');
+    }
+  }
+  syncLayout();
+  refreshMoodStats();
+  if (desktopMQ.addEventListener) desktopMQ.addEventListener('change', syncLayout);
+  else if (desktopMQ.addListener) desktopMQ.addListener(syncLayout);
+
   function showChatStage(onShown) {
     if (onShown) chatRevealQueue.push(onShown);
     voiceStage.classList.add('opacity-0', 'scale-90', 'pointer-events-none');
