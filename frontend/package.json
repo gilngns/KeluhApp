@@ -4,7 +4,8 @@
   "private": true,
   "scripts": {
     "dev": "next dev",
-    "build": "next build",
+    "build": "node scripts/build_ruang_css.mjs && next build",
+    "build:ruang": "node scripts/build_ruang_css.mjs",
     "start": "npx serve out -l 3000",
     "lint": "next lint",
     "typecheck": "tsc --noEmit"
