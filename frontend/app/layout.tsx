@@ -30,6 +30,8 @@ export default function RootLayout({ children }: { children: ReactNode }) {
   return (
     <html lang="id" className={`${display.variable} ${body.variable}`} suppressHydrationWarning>
       <head>
+        {/* splash sudah tampil di tab ini: sembunyikan sebelum render pertama supaya tidak berkedip */}
+        <script dangerouslySetInnerHTML={{ __html: "try{sessionStorage.getItem('keluh-splash')&&document.documentElement.classList.add('no-splash')}catch(e){}" }} />
       </head>
       <body className="min-h-screen bg-mist font-body text-ink antialiased">
         <PwaRegister />
