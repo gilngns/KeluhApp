@@ -10,7 +10,17 @@
 </p>
 
 <p align="center">
-  <img src="docs/images/keluh-banner.png" alt="Keluh App di tiga layar HP" width="100%"/>
+  <img src="docs/images/keluh-banner.png" alt="Keluh App di empat layar HP bersama Awan" width="100%"/>
+</p>
+
+<p align="center">
+  <img src="https://img.shields.io/badge/Next.js-15-000000?logo=nextdotjs&logoColor=white" alt="Next.js 15"/>
+  <img src="https://img.shields.io/badge/React-19-61DAFB?logo=react&logoColor=white" alt="React 19"/>
+  <img src="https://img.shields.io/badge/Tailwind%20CSS-4-38BDF8?logo=tailwindcss&logoColor=white" alt="Tailwind CSS 4"/>
+  <img src="https://img.shields.io/badge/FastAPI-Python-009688?logo=fastapi&logoColor=white" alt="FastAPI"/>
+  <img src="https://img.shields.io/badge/Whisper-on--device-412991?logo=openai&logoColor=white" alt="Whisper on-device"/>
+  <img src="https://img.shields.io/badge/Ollama-Qwen2.5-0f2d5c?logo=ollama&logoColor=white" alt="Ollama Qwen2.5"/>
+  <img src="https://img.shields.io/badge/PWA-Ready-2b7a80?logo=pwa&logoColor=white" alt="PWA Ready"/>
 </p>
 
 ## Kenapa Keluh?
