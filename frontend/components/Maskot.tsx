@@ -28,7 +28,7 @@ export default function Maskot({ className = "" }: { className?: string }) {
   };
 
   return (
-    <button type="button" onClick={bounce} aria-label="Maskot Keluh, ketuk untuk menyapa" className={`maskot ${happy ? "is-happy" : ""} ${className}`}>
+    <button type="button" onClick={bounce} aria-label="Nuvo, maskot Keluh. Ketuk untuk menyapa" className={`maskot ${happy ? "is-happy" : ""} ${className}`}>
       <svg ref={svg} viewBox="0 0 260 260" aria-hidden="true">
         <defs>
           <linearGradient id="maskot-body" x1="15%" y1="0%" x2="85%" y2="100%">
