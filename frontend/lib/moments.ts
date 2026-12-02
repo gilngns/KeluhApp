@@ -4,7 +4,7 @@
  * atau isi cerita. Tidak pernah dikirim ke server. Bisa dihapus kapan saja lewat clearMoments().
  */
 
-const KEY = "echomirror.momen.v1";
+const KEY = "keluh-app.momen.v1";
 const MAX = 200;
 
 export interface Moment {
