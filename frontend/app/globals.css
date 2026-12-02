@@ -185,6 +185,22 @@ body {
 /* gelembung ucapan maskot */
 .bubble-say { position: relative; border-radius: 1.25rem; background: #fff; color: var(--color-ink); padding: 0.7rem 1rem; box-shadow: 0 14px 30px -18px rgba(11, 33, 73, 0.6); }
 .bubble-say::after { content: ""; position: absolute; left: 1.6rem; bottom: -7px; width: 14px; height: 14px; background: #fff; transform: rotate(45deg); border-radius: 2px; }
+.maskot { display: block; cursor: pointer; background: none; border: 0; padding: 0; border-radius: 999px; }
+.maskot:focus-visible { outline: 3px solid color-mix(in srgb, var(--color-lagoon) 45%, transparent); outline-offset: 4px; }
+.maskot svg { width: 100%; height: 100%; overflow: visible; }
+.maskot-body { transform-origin: 130px 140px; animation: maskot-breath 4s ease-in-out infinite; transition: transform 180ms cubic-bezier(0.2, 0, 0, 1); }
+.maskot-arm { transform-origin: 202px 134px; animation: maskot-wave 1.6s ease-in-out infinite; }
+.maskot-arcs { transform-origin: 215px 108px; animation: maskot-arcs 1.6s ease-in-out infinite; }
+.maskot-eye { transform-origin: center; transform-box: fill-box; animation: maskot-blink 5.4s ease-in-out infinite; }
+.maskot-shadow { transform-origin: 130px 226px; animation: maskot-shadow 4s ease-in-out infinite; }
+.maskot.is-happy .maskot-body { animation: maskot-bounce 0.9s cubic-bezier(0.2, 0, 0, 1); }
+@keyframes maskot-breath { 0%, 100% { transform: translateY(0) scale(1, 1); } 50% { transform: translateY(-9px) scale(1.018, 0.985); } }
+@keyframes maskot-wave { 0%, 100% { transform: rotate(-6deg); } 25% { transform: rotate(16deg); } 50% { transform: rotate(-8deg); } 75% { transform: rotate(14deg); } }
+@keyframes maskot-arcs { 0%, 100% { transform: scale(0.9); opacity: 0.35; } 50% { transform: scale(1.08) translate(3px, -3px); opacity: 0.95; } }
+@keyframes maskot-blink { 0%, 42%, 48%, 90%, 96%, 100% { transform: scaleY(1); } 45%, 93% { transform: scaleY(0.08); } }
+@keyframes maskot-shadow { 0%, 100% { transform: scaleX(1); opacity: 0.2; } 50% { transform: scaleX(0.82); opacity: 0.11; } }
+@keyframes maskot-bounce { 0% { transform: none; } 20% { transform: translateY(-18px) scale(1.07, 0.94); } 55% { transform: translateY(0) scale(0.96, 1.05); } 100% { transform: none; } }
+
 @media (prefers-reduced-motion: reduce) {
   .awan-float, .maskot-body, .maskot-arm, .maskot-arcs, .maskot-eye, .maskot-shadow, .maskot-pop, .contour-drift, .wave-bar, .reveal, .bubble-in { animation: none !important; }
   #splash { display: none; }
