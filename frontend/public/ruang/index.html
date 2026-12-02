@@ -289,6 +289,80 @@
         <span class="font-headline text-headline-md md:text-[24px] lg:text-[26px] md:leading-none md:font-semibold text-light-on-surface dark:text-dark-on-surface" data-design-text-token="headline-md">Keluh</span>
       </div>
 
+      <!-- Dynamic Island: Statistik mood & rem doomspending interaktif (hover smooth, selaras tema terang & navy) -->
+      <div class="hidden md:flex md:justify-self-center items-center justify-center">
+        <div class="mood-island-anchor">
+          <div id="mood-island" class="mood-island" tabindex="0" role="region" aria-label="Statistik mood dan rem doomspending">
+            <div class="mood-island-compact">
+              <span class="w-2 h-2 rounded-full bg-light-secondary dark:bg-dark-secondary shadow-[0_0_8px_rgba(0,106,98,0.45)] dark:shadow-[0_0_8px_#51DBCD]"></span>
+              <span class="material-symbols-outlined text-[16px] text-light-secondary dark:text-dark-secondary">insights</span>
+              <span class="font-label text-[13px] font-semibold tracking-tight text-light-on-surface dark:text-dark-on-surface">Statistik mood</span>
+              <span class="flex items-end gap-[2px] h-3 ml-0.5" aria-hidden="true">
+                <span class="w-[2.5px] h-1.5 rounded-full bg-light-primary-container dark:bg-dark-primary"></span>
+                <span class="w-[2.5px] h-2.5 rounded-full bg-light-secondary dark:bg-dark-secondary"></span>
+                <span class="w-[2.5px] h-2 rounded-full bg-light-primary dark:bg-dark-primary-container"></span>
+              </span>
+            </div>
+
+            <div class="mood-island-expanded">
+              <div class="flex items-center justify-between gap-2 min-w-0">
+                <span class="inline-flex items-center gap-2 font-label text-[13px] font-semibold text-light-on-surface dark:text-dark-on-surface truncate">
+                  <span class="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-light-relief-container text-light-secondary dark:bg-dark-secondary-container dark:text-dark-secondary">
+                    <span class="material-symbols-outlined text-[14px]">insights</span>
+                  </span>
+                  Statistik mood &amp; rem belanja
+                </span>
+                <span id="island-time-pill" class="shrink-0 rounded-full px-2.5 py-0.5 font-mono text-[11px] bg-light-surface-container-low text-light-primary dark:bg-dark-surface-container dark:text-dark-primary"></span>
+              </div>
+
+              <div class="grid grid-cols-[1fr_1.48fr] gap-2.5 min-w-0">
+                <div class="mood-island-card-left min-w-0 overflow-hidden rounded-[18px] p-3 flex flex-col justify-between">
+                  <div>
+                    <p class="font-headline text-[23px] leading-none font-semibold text-light-primary dark:text-dark-on-surface"><span id="island-count">5</span> <span class="font-body text-[12px] font-normal text-light-on-surface-variant dark:text-dark-on-surface-variant">cerita</span></p>
+                    <p class="mt-0.5 font-body text-[11px] text-light-on-surface-variant dark:text-dark-on-surface-variant">Rata-rata <span id="island-avg">38</span> dtk</p>
+                    <div class="mt-2 flex items-center gap-2">
+                      <img id="island-mood-img" src="/maskot/berselimut.webp" alt="" class="w-7 h-7 shrink-0">
+                      <div class="min-w-0">
+                        <p class="font-label text-[10px] text-light-on-surface-variant dark:text-dark-on-surface-variant leading-tight">Paling sering</p>
+                        <p id="island-mood-top" class="font-label text-[12px] font-semibold text-light-secondary dark:text-dark-secondary truncate">Lelah</p>
+                      </div>
+                    </div>
+                  </div>
+                  <div class="mt-2 pt-2 border-t border-[#C8D9F6] dark:border-[#274570]">
+                    <p class="inline-flex items-center gap-1 font-label text-[10.5px] font-bold text-light-primary dark:text-dark-primary">
+                      <span class="material-symbols-outlined text-[13px] text-light-secondary dark:text-dark-secondary">shield</span>
+                      Rem doomspending
+                    </p>
+                    <p id="island-doom-main" class="mt-0.5 font-body text-[10.5px] leading-snug text-light-on-surface dark:text-dark-on-surface truncate">2x jeda · checkout tertunda</p>
+                    <p id="island-doom-peak" class="mt-0.5 font-body text-[10px] leading-snug text-light-on-surface-variant dark:text-dark-on-surface-variant truncate">Rawan: 21.00–23.59 WIB</p>
+                  </div>
+                </div>
+
+                <div class="mood-island-card-right min-w-0 overflow-hidden rounded-[18px] p-3 flex flex-col justify-between">
+                  <div class="flex items-center justify-between gap-2 min-w-0">
+                    <p class="font-label text-[11px] font-semibold text-light-on-surface dark:text-dark-on-surface truncate">Mood &amp; jam cerita</p>
+                    <span class="font-label text-[10px] text-light-on-surface-variant dark:text-dark-on-surface-variant shrink-0">Arahkan ke bar</span>
+                  </div>
+                  <div id="island-bars" class="mt-1 flex h-[76px] items-end justify-between gap-1" role="group" aria-label="Arahkan ke batang hari untuk melihat jam dan kondisi doomspending"></div>
+                  <div class="mt-1.5 min-w-0 rounded-xl px-2.5 py-1.5 bg-light-surface-container-low dark:bg-dark-surface-container-low border border-[#D3E4FE] dark:border-[#274570]">
+                    <div class="flex items-center justify-between gap-1.5 font-label text-[10.5px] min-w-0">
+                      <span id="island-detail-when" class="text-light-on-surface dark:text-dark-on-surface truncate"></span>
+                      <span id="island-detail-mood" class="text-light-secondary dark:text-dark-secondary shrink-0"></span>
+                    </div>
+                    <p id="island-detail-doom" class="mt-0.5 font-body text-[10.5px] leading-snug text-light-on-surface-variant dark:text-dark-on-surface-variant truncate"></p>
+                  </div>
+                </div>
+              </div>
+
+              <div class="flex items-center justify-between gap-2 font-label text-[10.5px] text-light-on-surface-variant dark:text-dark-on-surface-variant opacity-85 min-w-0">
+                <span class="truncate">Makin tinggi = makin lega</span>
+                <span id="island-source" class="shrink-0">Contoh data, belum dari ceritamu</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
       <div class="flex items-center gap-1 md:gap-2 md:justify-self-end">
         <button id="btn-clear" type="button" title="Obrolan baru" aria-label="Mulai obrolan baru" class="w-10 h-10 md:w-11 md:h-11 rounded-full flex items-center justify-center text-light-on-surface-variant dark:text-dark-on-surface-variant hover:bg-light-surface-container dark:hover:bg-dark-surface-container transition-colors duration-state-change">
           <span class="material-symbols-outlined text-[22px] md:text-[24px]">edit_square</span>
