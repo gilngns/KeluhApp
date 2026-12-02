@@ -1,0 +1,274 @@
+{
+ "seed": [
+  42
+ ],
+ "lengkap_per_seed": true,
+ "epoch": 20,
+ "sidik_kode": "d10343876b",
+ "ba_rata_antarpenutur": {
+  "A_kalimat_baru_penutur_terlihat": 0.8388190367283053,
+  "B_adabn_kalimat_baru": 0.7845131855012785,
+  "B_kalimat_baru": 0.5752941650520507,
+  "B_kalimat_baru_e10": 0.5371447804208807,
+  "B_kalimat_terlihat": 0.5860765561227368,
+  "B_kalimat_terlihat_e10": 0.5510292495881767,
+  "B_snapshot_bn_kalimat_baru": 0.6413844988071196,
+  "acak_per_file": 0.8185304365130598
+ },
+ "ba_per_penutur": {
+  "A_kalimat_baru_penutur_terlihat": {
+   "fcim": 0.8083027372206284,
+   "fyat": 0.8181448524738935,
+   "mbaz": 0.9154800737186349,
+   "mdpa": 0.8133484835000645
+  },
+  "B_adabn_kalimat_baru": {
+   "fcim": 0.7669696224714602,
+   "fyat": 0.7348676533076959,
+   "mbaz": 0.8371170808092258,
+   "mdpa": 0.7990983854167321
+  },
+  "B_kalimat_baru": {
+   "fcim": 0.5030479344069411,
+   "fyat": 0.6747189844625138,
+   "mbaz": 0.5317766778755935,
+   "mdpa": 0.5916330634631543
+  },
+  "B_kalimat_baru_e10": {
+   "fcim": 0.3900413911210389,
+   "fyat": 0.5937476105897409,
+   "mbaz": 0.6449108533477749,
+   "mdpa": 0.5198792666249682
+  },
+  "B_kalimat_terlihat": {
+   "fcim": 0.5044454197565726,
+   "fyat": 0.6850214634325699,
+   "mbaz": 0.5487325936281239,
+   "mdpa": 0.6061067476736807
+  },
+  "B_kalimat_terlihat_e10": {
+   "fcim": 0.40879259634767035,
+   "fyat": 0.5977943993685898,
+   "mbaz": 0.6747751917482147,
+   "mdpa": 0.5227548108882317
+  },
+  "B_snapshot_bn_kalimat_baru": {
+   "fcim": 0.4481254286679517,
+   "fyat": 0.7374879719960074,
+   "mbaz": 0.6036733374474713,
+   "mdpa": 0.7762512571170478
+  },
+  "acak_per_file": {
+   "fcim": 0.8376691249824688,
+   "fyat": 0.7848588164068033,
+   "mbaz": 0.8751669794251122,
+   "mdpa": 0.7764268252378547
+  }
+ },
+ "delta_hafalan": {
+  "per_penutur": {
+   "42/fcim": 0.0013974853496315776,
+   "42/fyat": 0.010302478970056095,
+   "42/mbaz": 0.016955915752530415,
+   "42/mdpa": 0.014473684210526416
+  },
+  "rata": 0.010782391070686126,
+  "positif": 4,
+  "n_pasang": 4,
+  "tafsiran_praregistrasi": "tidak ada bukti hafalan berarti",
+  "rata_epoch10": 0.01388446916729591,
+  "per_model_rata": 0.011038036706243332,
+  "per_model_positif": 14,
+  "per_model_n": 20
+ },
+ "pemakaian_isi": {
+  "42": {
+   "kesesuaian_cnn_teks": 0.463302752293578,
+   "kesesuaian_nol_rata": 0.44577310258548786,
+   "selisih": 0.017529649708090123,
+   "p_satu_sisi": 0.0197980201979802,
+   "n_file": 2398,
+   "n_permutasi": 10000
+  }
+ },
+ "adabn_kalimat_baru": {
+  "delta_per_penutur": {
+   "42/fcim": 0.3188441938035085,
+   "42/fyat": -0.0026203186883114737,
+   "42/mbaz": 0.23344374336175444,
+   "42/mdpa": 0.02284712829968427
+  },
+  "delta_rata": 0.14312868669415893,
+  "bertahan_praregistrasi": true
+ },
+ "kelayakan_gabungan": {
+  "42/B_kalimat_baru/fcim": "TIDAK LAYAK",
+  "42/B_kalimat_baru/fyat": "ADA SINYAL (terbatas)",
+  "42/B_kalimat_baru/mbaz": "ADA SINYAL (terbatas)",
+  "42/B_kalimat_baru/mdpa": "ADA SINYAL (terbatas)",
+  "42/B_kalimat_baru/SEMUA": "ADA SINYAL (terbatas)",
+  "42/B_kalimat_terlihat/fcim": "TIDAK LAYAK",
+  "42/B_kalimat_terlihat/fyat": "ADA SINYAL (terbatas)",
+  "42/B_kalimat_terlihat/mbaz": "ADA SINYAL (terbatas)",
+  "42/B_kalimat_terlihat/mdpa": "ADA SINYAL (terbatas)",
+  "42/B_kalimat_terlihat/SEMUA": "ADA SINYAL (terbatas)",
+  "42/B_kalimat_baru_e10/fcim": "TIDAK LAYAK",
+  "42/B_kalimat_baru_e10/fyat": "ADA SINYAL (terbatas)",
+  "42/B_kalimat_baru_e10/mbaz": "ADA SINYAL (terbatas)",
+  "42/B_kalimat_baru_e10/mdpa": "ADA SINYAL (terbatas)",
+  "42/B_kalimat_baru_e10/SEMUA": "ADA SINYAL (terbatas)",
+  "42/B_kalimat_terlihat_e10/fcim": "TIDAK LAYAK",
+  "42/B_kalimat_terlihat_e10/fyat": "ADA SINYAL (terbatas)",
+  "42/B_kalimat_terlihat_e10/mbaz": "ADA SINYAL (terbatas)",
+  "42/B_kalimat_terlihat_e10/mdpa": "ADA SINYAL (terbatas)",
+  "42/B_kalimat_terlihat_e10/SEMUA": "ADA SINYAL (terbatas)",
+  "42/B_snapshot_bn_kalimat_baru/fcim": "TIDAK LAYAK",
+  "42/B_snapshot_bn_kalimat_baru/fyat": "ADA SINYAL (terbatas)",
+  "42/B_snapshot_bn_kalimat_baru/mbaz": "ADA SINYAL (terbatas)",
+  "42/B_snapshot_bn_kalimat_baru/mdpa": "ADA SINYAL (terbatas)",
+  "42/B_snapshot_bn_kalimat_baru/SEMUA": "ADA SINYAL (terbatas)",
+  "42/B_adabn_kalimat_baru/fcim": "ADA SINYAL (terbatas)",
+  "42/B_adabn_kalimat_baru/fyat": "ADA SINYAL (terbatas)",
+  "42/B_adabn_kalimat_baru/mbaz": "ADA SINYAL (terbatas)",
+  "42/B_adabn_kalimat_baru/mdpa": "ADA SINYAL (terbatas)",
+  "42/B_adabn_kalimat_baru/SEMUA": "ADA SINYAL (terbatas)",
+  "42/A_kalimat_baru_penutur_terlihat/fcim": "ADA SINYAL (terbatas)",
+  "42/A_kalimat_baru_penutur_terlihat/fyat": "ADA SINYAL (terbatas)",
+  "42/A_kalimat_baru_penutur_terlihat/mbaz": "ADA SINYAL (terbatas)",
+  "42/A_kalimat_baru_penutur_terlihat/mdpa": "ADA SINYAL (terbatas)",
+  "42/A_kalimat_baru_penutur_terlihat/SEMUA": "ADA SINYAL (terbatas)",
+  "42/acak_per_file/fcim": "ADA SINYAL (terbatas)",
+  "42/acak_per_file/fyat": "ADA SINYAL (terbatas)",
+  "42/acak_per_file/mbaz": "ADA SINYAL (terbatas)",
+  "42/acak_per_file/mdpa": "ADA SINYAL (terbatas)",
+  "42/acak_per_file/SEMUA": "ADA SINYAL (terbatas)"
+ },
+ "kelayakan_per_model": [
+  {
+   "desain": "A",
+   "lengan": "snapshot_e10",
+   "evaluasi": "A_kalimat_baru_penutur_terlihat",
+   "n_model": 5,
+   "tidak_layak": 3,
+   "runtuh": 3,
+   "ba_min": 0.37865497076023386,
+   "ba_median": 0.5225563909774437
+  },
+  {
+   "desain": "A",
+   "lengan": "snapshot_e20",
+   "evaluasi": "A_kalimat_baru_penutur_terlihat",
+   "n_model": 5,
+   "tidak_layak": 0,
+   "runtuh": 0,
+   "ba_min": 0.744674185463659,
+   "ba_median": 0.8485612884327695
+  },
+  {
+   "desain": "B",
+   "lengan": "adabn_penutur",
+   "evaluasi": "kalimat_baru",
+   "n_model": 20,
+   "tidak_layak": 0,
+   "runtuh": 0,
+   "ba_min": 0.6859022556390978,
+   "ba_median": 0.7871449456975773
+  },
+  {
+   "desain": "B",
+   "lengan": "adabn_penutur",
+   "evaluasi": "kalimat_terlihat",
+   "n_model": 20,
+   "tidak_layak": 0,
+   "runtuh": 0,
+   "ba_min": 0.6585286949277477,
+   "ba_median": 0.7917972820737602
+  },
+  {
+   "desain": "B",
+   "lengan": "snapshot_bn",
+   "evaluasi": "kalimat_baru",
+   "n_model": 20,
+   "tidak_layak": 6,
+   "runtuh": 6,
+   "ba_min": 0.398015873015873,
+   "ba_median": 0.7154657477025899
+  },
+  {
+   "desain": "B",
+   "lengan": "snapshot_bn",
+   "evaluasi": "kalimat_terlihat",
+   "n_model": 20,
+   "tidak_layak": 6,
+   "runtuh": 6,
+   "ba_min": 0.3909046927914852,
+   "ba_median": 0.7001948811983729
+  },
+  {
+   "desain": "B",
+   "lengan": "snapshot_e10",
+   "evaluasi": "kalimat_baru",
+   "n_model": 20,
+   "tidak_layak": 10,
+   "runtuh": 10,
+   "ba_min": 0.3333333333333333,
+   "ba_median": 0.5422091264196527
+  },
+  {
+   "desain": "B",
+   "lengan": "snapshot_e10",
+   "evaluasi": "kalimat_terlihat",
+   "n_model": 20,
+   "tidak_layak": 9,
+   "runtuh": 9,
+   "ba_min": 0.3333333333333333,
+   "ba_median": 0.6061338301188198
+  },
+  {
+   "desain": "B",
+   "lengan": "snapshot_e20",
+   "evaluasi": "kalimat_baru",
+   "n_model": 20,
+   "tidak_layak": 12,
+   "runtuh": 12,
+   "ba_min": 0.3686936936936937,
+   "ba_median": 0.620749791144528
+  },
+  {
+   "desain": "B",
+   "lengan": "snapshot_e20",
+   "evaluasi": "kalimat_terlihat",
+   "n_model": 20,
+   "tidak_layak": 12,
+   "runtuh": 12,
+   "ba_min": 0.3746138144102394,
+   "ba_median": 0.641503178149777
+  },
+  {
+   "desain": "acak",
+   "lengan": "snapshot_e10",
+   "evaluasi": "acak_per_file",
+   "n_model": 5,
+   "tidak_layak": 3,
+   "runtuh": 3,
+   "ba_min": 0.4466374269005848,
+   "ba_median": 0.5138888888888888
+  },
+  {
+   "desain": "acak",
+   "lengan": "snapshot_e20",
+   "evaluasi": "acak_per_file",
+   "n_model": 5,
+   "tidak_layak": 0,
+   "runtuh": 0,
+   "ba_min": 0.7078164160401003,
+   "ba_median": 0.8515229044834308
+  }
+ ],
+ "baseline": {
+  "teks_saja_char_2_5": 0.633,
+  "durasi_saja_B": 0.5,
+  "acak": 0.3333333333333333
+ },
+ "catatan": "isi kalimat dan emosi tetap terikat di tingkat kelas: angka adalah batas atas, bukan bukti pengenalan emosi lepas dari isi"
+}
