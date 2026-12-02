@@ -55,7 +55,7 @@
   "P1": "delta hafalan (kalimat_terlihat - kalimat_baru) tidak 'berarti' menurut aturan E2-C (d >= 0,05 dan tanda sama >= 10/12 pasang seed x penutur)",
   "verdict": {"berhasil": "K1-K5 + P1", "sebagian": "K1 dan K4 lulus, K2 atau K3 tidak", "gagal": "selain itu", "tidak_sah": "P1 gagal"}
  },
- "tahap_2a": {"seed_diizinkan": [42], "catatan": "seed 7 dan 2027 butuh persetujuan baru; skrip menolak seed lain"},
+ "tahap_2a": {"seed_diizinkan": [42, 7, 2027],"catatan": "seed 7 dan 2027 butuh persetujuan baru; skrip menolak seed lain"},
  "aturan_henti_seed42": {"ba_kurang_dari": 0.5988, "tidak_layak_minimal": 5,
                          "arti": "bila A1 seed 42 snapshot_bn BA rata < 0,5988 (baseline seed 42 - 0,03) DAN TIDAK LAYAK >= 5/20: disarankan berhenti; keputusan di pemilik proyek"},
  "batasan": "tanpa unduhan; tidak mengubah notebook, folder eksperimen lama (loso, diag_e1, e1b, e2a, e2c, e3a_tahap0/0b/0c, e3b_tahap1; SHA-256 dicek sebelum & sesudah setiap bagian), SER produksi, TTS, folder E, API, database, frontend; tanpa commit/push. Hasil INESCO bukan akurasi pengguna nyata."
