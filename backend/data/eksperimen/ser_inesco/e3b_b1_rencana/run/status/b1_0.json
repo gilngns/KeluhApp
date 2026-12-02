@@ -1,0 +1,50 @@
+{
+ "tahap": "b1_0",
+ "status": "GAGAL",
+ "waktu": "2026-12-03T00:25:25",
+ "sha256_konfigurasi": "d03786aa16db14c2a3f855329c6aa2e1f7679a8b48105996d3386cf96053af05",
+ "sha256_konfigurasi_lf": "d03786aa16db14c2a3f855329c6aa2e1f7679a8b48105996d3386cf96053af05",
+ "sha256_persetujuan": "8b963771b9138bec98e15654f09f9b14e4668c84149bf840153202da7c31f0b8",
+ "sha256_kode_notebook": "71d5afa3964a9412fa7f1c0347e4b6635a8067f46c4b19bb89ec4857a0fd1728",
+ "detail": {
+  "keputusan": {
+   "0.95": {
+    "ba_turun": 0.059948416397173965,
+    "recall_angry_turun": 0.17877270610153695,
+    "recall_happy_turun": 0.045057585825027835,
+    "recall_sad_turun": -0.04398504273504267,
+    "lolos": false
+   },
+   "1.05": {
+    "ba_turun": 0.025708337365490053,
+    "recall_angry_turun": 0.08519639807483304,
+    "recall_happy_turun": 0.015005537098560562,
+    "recall_sad_turun": -0.023076923076922995,
+    "lolos": true
+   }
+  },
+  "rata": {
+   "ba": {
+    "0.95": 0.834991,
+    "1.0": 0.89494,
+    "1.05": 0.869231
+   },
+   "recall_angry": {
+    "0.95": 0.761,
+    "1.0": 0.939773,
+    "1.05": 0.854576
+   },
+   "recall_happy": {
+    "0.95": 0.798781,
+    "1.0": 0.843839,
+    "1.05": 0.828833
+   },
+   "recall_sad": {
+    "0.95": 0.945192,
+    "1.0": 0.901207,
+    "1.05": 0.924284
+   }
+  },
+  "sha256_b1_0_csv": "4ca32c1af67c575a23fb838194656bbd6ccb96de1297cd389fa4984836b125c7"
+ }
+}

@@ -1,0 +1,22 @@
+{
+ "tahap": "bagian0",
+ "status": "LOLOS",
+ "waktu": "2026-12-03T00:07:02",
+ "sha256_konfigurasi": "d03786aa16db14c2a3f855329c6aa2e1f7679a8b48105996d3386cf96053af05",
+ "sha256_konfigurasi_lf": "d03786aa16db14c2a3f855329c6aa2e1f7679a8b48105996d3386cf96053af05",
+ "sha256_persetujuan": "89e1613280c3890f623286efb908802df3c41200f240eb39066cb22d2a81ea3e",
+ "sha256_kode_notebook": "3f4f89db522590aa599b6d58e6594d5c41380a24aed469fb129c5812f5293679",
+ "detail": {
+  "cek": {
+   "notebook_training_lf": true,
+   "tahap0c_lf": true,
+   "manifest": true,
+   "konfigurasi_a1_lf": true,
+   "a1_42_json_lf": true,
+   "kriteria_sama_A1": true,
+   "alpha_dalam_rentang_disetujui": true,
+   "sembilan_folder_lama_sama_dengan_a1": true,
+   "e3b_a1_terlacak_sama_HEAD": true
+  }
+ }
+}
