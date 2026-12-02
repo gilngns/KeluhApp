@@ -95,6 +95,27 @@
     else if (!isDesktop() && !drawer.inert) setDrawer(false);
   });
 
+  // ---- Pengaturan (lembar bawah / kartu) ----
+  var settings = document.getElementById('settings');
+  settings.inert = true;
+  var lastFocus = null;
+  function setSettings(open) {
+    settings.classList.toggle('is-open', open);
+    settings.setAttribute('aria-hidden', open ? 'false' : 'true');
+    settings.inert = !open; // tertutup = tidak bisa difokus/diklik selama fade-out
+    if (open) {
+      lastFocus = document.activeElement;
+      if (!isDesktop() && !drawer.inert) setDrawer(false);
+      document.getElementById('theme-switch').focus();
+    } else if (lastFocus) {
+      lastFocus.focus();
+    }
+  }
+  document.getElementById('btn-settings').addEventListener('click', function () { setSettings(true); });
+  document.getElementById('btn-settings-side').addEventListener('click', function () { setSettings(true); });
+  document.getElementById('btn-settings-close').addEventListener('click', function () { setSettings(false); });
+  document.getElementById('settings-backdrop').addEventListener('click', function () { setSettings(false); });
+
   // ---- Saved sessions (localStorage, this device only) ----
   // Shape: [{ id, title, updatedAt, messages: [{ role: 'user' | 'ai', text }] }], newest first.
   var STORE = 'keluh-sessions';
