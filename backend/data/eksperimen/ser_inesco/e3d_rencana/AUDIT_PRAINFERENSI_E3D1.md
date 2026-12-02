@@ -191,7 +191,7 @@ folder yang di-gitignore.
 
 ---
 
-## 7. Revisi definisi U (keputusan pemilik proyek 2026-12-03) dan praujian ulang
+## 7. Revisi definisi U (keputusan pemilik proyek 2026-12-03) dan praujian ulang — *HISTORIS: hasil 20/20 di `run/praujian_U/` dan deskripsi gerbang di sini sudah digantikan; status terkini: `PERBAIKAN_GERBANG_E3D1.md` dan `PERBAIKAN_INTEGRITAS_INPUT_E3D1.md` (`run/praujian_U_v3/`)*
 
 **Keputusan:** acuan penutur = **median atas ucapan** dari [median log₂(f0_mean) potongan bersuara ucapan itu]. Setiap
 ucapan berbobot sama. Berlaku untuk oracle dan semua kalibrasi c/d.

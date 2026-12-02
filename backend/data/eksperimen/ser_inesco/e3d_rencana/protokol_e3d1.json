@@ -1,7 +1,7 @@
 {
  "eksperimen": "E3-D1: normalisasi F0 per penutur saat inferensi pada model produksi yang dibekukan (INESCO, inferensi saja)",
  "status": "keputusan pemilik proyek diberikan 2026-12-03; BELUM DIKUNCI sampai pemeriksaan pra-inferensi selesai dan disetujui. Ambang GO/NO-GO sama dengan AUDIT_E3D_NORMALISASI_F0.md §7 dan TIDAK diubah.",
- "rujukan": ["AUDIT_E3D_NORMALISASI_F0.md", "REVIEW_PROTOKOL_E3D1.md", "AUDIT_PRAINFERENSI_E3D1.md"],
+ "rujukan": ["AUDIT_E3D_NORMALISASI_F0.md", "REVIEW_PROTOKOL_E3D1.md", "AUDIT_PRAINFERENSI_E3D1.md", "AUDIT_INDEPENDEN_E3D1.md", "PERBAIKAN_GERBANG_E3D1.md", "AUDIT_INDEPENDEN_E3D1_PUTARAN_2.md", "PERBAIKAN_INTEGRITAS_INPUT_E3D1.md"],
  "keputusan_pemilik": {
   "tanggal": "2026-12-03",
   "plasebo": "DISETUJUI: e1 = acuan penutur acak dari 127 acuan penutur latih produksi, 50 undian per penutur, RNG default_rng([20261205, indeks_penutur, undian]); e2 = pembalikan tanda (r -> 1/r), HANYA deskriptif, bukan kriteria. Ambang K-plasebo tidak berubah",
@@ -9,6 +9,15 @@
  },
  "model": {"berkas": "models/emotion.joblib (dibekukan; hanya predict_proba, HANYA di bagian inferensi yang terkunci)", "feature_version_wajib": "em-feat-v1",
            "label": "diambil dari bundle['labels'] (= classes_ sklearn, urut abjad); kolom angry/happy/sad dipilih MENURUT NAMA, tidak menurut indeks"},
+ "input_terpatok": {
+  "catatan": "SHA-256 berkas mentah (byte), dicatat 2026-12-03 SEBELUM penguncian; praujian dan gerbang inferensi menolak bila berkas hilang atau SHA berbeda; inferensi memuat dari byte yang SHA-nya diverifikasi (tanpa membaca ulang disk)",
+  "model": {"path": "backend/models/emotion.joblib", "sha256": "f5a8c24674ea5ec035603fdb7f752e9fbcf7e72997bf199f817b131ff5f79a60",
+            "peran": "model produksi em-feat-v1 yang DIEVALUASI (dibekukan); terlacak git sejak 4838ac7"},
+  "manifest": {"path": "backend/data/inesco/manifest.csv", "sha256": "cf15808ea274326191a152cefae7e6670954b21e913ea268498a3e89e82cb598",
+               "peran": "daftar 2.398 ucapan valid, urutan, penutur, dan LABEL EVALUASI (kolom emosi -> y3)"},
+  "fitur_cache": {"path": "backend/data/fitur_cache.npz", "sha256": "95b4cc8326c25bfe3a3f74da648f58b254ec905ec2b150a8a91e1e5a5f032794",
+                  "peran": "fitur latih produksi (non-aug): acuan populasi (dicek terhadap nilai terkunci) dan 127 acuan penutur latih untuk plasebo e1 (K-plasebo)"}
+ },
  "fitur": {
   "ekstraksi": "jalur /analyze: app.audio.decode_bytes -> voiced_bounds -> peak_normalize(y[awal:akhir]) -> app.features.segments(y, 16000, segment_seconds) -> app.features.extract (apa adanya); energi potongan = sqrt(mean(s^2)) seperti emotion.analyze",
   "segment_seconds": 3.0,
@@ -69,5 +78,5 @@
               "hentikan_hipotesis": "K_oracle atau K_plasebo gagal",
               "berhenti": "G_integritas gagal"}
  },
- "gerbang_inferensi": "pemeriksaan EKSPLISIT (raise SystemExit, bukan assert) di periksa_gerbang_inferensi(), dijalankan sebelum impor joblib/sklearn dan sebelum fitur/model dimuat: (0) python -O/-OO ditolak (juga di tingkat modul untuk semua bagian); (1) flag --konfirmasi-inferensi; (2) status protokol diawali 'dikunci'; (3) protokol terlacak git tanpa perubahan lokal; (4) run/praujian_U_v2/praujian_e3d1.json ada, lulus, SHA protokol dan skrip sama; (5) SHA berkas fitur aktual = SHA tervalidasi praujian, dan byte yang diverifikasi itulah yang dimuat untuk inferensi"
+ "gerbang_inferensi": "pemeriksaan EKSPLISIT (raise SystemExit, bukan assert) di periksa_gerbang_inferensi(), dijalankan sebelum impor joblib/sklearn dan sebelum fitur/model dimuat: (0) python -O/-OO ditolak (juga di tingkat modul untuk semua bagian); (1) flag --konfirmasi-inferensi; (2) status protokol diawali 'dikunci'; (3) protokol terlacak git tanpa perubahan lokal; (4) run/praujian_U_v3/praujian_e3d1.json ada, lulus, SHA protokol dan skrip sama; (5) SHA berkas fitur aktual = SHA tervalidasi praujian, dan byte yang diverifikasi itulah yang dimuat untuk inferensi; (6) SHA model, manifest, dan fitur_cache = input_terpatok (juga = yang dicatat praujian); berkas hilang atau SHA tidak ada/berbeda = ditolak; model, manifest, dan cache dimuat dari byte terverifikasi; praujian rusak (JSON tidak valid) = ditolak dengan pesan GERBANG 4"
 }
