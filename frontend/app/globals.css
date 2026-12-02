@@ -65,6 +65,10 @@ body {
     background: var(--color-dusk);
     transform: translateY(-1px);
   }
+  /* label kecil di atas judul */
+  .eyebrow { display: inline-flex; align-items: center; gap: 0.5rem; font-size: 0.8rem; font-weight: 700; letter-spacing: 0.06em; color: var(--color-lagoon); }
+  .eyebrow::before { content: ""; width: 1.4rem; height: 2px; border-radius: 2px; background: currentColor; }
+  .malam .eyebrow { color: var(--color-sea); }
   .btn-primary:disabled {
     opacity: 0.6;
     cursor: progress;
