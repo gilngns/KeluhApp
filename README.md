@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="frontend/public/logo-keluh.svg" alt="Logo Keluh App" width="88"/>
+  <img src="docs/images/keluh-logo.gif" alt="Logo Keluh App beranimasi" width="160"/>
 </p>
 
 <h1 align="center">Keluh App</h1>
@@ -13,10 +13,27 @@
   <img src="docs/images/keluh-banner.png" alt="Keluh App di tiga layar HP" width="100%"/>
 </p>
 
+## Kenapa Keluh?
+
+Banyak orang memendam beban sendirian sampai terlalu berat.
+
+- **1 dari 3** remaja Indonesia mengalami masalah kesehatan mental dalam setahun, tapi **hanya 2,6%** yang mencari bantuan *(I-NAMHS 2022)*.
+- **6,1%** penduduk Indonesia usia 15+ mengalami depresi *(Riskesdas 2018)*.
+- **Lebih dari 720.000** orang di dunia meninggal karena bunuh diri setiap tahun. Pemicunya beragam: kehilangan, kesepian,
+  masalah keuangan, kekerasan, penyakit kronis, dan depresi *(WHO 2025)*.
+
+Keluh hadir di titik paling awal: saat seseorang hanya butuh didengar, sebelum bebannya menumpuk.
+
 ## Tentang
 
-Ceritakan isi pikiranmu 30–45 detik ke Awan. Keluh membaca ketegangan nada suara dan pola pikir di kata-katamu,
-lalu memberi satu cara lain untuk melihatnya. Semua AI berjalan di server sendiri, dan ceritamu bisa dihapus kapan saja.
+Ceritakan isi pikiranmu 30–45 detik ke Awan, lewat suara atau tulisan. Keluh lalu:
+
+- **mendengarkan** ketegangan di nada suaramu dan pola pikir di kata-katamu (pendekatan CBT),
+- **memberi sudut pandang baru** dan satu langkah kecil yang bisa dilakukan sekarang,
+- **menahan keputusan impulsif** saat stres lewat jeda sebelum belanja dan latihan napas,
+- **mengarahkan ke bantuan profesional** (Healing119) saat ada tanda krisis.
+
+Semua AI berjalan di server sendiri, dan ceritamu bisa dihapus kapan saja.
 
 <p align="center">
   <img src="docs/images/hp-hero.png" width="31%" alt="Landing"/>
@@ -37,19 +54,16 @@ Buka **http://localhost:3000**. Butuh Python 3.10+, Node.js 20+, FFmpeg, dan Oll
 ## Tim
 
 <p align="center">
-  <a href="https://github.com/gilngns"><img src="https://images.weserv.nl/?url=github.com/gilngns.png&w=144&h=144&fit=cover&mask=circle" width="72" alt="gilngns"/></a>
-  &nbsp;&nbsp;&nbsp;&nbsp;
-  <a href="https://github.com/azbytex"><img src="https://images.weserv.nl/?url=github.com/azbytex.png&w=144&h=144&fit=cover&mask=circle" width="72" alt="azbytex"/></a>
-</p>
-
-<p align="center">
-  <b>gilngns</b> · AI Engineer<br/>
-  <b>azbytex</b> · Frontend Engineer, UI/UX Desainer
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/images/tim-gelap.png"/>
+    <img src="docs/images/tim-terang.png" width="560" alt="gilngns, AI Engineer · azbytex, Frontend Engineer dan UI/UX Desainer"/>
+  </picture>
 </p>
 
 ---
 
 <p align="center">
+  <a href="docs/LATAR-BELAKANG.md"><img src="https://img.shields.io/badge/Latar%20belakang-0b2149?style=flat-square" alt="Latar belakang"/></a>
   <a href="docs/TEKNIS.md"><img src="https://img.shields.io/badge/Detail%20teknis-0f2d5c?style=flat-square" alt="Detail teknis"/></a>
   <a href="docs/ATRIBUSI.md"><img src="https://img.shields.io/badge/Atribusi-2d508e?style=flat-square" alt="Atribusi"/></a>
   <a href="SECURITY.md"><img src="https://img.shields.io/badge/Keamanan-2b7a80?style=flat-square" alt="Keamanan"/></a>
