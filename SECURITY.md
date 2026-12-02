@@ -1,60 +1,64 @@
-# Kebijakan Keamanan
+# Kebijakan keamanan
 
-Keluh App menampung cerita yang sangat pribadi. Karena itu, laporan celah keamanan dan privasi
-kami tangani lebih dulu daripada pekerjaan lain.
+Keluh App menyimpan cerita yang sangat pribadi, jadi laporan soal keamanan dan privasi kami dahulukan
+di atas pekerjaan lain. Terima kasih sudah meluangkan waktu untuk melapor.
 
 ## Versi yang didukung
 
-| Versi | Didukung |
-|:---|:---:|
-| Branch `main` (terbaru) | ✅ |
-| Commit atau fork lama | ❌ |
+| Versi | Mendapat perbaikan keamanan |
+|:---|:---|
+| Branch `main` (terbaru) | Ya |
+| Commit lama dan fork | Tidak |
 
-## Melaporkan celah keamanan
+## Cara melapor
 
-**Jangan laporkan celah keamanan lewat Issue publik.** Issue bisa dibaca siapa saja sebelum celahnya ditutup.
+Tolong jangan laporkan celah keamanan lewat Issue publik. Issue bisa dibaca siapa saja sebelum celahnya ditutup.
 
-1. Buka tab **Security** di repositori ini, lalu pilih **Report a vulnerability**
-   (GitHub Private Vulnerability Reporting). Laporan hanya terlihat oleh pengelola.
-2. Tuliskan:
-   - bagian yang terdampak (mis. `backend/app/sessions.py`, `frontend/public/ruang/app.js`),
-   - langkah untuk mereproduksi,
-   - dampaknya (data apa yang bisa terbaca, terubah, atau terhapus),
-   - saran perbaikan bila ada.
-3. Jangan menyertakan rekaman suara atau cerita pribadi orang lain sebagai bukti. Data contoh sudah cukup.
+1. Buka tab **Security** di repositori ini, lalu pilih **Report a vulnerability**. Laporan lewat jalur ini
+   hanya terlihat oleh pengelola.
+2. Kalau tombol itu belum muncul, buka Issue singkat yang meminta kontak pribadi, tanpa menyebut detail celahnya.
+   Kami akan membalas dengan cara melapor secara tertutup.
+3. Dalam laporan, sertakan bagian yang terdampak (misalnya `backend/app/sessions.py` atau
+   `frontend/public/ruang/app.js`), langkah untuk mereproduksinya, dampaknya (data apa yang bisa terbaca, terubah,
+   atau terhapus), dan saran perbaikan kalau ada.
 
-Kami menanggapi laporan dalam **3 hari kerja** dan memberi kabar perkembangannya sampai celah ditutup.
-Pelapor yang setuju namanya dicantumkan akan kami sebut di catatan rilis.
+Jangan lampirkan rekaman suara atau cerita pribadi orang lain sebagai bukti. Data contoh sudah cukup.
 
-## Cakupan
+Kami membalas setiap laporan dalam 3 hari kerja dan terus memberi kabar sampai celahnya ditutup. Kalau kamu
+setuju, namamu kami cantumkan di catatan rilis sebagai pelapor.
 
-Yang paling kami perhatikan:
+## Yang termasuk cakupan
 
-- **Kebocoran isi curhatan**: audio, transkrip, atau hasil analisis tersimpan ke disk, log, cache,
-  atau terkirim ke layanan pihak ketiga.
-- **Akses sesi orang lain**: menebak atau membaca sesi lewat API (`/api/...`) tanpa hak.
-- **Penghapusan data yang gagal**: data tetap ada setelah pengguna menekan "Akhiri sesi" atau TTL habis.
-- **XSS atau injeksi** lewat transkrip, kutipan, atau keluaran LLM yang ditampilkan di halaman.
-- **Service worker** yang menyimpan respons API atau halaman berisi data pengguna.
-- **Prompt injection** yang membuat LLM melewati validasi (id distorsi di luar katalog, kutipan palsu).
+Kami paling ingin tahu kalau kamu menemukan salah satu hal berikut:
 
-Di luar cakupan:
+- isi curhatan (audio, transkrip, atau hasil analisis) tersimpan ke disk, log, atau cache, atau terkirim ke
+  layanan pihak ketiga;
+- sesi milik orang lain bisa ditebak atau dibaca lewat API (`/api/...`);
+- data masih tersisa setelah pengguna menekan "Akhiri sesi" atau setelah batas waktu sesi habis;
+- XSS atau injeksi lewat transkrip, kutipan, atau keluaran LLM yang ditampilkan di halaman;
+- service worker yang menyimpan respons API atau halaman berisi data pengguna;
+- prompt injection yang membuat LLM lolos dari validasi, misalnya id distorsi di luar katalog atau kutipan
+  yang tidak ada di transkrip.
 
-- Serangan yang butuh akses fisik ke perangkat korban yang sudah tidak terkunci.
-- Riwayat curhat di `localStorage` browser pengguna sendiri (memang disimpan di perangkat, bisa dihapus dari Pengaturan).
-- Kerentanan pada dependensi tanpa jalur serangan yang nyata di Keluh App.
-- Laporan hasil pemindai otomatis tanpa bukti dampak.
+## Yang di luar cakupan
 
-## Prinsip yang kami jaga
+- Serangan yang butuh akses fisik ke perangkat korban dalam keadaan tidak terkunci.
+- Riwayat curhat di `localStorage` browser pengguna sendiri. Riwayat ini memang sengaja disimpan di perangkat
+  dan bisa dihapus dari Pengaturan.
+- Kerentanan di dependensi yang tidak punya jalur serangan nyata ke Keluh App.
+- Hasil pemindai otomatis tanpa bukti dampak.
 
-- Seluruh inferensi AI berjalan di server sendiri, tanpa API AI pihak ketiga.
-- Audio diproses di memori lewat pipa ffmpeg. File sementara hanya dipakai sebagai cadangan dan langsung dihapus.
-- Sesi hanya ada di RAM, punya batas waktu (TTL), dan bisa dihapus permanen oleh pengguna.
-- Respons API memakai `Cache-Control: no-store`. Service worker hanya menyimpan cangkang aplikasi.
-- Tidak ada log yang berisi isi curhatan.
-- Keluaran LLM selalu divalidasi: id distorsi harus ada di katalog, kutipan harus persis ada di transkrip.
+## Cara kami menjaga data
+
+Semua inferensi AI berjalan di server sendiri, tanpa API AI pihak ketiga. Audio diproses di memori lewat pipa
+ffmpeg; file sementara hanya dipakai sebagai cadangan dan langsung dihapus. Sesi hanya hidup di RAM, punya batas
+waktu, dan bisa dihapus permanen oleh pengguna.
+
+Respons API dikirim dengan `Cache-Control: no-store`, dan service worker hanya menyimpan cangkang aplikasi. Tidak
+ada log yang berisi isi curhatan. Keluaran LLM selalu divalidasi: id distorsi harus ada di katalog, dan kutipan
+harus persis ada di transkrip.
 
 ## Bukan layanan darurat
 
-Keluh App adalah alat refleksi diri, bukan layanan krisis. Bila kamu atau orang di sekitarmu sedang dalam
-bahaya, hubungi **Healing119 di 119 ext 8** (24 jam) atau [healing119.id](https://www.healing119.id/).
+Keluh App adalah alat refleksi diri, bukan layanan krisis. Kalau kamu atau orang di sekitarmu sedang dalam
+bahaya, hubungi Healing119 di 119 ext 8 (24 jam) atau [healing119.id](https://www.healing119.id/).
