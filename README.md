@@ -10,7 +10,7 @@
 </p>
 
 <p align="center">
-  <img src="docs/images/keluh-banner.png" alt="Keluh App di empat layar HP bersama Awan" width="100%"/>
+  <img src="docs/images/keluh-banner.jpg" alt="Keluh App di empat layar HP bersama Awan" width="100%"/>
 </p>
 
 <p align="center">
