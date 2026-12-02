@@ -25,4 +25,4 @@ SOFTWARE.
 Catatan: lisensi MIT di atas berlaku untuk kode sumber Keluh App. Dataset, bobot model,
 dan rekaman suara pihak ketiga mengikuti lisensinya masing-masing (sebagian non-komersial,
 mis. RAVDESS CC BY-NC-SA 4.0 dan bobot F5-TTS Bahasa Indonesia CC BY-NC 4.0).
-Rinciannya ada di bagian "Atribusi Dataset & Model" pada README.md.
+Rinciannya ada di docs/ATRIBUSI.md.
