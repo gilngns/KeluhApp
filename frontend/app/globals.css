@@ -65,6 +65,15 @@ body {
     background: var(--color-dusk);
     transform: translateY(-1px);
   }
+  /* permukaan malam: ruang untuk bicara. Kontur + gradasi, teks terang. */
+  .malam {
+    position: relative; overflow: hidden; isolation: isolate;
+    color: #fff;
+    background:
+      radial-gradient(120% 90% at 80% 10%, rgba(43, 122, 128, 0.45), transparent 60%),
+      radial-gradient(90% 80% at 0% 100%, rgba(45, 80, 142, 0.55), transparent 65%),
+      var(--color-night);
+  }
   /* label kecil di atas judul */
   .eyebrow { display: inline-flex; align-items: center; gap: 0.5rem; font-size: 0.8rem; font-weight: 700; letter-spacing: 0.06em; color: var(--color-lagoon); }
   .eyebrow::before { content: ""; width: 1.4rem; height: 2px; border-radius: 2px; background: currentColor; }
