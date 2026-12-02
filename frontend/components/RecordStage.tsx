@@ -28,14 +28,14 @@ export default function RecordStage({ onRecorded, notice }: Props) {
 
   let status: string;
   if (recording) {
-    status = elapsed < MIN_SECONDS ? "Awan dengerin…" : elapsed < 30 ? "Lanjutin, Awan masih dengerin." : "Udah cukup. Tekan tombol buat selesai, atau terusin.";
+    status = elapsed < MIN_SECONDS ? "Nuvo dengerin…" : elapsed < 30 ? "Lanjutin, Nuvo masih dengerin." : "Udah cukup. Tekan tombol buat selesai, atau terusin.";
   } else if (state === "requesting") {
     status = "Izinkan akses mikrofon di browsermu.";
   } else {
     status = "Tekan tombol dan mulai bicara.";
   }
 
-  // Ekspresi Awan mengikuti keadaan perekaman
+  // Ekspresi Nuvo mengikuti keadaan perekaman
   const awan = recording ? "headphone" : state === "requesting" ? "mengintip" : state === "denied" || state === "unsupported" ? "sedih" : "menyapa";
   const masalah =
     state === "denied"
