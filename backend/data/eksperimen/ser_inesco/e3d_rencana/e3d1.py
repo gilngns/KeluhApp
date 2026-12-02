@@ -26,6 +26,9 @@ ap = argparse.ArgumentParser()
 ap.add_argument("--bagian", required=True, choices=["fitur", "praujian", "inferensi"])
 ap.add_argument("--konfirmasi-inferensi", action="store_true")
 arg = ap.parse_args()
+if sys.flags.optimize:                       # -O/-OO membuang assert -> semua pemeriksaan berbasis assert hilang; tolak SEMUA bagian
+    raise SystemExit("DITOLAK: e3d1.py tidak boleh dijalankan dengan python -O/-OO (sys.flags.optimize = "
+                     f"{sys.flags.optimize}); jalankan tanpa -O")
 
 BACKEND = Path.cwd().resolve()
 assert (BACKEND / "app" / "features.py").exists(), "jalankan dari folder backend"
@@ -37,7 +40,7 @@ RUN.mkdir(exist_ok=True)
 PROT_PATH = OUT / "protokol_e3d1.json"
 PROT = json.loads(PROT_PATH.read_text(encoding="utf-8"))
 FITUR_NPZ = RUN / "fitur_inesco_em1.npz"
-PRAUJIAN_DIR = RUN / "praujian_U"          # definisi U (median per ucapan); hasil definisi P lama tetap di run/ sebagai riwayat
+PRAUJIAN_DIR = RUN / "praujian_U_v2"       # definisi U + gerbang eksplisit; praujian_U/ (gerbang assert) dan run/ (definisi P) = riwayat
 PRAUJIAN_DIR.mkdir(exist_ok=True)
 PRAUJIAN_JSON = PRAUJIAN_DIR / "praujian_e3d1.json"
 PENUTUR, KELAS3 = ["fcim", "fyat", "mbaz", "mdpa"], ["angry", "happy", "sad"]
@@ -96,10 +99,14 @@ def bagian_fitur():
     print(f"selesai: {len(X)} potongan dari {len(df)} ucapan, {time.time() - t0:.0f} dtk -> {FITUR_NPZ.name}")
 
 
-def muat_fitur(df):
-    z = np.load(FITUR_NPZ, allow_pickle=False)
-    assert str(z["feature_version"]) == PROT["model"]["feature_version_wajib"]
-    assert (z["path"] == df["path"].to_numpy().astype(str)).all(), "urutan ucapan berbeda dari manifest"
+def muat_fitur(df, data: bytes | None = None):
+    """data = byte berkas fitur yang SHA-nya sudah diverifikasi (inferensi); None = baca berkas (fitur/praujian)."""
+    import io
+    z = np.load(io.BytesIO(data) if data is not None else FITUR_NPZ, allow_pickle=False)
+    if str(z["feature_version"]) != PROT["model"]["feature_version_wajib"]:
+        raise SystemExit("DITOLAK: feature_version berkas fitur tidak sesuai protokol")
+    if not (z["path"] == df["path"].to_numpy().astype(str)).all():
+        raise SystemExit("DITOLAK: urutan ucapan berkas fitur berbeda dari manifest")
     return z["X"], z["utt"], z["rms"]
 
 
@@ -307,6 +314,21 @@ def bagian_praujian():
     hasil["bobot_ucapan"] = bobot
     cek["bobot_ucapan_sama_invarian_penggandaan_potongan"] = all(v["invarian_penggandaan"] for v in bobot.values())
     cek["bobot_ucapan_sama_implementasi_independen"] = all(v["sama_implementasi_loop"] for v in bobot.values())
+    # 21. struktur gerbang (AST): pernyataan pertama bagian_inferensi = panggilan gerbang; tanpa assert; gerbang memeriksa -O dan
+    #     SHA fitur; penolakan -O di tingkat modul; gerbang tidak mengimpor joblib/sklearn
+    fns = {n.name: n for n in pohon.body if isinstance(n, ast.FunctionDef)}
+    g_fn, i_fn = fns.get("periksa_gerbang_inferensi"), fns.get("bagian_inferensi")
+    pertama = i_fn.body[0] if i_fn else None
+    src_g = ast.get_source_segment(Path(__file__).read_text(encoding="utf-8"), g_fn) if g_fn else ""
+    struktur = {
+        "pertama_panggil_gerbang": isinstance(pertama, ast.Assign) and isinstance(pertama.value, ast.Call)
+        and getattr(pertama.value.func, "id", None) == "periksa_gerbang_inferensi",
+        "tanpa_assert_di_gerbang_dan_inferensi": g_fn is not None and not any(isinstance(n, ast.Assert) for f in (g_fn, i_fn) for n in ast.walk(f)),
+        "gerbang_cek_optimize_dan_sha_fitur": "sys.flags.optimize" in src_g and "sha256_fitur_npz" in src_g,
+        "gerbang_tanpa_impor_model": not any(isinstance(n, (ast.Import, ast.ImportFrom)) for n in ast.walk(g_fn)) if g_fn else False,
+        "tolak_optimize_tingkat_modul": any(isinstance(n, ast.If) and "sys.flags.optimize" in ast.unparse(n.test) for n in pohon.body)}
+    hasil["struktur_gerbang"] = struktur
+    cek["gerbang_inferensi_eksplisit_sebelum_model"] = all(struktur.values())
     cek["joblib_sklearn_torch_tidak_diimpor"] = not any(m.split(".")[0] in ("joblib", "sklearn", "torch") for m in sys.modules)
     ring = G.groupby(["kondisi", "penutur"]).agg(undian=("undian", "nunique"), geser_st_rata=("geser_st", "mean"),
                                                  geser_st_min=("geser_st", "min"), geser_st_maks=("geser_st", "max"),
@@ -349,26 +371,54 @@ def metrik(df, p3, mask, w=None):
     return out
 
 
-def bagian_inferensi():
-    assert arg.konfirmasi_inferensi, "butuh --konfirmasi-inferensi (persetujuan terpisah pemilik proyek)"
-    assert PROT["status"].startswith("dikunci"), "protokol belum dikunci"
+def periksa_gerbang_inferensi():
+    """Seluruh syarat inferensi sebagai pemeriksaan EKSPLISIT (raise SystemExit, bukan assert), dijalankan SEBELUM impor
+    joblib/sklearn, sebelum fitur dimuat, dan sebelum model dimuat. Mengembalikan (hasil praujian, byte fitur terverifikasi)."""
+    if sys.flags.optimize:
+        raise SystemExit("GERBANG 0 DITOLAK: python -O/-OO terdeteksi (sys.flags.optimize > 0)")
+    if not arg.konfirmasi_inferensi:
+        raise SystemExit("GERBANG 1 DITOLAK: butuh --konfirmasi-inferensi (persetujuan terpisah pemilik proyek)")
+    if not str(PROT.get("status", "")).startswith("dikunci"):
+        raise SystemExit("GERBANG 2 DITOLAK: protokol belum berstatus 'dikunci'")
     rel = PROT_PATH.relative_to(BACKEND.parent).as_posix()
-    assert git("ls-files", "--error-unmatch", rel).returncode == 0 and git("diff", "--quiet", "HEAD", "--", rel).returncode == 0, \
-        "protokol harus di-commit tanpa perubahan lokal"
+    if git("ls-files", "--error-unmatch", rel).returncode != 0 or git("diff", "--quiet", "HEAD", "--", rel).returncode != 0:
+        raise SystemExit("GERBANG 3 DITOLAK: protokol harus terlacak git dan tanpa perubahan lokal terhadap HEAD")
+    if not PRAUJIAN_JSON.exists():
+        raise SystemExit(f"GERBANG 4 DITOLAK: hasil praujian tidak ada ({PRAUJIAN_JSON})")
     pu = json.loads(PRAUJIAN_JSON.read_text(encoding="utf-8"))
-    assert pu["lulus"] and pu["sha256_protokol"] == sha(PROT_PATH) and pu["sha256_skrip"] == sha(Path(__file__)), \
-        "praujian harus lulus dengan protokol dan skrip yang sama"
+    if pu.get("lulus") is not True:
+        raise SystemExit("GERBANG 4 DITOLAK: praujian tidak lulus")
+    if pu.get("sha256_protokol") != sha(PROT_PATH):
+        raise SystemExit("GERBANG 4 DITOLAK: SHA protokol berbeda dari yang divalidasi praujian")
+    if pu.get("sha256_skrip") != sha(Path(__file__)):
+        raise SystemExit("GERBANG 4 DITOLAK: SHA skrip berbeda dari yang divalidasi praujian")
+    if not FITUR_NPZ.exists():
+        raise SystemExit(f"GERBANG 5 DITOLAK: berkas fitur tidak ada ({FITUR_NPZ})")
+    data = FITUR_NPZ.read_bytes()                       # byte INI yang diverifikasi DAN dipakai (tanpa celah cek-lalu-pakai)
+    sha_aktual = hashlib.sha256(data).hexdigest()
+    if not pu.get("sha256_fitur_npz") or pu["sha256_fitur_npz"] != sha_aktual:
+        raise SystemExit(f"GERBANG 5 DITOLAK: SHA fitur aktual {sha_aktual[:16]}... != tervalidasi praujian "
+                         f"{str(pu.get('sha256_fitur_npz'))[:16]}...")
+    return pu, data
+
+
+def bagian_inferensi():
+    pu, data_fitur = periksa_gerbang_inferensi()        # HARUS pernyataan pertama (dicek AST di praujian)
     import joblib
     from sklearn.metrics import f1_score, roc_auc_score
     bundle = joblib.load(BACKEND / "models" / "emotion.joblib")
-    assert bundle.get("feature_version") == PROT["model"]["feature_version_wajib"]
+    if bundle.get("feature_version") != PROT["model"]["feature_version_wajib"]:
+        raise SystemExit("DITOLAK: feature_version model tidak sesuai protokol")
     pipe, labels = bundle["pipeline"], [str(x) for x in bundle["labels"]]
+    if not set(KELAS3) <= set(labels):
+        raise SystemExit(f"DITOLAK: label model tidak memuat {KELAS3}")
     i3 = [labels.index(c) for c in KELAS3]                                   # MENURUT NAMA
     df = muat_manifest()
-    X, utt, rms = muat_fitur(df)
+    X, utt, rms = muat_fitur(df, data_fitur)                                 # byte yang SHA-nya sudah diverifikasi
     pop_hitung, ref_latih, rng_latih = acuan_latih()
     pop = PROT["acuan_populasi"]["nilai_terkunci"]["log2"]
-    assert abs(pop_hitung - pop) < 1e-6
+    if abs(pop_hitung - pop) >= 1e-6:
+        raise SystemExit("DITOLAK: acuan populasi hitung ulang berbeda dari nilai terkunci")
     K, oracle, r_or = rencana_kondisi(df, X, utt, pop, ref_latih)
     # bobot energi per potongan seperti emotion.analyze: w = rms / maks per ucapan; < 0,15 -> 0; semua 0 -> 1
     w = np.zeros(len(rms))

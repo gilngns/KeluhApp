@@ -7,7 +7,7 @@
 | yang dijalankan | ekstraksi fitur jalur `/analyze` (fungsi produksi apa adanya) dan uji transformasi pada fitur |
 | protokol | `protokol_e3d1.json`, keputusan pemilik 2026-12-03 sudah dimasukkan; **belum dikunci** |
 
-## Status: **NOT READY**
+## Status: **NOT READY** — *HISTORIS (definisi P, run 1–2); status terbaru di §7 dan `PERBAIKAN_GERBANG_E3D1.md`*
 
 17 dari 18 pemeriksaan **PASS**. Satu pemeriksaan **FAIL** karena temuan metodologis, bukan bug. Acuan penutur
 yang didefinisikan sebagai "median atas **potongan**" condong ke emosi yang ucapannya panjang (§3). Memperbaikinya
@@ -33,7 +33,7 @@ berarti **mengubah definisi protokol**, jadi butuh keputusan pemilik proyek. Aku
     undian;
   - gerbang inferensi.
 
-## 2. Skrip `e3d1.py`
+## 2. Skrip `e3d1.py` — *HISTORIS: deskripsi gerbang berbasis `assert` ini sudah diganti (lihat `PERBAIKAN_GERBANG_E3D1.md`)*
 
 | bagian | isi | memuat model? |
 |---|---|---|
@@ -59,7 +59,7 @@ evaluasi (`assert`), dan baseline serta oracle dihitung pada subset yang sama.
 2. Metrik sekunder yang tertulis di protokol tetapi belum terimplementasi ditambahkan: confusion per penutur dan skor
    `stress_from_probs` (deskriptif).
 
-## 3. Hasil uji pra-inferensi
+## 3. Hasil uji pra-inferensi — *HISTORIS (definisi P: median per potongan); diganti definisi U di §7*
 
 Keluaran: `run/praujian_e3d1.json`, `run/praujian_ringkas_per_kondisi.csv`, `run/praujian_pergeseran_per_kondisi.csv`.
 Run pertama disimpan sebagai `*_run1.*`.
@@ -145,7 +145,7 @@ Catatan: pada oracle, model akan melihat f0_max > 400 pada sebagian potongan lak
 muncul di data latihnya. Ini bukan pelanggaran protokol (aturannya "dilaporkan, tidak di-clip"), tetapi bisa menjadi
 pengganggu pada mbaz/mdpa.
 
-## 4. Keputusan yang diperlukan sebelum READY
+## 4. Keputusan yang diperlukan sebelum READY — *HISTORIS: sudah diputuskan U (2026-12-03), lihat §7*
 
 **Satuan acuan penutur** (pemeriksaan #17):
 

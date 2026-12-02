@@ -37,7 +37,7 @@
  ],
  "kondisi": {
   "a_baseline": "tanpa perubahan",
-  "b_oracle": "acuan dari semua potongan penutur",
+  "b_oracle": "acuan dari SEMUA UCAPAN penutur menurut definisi U (median per ucapan dari median log2 f0_mean potongan bersuara, lalu median antarucapan; bobot ucapan sama); transduktif, batas atas",
   "c_kalibrasi_campuran": "N = 10 dan 20 ucapan acak (tanpa memandang label) dari penutur itu, 20 undian; ucapan kalibrasi DIKELUARKAN dari evaluasi",
   "d_kalibrasi_satu_emosi": "N = 10 ucapan acak dari satu emosi (angry/happy/sad), 20 undian per emosi; ucapan kalibrasi dikeluarkan dari evaluasi",
   "e1_plasebo": "acuan penutur ditarik acak (dengan pengembalian antar undian) dari 127 acuan penutur latih produksi (median log2 per penutur, sama dengan r1_cache_per_penutur.csv), 50 undian per penutur; KRITERIA K-plasebo memakai rata manfaat 50 undian",
@@ -69,5 +69,5 @@
               "hentikan_hipotesis": "K_oracle atau K_plasebo gagal",
               "berhenti": "G_integritas gagal"}
  },
- "gerbang_inferensi": "skrip menolak bagian inferensi kecuali: status protokol diawali 'dikunci', protokol terlacak git tanpa perubahan lokal, praujian_e3d1.json lulus dengan SHA protokol yang sama, dan flag --konfirmasi-inferensi diberikan"
+ "gerbang_inferensi": "pemeriksaan EKSPLISIT (raise SystemExit, bukan assert) di periksa_gerbang_inferensi(), dijalankan sebelum impor joblib/sklearn dan sebelum fitur/model dimuat: (0) python -O/-OO ditolak (juga di tingkat modul untuk semua bagian); (1) flag --konfirmasi-inferensi; (2) status protokol diawali 'dikunci'; (3) protokol terlacak git tanpa perubahan lokal; (4) run/praujian_U_v2/praujian_e3d1.json ada, lulus, SHA protokol dan skrip sama; (5) SHA berkas fitur aktual = SHA tervalidasi praujian, dan byte yang diverifikasi itulah yang dimuat untuk inferensi"
 }
