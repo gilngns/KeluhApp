@@ -43,20 +43,20 @@ Buka **http://localhost:3000**. Butuh Python 3.10+, Node.js 20+, FFmpeg, dan Oll
 </p>
 
 <p align="center">
-  <a href="https://github.com/gilngns"><b>gilngns</b></a> · AI Engineer<br/>
-  <a href="https://github.com/azbytex"><b>azbytex</b></a> · Frontend Engineer, UI/UX Desainer
+  <b>gilngns</b> · AI Engineer<br/>
+  <b>azbytex</b> · Frontend Engineer, UI/UX Desainer
 </p>
 
 ---
 
 <p align="center">
-  <a href="docs/TEKNIS.md">Detail teknis</a> ·
-  <a href="docs/ATRIBUSI.md">Atribusi</a> ·
-  <a href="SECURITY.md">Keamanan</a> ·
-  <a href="LICENSE">Lisensi MIT</a>
+  <a href="docs/TEKNIS.md"><img src="https://img.shields.io/badge/Detail%20teknis-0f2d5c?style=flat-square" alt="Detail teknis"/></a>
+  <a href="docs/ATRIBUSI.md"><img src="https://img.shields.io/badge/Atribusi-2d508e?style=flat-square" alt="Atribusi"/></a>
+  <a href="SECURITY.md"><img src="https://img.shields.io/badge/Keamanan-2b7a80?style=flat-square" alt="Keamanan"/></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/Lisensi%20MIT-72d9cc?style=flat-square" alt="Lisensi MIT"/></a>
 </p>
 
 <p align="center">
-  <sub>Bukan alat diagnosis. Butuh bantuan sekarang? <a href="https://www.healing119.id/">Healing119</a>, 119 ext 8 (24 jam).<br/>
-  Techcomfest 2027 · SDG 3</sub>
+  <sub>Bukan alat diagnosis. Butuh bantuan sekarang? Healing119, 119 ext 8 (24 jam).</sub><br/>
+  <sub>Techcomfest 2027 · SDG 3</sub>
 </p>
