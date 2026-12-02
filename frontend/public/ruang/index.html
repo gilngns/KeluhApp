@@ -41,6 +41,71 @@
     #settings.is-open .settings-panel { opacity: 1; transform: none; }
     /* detail hari di statistik: tinggi tetap 2 baris, supaya kartu pengaturan tidak membesar-mengecil saat ganti hari */
     #settings-detail-doom { min-height: 2.7em; line-height: 1.35; }
+    /* Live caption: centred, both edges fade out; new words get a quick glow, shown words stay plain. */
+    #caption {
+      --glow: #2BBFAA;
+      -webkit-mask-image: linear-gradient(to right, transparent 0, #000 16%, #000 84%, transparent 100%);
+      mask-image: linear-gradient(to right, transparent 0, #000 16%, #000 84%, transparent 100%);
+    }
+    .dark #caption { --glow: #72F8E9; }
+    #caption .caption-track { transition: transform var(--dur, 220ms) cubic-bezier(0.2, 0, 0, 1); }
+    #caption .word { display: inline-block; margin: 0 0.14em; }
+    /* listening, no words yet */
+    #caption .caption-track:empty::after { content: '• • •'; letter-spacing: 2px; color: var(--glow); animation: listening 1.2s ease-in-out infinite; }
+    @keyframes listening { 0%, 100% { opacity: 0.3; } 50% { opacity: 1; } }
+    #caption .word.new { animation: wordIn var(--dur, 220ms) ease-out backwards; }
+    @keyframes wordIn {
+      from { opacity: 0; text-shadow: 0 0 14px var(--glow), 0 0 4px var(--glow); }
+      40% { opacity: 1; }
+      to { text-shadow: 0 0 0 transparent; }
+    }
+    #theme-switch[aria-checked="true"] span { transform: translateX(20px); }
+    .material-symbols-outlined {
+      display: inline-block;
+      width: 1em;
+      height: 1em;
+      line-height: 1 !important;
+      box-sizing: content-box;
+      overflow: hidden;
+      white-space: nowrap;
+      direction: ltr;
+      vertical-align: middle;
+    }
+    @keyframes waveIdle {
+      0%, 100% { transform: scaleY(0.58); opacity: 0.8; }
+      50% { transform: scaleY(1.1); opacity: 1; }
+    }
+    @keyframes waveActive {
+      0%, 100% { transform: scaleY(0.38); }
+      50% { transform: scaleY(1.22); }
+    }
+    #waveform { contain: layout style; }
+    .wave-bar {
+      transform-origin: center;
+      will-change: transform, opacity;
+      transition: transform 280ms cubic-bezier(0.2, 0, 0, 1), opacity 280ms cubic-bezier(0.2, 0, 0, 1), background-color 280ms ease-out;
+    }
+    .wave-idle .wave-bar:nth-child(1) { animation: waveIdle 1.6s ease-in-out 0.0s infinite; }
+    .wave-idle .wave-bar:nth-child(2) { animation: waveIdle 1.4s ease-in-out 0.18s infinite; }
+    .wave-idle .wave-bar:nth-child(3) { animation: waveIdle 1.8s ease-in-out 0.34s infinite; }
+    .wave-idle .wave-bar:nth-child(4) { animation: waveIdle 1.5s ease-in-out 0.12s infinite; }
+    .wave-idle .wave-bar:nth-child(5) { animation: waveIdle 1.7s ease-in-out 0.44s infinite; }
+    .wave-idle .wave-bar:nth-child(6) { animation: waveIdle 1.45s ease-in-out 0.24s infinite; }
+    .wave-idle .wave-bar:nth-child(7) { animation: waveIdle 1.75s ease-in-out 0.08s infinite; }
+    .wave-idle .wave-bar:nth-child(8) { animation: waveIdle 1.55s ease-in-out 0.38s infinite; }
+    .wave-idle .wave-bar:nth-child(9) { animation: waveIdle 1.65s ease-in-out 0.16s infinite; }
+    .wave-active .wave-bar:nth-child(1) { animation: waveActive 0.68s ease-in-out 0.05s infinite; }
+    .wave-active .wave-bar:nth-child(2) { animation: waveActive 0.58s ease-in-out 0.16s infinite; }
+    .wave-active .wave-bar:nth-child(3) { animation: waveActive 0.78s ease-in-out 0.02s infinite; }
+    .wave-active .wave-bar:nth-child(4) { animation: waveActive 0.54s ease-in-out 0.22s infinite; }
+    .wave-active .wave-bar:nth-child(5) { animation: waveActive 0.72s ease-in-out 0.1s infinite; }
+    .wave-active .wave-bar:nth-child(6) { animation: waveActive 0.64s ease-in-out 0.26s infinite; }
+    .wave-active .wave-bar:nth-child(7) { animation: waveActive 0.7s ease-in-out 0.08s infinite; }
+    .wave-active .wave-bar:nth-child(8) { animation: waveActive 0.6s ease-in-out 0.18s infinite; }
+    .wave-active .wave-bar:nth-child(9) { animation: waveActive 0.76s ease-in-out 0.04s infinite; }
+    .smooth-stage {
+      transition: transform 280ms cubic-bezier(0.2, 0, 0, 1), opacity 280ms cubic-bezier(0.2, 0, 0, 1);
+    }
     /* Animasi kirim pesan: muncul halus dari bawah (transform + opacity saja, tanpa blur/regangan) */
     .msg-send-fly { animation: msgSendIn 300ms cubic-bezier(0.22, 1, 0.36, 1) both; }
     @keyframes msgSendIn {
