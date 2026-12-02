@@ -1,18 +1,41 @@
-# Keluh App
+<p align="center">
+  <img src="frontend/public/logo-keluh.svg" alt="Logo Keluh App" width="112"/>
+</p>
 
-### Cerita aja, Awan dengerin.
+<h1 align="center">Keluh App</h1>
 
-Ruang kecil untuk mengeluarkan isi pikiran, memahami perasaan, dan menemukan sudut pandang baru.
+<p align="center"><strong>Cerita aja, Awan dengerin.</strong></p>
+
+<p align="center">Ruang kecil untuk mengeluarkan isi pikiran, memahami perasaan, dan menemukan sudut pandang baru.</p>
+
+<p align="center">
+  <a href="LICENSE"><img src="https://img.shields.io/badge/lisensi-MIT-2b7a80" alt="Lisensi MIT"/></a>
+  <a href="https://github.com/gilngns/KeluhApp/actions/workflows/ci.yml"><img src="https://github.com/gilngns/KeluhApp/actions/workflows/ci.yml/badge.svg" alt="CI"/></a>
+  <img src="https://img.shields.io/badge/Next.js-15-0f2d5c?logo=nextdotjs" alt="Next.js 15"/>
+  <img src="https://img.shields.io/badge/FastAPI-Python-0f2d5c?logo=fastapi&logoColor=white" alt="FastAPI"/>
+  <img src="https://img.shields.io/badge/PWA-siap%20dipasang-72d9cc" alt="PWA"/>
+  <img src="https://img.shields.io/badge/AI-lokal%2C%20tanpa%20API%20pihak%20ketiga-2d508e" alt="AI lokal"/>
+  <img src="https://img.shields.io/badge/SDG-3%20Good%20Health-4C9F38" alt="SDG 3"/>
+</p>
+
+<p align="center">
+  <img src="docs/images/keluh-banner.png" alt="Keluh App di tiga layar HP: landing, ruang curhat, dan coba satu kalimat" width="100%"/>
+</p>
+
+<p align="center">
+  <a href="#tampilan">Tampilan</a> ·
+  <a href="#cara-pakai-langkah-demi-langkah">Cara Pakai</a> ·
+  <a href="#menjalankan-keluh">Menjalankan</a> ·
+  <a href="#keamanan">Keamanan</a> ·
+  <a href="#kontributor">Kontributor</a> ·
+  <a href="#lisensi">Lisensi</a>
+</p>
 
 **Keluh App** adalah aplikasi refleksi diri berbasis suara yang membantu pengguna memahami kondisi emosional melalui cerita yang mereka sampaikan. Dengan menggabungkan analisis karakteristik suara, pemahaman bahasa, dan pendekatan Cognitive Behavioral Therapy (CBT), Keluh menghadirkan pengalaman refleksi yang lebih personal.
 
 Tidak perlu menyusun kata-kata yang sempurna. Tidak perlu berpura-pura baik-baik saja.
 
 **Cukup cerita. Awan mendengarkan.**
-
-<p align="center">
-  <img src="docs/images/keluh-banner.png" alt="Keluh App Banner" width="100%"/>
-</p>
 
 <p align="center">
   <strong>Techcomfest 2027</strong><br/>
