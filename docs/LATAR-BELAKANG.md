@@ -5,16 +5,22 @@
 
 ## Masalahnya: banyak beban dipendam sendirian
 
+Data terbaru (2023–2026):
+
 | Data | Angka | Sumber |
 |:---|:---|:---|
-| Remaja Indonesia (10–17 th) yang mengalami masalah kesehatan mental dalam 12 bulan terakhir | **1 dari 3** | I-NAMHS 2022 |
-| Dari mereka, yang mengakses layanan kesehatan mental | **hanya 2,6%** | I-NAMHS 2022 |
-| Pengasuh yang memilih menangani sendiri alih-alih mencari bantuan | **43,8%** | I-NAMHS 2022 |
-| Prevalensi depresi penduduk Indonesia usia 15+ | **6,1%** | Riskesdas 2018 |
-| Kasus bunuh diri tercatat polisi di Indonesia | **1.200+** (2023), naik dari 902 (2022) | Pusiknas Polri |
-| Kematian akibat bunuh diri di dunia setiap tahun | **lebih dari 720.000** | WHO 2025 |
+| Prevalensi depresi penduduk Indonesia usia 15+ | **1,4%**, sekitar 2,5–3 juta orang | Kemenkes, SKI 2023 |
+| Kelompok usia dengan depresi tertinggi | **15–24 tahun** (2%) | Kemenkes, SKI 2023 |
+| Penderita depresi yang mendapat pengobatan | **hanya 12,7%**: 9 dari 10 belum terjangkau layanan | Kemenkes, SKI 2023 |
+| Penduduk usia 15+ dengan masalah kesehatan jiwa | **1 dari 50** (2%) | Kemenkes, SKI 2023 |
+| Anak bergejala depresi, dari ±7 juta yang diskrining | **4,8%** (±363 ribu anak) | Kemenkes, Cek Kesehatan Gratis 2025–2026 |
+| Anak bergejala kecemasan, dari ±7 juta yang diskrining | **4,4%** (±338 ribu anak) | Kemenkes, Cek Kesehatan Gratis 2025–2026 |
+| Psikolog klinis di puskesmas | **±203 orang** | Kemenkes, 2026 |
+| Kasus bunuh diri tercatat polisi | **1.270** (1 Jan–7 Nov 2025), rata-rata >100 per bulan | Pusiknas Polri |
+| Kelompok usia kasus terbanyak | **30–59 tahun** | Pusiknas Polri, 2025 |
+| Kematian akibat bunuh diri di dunia per tahun | **lebih dari 720.000** | WHO, 2025 |
 
-Angka kasus di Indonesia diduga lebih tinggi dari yang tercatat karena stigma membuat banyak kasus tidak dilaporkan.
+Angka kasus yang tercatat diduga lebih rendah dari kenyataan karena stigma membuat banyak kasus tidak dilaporkan.
 
 ## Apa yang memicunya?
 
@@ -29,8 +35,8 @@ saling bertumpuk. Pemicu yang paling sering disebut:
 - **Riwayat percobaan bunuh diri sebelumnya**, faktor risiko terkuat.
 
 Benang merahnya: beban yang menumpuk tanpa ruang untuk diceritakan, dan jarak yang jauh antara "aku butuh bantuan"
-dan "aku benar-benar mencari bantuan". Data I-NAMHS menunjukkan jarak itu: dari tiga remaja yang bermasalah,
-kurang dari 3 dari 100 yang sampai ke layanan.
+dan "aku mendapat bantuan". Data SKI 2023 menunjukkan jarak itu: 9 dari 10 orang dengan depresi belum terjangkau
+layanan, sementara psikolog klinis di puskesmas hanya sekitar 203 orang untuk jutaan orang yang membutuhkan.
 
 ## Peran Keluh App
 
@@ -51,18 +57,24 @@ Keluh bekerja di titik paling awal, sebelum beban menumpuk: saat seseorang hanya
 - **Bercerita lebih awal.** Ruang yang aman dan tanpa akun menurunkan hambatan pertama untuk mengungkapkan isi pikiran.
 - **Lebih mengenal diri sendiri.** Melihat pola pikir sendiri membantu mengatur emosi sebelum mengambil keputusan.
 - **Jembatan ke bantuan profesional.** Keluh tidak menggantikan psikolog. Saat tanda bahaya muncul, Keluh mengarahkan
-  ke Healing119.
+  ke Healing119, sehingga tenaga profesional yang terbatas bisa fokus pada yang paling membutuhkan.
 
 Keluh mendukung **SDG 3: Good Health and Well-being**, khususnya target 3.4 tentang kesehatan mental dan kesejahteraan.
 
 ## Sumber
 
 1. World Health Organization. (2025). *Suicide* (fact sheet). https://www.who.int/news-room/fact-sheets/detail/suicide
-2. Center for Reproductive Health UGM, University of Queensland, & Johns Hopkins Bloomberg School of Public Health. (2022).
-   *Indonesia National Adolescent Mental Health Survey (I-NAMHS): Report*.
-   https://ugm.ac.id/en/news/23169-burden-of-adolescent-mental-disorders-in-indonesia-results-from-indonesia-s-first-national-mental-health-survey/
-3. Kementerian Kesehatan RI. (2018). *Laporan Nasional Riskesdas 2018*.
-   https://repository.badankebijakan.kemkes.go.id/id/eprint/3514/1/Laporan%20Riskesdas%202018%20Nasional.pdf
-4. Pusat Informasi Kriminal Nasional (Pusiknas) Polri, dirangkum dalam
-   https://www.metrotvnews.com/read/bVDCgJxm-jangan-remehkan-kasus-bunuh-diri dan
-   https://goodstats.id/article/tren-jumlah-kasus-bunuh-diri-di-indonesia-EXR0W
+2. Kementerian Kesehatan RI. *Kemenkes: 9 dari 10 Orang dengan Depresi Belum Terjangkau Layanan Kesehatan* (hasil SKI 2023).
+   https://kemkes.go.id/id/kemenkes-9-dari-10-orang-dengan-depresi-belum-terjangkau-layanan-kesehatan-
+3. Antara. *Kemenkes sebut 2 persen warga usia 15 tahun ke atas punya masalah kejiwaan* (SKI 2023).
+   https://sumut.antaranews.com/berita/580303/kemenkes-sebut-2-persen-warga-usia-15-tahun-ke-atas-punya-masalah-kejiwaan-simak-penyebabnya
+4. Bisnis.com. (2026, 10 Maret). *Kemenkes Temukan Hampir 10% Anak di RI Alami Gejala Kecemasan dan Depresi* (Cek Kesehatan Gratis).
+   https://lifestyle.bisnis.com/read/20260310/106/1959215/kemenkes-temukan-hampir-10-anak-di-ri-alami-gejala-kecemasan-dan-depresi
+5. Tirto. *Menkes: 700 Ribu Anak Indonesia Alami Gejala Cemas dan Depresi*.
+   https://tirto.id/menkes-700-ribu-anak-indonesia-alami-gejala-cemas-dan-depresi-hsjU
+6. TIMES Indonesia. *1.270 Kasus Bunuh Diri Sejak November 2025* (data Pusiknas Polri).
+   https://timesindonesia.co.id/peristiwa-daerah/579778/1270-kasus-bunuh-diri-sejak-november-2025-dosen-ugm-minta-literasi-kesehatan-mental-diperkuat
+7. Universitas Gadjah Mada. *1,000 Suicide Cases Reported Each Year, UGM Lecturer Calls for Better Mental Health Literacy and Less Stigma*.
+   https://ugm.ac.id/en/news/1000-suicide-cases-reported-each-year-ugm-lecturer-calls-for-better-mental-health-literacy-and-less-stigma/
+8. Liputan6. *Kasus Bunuh Diri Terbanyak Berdasarkan 5 Jenis Profesi* (data Pusiknas Polri 2025).
+   https://www.liputan6.com/health/read/6288448/kasus-bunuh-diri-terbanyak-berdasarkan-5-jenis-profesi-petani-di-urutan-pertama
