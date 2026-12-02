@@ -10,7 +10,7 @@ const FASE = [
 ] as const;
 const PUTARAN = 3;
 
-/** Latihan napas bareng Awan: lingkaran mengembang dan mengempis mengikuti fase, Awan ikut di tengahnya. */
+/** Latihan napas bareng Nuvo: lingkaran mengembang dan mengempis mengikuti fase, Nuvo ikut di tengahnya. */
 export default function Napas() {
   const [jalan, setJalan] = useState(false);
   const [f, setF] = useState(0);
@@ -77,7 +77,7 @@ export default function Napas() {
           </button>
         ) : (
           <button type="button" onClick={mulai} className="btn-primary">
-            {selesai ? "Ulangi" : "Mulai napas bareng Awan"}
+            {selesai ? "Ulangi" : "Mulai napas bareng Nuvo"}
           </button>
         )}
         {selesai && (
