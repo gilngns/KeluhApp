@@ -36,6 +36,26 @@ export default function RootLayout({ children }: { children: ReactNode }) {
       <body className="min-h-screen bg-mist font-body text-ink antialiased">
         <PwaRegister />
         <Splash />
+        {/* header berbentuk pil melayang; di landing jadi fixed lewat globals.css (main.langit) */}
+        <header className="pointer-events-none sticky top-0 z-40 px-3 pt-3 print:hidden">
+          <div className="pointer-events-auto mx-auto flex w-full max-w-5xl items-center justify-between gap-4 rounded-full border border-white/70 bg-white/75 py-2 pl-4 pr-2 shadow-[0_12px_32px_-20px_rgba(11,33,73,0.55)] backdrop-blur-md">
+            <a href="/" className="flex items-center gap-2 rounded-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lagoon/40">
+              <img src="/logo-keluh.svg" alt="" className="h-7 w-7" />
+              <span className="font-display text-lg text-ink">Keluh</span>
+            </a>
+            <nav className="hidden items-center gap-7 text-sm text-ink md:flex">
+              <a href="/#coba" className="underline-offset-4 hover:underline">Coba</a>
+              <a href="/#cara-kerja" className="underline-offset-4 hover:underline">Cara kerja</a>
+              <a href="/#ruang-napas" className="underline-offset-4 hover:underline">Ruang napas</a>
+              <a href="/#faq" className="underline-offset-4 hover:underline">FAQ</a>
+              <a href="/#pasang" className="underline-offset-4 hover:underline">Pasang</a>
+            </nav>
+            <a href="/ruang/index.html" className="rounded-full bg-ink px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-dusk">
+              Mulai cerita
+            </a>
+          </div>
+        </header>
+        {children}
       </body>
     </html>
   );
