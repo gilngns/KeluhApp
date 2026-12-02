@@ -255,6 +255,19 @@
       background: #0B1C30;
       border-color: #233E66;
     }
+    /* Splash: particle morph is drawn by splash.js; these only handle the final fades. */
+    #splash { transition: opacity 420ms cubic-bezier(0.3, 0, 1, 1), transform 420ms cubic-bezier(0.3, 0, 1, 1); }
+    #splash.out { opacity: 0; transform: scale(1.04); }
+    #splash canvas { position: absolute; inset: 0; }
+    #splash .logo-final, #splash .wordmark { position: absolute; opacity: 0; transition: opacity 500ms ease-out, transform 500ms cubic-bezier(0.2, 0, 0, 1); }
+    #splash .wordmark { left: 0; right: 0; text-align: center; transform: translateY(10px); }
+    #splash .logo-old { transition-duration: 220ms; }
+    #splash .show { opacity: 1; transform: none; }
+    @media (prefers-reduced-motion: reduce) {
+      .stats::details-content, .stats .stats-isi { transition: none !important; }
+      .wave-bar, .smooth-stage, .voice-shift, #chat-thread, .msg-send-fly, .msg-ai-in, .btn-send-swoosh, #caption .word, #caption .caption-track, .mood-island, .mood-island-compact, .mood-island-expanded, .mood-island-bar { animation: none !important; transition: none !important; filter: none !important; }
+      #splash { display: none; }
+    }
   </style>
 </head>
 <body class="bg-light-surface dark:bg-dark-surface text-light-on-surface dark:text-dark-on-surface font-body antialiased selection:bg-light-secondary-container selection:text-light-on-secondary-container">
