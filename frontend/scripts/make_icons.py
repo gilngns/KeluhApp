@@ -1,4 +1,4 @@
-"""Buat ikon PWA dari logo EchoMirror (sama dengan public/favicon.svg) memakai Pillow.
+"""Buat ikon PWA dari logo Keluh App (sama dengan public/favicon.svg) memakai Pillow.
 
     backend\\.venv\\Scripts\\python.exe frontend\\scripts\\make_icons.py
 
