@@ -1,0 +1,56 @@
+{
+ "status": "rancangan (belum dijalankan; menunggu persetujuan)",
+ "sidik_folder": "77505a7fea",
+ "split": {
+  "K_LIPATAN": 5,
+  "SEED_SPLIT": 20261202,
+  "AMBANG_MIRIP": 0.8,
+  "KELAS": [
+   "angry",
+   "happy",
+   "sad"
+  ],
+  "aturan_kelompok": "teks identik (setelah normalisasi) ATAU rasio difflib >= AMBANG_MIRIP -> satu komponen (transitif)",
+  "lipatan_acak": "K-fold atas file (bukan kalimat), seed SEED_SPLIT+1, stratifikasi label x penutur"
+ },
+ "sidik_isi_split": "7ed66e1ff60adcec",
+ "desain_utama": "B: bebas penutur + bebas kalimat; model M(s,g) dilatih pada penutur != s dan lipatan_kalimat != g",
+ "lengan": {
+  "B_kalimat_baru": "utama",
+  "B_kalimat_terlihat": "pembanding dalam model yang sama",
+  "A_bebas_kalimat_penutur_terlihat": "kontrol",
+  "acak_per_file": "kontrol diagnostik",
+  "B_snapshot_bn": "sekunder E2-A",
+  "B_adabn_penutur": "sekunder E2-A"
+ },
+ "seed_training": [
+  42,
+  7,
+  2027
+ ],
+ "epoch_tetap": 20,
+ "epoch_pencatatan": [
+  10,
+  20
+ ],
+ "dasar_epoch": "median E* loso_209850ca5e (20) dan e1b_a572ce1adc (21), ditetapkan sebelum hasil E2-C",
+ "training_tidak_diubah": "latih/prediksi/statistik_normalisasi/SERKecil/hiperparameter notebook; cache_logmel64.npz",
+ "analisis_pra_registrasi": {
+  "delta_hafalan": {
+   "definisi": "BA(kalimat_terlihat) - BA(kalimat_baru), per (seed, penutur)",
+   "tidak_berarti": "|d| < 0.02",
+   "kecil": "0.02 <= d < 0.05",
+   "berarti": "d >= 0.05 dan tanda sama >= 10/12 pasang"
+  },
+  "pemakaian_isi": "kesesuaian prediksi CNN vs model teks-saja di dalam kelas benar, uji permutasi 10000x",
+  "e2a_bertahan": "BA(adabn_penutur) - BA(snapshot_bn) pada kalimat_baru >= 0.03 rata antarpenutur DAN fcim, mbaz naik",
+  "loso_lama": "dilaporkan berdampingan, tidak dibandingkan langsung"
+ },
+ "aturan_berhenti": "pemeriksaan validitas split diulang di awal; gagal -> berhenti tanpa training",
+ "rujukan_hanya_dibaca": [
+  "loso_209850ca5e",
+  "diag_e1_20261202_002213",
+  "e1b_a572ce1adc",
+  "e2a_a58f4dcbd1"
+ ]
+}

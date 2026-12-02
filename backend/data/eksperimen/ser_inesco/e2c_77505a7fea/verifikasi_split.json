@@ -1,0 +1,656 @@
+{
+ "sidik_isi_split": "7ed66e1ff60adcec",
+ "semua_lulus": true,
+ "model": [
+  {
+   "model": "B_fcim_g0",
+   "n_latih": 1440,
+   "kalimat_baru_n": 119,
+   "kalimat_baru_per_kelas": [
+    37,
+    42,
+    40
+   ],
+   "kalimat_baru_pct_kalimat_ada_di_latih": 0.0,
+   "kalimat_terlihat_n": 480,
+   "kalimat_terlihat_per_kelas": [
+    152,
+    169,
+    159
+   ],
+   "kalimat_terlihat_pct_kalimat_ada_di_latih": 100.0,
+   "latih_per_kelas": [
+    456,
+    507,
+    477
+   ],
+   "latih_penutur": "fyat+mbaz+mdpa"
+  },
+  {
+   "model": "B_fcim_g1",
+   "n_latih": 1439,
+   "kalimat_baru_n": 120,
+   "kalimat_baru_per_kelas": [
+    38,
+    42,
+    40
+   ],
+   "kalimat_baru_pct_kalimat_ada_di_latih": 0.0,
+   "kalimat_terlihat_n": 479,
+   "kalimat_terlihat_per_kelas": [
+    151,
+    169,
+    159
+   ],
+   "kalimat_terlihat_pct_kalimat_ada_di_latih": 100.0,
+   "latih_per_kelas": [
+    456,
+    506,
+    477
+   ],
+   "latih_penutur": "fyat+mbaz+mdpa"
+  },
+  {
+   "model": "B_fcim_g2",
+   "n_latih": 1439,
+   "kalimat_baru_n": 120,
+   "kalimat_baru_per_kelas": [
+    38,
+    43,
+    39
+   ],
+   "kalimat_baru_pct_kalimat_ada_di_latih": 0.0,
+   "kalimat_terlihat_n": 479,
+   "kalimat_terlihat_per_kelas": [
+    151,
+    168,
+    160
+   ],
+   "kalimat_terlihat_pct_kalimat_ada_di_latih": 100.0,
+   "latih_per_kelas": [
+    456,
+    503,
+    480
+   ],
+   "latih_penutur": "fyat+mbaz+mdpa"
+  },
+  {
+   "model": "B_fcim_g3",
+   "n_latih": 1439,
+   "kalimat_baru_n": 120,
+   "kalimat_baru_per_kelas": [
+    38,
+    42,
+    40
+   ],
+   "kalimat_baru_pct_kalimat_ada_di_latih": 0.0,
+   "kalimat_terlihat_n": 479,
+   "kalimat_terlihat_per_kelas": [
+    151,
+    169,
+    159
+   ],
+   "kalimat_terlihat_pct_kalimat_ada_di_latih": 100.0,
+   "latih_per_kelas": [
+    456,
+    506,
+    477
+   ],
+   "latih_penutur": "fyat+mbaz+mdpa"
+  },
+  {
+   "model": "B_fcim_g4",
+   "n_latih": 1439,
+   "kalimat_baru_n": 120,
+   "kalimat_baru_per_kelas": [
+    38,
+    42,
+    40
+   ],
+   "kalimat_baru_pct_kalimat_ada_di_latih": 0.0,
+   "kalimat_terlihat_n": 479,
+   "kalimat_terlihat_per_kelas": [
+    151,
+    169,
+    159
+   ],
+   "kalimat_terlihat_pct_kalimat_ada_di_latih": 100.0,
+   "latih_per_kelas": [
+    456,
+    506,
+    477
+   ],
+   "latih_penutur": "fyat+mbaz+mdpa"
+  },
+  {
+   "model": "B_fyat_g0",
+   "n_latih": 1440,
+   "kalimat_baru_n": 120,
+   "kalimat_baru_per_kelas": [
+    38,
+    42,
+    40
+   ],
+   "kalimat_baru_pct_kalimat_ada_di_latih": 0.0,
+   "kalimat_terlihat_n": 480,
+   "kalimat_terlihat_per_kelas": [
+    152,
+    169,
+    159
+   ],
+   "kalimat_terlihat_pct_kalimat_ada_di_latih": 100.0,
+   "latih_per_kelas": [
+    456,
+    507,
+    477
+   ],
+   "latih_penutur": "fcim+mbaz+mdpa"
+  },
+  {
+   "model": "B_fyat_g1",
+   "n_latih": 1438,
+   "kalimat_baru_n": 120,
+   "kalimat_baru_per_kelas": [
+    38,
+    42,
+    40
+   ],
+   "kalimat_baru_pct_kalimat_ada_di_latih": 0.0,
+   "kalimat_terlihat_n": 480,
+   "kalimat_terlihat_per_kelas": [
+    152,
+    169,
+    159
+   ],
+   "kalimat_terlihat_pct_kalimat_ada_di_latih": 100.0,
+   "latih_per_kelas": [
+    455,
+    506,
+    477
+   ],
+   "latih_penutur": "fcim+mbaz+mdpa"
+  },
+  {
+   "model": "B_fyat_g2",
+   "n_latih": 1438,
+   "kalimat_baru_n": 120,
+   "kalimat_baru_per_kelas": [
+    38,
+    43,
+    39
+   ],
+   "kalimat_baru_pct_kalimat_ada_di_latih": 0.0,
+   "kalimat_terlihat_n": 480,
+   "kalimat_terlihat_per_kelas": [
+    152,
+    168,
+    160
+   ],
+   "kalimat_terlihat_pct_kalimat_ada_di_latih": 100.0,
+   "latih_per_kelas": [
+    455,
+    503,
+    480
+   ],
+   "latih_penutur": "fcim+mbaz+mdpa"
+  },
+  {
+   "model": "B_fyat_g3",
+   "n_latih": 1438,
+   "kalimat_baru_n": 120,
+   "kalimat_baru_per_kelas": [
+    38,
+    42,
+    40
+   ],
+   "kalimat_baru_pct_kalimat_ada_di_latih": 0.0,
+   "kalimat_terlihat_n": 480,
+   "kalimat_terlihat_per_kelas": [
+    152,
+    169,
+    159
+   ],
+   "kalimat_terlihat_pct_kalimat_ada_di_latih": 100.0,
+   "latih_per_kelas": [
+    455,
+    506,
+    477
+   ],
+   "latih_penutur": "fcim+mbaz+mdpa"
+  },
+  {
+   "model": "B_fyat_g4",
+   "n_latih": 1438,
+   "kalimat_baru_n": 120,
+   "kalimat_baru_per_kelas": [
+    38,
+    42,
+    40
+   ],
+   "kalimat_baru_pct_kalimat_ada_di_latih": 0.0,
+   "kalimat_terlihat_n": 480,
+   "kalimat_terlihat_per_kelas": [
+    152,
+    169,
+    159
+   ],
+   "kalimat_terlihat_pct_kalimat_ada_di_latih": 100.0,
+   "latih_per_kelas": [
+    455,
+    506,
+    477
+   ],
+   "latih_penutur": "fcim+mbaz+mdpa"
+  },
+  {
+   "model": "B_mbaz_g0",
+   "n_latih": 1440,
+   "kalimat_baru_n": 119,
+   "kalimat_baru_per_kelas": [
+    38,
+    41,
+    40
+   ],
+   "kalimat_baru_pct_kalimat_ada_di_latih": 0.0,
+   "kalimat_terlihat_n": 480,
+   "kalimat_terlihat_per_kelas": [
+    152,
+    169,
+    159
+   ],
+   "kalimat_terlihat_pct_kalimat_ada_di_latih": 100.0,
+   "latih_per_kelas": [
+    456,
+    507,
+    477
+   ],
+   "latih_penutur": "fcim+fyat+mdpa"
+  },
+  {
+   "model": "B_mbaz_g1",
+   "n_latih": 1439,
+   "kalimat_baru_n": 120,
+   "kalimat_baru_per_kelas": [
+    38,
+    42,
+    40
+   ],
+   "kalimat_baru_pct_kalimat_ada_di_latih": 0.0,
+   "kalimat_terlihat_n": 479,
+   "kalimat_terlihat_per_kelas": [
+    152,
+    168,
+    159
+   ],
+   "kalimat_terlihat_pct_kalimat_ada_di_latih": 100.0,
+   "latih_per_kelas": [
+    455,
+    507,
+    477
+   ],
+   "latih_penutur": "fcim+fyat+mdpa"
+  },
+  {
+   "model": "B_mbaz_g2",
+   "n_latih": 1439,
+   "kalimat_baru_n": 120,
+   "kalimat_baru_per_kelas": [
+    38,
+    43,
+    39
+   ],
+   "kalimat_baru_pct_kalimat_ada_di_latih": 0.0,
+   "kalimat_terlihat_n": 479,
+   "kalimat_terlihat_per_kelas": [
+    152,
+    167,
+    160
+   ],
+   "kalimat_terlihat_pct_kalimat_ada_di_latih": 100.0,
+   "latih_per_kelas": [
+    455,
+    504,
+    480
+   ],
+   "latih_penutur": "fcim+fyat+mdpa"
+  },
+  {
+   "model": "B_mbaz_g3",
+   "n_latih": 1439,
+   "kalimat_baru_n": 120,
+   "kalimat_baru_per_kelas": [
+    38,
+    42,
+    40
+   ],
+   "kalimat_baru_pct_kalimat_ada_di_latih": 0.0,
+   "kalimat_terlihat_n": 479,
+   "kalimat_terlihat_per_kelas": [
+    152,
+    168,
+    159
+   ],
+   "kalimat_terlihat_pct_kalimat_ada_di_latih": 100.0,
+   "latih_per_kelas": [
+    455,
+    507,
+    477
+   ],
+   "latih_penutur": "fcim+fyat+mdpa"
+  },
+  {
+   "model": "B_mbaz_g4",
+   "n_latih": 1439,
+   "kalimat_baru_n": 120,
+   "kalimat_baru_per_kelas": [
+    38,
+    42,
+    40
+   ],
+   "kalimat_baru_pct_kalimat_ada_di_latih": 0.0,
+   "kalimat_terlihat_n": 479,
+   "kalimat_terlihat_per_kelas": [
+    152,
+    168,
+    159
+   ],
+   "kalimat_terlihat_pct_kalimat_ada_di_latih": 100.0,
+   "latih_per_kelas": [
+    455,
+    507,
+    477
+   ],
+   "latih_penutur": "fcim+fyat+mdpa"
+  },
+  {
+   "model": "B_mdpa_g0",
+   "n_latih": 1440,
+   "kalimat_baru_n": 120,
+   "kalimat_baru_per_kelas": [
+    38,
+    42,
+    40
+   ],
+   "kalimat_baru_pct_kalimat_ada_di_latih": 0.0,
+   "kalimat_terlihat_n": 480,
+   "kalimat_terlihat_per_kelas": [
+    152,
+    169,
+    159
+   ],
+   "kalimat_terlihat_pct_kalimat_ada_di_latih": 100.0,
+   "latih_per_kelas": [
+    456,
+    507,
+    477
+   ],
+   "latih_penutur": "fcim+fyat+mbaz"
+  },
+  {
+   "model": "B_mdpa_g1",
+   "n_latih": 1438,
+   "kalimat_baru_n": 120,
+   "kalimat_baru_per_kelas": [
+    38,
+    42,
+    40
+   ],
+   "kalimat_baru_pct_kalimat_ada_di_latih": 0.0,
+   "kalimat_terlihat_n": 480,
+   "kalimat_terlihat_per_kelas": [
+    152,
+    169,
+    159
+   ],
+   "kalimat_terlihat_pct_kalimat_ada_di_latih": 100.0,
+   "latih_per_kelas": [
+    455,
+    506,
+    477
+   ],
+   "latih_penutur": "fcim+fyat+mbaz"
+  },
+  {
+   "model": "B_mdpa_g2",
+   "n_latih": 1438,
+   "kalimat_baru_n": 120,
+   "kalimat_baru_per_kelas": [
+    38,
+    43,
+    39
+   ],
+   "kalimat_baru_pct_kalimat_ada_di_latih": 0.0,
+   "kalimat_terlihat_n": 480,
+   "kalimat_terlihat_per_kelas": [
+    152,
+    168,
+    160
+   ],
+   "kalimat_terlihat_pct_kalimat_ada_di_latih": 100.0,
+   "latih_per_kelas": [
+    455,
+    503,
+    480
+   ],
+   "latih_penutur": "fcim+fyat+mbaz"
+  },
+  {
+   "model": "B_mdpa_g3",
+   "n_latih": 1438,
+   "kalimat_baru_n": 120,
+   "kalimat_baru_per_kelas": [
+    38,
+    42,
+    40
+   ],
+   "kalimat_baru_pct_kalimat_ada_di_latih": 0.0,
+   "kalimat_terlihat_n": 480,
+   "kalimat_terlihat_per_kelas": [
+    152,
+    169,
+    159
+   ],
+   "kalimat_terlihat_pct_kalimat_ada_di_latih": 100.0,
+   "latih_per_kelas": [
+    455,
+    506,
+    477
+   ],
+   "latih_penutur": "fcim+fyat+mbaz"
+  },
+  {
+   "model": "B_mdpa_g4",
+   "n_latih": 1438,
+   "kalimat_baru_n": 120,
+   "kalimat_baru_per_kelas": [
+    38,
+    42,
+    40
+   ],
+   "kalimat_baru_pct_kalimat_ada_di_latih": 0.0,
+   "kalimat_terlihat_n": 480,
+   "kalimat_terlihat_per_kelas": [
+    152,
+    169,
+    159
+   ],
+   "kalimat_terlihat_pct_kalimat_ada_di_latih": 100.0,
+   "latih_per_kelas": [
+    455,
+    506,
+    477
+   ],
+   "latih_penutur": "fcim+fyat+mbaz"
+  },
+  {
+   "model": "A_g0",
+   "n_latih": 1920,
+   "A_kalimat_baru_penutur_terlihat_n": 478,
+   "A_kalimat_baru_penutur_terlihat_per_kelas": [
+    151,
+    167,
+    160
+   ],
+   "A_kalimat_baru_penutur_terlihat_pct_kalimat_ada_di_latih": 0.0,
+   "latih_per_kelas": [
+    608,
+    676,
+    636
+   ],
+   "latih_penutur": "fcim+fyat+mbaz+mdpa"
+  },
+  {
+   "model": "A_g1",
+   "n_latih": 1918,
+   "A_kalimat_baru_penutur_terlihat_n": 480,
+   "A_kalimat_baru_penutur_terlihat_per_kelas": [
+    152,
+    168,
+    160
+   ],
+   "A_kalimat_baru_penutur_terlihat_pct_kalimat_ada_di_latih": 0.0,
+   "latih_per_kelas": [
+    607,
+    675,
+    636
+   ],
+   "latih_penutur": "fcim+fyat+mbaz+mdpa"
+  },
+  {
+   "model": "A_g2",
+   "n_latih": 1918,
+   "A_kalimat_baru_penutur_terlihat_n": 480,
+   "A_kalimat_baru_penutur_terlihat_per_kelas": [
+    152,
+    172,
+    156
+   ],
+   "A_kalimat_baru_penutur_terlihat_pct_kalimat_ada_di_latih": 0.0,
+   "latih_per_kelas": [
+    607,
+    671,
+    640
+   ],
+   "latih_penutur": "fcim+fyat+mbaz+mdpa"
+  },
+  {
+   "model": "A_g3",
+   "n_latih": 1918,
+   "A_kalimat_baru_penutur_terlihat_n": 480,
+   "A_kalimat_baru_penutur_terlihat_per_kelas": [
+    152,
+    168,
+    160
+   ],
+   "A_kalimat_baru_penutur_terlihat_pct_kalimat_ada_di_latih": 0.0,
+   "latih_per_kelas": [
+    607,
+    675,
+    636
+   ],
+   "latih_penutur": "fcim+fyat+mbaz+mdpa"
+  },
+  {
+   "model": "A_g4",
+   "n_latih": 1918,
+   "A_kalimat_baru_penutur_terlihat_n": 480,
+   "A_kalimat_baru_penutur_terlihat_per_kelas": [
+    152,
+    168,
+    160
+   ],
+   "A_kalimat_baru_penutur_terlihat_pct_kalimat_ada_di_latih": 0.0,
+   "latih_per_kelas": [
+    607,
+    675,
+    636
+   ],
+   "latih_penutur": "fcim+fyat+mbaz+mdpa"
+  },
+  {
+   "model": "acak_g0",
+   "n_latih": 1915,
+   "acak_per_file_n": 483,
+   "acak_per_file_per_kelas": [
+    152,
+    171,
+    160
+   ],
+   "acak_per_file_pct_kalimat_ada_di_latih": 100.0,
+   "latih_per_kelas": [
+    607,
+    672,
+    636
+   ],
+   "latih_penutur": "fcim+fyat+mbaz+mdpa"
+  },
+  {
+   "model": "acak_g1",
+   "n_latih": 1918,
+   "acak_per_file_n": 480,
+   "acak_per_file_per_kelas": [
+    152,
+    168,
+    160
+   ],
+   "acak_per_file_pct_kalimat_ada_di_latih": 100.0,
+   "latih_per_kelas": [
+    607,
+    675,
+    636
+   ],
+   "latih_penutur": "fcim+fyat+mbaz+mdpa"
+  },
+  {
+   "model": "acak_g2",
+   "n_latih": 1918,
+   "acak_per_file_n": 480,
+   "acak_per_file_per_kelas": [
+    152,
+    168,
+    160
+   ],
+   "acak_per_file_pct_kalimat_ada_di_latih": 100.0,
+   "latih_per_kelas": [
+    607,
+    675,
+    636
+   ],
+   "latih_penutur": "fcim+fyat+mbaz+mdpa"
+  },
+  {
+   "model": "acak_g3",
+   "n_latih": 1918,
+   "acak_per_file_n": 480,
+   "acak_per_file_per_kelas": [
+    152,
+    168,
+    160
+   ],
+   "acak_per_file_pct_kalimat_ada_di_latih": 99.2,
+   "latih_per_kelas": [
+    607,
+    675,
+    636
+   ],
+   "latih_penutur": "fcim+fyat+mbaz+mdpa"
+  },
+  {
+   "model": "acak_g4",
+   "n_latih": 1923,
+   "acak_per_file_n": 475,
+   "acak_per_file_per_kelas": [
+    151,
+    168,
+    156
+   ],
+   "acak_per_file_pct_kalimat_ada_di_latih": 100.0,
+   "latih_per_kelas": [
+    608,
+    675,
+    640
+   ],
+   "latih_penutur": "fcim+fyat+mbaz+mdpa"
+  }
+ ]
+}
