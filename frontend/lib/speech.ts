@@ -5,7 +5,7 @@
 // teks ke server Google/Microsoft, padahal teks yang dibacakan bisa berisi kutipan curhatan. Jadi suara
 // online tidak pernah dipakai; bila tidak ada suara Indonesia lokal, tombol dengar disembunyikan.
 
-const PREF_KEY = "echomirror.suara";
+const PREF_KEY = "keluh-app.suara";
 // Nama suara perempuan Indonesia yang umum (iOS/macOS: Damayanti; beberapa Android/Windows memakai nama lain).
 const FEMALE_HINT = /damayanti|gadis|female|wanita|perempuan|siti|ayu|indah|ratna/i;
 
