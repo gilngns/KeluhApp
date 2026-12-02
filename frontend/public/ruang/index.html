@@ -65,6 +65,110 @@
       45% { transform: translate3d(0, 10px, 0); opacity: 0; }
       100% { transform: translate3d(0, 0, 0); opacity: 1; }
     }
+    /* Dynamic Island Statistik Mood. Pulau selalu berukuran terbuka; yang dianimasikan hanya area terlihatnya
+       (clip-path dari bentuk pil ke kotak penuh), jadi tidak ada hitung ulang layout tiap frame. */
+    .mood-island-anchor {
+      --pill-w: 176px;
+      position: relative;
+      height: 38px;
+      width: var(--pill-w);
+      /* garis tepi + bayangan mengikuti bentuk yang terlihat (clip-path memotong border/box-shadow) */
+      filter: drop-shadow(0 0 0.6px rgba(15, 56, 117, 0.45)) drop-shadow(0 8px 18px rgba(15, 56, 117, 0.14));
+    }
+    @media (min-width: 1024px) {
+      .mood-island-anchor { --pill-w: 196px; }
+    }
+    .dark .mood-island-anchor {
+      filter: drop-shadow(0 0 0.6px rgba(120, 160, 220, 0.55)) drop-shadow(0 12px 26px rgba(3, 9, 20, 0.6));
+    }
+    .mood-island {
+      --island-w: min(540px, calc(100vw - 20rem));
+      --island-glide: cubic-bezier(0.22, 1, 0.36, 1);
+      position: absolute;
+      top: 0;
+      left: 50%;
+      transform: translate3d(-50%, 0, 0);
+      width: var(--island-w);
+      height: 284px;
+      background: #FFFFFF;
+      color: #0B1C30;
+      overflow: hidden;
+      cursor: pointer;
+      clip-path: inset(0 calc(50% - var(--pill-w) / 2) calc(100% - 38px) calc(50% - var(--pill-w) / 2) round 19px);
+      transition: clip-path 460ms cubic-bezier(0.4, 0, 0.2, 1) 30ms;
+    }
+    .dark .mood-island { background: #102440; color: #EAF1FF; }
+    .mood-island.is-hovered,
+    .mood-island:focus-visible,
+    .mood-island.is-open {
+      clip-path: inset(0 0 0 0 round 26px);
+      cursor: default;
+      transition: clip-path 560ms var(--island-glide);
+    }
+    .mood-island-compact {
+      position: absolute;
+      top: 0;
+      left: 50%;
+      width: var(--pill-w);
+      height: 38px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 0 14px;
+      white-space: nowrap;
+      transform: translate3d(-50%, 0, 0);
+      transition: opacity 220ms ease-out 240ms;
+    }
+    .mood-island.is-hovered .mood-island-compact,
+    .mood-island:focus-visible .mood-island-compact,
+    .mood-island.is-open .mood-island-compact {
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 120ms ease-out;
+    }
+    .mood-island-expanded {
+      position: absolute;
+      top: 0;
+      left: 50%;
+      width: var(--island-w);
+      height: 284px;
+      padding: 16px 18px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      opacity: 0;
+      transform: translate3d(-50%, -6px, 0);
+      pointer-events: none;
+      transition: opacity 120ms ease-out, transform 120ms ease-out;
+    }
+    .mood-island.is-hovered .mood-island-expanded,
+    .mood-island:focus-visible .mood-island-expanded,
+    .mood-island.is-open .mood-island-expanded {
+      opacity: 1;
+      transform: translate3d(-50%, 0, 0);
+      pointer-events: auto;
+      transition: opacity 300ms ease-out 140ms, transform 420ms var(--island-glide) 120ms;
+    }
+    .mood-island-bar {
+      transition: opacity 150ms ease-out, box-shadow 150ms ease-out;
+    }
+    .mood-island-card-left {
+      background: linear-gradient(155deg, #EFF4FF 0%, #DCE9FF 100%);
+      border: 1px solid #C8D9F6;
+    }
+    .dark .mood-island-card-left {
+      background: linear-gradient(155deg, #16335B 0%, #0D203B 100%);
+      border-color: #274570;
+    }
+    .mood-island-card-right {
+      background: #F8F9FF;
+      border: 1px solid #D8E2FF;
+    }
+    .dark .mood-island-card-right {
+      background: #0B1C30;
+      border-color: #233E66;
+    }
   </style>
 </head>
 <body class="bg-light-surface dark:bg-dark-surface text-light-on-surface dark:text-dark-on-surface font-body antialiased selection:bg-light-secondary-container selection:text-light-on-secondary-container">
