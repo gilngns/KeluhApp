@@ -8,11 +8,11 @@ const clamp = (v: number, a: number, b: number) => Math.max(a, Math.min(b, v));
 
 /**
  * Hero "langit pagi". Nuvo melayang mengikuti kursor dari jauh, bisa ditarik lalu memantul pulang,
- * dan memiringkan badan sesuai arah geraknya. Tepian awan di bawah bergeser pelan (paralaks).
+ * dan memiringkan badan sesuai arah geraknya. Tepian nuvo di bawah bergeser pelan (paralaks).
  * Semua gerak lewat transform di satu loop rAF yang berhenti sendiri saat diam.
  */
 export default function HeroLangit() {
-  const awan = useRef<HTMLDivElement>(null);
+  const nuvo = useRef<HTMLDivElement>(null);
   const bank = useRef<HTMLImageElement>(null);
   const [pegang, setPegang] = useState(false);
   const [lepas, setLepas] = useState(false);
@@ -31,7 +31,7 @@ export default function HeroLangit() {
   }, [i, n, pegang, lepas]);
 
   useEffect(() => {
-    const el = awan.current!;
+    const el = nuvo.current!;
     if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     const s = { x: 0, y: 0, vx: 0, vy: 0, tx: 0, ty: 0, gx: 0, gy: 0, grab: false, mx: 0, bx: 0 };
     let raf = 0, jalan = false, timer: ReturnType<typeof setTimeout> | undefined;
@@ -63,30 +63,30 @@ export default function HeroLangit() {
       }
       go();
     };
-    const pegangAwan = (e: PointerEvent) => {
+    const pegangNuvo = (e: PointerEvent) => {
       s.grab = true; s.gx = e.clientX - s.x; s.gy = e.clientY - s.y;
       el.setPointerCapture(e.pointerId);
       clearTimeout(timer);
       setPegang(true); setLepas(false);
       go();
     };
-    const lepasAwan = () => {
+    const lepasNuvo = () => {
       if (!s.grab) return;
       s.grab = false; s.tx = 0; s.ty = 0;
       setPegang(false); setLepas(true);
       timer = setTimeout(() => setLepas(false), 1800);
       go();
     };
-    el.addEventListener("pointerdown", pegangAwan);
+    el.addEventListener("pointerdown", pegangNuvo);
     window.addEventListener("pointermove", gerak, { passive: true });
-    window.addEventListener("pointerup", lepasAwan);
-    window.addEventListener("pointercancel", lepasAwan);
+    window.addEventListener("pointerup", lepasNuvo);
+    window.addEventListener("pointercancel", lepasNuvo);
     return () => {
       cancelAnimationFrame(raf); clearTimeout(timer);
-      el.removeEventListener("pointerdown", pegangAwan);
+      el.removeEventListener("pointerdown", pegangNuvo);
       window.removeEventListener("pointermove", gerak);
-      window.removeEventListener("pointerup", lepasAwan);
-      window.removeEventListener("pointercancel", lepasAwan);
+      window.removeEventListener("pointerup", lepasNuvo);
+      window.removeEventListener("pointercancel", lepasNuvo);
     };
   }, []);
 
@@ -102,7 +102,7 @@ export default function HeroLangit() {
             Cerita aja,<span className="sr-only"> Nuvo dengerin.</span>
           </h1>
           <div className="flex justify-center pb-2 pt-16 md:absolute md:-top-6 md:right-0 md:block md:p-0">
-            <div ref={awan} className="relative cursor-grab touch-none select-none will-change-transform active:cursor-grabbing">
+            <div ref={nuvo} className="relative cursor-grab touch-none select-none will-change-transform active:cursor-grabbing">
               <p aria-hidden="true" className="bubble-say absolute left-1/2 top-[16%] w-max max-w-[14rem] -translate-x-[70%] -translate-y-full text-[0.95rem]">
                 {bubble}
                 <span className="ml-0.5 inline-block h-[1.05em] w-[2px] translate-y-[3px] animate-pulse bg-ink/50" />
@@ -131,10 +131,10 @@ export default function HeroLangit() {
         <p className="mt-6 hidden text-sm text-ink-soft md:block">Psst, Nuvo-nya bisa kamu tarik.</p>
       </div>
 
-      {/* tepian awan yang sama dengan transisi masuk ruang curhat */}
+      {/* tepian nuvo yang sama dengan transisi masuk ruang curhat */}
       <img
         ref={bank}
-        src="/awan/bawah.webp"
+        src="/nuvo/bawah.webp"
         alt=""
         aria-hidden="true"
         className="pointer-events-none absolute -bottom-[36vw] -left-[60vw] w-[220vw] max-w-none select-none md:-bottom-[19.6vw] md:-left-[10vw] md:w-[120vw]"
