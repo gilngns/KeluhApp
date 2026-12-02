@@ -31,10 +31,19 @@ export default function QuickRead(p: Props) {
       ].join(" ")
     : "";
   const shieldOn = !!p.mirror?.shield.active && !p.crisis;
+  // Awan menanggapi berat-ringannya cerita: memeluk saat berat, menyemangati saat sedang, lega saat ringan
+  const skor = p.mirror?.final ?? p.vocal.stress;
+  const awan = !r && !p.reframeError ? "mendengarkan" : p.crisis || skor >= 67 ? "memeluk" : skor >= 40 ? "menyemangati" : "lega";
 
   return (
-    <section aria-labelledby="h-quick" aria-live="polite" className="rounded-3xl bg-white p-6 shadow-[0_1px_0_var(--color-line)] md:p-9">
-      <h2 id="h-quick" className="text-sm font-semibold text-dusk">
+    <section
+      aria-labelledby="h-quick"
+      aria-live="polite"
+      className="relative overflow-hidden rounded-[2rem] bg-white p-6 shadow-[0_24px_50px_-30px_rgba(11,33,73,0.45)] md:p-10 md:pr-56"
+    >
+      <span className="absolute -right-16 -top-16 hidden h-64 w-64 rounded-full bg-cloud md:block" aria-hidden="true" />
+      <img key={awan} src={`/maskot/${awan}.webp`} alt="" width={176} height={176} className="maskot-pop float-right -mr-2 -mt-2 h-24 w-24 md:absolute md:right-6 md:top-6 md:float-none md:m-0 md:h-44 md:w-44" />
+      <h2 id="h-quick" className="eyebrow">
         Intinya, dalam 10 detik
       </h2>
 
