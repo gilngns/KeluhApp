@@ -4,13 +4,13 @@ import { useEffect, useRef, useState, type FormEvent } from "react";
 import MedanSuara, { PALET, type Mood } from "./MedanSuara";
 
 // Tiap suasana hati: ekspresi Nuvo saat menebak, ekspresi saat membalas, dan balasannya.
-const MOOD: Record<Mood, { awan: string; balasAwan: string; balas: string }> = {
-  netral: { awan: "mendengarkan", balasAwan: "mendengarkan", balas: "Nuvo dengerin. Mau lanjut cerita lebih panjang?" },
-  capek: { awan: "mengantuk", balasAwan: "menyemangati", balas: "Kamu udah jalan jauh banget hari ini. Boleh kok berhenti sebentar." },
-  cemas: { awan: "kewalahan", balasAwan: "memeluk", balas: "Pikiranmu lagi lari ke banyak arah. Tarik napas, nanti kita urai satu-satu." },
-  kesel: { awan: "terkejut", balasAwan: "mendengarkan", balas: "Wajar kesel. Keluarin aja semuanya, Nuvo nggak bakal ngehakimin." },
-  sedih: { awan: "sedih", balasAwan: "memeluk", balas: "Makasih udah cerita. Sedihmu valid, dan kamu nggak sendirian." },
-  lega: { awan: "bahagia", balasAwan: "bahagia", balas: "Ikut lega! Apa yang bikin harimu lebih ringan?" },
+const MOOD: Record<Mood, { nuvo: string; balasNuvo: string; balas: string }> = {
+  netral: { nuvo: "mendengarkan", balasNuvo: "mendengarkan", balas: "Nuvo dengerin. Mau lanjut cerita lebih panjang?" },
+  capek: { nuvo: "mengantuk", balasNuvo: "menyemangati", balas: "Kamu udah jalan jauh banget hari ini. Boleh kok berhenti sebentar." },
+  cemas: { nuvo: "kewalahan", balasNuvo: "memeluk", balas: "Pikiranmu lagi lari ke banyak arah. Tarik napas, nanti kita urai satu-satu." },
+  kesel: { nuvo: "terkejut", balasNuvo: "mendengarkan", balas: "Wajar kesel. Keluarin aja semuanya, Nuvo nggak bakal ngehakimin." },
+  sedih: { nuvo: "sedih", balasNuvo: "memeluk", balas: "Makasih udah cerita. Sedihmu valid, dan kamu nggak sendirian." },
+  lega: { nuvo: "bahagia", balasNuvo: "bahagia", balas: "Ikut lega! Apa yang bikin harimu lebih ringan?" },
 };
 
 // Tebakan kasar dari kata kunci, cuma buat demo di halaman depan (balasan asli ada di ruang curhat).
@@ -40,7 +40,7 @@ export default function Coba() {
   useEffect(() => {
     // muat semua ekspresi lebih dulu supaya pergantian Nuvo tidak berkedip
     const id = setTimeout(() => {
-      new Set(Object.values(MOOD).flatMap((m) => [m.awan, m.balasAwan]).concat("berpikir", "headphone")).forEach((n) => {
+      new Set(Object.values(MOOD).flatMap((m) => [m.nuvo, m.balasNuvo]).concat("berpikir", "headphone")).forEach((n) => {
         new Image().src = `/maskot/${n}.webp`;
       });
     }, 1500);
@@ -111,7 +111,7 @@ export default function Coba() {
     }
   };
 
-  const awan = mic === "aktif" ? "headphone" : tahap === "mikir" ? "berpikir" : tahap === "balas" ? MOOD[mood].balasAwan : teks.trim() ? MOOD[mood].awan : "mengintip";
+  const nuvo = mic === "aktif" ? "headphone" : tahap === "mikir" ? "berpikir" : tahap === "balas" ? MOOD[mood].balasNuvo : teks.trim() ? MOOD[mood].nuvo : "mengintip";
   const bubble =
     mic === "aktif" ? "Ngomong aja, aku dengerin."
     : mic === "ditolak" ? "Mic-nya belum diizinkan. Ketik aja, ya."
@@ -139,7 +139,7 @@ export default function Coba() {
                 className="absolute inset-[8%] -z-10 rounded-full transition-[background-color] duration-700"
                 style={{ background: `${PALET[mood][1]}33`, transform: "scale(calc(1 + var(--lv, 0) * 0.35))" }}
               />
-              <img key={awan} src={`/maskot/${awan}.webp`} alt="" width={288} height={288} className="maskot-pop h-24 w-24 md:h-72 md:w-72" />
+              <img key={nuvo} src={`/maskot/${nuvo}.webp`} alt="" width={288} height={288} className="maskot-pop h-24 w-24 md:h-72 md:w-72" />
             </div>
             <p aria-live="polite" className="bubble-say mb-6 min-h-[3.4rem] flex-1 font-display text-base leading-snug md:mb-0 md:max-w-xs md:flex-none md:text-lg">
               {bubble}
