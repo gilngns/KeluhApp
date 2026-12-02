@@ -654,6 +654,119 @@
     caption.classList.toggle('opacity-0', !active);
   }
 
+  // Speech-to-text: the browser's Web Speech API (Chrome/Edge/Safari) when it works, otherwise the on-device
+  // Whisper engine in stt-local.js (Brave ships Web Speech disabled; Firefox has none). Once Web Speech fails
+  // we remember it and go straight to on-device next time.
+  var Recognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+  var rec = null;
+  var sendOnEnd = false;
+  // Selalu pengenal suara di perangkat: layanan suara browser menyaring kata kasar, padahal itu penting saat curhat.
+  var useLocal = true;
+  // Muat model suara Whisper secara malas saat pengguna mulai berinteraksi dengan mic (agar tidak membekukan GPU saat idle/animasi).
+  var sttPreloaded = false;
+  function warmVoice() {
+    if (!sttPreloaded && useLocal && window.KeluhLocalSTT) {
+      sttPreloaded = true;
+      KeluhLocalSTT.preload();
+    }
+  }
+  btnVoiceToggle.addEventListener('pointerdown', warmVoice, { once: true });
+  btnMiniMic.addEventListener('pointerdown', warmVoice, { once: true });
+  var voiceStatus = document.getElementById('voice-status');
+  function setVoiceStatus(msg) { voiceStatus.textContent = msg || ''; }
+
+  function voiceFallback(msg) {
+    setRecordingUI(false);
+    welcomeHeading.textContent = msg;
+    textInput.focus();
+    setTimeout(function () { welcomeHeading.textContent = defaultHeading; }, 4000);
+  }
+
+  if (Recognition) {
+    rec = new Recognition();
+    rec.lang = 'id-ID';
+    rec.continuous = true;
+    rec.interimResults = true;
+    rec.onresult = function (e) {
+      transcript = '';
+      for (var i = 0; i < e.results.length; i++) transcript += ' ' + e.results[i][0].transcript;
+      if (window.KeluhCaption) KeluhCaption.update(transcript); // live words under the bar
+    };
+    rec.onerror = function (e) {
+      sendOnEnd = false;
+      if (e.error === 'not-allowed' || e.error === 'service-not-allowed') {
+        voiceFallback('Izin mikrofon ditolak. Ketik aja curhatanmu ya.');
+      } else if (e.error === 'network' && navigator.onLine) {
+        // online but the browser's speech service is unavailable (e.g. Brave): switch to on-device and keep going
+        useLocal = true;
+        try { localStorage.setItem('keluh-stt', 'local'); } catch (err) {}
+        startLocal();
+      } else if (e.error === 'network') {
+        voiceFallback('Suara butuh internet. Ketik aja dulu ya.');
+      } else if (e.error !== 'no-speech' && e.error !== 'aborted') {
+        voiceFallback('Suaramu belum ketangkap. Coba lagi atau ketik aja.');
+      }
+    };
+    rec.onend = function () {
+      setRecordingUI(false);
+      if (sendOnEnd) {
+        sendOnEnd = false;
+        if (transcript.trim()) send(transcript, caption);
+        else voiceFallback('Aku belum dengar apa-apa. Coba lagi ya.');
+      }
+    };
+  }
+
+  function startVoice() {
+    if (useLocal) return startLocal();
+    if (window.speechSynthesis) window.speechSynthesis.cancel();
+    transcript = '';
+    sendOnEnd = false;
+    if (window.KeluhCaption) KeluhCaption.clear();
+    try { rec.start(); setRecordingUI(true); } catch (e) { /* already started */ }
+  }
+
+  function startLocal() {
+    if (!window.KeluhLocalSTT || !navigator.mediaDevices || !window.Worker) {
+      return voiceFallback('Browser ini belum dukung suara. Ketik aja curhatanmu ya.');
+    }
+    if (window.speechSynthesis) window.speechSynthesis.cancel();
+    transcript = '';
+    if (window.KeluhCaption) KeluhCaption.clear();
+    setRecordingUI(true);
+    KeluhLocalSTT.start({
+      onText: function (t) { transcript = t; if (window.KeluhCaption) KeluhCaption.update(t); },
+      onStatus: setVoiceStatus
+    }).catch(function (err) {
+      KeluhLocalSTT.cancel();
+      voiceFallback(err && err.name === 'NotAllowedError' ? 'Izin mikrofon ditolak. Ketik aja curhatanmu ya.' : 'Mikrofon nggak bisa dipakai. Ketik aja ya.');
+    });
+  }
+
+  function stopVoice(sendIt) {
+    if (useLocal) {
+      setRecordingUI(false);
+      if (!sendIt) return KeluhLocalSTT.cancel();
+      KeluhLocalSTT.stop().then(function (text) {
+        if (text) send(text, caption);
+        else voiceFallback('Aku belum dengar apa-apa. Coba lagi ya.');
+      }, function () {
+        setVoiceStatus('');
+        voiceFallback('Pengenal suara gagal dimuat. Cek internet lalu coba lagi.');
+      });
+      return;
+    }
+    sendOnEnd = sendIt;
+    if (rec) rec.stop();
+    setRecordingUI(false);
+  }
+
+  btnVoiceToggle.addEventListener('click', function () {
+    if (isRecording) stopVoice(false); else startVoice();
+  });
+  btnMiniMic.addEventListener('click', function () { showVoiceStage(true); });
+  btnStopSend.addEventListener('click', function () { stopVoice(true); });
+
   textInput.addEventListener('focus', function () {
     if (!voiceStage.classList.contains('hidden') && !isRecording) {
       welcomeHeading.classList.add('opacity-30', 'scale-95');
