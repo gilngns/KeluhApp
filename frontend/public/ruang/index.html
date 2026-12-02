@@ -399,6 +399,20 @@
     </div>
   </div>
 
+  <!-- Konfirmasi hapus permanen (dipakai app.js: tanya()) -->
+  <div id="konfirmasi" aria-hidden="true" role="alertdialog" aria-modal="true" aria-labelledby="konf-judul" aria-describedby="konf-pesan">
+    <div class="absolute inset-0 bg-black/40" data-batal></div>
+    <div class="konf-panel bg-light-surface dark:bg-dark-surface-container-low text-light-on-surface dark:text-dark-on-surface shadow-2xl">
+      <span class="konf-ikon"><span class="material-symbols-outlined text-[24px]">delete_forever</span></span>
+      <h2 id="konf-judul" class="mt-4 font-headline text-headline-lg">Hapus permanen?</h2>
+      <p id="konf-pesan" class="mt-2 font-body text-body-md text-light-on-surface-variant dark:text-dark-on-surface-variant"></p>
+      <div class="konf-aksi">
+        <button type="button" data-batal class="bg-light-surface-container dark:bg-dark-surface-container text-light-on-surface dark:text-dark-on-surface font-label">Batal</button>
+        <button type="button" id="konf-ya" class="font-label">Hapus</button>
+      </div>
+    </div>
+  </div>
+
   <div id="app-shell" class="min-h-dvh w-full max-w-md mx-auto md:max-w-none md:mx-0 md:flex-1 md:min-w-0 flex flex-col justify-between bg-light-surface dark:bg-dark-surface" data-stitch-vh="min-h-[884px]===min-h-screen">
     <!-- Header: mobile compact, desktop 3-column (Keluh logo left, Dynamic Island center, New & Settings right) -->
     <header class="sticky top-0 z-20 flex items-center justify-between md:grid md:grid-cols-[1fr_auto_1fr] md:items-center gap-3 px-page-margin md:px-6 lg:px-8 py-gutter-md md:py-4 bg-light-surface dark:bg-dark-surface">
