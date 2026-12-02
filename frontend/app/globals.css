@@ -22,6 +22,9 @@
 /* Navbar: gulir halus ke tiap bagian, berhenti di bawah header yang menempel */
 html { scroll-padding-top: 4.5rem; }
 @media (prefers-reduced-motion: no-preference) { html { scroll-behavior: smooth; } }
+/* satu bagian = satu layar (dikurangi tinggi header) */
+.layar { min-height: calc(100svh - 4.3rem); } /* pemusatan isi diatur per bagian (grid: content-center, blok: flex) */
+.layar-penuh { min-height: 100svh; }
 html {
   font-size: 106.25%; /* 17px: body nyaman dibaca saat sedang lelah */
   -webkit-text-size-adjust: 100%;
