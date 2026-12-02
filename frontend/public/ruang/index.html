@@ -1,0 +1,119 @@
+<!DOCTYPE html><html lang="id"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>Keluh — Ruang Curhat</title>
+  <meta name="description" content="Keluh: ruang aman buat curhat, lewat suara atau tulisan.">
+  <meta name="theme-color" content="#F8F9FF">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icons/icon-192.png">
+  <link rel="apple-touch-icon" href="icons/icon-180.png">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Keluh">
+  <link rel="preload" as="image" href="/logo-b.svg">
+  <script src="/awan-transisi.js"></script>
+  <link rel="stylesheet" href="ruang.css">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="">
+  <link href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,500;6..72,600&amp;family=Plus+Jakarta+Sans:wght@400;600;700&amp;family=Source+Code+Pro:wght@500&amp;display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@300..600,0..1&amp;display=block" rel="stylesheet" media="print" onload="this.media='all'">
+  <noscript>
+    <link href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,500;6..72,600&amp;family=Plus+Jakarta+Sans:wght@400;600;700&amp;family=Source+Code+Pro:wght@500&amp;display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@300..600,0..1&amp;display=block" rel="stylesheet">
+  </noscript>
+  <style>
+    /* Two themes only: white (default) and deep navy. Navy mode = the `dark` class on <html>. */
+    :root {
+      --d-surface: #0B1C30; --d-surface-container: #152D4F; --d-surface-container-low: #102440;
+      --d-outline-variant: #274570; --d-primary-container: #1E4478; --d-on-surface-variant: #B9CBE6;
+    }
+    #theme-switch span { transition: transform 180ms ease-out; }
+    .stats summary::-webkit-details-marker { display: none; }
+  </style>
+</head>
+<body class="bg-light-surface dark:bg-dark-surface text-light-on-surface dark:text-dark-on-surface font-body antialiased selection:bg-light-secondary-container selection:text-light-on-secondary-container">
+  <div id="workspace" class="min-h-dvh md:flex bg-light-surface dark:bg-dark-surface">
+  <div id="app-shell" class="min-h-dvh w-full max-w-md mx-auto md:max-w-none md:mx-0 md:flex-1 md:min-w-0 flex flex-col justify-between bg-light-surface dark:bg-dark-surface" data-stitch-vh="min-h-[884px]===min-h-screen">
+    <!-- Header: mobile compact, desktop 3-column (Keluh logo left, Dynamic Island center, New & Settings right) -->
+    <header class="sticky top-0 z-20 flex items-center justify-between md:grid md:grid-cols-[1fr_auto_1fr] md:items-center gap-3 px-page-margin md:px-6 lg:px-8 py-gutter-md md:py-4 bg-light-surface dark:bg-dark-surface">
+      <div class="flex items-center gap-gutter-sm md:gap-2.5 lg:gap-3 md:justify-self-start">
+        <button id="btn-menu" type="button" aria-label="Buka riwayat curhat" aria-controls="drawer" aria-expanded="false" class="md:hidden w-10 h-10 -ml-2 rounded-full flex items-center justify-center text-light-on-surface-variant dark:text-dark-on-surface-variant hover:bg-light-surface-container dark:hover:bg-dark-surface-container transition-colors duration-state-change">
+          <span class="material-symbols-outlined text-[22px]">menu</span>
+        </button>
+        <img src="icons/logo-a.svg" alt="Logo Keluh" class="w-9 h-9 md:w-11 md:h-11 lg:w-12 lg:h-12 object-contain shrink-0">
+        <span class="font-headline text-headline-md md:text-[24px] lg:text-[26px] md:leading-none md:font-semibold text-light-on-surface dark:text-dark-on-surface" data-design-text-token="headline-md">Keluh</span>
+      </div>
+
+      <div class="flex items-center gap-1 md:gap-2 md:justify-self-end">
+        <button id="btn-clear" type="button" title="Obrolan baru" aria-label="Mulai obrolan baru" class="w-10 h-10 md:w-11 md:h-11 rounded-full flex items-center justify-center text-light-on-surface-variant dark:text-dark-on-surface-variant hover:bg-light-surface-container dark:hover:bg-dark-surface-container transition-colors duration-state-change">
+          <span class="material-symbols-outlined text-[22px] md:text-[24px]">edit_square</span>
+        </button>
+        <button id="btn-settings" type="button" title="Pengaturan" aria-label="Pengaturan" aria-haspopup="dialog" class="w-10 h-10 md:w-11 md:h-11 -mr-2 md:mr-0 rounded-full flex items-center justify-center text-light-on-surface-variant dark:text-dark-on-surface-variant hover:bg-light-surface-container dark:hover:bg-dark-surface-container transition-colors duration-state-change">
+          <span class="material-symbols-outlined text-[22px] md:text-[24px]">settings</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Main Direct Curhat Space -->
+    <main class="flex-1 flex flex-col px-page-margin md:px-10 pt-gutter-md pb-gutter-md gap-gutter-lg">
+      <!-- Center Voice-First Stage (Bar only, no box/modal, no button text) -->
+      <section id="voice-stage" class="smooth-stage flex-1 flex flex-col justify-center items-center text-center">
+        <div class="voice-shift flex flex-col items-center gap-gutter-xl">
+        <h1 id="welcome-heading" class="smooth-stage font-headline text-display-md-mobile md:text-display-md text-light-on-surface dark:text-dark-on-surface max-w-[300px] md:max-w-lg text-balance" data-design-text-token="display-md-mobile">
+          Ceritain aja apa yang lagi kamu rasain.
+        </h1>
+
+        <!-- Pure Central Audio Bar -->
+        <div class="flex flex-col items-center gap-gutter-lg">
+          <button id="btn-voice-toggle" type="button" aria-pressed="false" aria-label="Ketuk bar audio untuk mulai bicara" class="smooth-stage px-gutter-lg py-gutter-md rounded-xl flex items-center justify-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary dark:focus-visible:ring-dark-primary active:scale-95">
+            <div id="waveform" class="wave-idle flex items-center justify-center gap-2.5 md:gap-3 h-28 md:h-32" aria-hidden="true">
+              <span class="wave-bar w-3 md:w-3.5 h-7 md:h-8 rounded-full bg-light-primary-container dark:bg-dark-primary"></span>
+              <span class="wave-bar w-3 md:w-3.5 h-12 md:h-14 rounded-full bg-light-primary-container dark:bg-dark-primary"></span>
+              <span class="wave-bar w-3 md:w-3.5 h-20 md:h-24 rounded-full bg-light-primary dark:bg-dark-primary"></span>
+              <span class="wave-bar w-3 md:w-3.5 h-24 md:h-28 rounded-full bg-light-secondary dark:bg-dark-secondary"></span>
+              <span class="wave-bar w-3 md:w-3.5 h-28 md:h-32 rounded-full bg-light-secondary dark:bg-dark-secondary"></span>
+              <span class="wave-bar w-3 md:w-3.5 h-24 md:h-28 rounded-full bg-light-secondary dark:bg-dark-secondary"></span>
+              <span class="wave-bar w-3 md:w-3.5 h-16 md:h-20 rounded-full bg-light-primary-container dark:bg-dark-primary"></span>
+              <span class="wave-bar w-3 md:w-3.5 h-10 md:h-12 rounded-full bg-light-secondary dark:bg-dark-secondary"></span>
+              <span class="wave-bar w-3 md:w-3.5 h-6 md:h-7 rounded-full bg-light-primary-container dark:bg-dark-primary"></span>
+            </div>
+          </button>
+
+          <!-- Live caption of what is being said (decorative: the final text is posted to the chat) -->
+          <div id="caption" aria-hidden="true" class="smooth-stage opacity-0 w-[min(420px,90vw)] md:w-[min(560px,60vw)] h-10 overflow-hidden flex justify-center items-center">
+            <div class="caption-track shrink-0 flex whitespace-nowrap font-body font-semibold text-[20px] leading-10 tracking-[0.1px] text-light-on-surface dark:text-dark-on-surface"></div>
+          </div>
+
+          <button id="btn-stop-send" type="button" class="smooth-stage opacity-0 scale-90 pointer-events-none px-gutter-lg py-gutter-sm rounded-full bg-light-secondary dark:bg-dark-secondary text-light-on-secondary dark:text-dark-on-secondary font-label text-label-lg" data-design-text-token="label-lg">
+            Selesai
+          </button>
+          <!-- e.g. on-device voice model download progress -->
+          <p id="voice-status" role="status" class="min-h-[16px] font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant"></p>
+        </div>
+        </div>
+      </section>
+
+      <!-- Conversation Thread (fades in smoothly once user speaks or types) -->
+      <section id="chat-thread" class="smooth-stage hidden opacity-0 translate-y-2 w-full max-w-2xl lg:max-w-3xl mx-auto flex-1 flex flex-col gap-gutter-md pb-gutter-sm" aria-live="polite"></section>
+    </main>
+
+    <!-- Quiet Bottom Text Input (minimizes & fades smoothly during voice input) -->
+    <footer id="bottom-dock" class="smooth-stage sticky bottom-0 z-20 px-page-margin md:px-8 pt-gutter-sm pb-gutter-lg md:pb-8 bg-light-surface dark:bg-dark-surface">
+      <form id="text-form" class="w-full max-w-2xl lg:max-w-3xl mx-auto rounded-full bg-light-surface-container-lowest dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant pl-gutter-md md:pl-5 pr-gutter-xs md:pr-2 py-gutter-xs md:py-1.5 flex items-center gap-gutter-sm">
+        <input id="text-input" type="text" placeholder="Atau ketik curhatanmu di sini..." class="flex-1 bg-transparent border-0 p-0 font-body text-body-md text-light-on-surface dark:text-dark-on-surface placeholder:text-light-on-surface-variant dark:placeholder:text-dark-on-surface-variant focus:ring-0">
+        <button id="btn-mini-mic" type="button" aria-label="Kembali ke bar suara" class="hidden w-9 h-9 rounded-full bg-light-surface-container dark:bg-dark-surface-container text-light-primary dark:text-dark-primary flex items-center justify-center shrink-0 hover:bg-light-secondary dark:hover:bg-dark-secondary hover:text-light-on-secondary transition-colors duration-state-change">
+          <span class="material-symbols-outlined text-[20px]" style="font-variation-settings: 'FILL' 1;">graphic_eq</span>
+        </button>
+        <button type="submit" aria-label="Kirim tulisan" class="w-9 h-9 rounded-full bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary flex items-center justify-center shrink-0 hover:bg-light-primary-container transition-colors duration-state-change">
+          <span class="material-symbols-outlined text-[20px]">arrow_upward</span>
+        </button>
+      </form>
+    </footer>
+  </div>
+  </div>
+
+  <script src="caption.js"></script>
+  <script src="stt-local.js"></script>
+  <script src="app.js"></script>
+
+
+</body></html>
