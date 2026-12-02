@@ -258,6 +258,14 @@
   </style>
 </head>
 <body class="bg-light-surface dark:bg-dark-surface text-light-on-surface dark:text-dark-on-surface font-body antialiased selection:bg-light-secondary-container selection:text-light-on-secondary-container">
+  <div id="splash" class="fixed inset-0 z-50 bg-light-surface dark:bg-dark-surface" aria-hidden="true">
+    <canvas></canvas>
+    <img class="logo-final logo-old" src="icons/logo-a.svg" alt="">
+    <img class="logo-final logo-new" src="icons/logo-b.svg" alt="">
+    <span class="wordmark font-headline text-headline-lg text-light-on-surface dark:text-dark-on-surface">Keluh</span>
+  </div>
+  <script src="splash.js"></script>
+
   <div id="workspace" class="min-h-dvh md:flex bg-light-surface dark:bg-dark-surface">
   <!-- Sidebar: saved sessions (this device only) + settings (auto-active on desktop) -->
   <div id="drawer-backdrop" class="fixed inset-0 z-30 bg-black/40 opacity-0 pointer-events-none transition-opacity duration-surface-enter md:hidden"></div>
