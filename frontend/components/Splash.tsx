@@ -24,8 +24,8 @@ export default function Splash() {
       setOut(true);
       setTimeout(() => setGone(true), 450);
     };
-    // datang lewat transisi awan: animasi logo sudah diputar di tengah awan
-    if ((window as { __keluhAwanDatang?: boolean }).__keluhAwanDatang || document.documentElement.classList.contains("awan-datang")) return setGone(true);
+    // datang lewat transisi nuvo: animasi logo sudah diputar di tengah nuvo
+    if ((window as { __keluhNuvoDatang?: boolean }).__keluhNuvoDatang || document.documentElement.classList.contains("nuvo-datang")) return setGone(true);
     try {
       if (sessionStorage.getItem("keluh-splash")) return setGone(true);
       sessionStorage.setItem("keluh-splash", "1");
