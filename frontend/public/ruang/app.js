@@ -40,6 +40,20 @@
     return replies[replyIndex++ % replies.length];
   }
 
+  // Two themes: white (default) and deep navy (`dark` class). An old saved 'dark' value maps to navy.
+  function setTheme(blue) {
+    htmlEl.classList.toggle('dark', blue);
+    themeSwitch.setAttribute('aria-checked', blue ? 'true' : 'false');
+    themeMeta.setAttribute('content', blue ? '#0B1C30' : '#F8F9FF');
+  }
+  try { var saved = localStorage.getItem('keluh-theme'); setTheme(saved === 'blue' || saved === 'dark'); } catch (e) { setTheme(false); }
+
+  themeSwitch.addEventListener('click', function () {
+    var blue = themeSwitch.getAttribute('aria-checked') !== 'true';
+    setTheme(blue);
+    try { localStorage.setItem('keluh-theme', blue ? 'blue' : 'light'); } catch (e) {}
+  });
+
   function showChatStage(onShown) {
     if (onShown) chatRevealQueue.push(onShown);
     voiceStage.classList.add('opacity-0', 'scale-90', 'pointer-events-none');
