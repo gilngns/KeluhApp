@@ -68,7 +68,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
               <p className="mt-6 font-display text-[clamp(2.6rem,6vw,5rem)] leading-none tracking-[-0.03em]">
                 Siap untuk <span className="text-sea">curhat?</span>
               </p>
-              <p className="mt-4 text-lg text-white/70">Awan udah siap dengerin. Kamu tinggal mulai.</p>
+              <p className="mt-4 text-lg text-white/70">Nuvo udah siap dengerin. Kamu tinggal mulai.</p>
               <a href="/ruang/index.html" className="btn-glow mt-8 px-8 py-4 text-lg">
                 Ayo cerita
               </a>
@@ -80,7 +80,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
                 <img src="/logo-keluh.svg" alt="" className="h-9 w-9" />
                 <span className="font-display text-2xl">Keluh</span>
               </a>
-              <p className="mt-3 leading-relaxed text-white/65">Ruang curhat lewat suara. Cerita aja, Awan dengerin, tanpa dihakimi.</p>
+              <p className="mt-3 leading-relaxed text-white/65">Ruang curhat lewat suara. Cerita aja, Nuvo dengerin, tanpa dihakimi.</p>
               <p className="mt-5 rounded-2xl bg-white/[0.07] px-4 py-3 text-sm leading-relaxed text-white/85">
                 Keluh bukan pengganti psikolog. Kalau beban terasa terlalu berat, hubungi{" "}
                 <a href="https://www.healing119.id/" target="_blank" rel="noopener noreferrer" className="font-semibold text-sea underline underline-offset-4">Healing119 di 119 ext 8</a> (24 jam).
