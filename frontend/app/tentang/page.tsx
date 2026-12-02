@@ -145,7 +145,7 @@ export default function TentangPage() {
             Semua angka di halaman ini diambil langsung dari server yang sedang berjalan, bukan ditulis tangan.
           </p>
         </div>
-        <img src="/maskot/berpikir.webp" alt="" width={160} height={160} className="awan-float ml-auto hidden h-40 w-40 flex-none sm:block" />
+        <img src="/maskot/berpikir.webp" alt="" width={160} height={160} className="nuvo-float ml-auto hidden h-40 w-40 flex-none sm:block" />
       </header>
 
       {error && (
