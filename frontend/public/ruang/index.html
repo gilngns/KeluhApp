@@ -93,6 +93,74 @@
     </div>
   </aside>
 
+  <!-- Pengaturan: lembar bawah di HP, kartu di tengah di desktop -->
+  <div id="settings" class="fixed inset-0 z-50" aria-hidden="true" role="dialog" aria-modal="true" aria-labelledby="settings-title">
+    <div id="settings-backdrop" class="absolute inset-0 bg-black/40"></div>
+    <div class="settings-panel absolute inset-x-0 bottom-0 max-h-[88dvh] overflow-y-auto overscroll-contain md:inset-auto md:left-1/2 md:top-1/2 md:-translate-x-1/2 md:-translate-y-1/2 md:w-[29rem] rounded-t-[2rem] md:rounded-[2rem] bg-light-surface dark:bg-dark-surface-container-low text-light-on-surface dark:text-dark-on-surface px-6 pt-4 pb-7 shadow-2xl">
+      <div class="mx-auto mb-3 h-1.5 w-10 rounded-full bg-light-outline-variant md:hidden"></div>
+      <div class="flex items-center justify-between">
+        <h2 id="settings-title" class="font-headline text-headline-lg">Pengaturan</h2>
+        <button id="btn-settings-close" type="button" aria-label="Tutup pengaturan" class="w-10 h-10 rounded-full flex items-center justify-center text-light-on-surface-variant dark:text-dark-on-surface-variant hover:bg-light-surface-container dark:hover:bg-dark-surface-container">
+          <span class="material-symbols-outlined text-[22px]">close</span>
+        </button>
+      </div>
+      <div class="mt-4 flex flex-col gap-3">
+        <div class="flex items-center gap-3 rounded-2xl bg-light-surface-container-lowest dark:bg-dark-surface-container px-4 py-3">
+          <span class="material-symbols-outlined text-[22px] text-light-primary dark:text-dark-primary">dark_mode</span>
+          <span id="theme-switch-label" class="flex-1 font-body text-body-md">Mode biru tua</span>
+          <button id="theme-switch" type="button" role="switch" aria-checked="false" aria-labelledby="theme-switch-label" class="relative w-11 h-6 rounded-full bg-light-outline-variant dark:bg-dark-secondary transition-colors">
+            <span class="absolute top-0.5 left-0.5 w-5 h-5 rounded-full bg-white shadow"></span>
+          </button>
+        </div>
+        <!-- Statistik mood & doomspending: interaktif per hari & jam -->
+        <details class="stats group rounded-2xl bg-light-surface-container-lowest dark:bg-dark-surface-container">
+          <summary class="flex cursor-pointer list-none items-center gap-3 px-4 py-3">
+            <span class="material-symbols-outlined text-[22px] text-light-secondary dark:text-dark-secondary">insights</span>
+            <span class="flex-1 font-body text-body-md">Statistik mood &amp; rem belanja</span>
+            <span class="material-symbols-outlined text-[22px] text-light-on-surface-variant dark:text-dark-on-surface-variant transition-transform duration-300 group-open:rotate-180">expand_more</span>
+          </summary>
+          <div class="stats-isi flex flex-col gap-3 px-4 pb-4">
+            <!-- ringkasan: label kecil di atas, angka di bawah, tinggi seragam -->
+            <div class="grid grid-cols-3 gap-2">
+              <div class="rounded-xl bg-light-surface-container-low dark:bg-dark-surface-container-low px-3 py-2.5"><p class="font-label text-[11px] text-light-on-surface-variant dark:text-dark-on-surface-variant">Minggu ini</p><p class="mt-0.5 whitespace-nowrap font-headline text-[22px] leading-7"><span id="settings-stat-count">5</span><span class="ml-1 font-body text-[11px] text-light-on-surface-variant dark:text-dark-on-surface-variant">cerita</span></p></div>
+              <div class="rounded-xl bg-light-surface-container-low dark:bg-dark-surface-container-low px-3 py-2.5"><p class="font-label text-[11px] text-light-on-surface-variant dark:text-dark-on-surface-variant">Rata-rata</p><p class="mt-0.5 font-headline text-[22px] leading-7"><span id="settings-stat-avg">38</span><span class="ml-0.5 font-body text-[11px] text-light-on-surface-variant dark:text-dark-on-surface-variant">dtk</span></p></div>
+              <div class="rounded-xl bg-light-surface-container-low dark:bg-dark-surface-container-low px-3 py-2.5"><p class="font-label text-[11px] text-light-on-surface-variant dark:text-dark-on-surface-variant">Paling sering</p><p class="mt-0.5 flex items-center gap-1 font-body text-[13px] font-semibold leading-7"><img id="settings-stat-img" src="/maskot/berselimut.webp" alt="" class="h-6 w-6"><span id="settings-stat-top" class="capitalize">lelah</span></p></div>
+            </div>
+            <!-- rem belanja -->
+            <div class="flex items-start gap-2.5 rounded-xl bg-light-surface-container-low dark:bg-dark-surface-container-low px-3 py-2.5">
+              <span class="material-symbols-outlined mt-0.5 text-[20px] text-light-secondary dark:text-dark-secondary shrink-0">shield</span>
+              <div class="min-w-0">
+                <p class="font-label text-[13px] font-bold">Rem belanja</p>
+                <p id="settings-doom-summary" class="font-body text-[12px] text-light-on-surface-variant dark:text-dark-on-surface-variant">2x jeda diambil · rawan jam 21.00–23.59 WIB</p>
+              </div>
+            </div>
+            <!-- grafik 7 hari + rincian hari terpilih -->
+            <div class="rounded-xl bg-light-surface-container-low dark:bg-dark-surface-container-low px-3 py-2.5">
+              <div class="flex items-center justify-between">
+                <p class="font-label text-[13px] font-bold">Mood 7 hari terakhir</p>
+                <span id="settings-day-badge" class="rounded-full bg-light-surface-container-lowest dark:bg-dark-surface-container px-2 py-0.5 font-mono text-[11px] text-light-primary dark:text-dark-primary"></span>
+              </div>
+              <div id="settings-bars" class="mt-3 flex h-20 items-end justify-between gap-1.5" role="group" aria-label="Pilih hari untuk melihat jam dan kondisi rem belanja"></div>
+              <div class="mt-3 border-t border-light-outline-variant dark:border-dark-outline-variant pt-2.5">
+                <div class="flex items-center justify-between gap-2 font-label text-[12px]">
+                  <span id="settings-detail-when" class="truncate text-light-on-surface dark:text-dark-on-surface"></span>
+                  <span id="settings-detail-mood" class="shrink-0 font-semibold text-light-secondary dark:text-dark-secondary"></span>
+                </div>
+                <p id="settings-detail-doom" class="mt-0.5 font-body text-[12px] text-light-on-surface-variant dark:text-dark-on-surface-variant"></p>
+              </div>
+            </div>
+            <p id="settings-stat-source" class="px-1 font-label text-[11px] text-light-on-surface-variant dark:text-dark-on-surface-variant">Makin tinggi = makin lega · Contoh data, belum dari ceritamu</p>
+          </div>
+        </details>
+        <button id="btn-clear-all" type="button" class="flex items-center gap-3 rounded-2xl px-4 py-3 text-left text-light-error dark:text-dark-error hover:bg-light-error-container/40">
+          <span class="material-symbols-outlined text-[22px]">delete_sweep</span>
+          <span class="font-label text-label-lg">Hapus semua riwayat</span>
+        </button>
+        <p class="px-1 font-body text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">Riwayat dan pengaturan cuma tersimpan di perangkat ini.</p>
+      </div>
+    </div>
+  </div>
+
   <div id="app-shell" class="min-h-dvh w-full max-w-md mx-auto md:max-w-none md:mx-0 md:flex-1 md:min-w-0 flex flex-col justify-between bg-light-surface dark:bg-dark-surface" data-stitch-vh="min-h-[884px]===min-h-screen">
     <!-- Header: mobile compact, desktop 3-column (Keluh logo left, Dynamic Island center, New & Settings right) -->
     <header class="sticky top-0 z-20 flex items-center justify-between md:grid md:grid-cols-[1fr_auto_1fr] md:items-center gap-3 px-page-margin md:px-6 lg:px-8 py-gutter-md md:py-4 bg-light-surface dark:bg-dark-surface">
