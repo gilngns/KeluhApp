@@ -22,7 +22,7 @@ ollama pull qwen2.5:3b
 ./dev.sh setup && ./dev.sh      # Windows: .\dev.ps1 setup  lalu  .\dev.ps1
 ```
 
-Aplikasi berjalan di http://localhost:3000. Detail arsitektur ada di [docs/TEKNIS.md](docs/TEKNIS.md).
+Aplikasi berjalan di http://localhost:3000. Detail arsitektur ada di `docs/TEKNIS.md`.
 
 ## Alur kerja
 
@@ -51,9 +51,9 @@ Aplikasi berjalan di http://localhost:3000. Detail arsitektur ada di [docs/TEKNI
 ## Melaporkan masalah
 
 Untuk bug biasa dan usulan fitur, buka Issue dan ceritakan langkah untuk mereproduksinya. Untuk celah keamanan
-atau privasi, jangan pakai Issue publik; ikuti [SECURITY.md](SECURITY.md).
+atau privasi, jangan pakai Issue publik; ikuti `SECURITY.md`.
 
 ## Lisensi
 
-Dengan berkontribusi, kamu setuju kontribusimu dirilis dengan [Lisensi MIT](LICENSE). Materi pihak ketiga
-mengikuti lisensinya sendiri, seperti dijelaskan di [NOTICE](NOTICE).
+Dengan berkontribusi, kamu setuju kontribusimu dirilis dengan Lisensi MIT (`LICENSE`). Materi pihak ketiga
+mengikuti lisensinya sendiri, seperti dijelaskan di `NOTICE`.

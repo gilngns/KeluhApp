@@ -61,4 +61,4 @@ harus persis ada di transkrip.
 ## Bukan layanan darurat
 
 Keluh App adalah alat refleksi diri, bukan layanan krisis. Kalau kamu atau orang di sekitarmu sedang dalam
-bahaya, hubungi Healing119 di 119 ext 8 (24 jam) atau [healing119.id](https://www.healing119.id/).
+bahaya, hubungi Healing119 di 119 ext 8 (24 jam) atau healing119.id.
