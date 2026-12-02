@@ -25,6 +25,27 @@ html { scroll-padding-top: 4.5rem; }
 /* satu bagian = satu layar (dikurangi tinggi header) */
 .layar { min-height: calc(100svh - 4.3rem); } /* pemusatan isi diatur per bagian (grid: content-center, blok: flex) */
 .layar-penuh { min-height: 100svh; }
+/* langit malam: dua lapis bintang, lapis kedua berkelip (opacity saja) */
+.bintang::before, .bintang::after { content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none; }
+.bintang::before {
+  background-image:
+    radial-gradient(1.6px 1.6px at 8% 22%, #fff 50%, transparent 51%), radial-gradient(1.2px 1.2px at 19% 64%, #fff 50%, transparent 51%),
+    radial-gradient(1.8px 1.8px at 31% 12%, #fff 50%, transparent 51%), radial-gradient(1.2px 1.2px at 43% 78%, #fff 50%, transparent 51%),
+    radial-gradient(1.5px 1.5px at 57% 30%, #fff 50%, transparent 51%), radial-gradient(1.2px 1.2px at 66% 88%, #fff 50%, transparent 51%),
+    radial-gradient(1.7px 1.7px at 78% 46%, #fff 50%, transparent 51%), radial-gradient(1.2px 1.2px at 92% 70%, #fff 50%, transparent 51%);
+  opacity: 0.7;
+}
+.bintang::after {
+  background-image:
+    radial-gradient(2px 2px at 14% 40%, #fff 50%, transparent 51%), radial-gradient(1.4px 1.4px at 27% 86%, #fff 50%, transparent 51%),
+    radial-gradient(2px 2px at 48% 16%, #fff 50%, transparent 51%), radial-gradient(1.4px 1.4px at 61% 58%, #fff 50%, transparent 51%),
+    radial-gradient(1.8px 1.8px at 84% 24%, #fff 50%, transparent 51%), radial-gradient(1.4px 1.4px at 96% 92%, #fff 50%, transparent 51%);
+  animation: kelip 3.2s ease-in-out infinite alternate;
+}
+@keyframes kelip { from { opacity: 0.2; } to { opacity: 0.95; } }
+.bulan { background: radial-gradient(circle at 35% 35%, #fffaf0, #f6e7c1 60%, #e6cf98); box-shadow: 0 0 70px 20px rgba(246, 231, 193, 0.22); }
+@media (prefers-reduced-motion: reduce) { .bintang::after { animation: none; opacity: 0.6; } }
+
 html {
   font-size: 106.25%; /* 17px: body nyaman dibaca saat sedang lelah */
   -webkit-text-size-adjust: 100%;
