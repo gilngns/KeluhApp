@@ -68,7 +68,7 @@
     return pts;
   }
 
-  // Tadpole particle shape (unit size: head radius 1 at 0,0 facing +x). Same paths as motion/src/LogoMorph.tsx.
+  // Tadpole particle shape (unit size: head radius 1 at 0,0 facing +x).
   // Head and tail as one path so each particle is a single fill (perf: thousands per frame).
   var BODY = new Path2D('M-0.77-0.64A1 1 0 1 1-0.77 0.64C-1.6 0.55-2.4 0.5-3.4 0.25C-2.4 0.05-1.6-0.4-0.77-0.64Z');
 

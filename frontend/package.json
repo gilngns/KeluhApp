@@ -7,7 +7,6 @@
     "build": "node scripts/build_ruang_css.mjs && next build",
     "build:ruang": "node scripts/build_ruang_css.mjs",
     "start": "npx serve out -l 3000",
-    "lint": "next lint",
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
@@ -16,6 +15,8 @@
     "react-dom": "^19.0.0"
   },
   "devDependencies": {
+    "@tailwindcss/node": "^4.3.5",
+    "@tailwindcss/oxide": "^4.3.5",
     "@tailwindcss/postcss": "^4.0.0",
     "@types/node": "^22.0.0",
     "@types/react": "^19.0.0",
