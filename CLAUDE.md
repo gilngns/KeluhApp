@@ -14,7 +14,8 @@ Web app refleksi diri berbasis suara. Pengguna bercerita 30–45 detik, lalu apl
 3. mendeteksi distorsi kognitif CBT dan membuat kartu reframing (LLM lokal Ollama qwen2.5:3b),
 4. membandingkan "tekanan suara" vs "beban kata-kata" di dashboard.
 
-Semua AI jalan lokal, tanpa API pihak ketiga. Data hanya di RAM dan dihapus saat sesi diakhiri.
+Semua analisis AI jalan lokal. Pengecualian: suara "Pesan untukmu" di VPS memakai ElevenLabs
+(`ECHO_TTS_PROVIDER=elevenlabs`), hanya teks balasan yang dikirim. Data hanya di RAM dan dihapus saat sesi diakhiri.
 
 ## Lingkungan
 - Windows (PowerShell), path ada spasi: `C:\Users\NITRO 5\...` (selalu beri tanda kutip).
@@ -45,7 +46,7 @@ Semua AI jalan lokal, tanpa API pihak ketiga. Data hanya di RAM dan dihapus saat
 - Uvicorn 1 worker saja (sesi & model ada di memori proses).
 - Privasi: audio tidak ditulis ke disk kecuali fallback temp file yang langsung dihapus, tidak ada database,
   tidak ada log berisi isi curhatan.
-- Tidak boleh memakai API AI pihak ketiga (OpenAI, dll.).
+- Tidak boleh mengirim suara/transkrip pengguna ke API AI pihak ketiga. Satu-satunya API luar: ElevenLabs untuk TTS.
 - Output LLM selalu divalidasi: id distorsi harus ada di katalog, kutipan harus ada persis di transkrip.
   Detektor pola adalah cadangan kalau Ollama mati.
 - Semua teks UI dalam Bahasa Indonesia, kalimat biasa (bukan HURUF KAPITAL), hangat, tidak menghakimi.
@@ -72,7 +73,7 @@ Semua AI jalan lokal, tanpa API pihak ketiga. Data hanya di RAM dan dihapus saat
   reframe disamakan dengan pengguna (aku/gue), kutipan gabungan dua kalimat dipecah saat dijangkarkan.
 - Kelemahan yang diketahui: reframe kadang mengulang/membenarkan pikiran aslinya ("Gue beban keluarga, tapi…"),
   kadang memakai "kamu"/"-mu", kadang menandai kalimat fakta di sebelah kalimat distorsi.
-- Sesuai proposal (1 Des): Skor Stres Akhir `0,40 × suara + 0,60 × kata` (`scoring.final_score`) dan
+- Sesuai proposal (1 Des): Skor Stres Akhir `0,20 × suara + 0,80 × kata` (proposal: 0,40/0,60; diturunkan 4 Des, lihat docs/RISET.md) (`scoring.final_score`) dan
   Stress-Spend Shield (`scoring.spend_shield` + `frontend/components/SpendShield.tsx`): aktif bila skor akhir
   ≥ 40, jeda 5/10 menit, 3 pertanyaan, saran dari LLM (`spend_shield` di schema). Disembunyikan saat krisis.
   Tidak ada data keuangan. Kamus negativitas kini paham kata ingkar ("nggak suka" = negatif).

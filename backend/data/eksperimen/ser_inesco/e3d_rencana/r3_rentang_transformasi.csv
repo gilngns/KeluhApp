@@ -1,9 +1,0 @@
-penutur,kondisi,faktor_r,mean_hasil_min,mean_hasil_maks,porsi_mean_di_luar_60_400,porsi_mean_di_luar_rentang_latih
-fcim,oracle,0.6975,150.8029,259.4365,0.0,0.0
-fcim,plasebo_tanda_terbalik,1.4337,309.9776,533.2757,0.5275,0.6144
-fyat,oracle,0.7695,123.3087,274.0537,0.0,0.0
-fyat,plasebo_tanda_terbalik,1.2995,208.2439,462.8224,0.1417,0.1717
-mbaz,oracle,1.0237,143.6968,340.0048,0.0,0.0
-mbaz,plasebo_tanda_terbalik,0.9768,137.1126,324.4258,0.0,0.0
-mdpa,oracle,1.0008,130.5667,380.7931,0.0,0.0
-mdpa,plasebo_tanda_terbalik,0.9992,130.3557,380.1778,0.0,0.0

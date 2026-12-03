@@ -64,7 +64,7 @@ polanya, alternatif yang lebih seimbang, dan satu langkah kecil.
 
 ### Stress-Spend Shield
 
-Muncul bila Skor Stres Akhir (`0,40 × suara + 0,60 × kata`) ≥ 40: jeda 5 atau 10 menit, tiga pertanyaan reflektif
+Muncul bila Skor Stres Akhir (`0,20 × suara + 0,80 × kata`) ≥ 40: jeda 5 atau 10 menit, tiga pertanyaan reflektif
 sebelum checkout, dan saran menenangkan diri. Tidak meminta data keuangan apa pun.
 
 ## Teknologi
@@ -80,7 +80,7 @@ sebelum checkout, dan saran menenangkan diri. Tidak meminta data keuangan apa pu
 | Klasifikasi emosi | Random Forest / MLP |
 | Speech recognition | faster-whisper |
 | LLM lokal | Ollama, Qwen2.5 3B |
-| Suara | F5-TTS |
+| Suara | ElevenLabs Flash v2.5 (VPS) atau F5-TTS lokal (butuh GPU), pilih lewat `ECHO_TTS_PROVIDER` |
 | PWA | Web App Manifest, service worker sendiri |
 | Server | Nginx, systemd, Let's Encrypt |
 | Pengujian | Pytest, TypeScript |
@@ -94,7 +94,7 @@ sebelum checkout, dan saran menenangkan diri. Tidak meminta data keuangan apa pu
 | Penghapusan data | Endpoint DELETE |
 | Cache API | `Cache-Control: no-store` |
 | Log akses | Dinonaktifkan |
-| Inferensi AI | Infrastruktur sendiri, tanpa API AI pihak ketiga |
+| Inferensi AI | Analisis di infrastruktur sendiri; hanya teks balasan dikirim ke ElevenLabs untuk dibacakan |
 | Riwayat ruang curhat | `localStorage` perangkat, bisa dihapus dari Pengaturan |
 
 Service worker hanya menyimpan cangkang aplikasi, tidak menyimpan hasil analisis maupun request API.

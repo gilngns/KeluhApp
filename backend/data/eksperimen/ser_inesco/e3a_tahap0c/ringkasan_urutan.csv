@@ -1,9 +1,0 @@
-estimator,kondisi,selisih_prob_maks,ba_beda_maks,n
-baru,adabn_penutur,0.0,0.0,48
-baru,campuran_N20,0.0,0.0,48
-baru,campuran_N50,1.7881393432617188e-07,0.0,48
-baru,snapshot_bn,0.0,0.0,48
-lama,adabn_penutur,0.07580161094665527,0.024603174603174627,36
-lama,campuran_N20,0.7495483160018921,0.10570175438596485,36
-lama,campuran_N50,0.3570624887943268,0.051989730423620095,36
-lama,snapshot_bn,0.10073322057723999,0.06666666666666665,36

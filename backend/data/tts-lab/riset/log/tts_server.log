@@ -1,102 +1,0 @@
-W1201 16:48:08.899000 2536 Lib\site-packages\torch\distributed\elastic\multiprocessing\redirects.py:29] NOTE: Redirects are currently not supported in Windows or MacOs.
-INFO:     Started server process [2536]
-INFO:     Waiting for application startup.
-INFO:     Application startup complete.
-INFO:     Uvicorn running on http://127.0.0.1:8100 (Press CTRL+C to quit)
-2026-12-01 16:49:09,653 INFO echomirror.tts: Model suara siap di cuda (54.6 dtk)
-  0%|          | 0/1 [00:00<?, ?it/s]100%|##########| 1/1 [00:06<00:00,  6.22s/it]100%|##########| 1/1 [00:06<00:00,  6.22s/it]
-2026-12-01 16:49:16,781 INFO faster_whisper: Processing audio with duration 00:02.725
-  0%|          | 0/1 [00:00<?, ?it/s]100%|##########| 1/1 [00:04<00:00,  4.77s/it]100%|##########| 1/1 [00:04<00:00,  4.77s/it]
-2026-12-01 16:49:24,819 INFO faster_whisper: Processing audio with duration 00:02.530
-  0%|          | 0/1 [00:00<?, ?it/s]100%|##########| 1/1 [00:04<00:00,  4.68s/it]100%|##########| 1/1 [00:04<00:00,  4.69s/it]
-2026-12-01 16:49:31,435 INFO faster_whisper: Processing audio with duration 00:02.710
-  0%|          | 0/1 [00:00<?, ?it/s]100%|##########| 1/1 [00:04<00:00,  4.74s/it]100%|##########| 1/1 [00:04<00:00,  4.74s/it]
-2026-12-01 16:49:38,010 INFO faster_whisper: Processing audio with duration 00:02.640
-  0%|          | 0/1 [00:00<?, ?it/s]100%|##########| 1/1 [00:04<00:00,  4.13s/it]100%|##########| 1/1 [00:04<00:00,  4.13s/it]
-2026-12-01 16:49:43,995 INFO faster_whisper: Processing audio with duration 00:01.820
-  0%|          | 0/1 [00:00<?, ?it/s]100%|##########| 1/1 [00:04<00:00,  4.04s/it]100%|##########| 1/1 [00:04<00:00,  4.04s/it]
-2026-12-01 16:49:49,951 INFO faster_whisper: Processing audio with duration 00:01.180
-  0%|          | 0/1 [00:00<?, ?it/s]100%|##########| 1/1 [00:04<00:00,  4.08s/it]100%|##########| 1/1 [00:04<00:00,  4.08s/it]
-2026-12-01 16:49:55,739 INFO faster_whisper: Processing audio with duration 00:01.450
-  0%|          | 0/1 [00:00<?, ?it/s]100%|##########| 1/1 [00:04<00:00,  4.84s/it]100%|##########| 1/1 [00:04<00:00,  4.84s/it]
-2026-12-01 16:50:02,296 INFO faster_whisper: Processing audio with duration 00:02.610
-  0%|          | 0/1 [00:00<?, ?it/s]100%|##########| 1/1 [00:04<00:00,  4.12s/it]100%|##########| 1/1 [00:04<00:00,  4.12s/it]
-2026-12-01 16:50:08,270 INFO faster_whisper: Processing audio with duration 00:01.630
-  0%|          | 0/1 [00:00<?, ?it/s]100%|##########| 1/1 [00:04<00:00,  4.56s/it]100%|##########| 1/1 [00:04<00:00,  4.56s/it]
-2026-12-01 16:50:14,570 INFO faster_whisper: Processing audio with duration 00:01.830
-  0%|          | 0/1 [00:00<?, ?it/s]100%|##########| 1/1 [00:04<00:00,  4.61s/it]100%|##########| 1/1 [00:04<00:00,  4.61s/it]
-2026-12-01 16:50:21,066 INFO faster_whisper: Processing audio with duration 00:02.060
-  0%|          | 0/1 [00:00<?, ?it/s]100%|##########| 1/1 [00:04<00:00,  4.62s/it]100%|##########| 1/1 [00:04<00:00,  4.62s/it]
-2026-12-01 16:50:27,479 INFO faster_whisper: Processing audio with duration 00:01.920
-  0%|          | 0/1 [00:00<?, ?it/s]100%|##########| 1/1 [00:04<00:00,  4.64s/it]100%|##########| 1/1 [00:04<00:00,  4.64s/it]
-2026-12-01 16:50:33,894 INFO faster_whisper: Processing audio with duration 00:02.040
-  0%|          | 0/1 [00:00<?, ?it/s]100%|##########| 1/1 [00:05<00:00,  5.17s/it]100%|##########| 1/1 [00:05<00:00,  5.17s/it]
-2026-12-01 16:50:40,847 INFO faster_whisper: Processing audio with duration 00:03.760
-  0%|          | 0/1 [00:00<?, ?it/s]100%|##########| 1/1 [00:04<00:00,  4.80s/it]100%|##########| 1/1 [00:04<00:00,  4.80s/it]
-2026-12-01 16:50:47,589 INFO faster_whisper: Processing audio with duration 00:02.490
-  0%|          | 0/1 [00:00<?, ?it/s]100%|##########| 1/1 [00:04<00:00,  4.16s/it]100%|##########| 1/1 [00:04<00:00,  4.16s/it]
-2026-12-01 16:50:53,603 INFO faster_whisper: Processing audio with duration 00:01.540
-  0%|          | 0/1 [00:00<?, ?it/s]100%|##########| 1/1 [00:05<00:00,  5.16s/it]100%|##########| 1/1 [00:05<00:00,  5.16s/it]
-2026-12-01 16:51:00,406 INFO faster_whisper: Processing audio with duration 00:03.160
-  0%|          | 0/1 [00:00<?, ?it/s]100%|##########| 1/1 [00:03<00:00,  4.00s/it]100%|##########| 1/1 [00:03<00:00,  4.00s/it]
-2026-12-01 16:51:06,607 INFO faster_whisper: Processing audio with duration 00:01.890
-  0%|          | 0/1 [00:00<?, ?it/s]100%|##########| 1/1 [00:04<00:00,  4.75s/it]100%|##########| 1/1 [00:04<00:00,  4.75s/it]
-2026-12-01 16:51:13,185 INFO faster_whisper: Processing audio with duration 00:03.620
-  0%|          | 0/1 [00:00<?, ?it/s]100%|##########| 1/1 [00:03<00:00,  3.94s/it]100%|##########| 1/1 [00:03<00:00,  3.94s/it]
-2026-12-01 16:51:18,938 INFO faster_whisper: Processing audio with duration 00:01.680
-  0%|          | 0/1 [00:00<?, ?it/s]100%|##########| 1/1 [00:03<00:00,  3.72s/it]100%|##########| 1/1 [00:03<00:00,  3.72s/it]
-2026-12-01 16:51:24,445 INFO faster_whisper: Processing audio with duration 00:01.650
-  0%|          | 0/1 [00:00<?, ?it/s]100%|##########| 1/1 [00:04<00:00,  4.66s/it]100%|##########| 1/1 [00:04<00:00,  4.66s/it]
-2026-12-01 16:51:31,668 INFO faster_whisper: Processing audio with duration 00:03.140
-  0%|          | 0/1 [00:00<?, ?it/s]100%|##########| 1/1 [00:04<00:00,  4.21s/it]100%|##########| 1/1 [00:04<00:00,  4.21s/it]
-2026-12-01 16:51:37,976 INFO faster_whisper: Processing audio with duration 00:02.350
-  0%|          | 0/1 [00:00<?, ?it/s]100%|##########| 1/1 [00:04<00:00,  4.22s/it]100%|##########| 1/1 [00:04<00:00,  4.22s/it]
-2026-12-01 16:51:44,052 INFO faster_whisper: Processing audio with duration 00:02.750
-  0%|          | 0/1 [00:00<?, ?it/s]100%|##########| 1/1 [00:04<00:00,  4.18s/it]100%|##########| 1/1 [00:04<00:00,  4.18s/it]
-2026-12-01 16:51:50,083 INFO faster_whisper: Processing audio with duration 00:02.780
-  0%|          | 0/1 [00:00<?, ?it/s]100%|##########| 1/1 [00:04<00:00,  4.22s/it]100%|##########| 1/1 [00:04<00:00,  4.22s/it]
-2026-12-01 16:51:56,128 INFO faster_whisper: Processing audio with duration 00:02.750
-  0%|          | 0/1 [00:00<?, ?it/s]100%|##########| 1/1 [00:04<00:00,  4.77s/it]100%|##########| 1/1 [00:04<00:00,  4.77s/it]
-2026-12-01 16:52:02,639 INFO faster_whisper: Processing audio with duration 00:03.610
-  0%|          | 0/1 [00:00<?, ?it/s]100%|##########| 1/1 [00:04<00:00,  4.78s/it]100%|##########| 1/1 [00:04<00:00,  4.78s/it]
-2026-12-01 16:52:09,279 INFO faster_whisper: Processing audio with duration 00:03.610
-  0%|          | 0/1 [00:00<?, ?it/s]100%|##########| 1/1 [00:04<00:00,  4.83s/it]100%|##########| 1/1 [00:04<00:00,  4.83s/it]
-2026-12-01 16:52:15,921 INFO faster_whisper: Processing audio with duration 00:03.690
-  0%|          | 0/1 [00:00<?, ?it/s]100%|##########| 1/1 [00:04<00:00,  4.82s/it]100%|##########| 1/1 [00:04<00:00,  4.82s/it]
-2026-12-01 16:52:22,555 INFO faster_whisper: Processing audio with duration 00:03.890
-  0%|          | 0/1 [00:00<?, ?it/s]100%|##########| 1/1 [05:26<00:00, 326.34s/it]100%|##########| 1/1 [05:26<00:00, 326.34s/it]
-2026-12-01 16:58:01,964 INFO faster_whisper: Processing audio with duration 00:04.710
-  0%|          | 0/1 [00:00<?, ?it/s]100%|##########| 1/1 [00:04<00:00,  4.70s/it]100%|##########| 1/1 [00:04<00:00,  4.70s/it]
-2026-12-01 16:58:08,560 INFO faster_whisper: Processing audio with duration 00:03.945
-  0%|          | 0/1 [00:00<?, ?it/s]100%|##########| 1/1 [00:09<00:00,  9.97s/it]100%|##########| 1/1 [00:09<00:00,  9.97s/it]
-2026-12-01 16:58:20,156 INFO faster_whisper: Processing audio with duration 00:06.420
-  0%|          | 0/1 [00:00<?, ?it/s]100%|##########| 1/1 [05:03<00:00, 303.23s/it]100%|##########| 1/1 [05:03<00:00, 303.23s/it]
-2026-12-01 17:03:45,997 INFO faster_whisper: Processing audio with duration 00:03.140
-  0%|          | 0/1 [00:00<?, ?it/s]100%|##########| 1/1 [00:03<00:00,  3.93s/it]100%|##########| 1/1 [00:03<00:00,  3.93s/it]
-2026-12-01 17:04:07,421 INFO faster_whisper: Processing audio with duration 00:02.190
-  0%|          | 0/1 [00:00<?, ?it/s]100%|##########| 1/1 [00:04<00:00,  4.84s/it]100%|##########| 1/1 [00:04<00:00,  4.84s/it]
-2026-12-01 17:04:14,131 INFO faster_whisper: Processing audio with duration 00:03.765
-  0%|          | 0/1 [00:00<?, ?it/s]100%|##########| 1/1 [00:04<00:00,  4.47s/it]100%|##########| 1/1 [00:04<00:00,  4.47s/it]
-2026-12-01 17:04:57,741 INFO faster_whisper: Processing audio with duration 00:03.140
-  0%|          | 0/1 [00:00<?, ?it/s]100%|##########| 1/1 [00:04<00:00,  4.41s/it]100%|##########| 1/1 [00:04<00:00,  4.41s/it]
-2026-12-01 17:05:04,082 INFO faster_whisper: Processing audio with duration 00:02.350
-  0%|          | 0/1 [00:00<?, ?it/s]100%|##########| 1/1 [00:03<00:00,  3.86s/it]100%|##########| 1/1 [00:03<00:00,  3.86s/it]
-2026-12-01 17:05:09,692 INFO faster_whisper: Processing audio with duration 00:02.750
-  0%|          | 0/1 [00:00<?, ?it/s]100%|##########| 1/1 [00:03<00:00,  3.98s/it]100%|##########| 1/1 [00:03<00:00,  3.98s/it]
-2026-12-01 17:05:15,379 INFO faster_whisper: Processing audio with duration 00:02.780
-  0%|          | 0/1 [00:00<?, ?it/s]100%|##########| 1/1 [00:04<00:00,  4.02s/it]100%|##########| 1/1 [00:04<00:00,  4.02s/it]
-2026-12-01 17:05:21,094 INFO faster_whisper: Processing audio with duration 00:02.750
-  0%|          | 0/1 [00:00<?, ?it/s]100%|##########| 1/1 [00:04<00:00,  4.57s/it]100%|##########| 1/1 [00:04<00:00,  4.57s/it]
-2026-12-01 17:05:27,469 INFO faster_whisper: Processing audio with duration 00:03.610
-  0%|          | 0/1 [00:00<?, ?it/s]100%|##########| 1/1 [00:04<00:00,  4.62s/it]100%|##########| 1/1 [00:04<00:00,  4.62s/it]
-2026-12-01 17:05:33,921 INFO faster_whisper: Processing audio with duration 00:03.610
-  0%|          | 0/1 [00:00<?, ?it/s]100%|##########| 1/1 [00:04<00:00,  4.59s/it]100%|##########| 1/1 [00:04<00:00,  4.59s/it]
-2026-12-01 17:05:40,273 INFO faster_whisper: Processing audio with duration 00:03.690
-  0%|          | 0/1 [00:00<?, ?it/s]100%|##########| 1/1 [00:04<00:00,  4.70s/it]100%|##########| 1/1 [00:04<00:00,  4.70s/it]
-2026-12-01 17:05:46,726 INFO faster_whisper: Processing audio with duration 00:03.890
-  0%|          | 0/1 [00:00<?, ?it/s]100%|##########| 1/1 [00:05<00:00,  5.56s/it]100%|##########| 1/1 [00:05<00:00,  5.56s/it]
-2026-12-01 17:06:06,708 INFO faster_whisper: Processing audio with duration 00:04.710
-  0%|          | 0/1 [00:00<?, ?it/s]100%|##########| 1/1 [00:04<00:00,  4.81s/it]100%|##########| 1/1 [00:04<00:00,  4.81s/it]
-2026-12-01 17:06:13,678 INFO faster_whisper: Processing audio with duration 00:03.945
-  0%|          | 0/1 [00:00<?, ?it/s]100%|##########| 1/1 [00:05<00:00,  5.72s/it]100%|##########| 1/1 [00:05<00:00,  5.72s/it]
-2026-12-01 17:06:21,272 INFO faster_whisper: Processing audio with duration 00:06.420

@@ -1,6 +1,0 @@
-varian,eta2_emosi,eta2_penutur
-mentah (semiton),0.258,0.293
-"dikurangi median penutur (oracle, semua emosi)",0.36,0.015
-dikurangi median penutur dari kalibrasi 'angry' saja,0.298,0.182
-dikurangi median penutur dari kalibrasi 'happy' saja,0.341,0.066
-dikurangi median penutur dari kalibrasi 'sad' saja,0.302,0.175

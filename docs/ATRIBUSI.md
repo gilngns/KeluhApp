@@ -26,9 +26,8 @@ Arsip dataset lengkap tidak disertakan di repo ini, **tetapi sebagian materinya 
 - **INESCO** (dipakai untuk eksperimen riset): Anggrayni, E., Hatta, A. M., Arifianto, D., Wirawan, W., & Sarwono, J.
   (2026). *INESCO Dataset: Indonesian Expressive Speech Corpus for Emotion Speech Synthesis* (Version 1). Mendeley Data.
   https://doi.org/10.17632/hzrznx3xs5.1. Institut Teknologi Sepuluh Nopember dan Institut Teknologi Bandung.
-  Lisensi [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Yang ada di repo ini: teks kalimat dataset beserta
-  pengelompokannya, metadata per berkas, fitur, prediksi, hasil transkripsi otomatis, dan laporan. Ini hasil olahan
-  Keluh App; audio INESCO tidak disertakan.
+  Lisensi [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Ringkasan hasilnya di `docs/RISET.md`; data dan
+  audio INESCO tidak disertakan di repo ini.
 
 ## Model
 
@@ -38,6 +37,8 @@ Arsip dataset lengkap tidak disertakan di repo ini, **tetapi sebagian materinya 
 
 ## Suara "Pesan untukmu"
 
+- **ElevenLabs** (https://elevenlabs.io), model Flash v2.5, dipakai di versi online. Hanya teks pesan balasan yang
+  dikirim. Paket gratis ElevenLabs mewajibkan atribusi dan tidak untuk penggunaan komersial.
 - **F5-TTS**: Chen, Y., dkk. (2024). *F5-TTS: A Fairytaler that Fakes Fluent and Faithful Speech with Flow Matching*.
   https://github.com/SWivid/F5-TTS (kode MIT). Bobot Bahasa Indonesia:
   [Eempostor/F5-TTS-INDO-FINETUNE-V2](https://huggingface.co/Eempostor/F5-TTS-INDO-FINETUNE-V2) (**CC BY-NC 4.0**,
@@ -53,9 +54,6 @@ dipotong, sebagian digabung dua klip, mono 24 kHz.
 | Folder | Berkas | Perubahan tambahan | Rincian |
 |---|---:|---|---|
 | `tts/suara/` | 4 | | `tts/suara/SUMBER.md` |
-| `backend/data/tts-lab/suara/` | 3 | salinan identik tiga berkas di `tts/suara/` | `SUMBER.md` di folder itu |
-| `backend/data/tts-lab/suara/_bersih/` | 3 | pengurangan derau, penyesuaian puncak, hening di ujung | `../SUMBER.md` |
-| `backend/data/tts-lab/ref/` | 3 | referensi versi lama; `ref_D_santai` identik dengan `netral` | `SUMBER.md` di folder itu |
 
 ## Audio sintetis
 

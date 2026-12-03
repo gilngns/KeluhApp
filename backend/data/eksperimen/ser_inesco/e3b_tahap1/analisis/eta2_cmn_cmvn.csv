@@ -1,9 +1,0 @@
-besaran,pita,eta2_penutur,eta2_emosi,eta2_emosi_dalam_penutur
-"rata_per_pita (dihapus CMN, sudah ada)",semua pita,0.16404596336208283,0.11603236077282773,0.14124036717526267
-"rata_per_pita (dihapus CMN, sudah ada)",pita 0-15 (rendah),0.10432625041358368,0.1088575251667442,0.13458513842728737
-"rata_per_pita (dihapus CMN, sudah ada)",pita 16-47 (tengah),0.1260611061674136,0.12383969711913567,0.14087173234903877
-"rata_per_pita (dihapus CMN, sudah ada)",pita 48-63 (tinggi),0.29973539069992045,0.10759252368629538,0.14863286557568578
-sd_per_pita setelah CMN (akan dihapus CMVN),semua pita,0.22617691305480944,0.039219705501251714,0.050889305082769516
-sd_per_pita setelah CMN (akan dihapus CMVN),pita 0-15 (rendah),0.2615914408915384,0.044237668807633856,0.06405561245120918
-sd_per_pita setelah CMN (akan dihapus CMVN),pita 16-47 (tengah),0.23436181181261626,0.04090608501715595,0.052398423207360545
-sd_per_pita setelah CMN (akan dihapus CMVN),pita 48-63 (tinggi),0.17439258770246682,0.030828983163061097,0.034704761465147796
