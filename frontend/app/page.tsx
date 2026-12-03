@@ -8,7 +8,7 @@ import Napas from "@/components/landing/Napas";
 
 const FAQ = [
   ["Apa Keluh pengganti psikolog?", "Bukan. Keluh alat refleksi diri, bukan diagnosis. Kalau beban terasa terlalu berat, hubungi Healing119 di 119 ext 8 (24 jam)."],
-  ["Suaraku disimpan di mana?", "Rekaman dikirim lewat koneksi terenkripsi ke server Keluh, dianalisis, lalu dibuang. Transkrip dan hasilnya hilang saat kamu mengakhiri sesi, atau otomatis setelah sesi lama tidak aktif."],
+  ["Suaraku disimpan di mana?", "Rekaman dikirim lewat koneksi terenkripsi ke server Keluh, dianalisis, lalu dibuang. Teks dan hasilnya di server hilang saat kamu menghapusnya, atau otomatis setelah 30 menit tidak aktif. Riwayat obrolan tersimpan di perangkatmu sendiri dan bisa kamu hapus. Pesan balasan dibacakan lewat ElevenLabs: hanya teks balasan itu yang dikirim ke sana."],
   ["Harus bikin akun?", "Nggak. Buka, tekan rekam, cerita. Keluh nggak minta nama, email, atau nomor HP."],
   ["Berapa lama aku harus cerita?", "Idealnya 30–45 detik, minimal 5 detik, paling lama 60 detik. Cukup buat satu hal yang lagi bikin penuh."],
   ["Kenapa kadang muncul tombol jeda?", "Kalau skor stresmu tinggi, Keluh menawarkan jeda 5–10 menit sebelum kamu memutuskan sesuatu, misalnya checkout belanja. Boleh diabaikan."],

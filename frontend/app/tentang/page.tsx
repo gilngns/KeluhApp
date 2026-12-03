@@ -249,10 +249,10 @@ export default function TentangPage() {
               dan satu cara menenangkan diri dari model bahasa. Tidak ada data keuangan yang diminta atau disimpan.
             </p>
             <p className="mt-4 max-w-2xl text-sm leading-relaxed text-ink-soft">
-              Audio dibuang setelah dianalisis. Transkrip dan skor hanya ada di memori server dan terhapus saat kamu menekan
-              &ldquo;Akhiri sesi&rdquo; atau setelah {data.session_ttl_minutes} menit tidak aktif. Tidak ada database. Satu-satunya
-              yang tersimpan lebih lama adalah catatan ringan di browser-mu sendiri (waktu dan skor akhir, tanpa isi cerita) untuk
-              menghitung jeda yang kamu ambil; catatan itu tidak pernah dikirim ke server.
+              Audio dibuang setelah dianalisis. Transkrip dan skor di server hanya ada di memori dan terhapus saat kamu
+              menghapusnya atau setelah {data.session_ttl_minutes} menit tidak aktif. Tidak ada database. Di browser-mu sendiri
+              tersimpan riwayat obrolan serta catatan waktu, skor, dan jeda untuk statistik; keduanya bisa dihapus dari
+              Pengaturan.
             </p>
           </section>
 
@@ -272,7 +272,7 @@ export default function TentangPage() {
               menutup, dan senang hanya untuk kabar baik. Audionya hanya ada di memori dan ikut terhapus saat sesi diakhiri.
             </p>
             <p className="mt-4 text-sm leading-relaxed text-ink-soft">
-              Yang dikirim ke ElevenLabs hanya teks pesan balasan ini, bukan rekaman, transkrip, atau hasil analisismu.
+              Yang dikirim ke ElevenLabs hanya teks pesan balasan ini (isinya bisa menyinggung ceritamu), bukan rekaman atau transkripmu.
             </p>
           </section>
 

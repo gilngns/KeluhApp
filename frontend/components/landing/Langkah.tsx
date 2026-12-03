@@ -6,7 +6,7 @@ const LANGKAH = [
   { maskot: "headphone", judul: "Tekan rekam", isi: "Cerita 30–45 detik. Nggak perlu rapi atau runtut. Ngomong aja kayak lagi nelpon teman." },
   { maskot: "berpikir", judul: "Nuvo mendengarkan", isi: "Keluh membaca ketegangan di nada suaramu dan pola pikir di kata-katamu, di server Keluh sendiri." },
   { maskot: "memeluk", judul: "Satu inti buat kamu", isi: "Kamu dapat satu cara lain melihat pikiranmu dan satu langkah kecil. Bisa didengarkan, nggak cuma dibaca." },
-  { maskot: "lega", judul: "Akhiri, lalu lega", isi: "Tekan akhiri sesi. Rekaman dan transkrip dihapus dari server. Yang tersisa cuma waktu dan skor di browser-mu." },
+  { maskot: "lega", judul: "Hapus, lalu lega", isi: "Rekaman dibuang setelah dianalisis. Hapus ceritamu dari server kapan saja. Riwayat obrolan tinggal di perangkatmu sampai kamu hapus." },
 ];
 
 /**

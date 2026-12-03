@@ -698,7 +698,7 @@
         }
         sesi = cerita.sesi;
       }
-      tunggu.teks.textContent = 'Sudah kudengar. Sekarang aku pikirkan sudut pandang lain, bisa sampai semenit…';
+      tunggu.teks.textContent = 'Sudah kudengar. Sekarang aku pikirkan sudut pandang lain, biasanya sekitar semenit…';
       if (a.crisis && tampil()) tunggu.bubble.insertBefore(KeluhHasil.kartuDukungan(a.support), tunggu.teks);
       return KeluhAPI.reframe(sid).then(function (rf) {
         var h = KeluhHasil.ringkas(a, rf);

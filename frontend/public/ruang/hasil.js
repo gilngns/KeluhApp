@@ -191,13 +191,14 @@
   // Ringkasan yang disimpan di riwayat perangkat (tanpa audio, tanpa ID sesi).
   function ringkas(analisis, rf) {
     var r = rf.reframe, m = rf.mirror, krisis = !!(analisis.crisis || rf.crisis);
-    var temuan = (r.findings || []).filter(function (f) { return f.reframe; });
+    var temuan = r.findings || []; // tanpa LLM, temuan dari pola tidak punya kalimat reframe
+    var utama = temuan.filter(function (f) { return f.reframe; })[0] || temuan[0];
     return {
       t: Date.now(),
       krisis: krisis,
       dukungan: krisis ? rf.support || analisis.support : null,
-      kutipan: krisis || !temuan.length ? '' : temuan[0].quote,
-      inti: temuan.length ? temuan[0].reframe : r.summary || m.insight,
+      kutipan: krisis || !utama ? '' : utama.quote,
+      inti: utama ? utama.reframe || utama.explanation : r.summary || m.insight,
       langkah: r.small_step,
       tanya: r.reflection_question,
       temuan: krisis ? [] : temuan.map(function (f) { return { nama: f.name, kutipan: f.quote, penjelasan: f.explanation, sudut: f.reframe }; }),
@@ -240,7 +241,7 @@
       b.appendChild(el('p', 'font-label text-label-lg', f.nama));
       b.appendChild(el('p', LEMAH, '“' + f.kutipan + '”'));
       if (f.penjelasan) b.appendChild(el('p', TEKS, f.penjelasan));
-      b.appendChild(el('p', TEKS, 'Sudut lain: ' + f.sudut));
+      if (f.sudut) b.appendChild(el('p', TEKS, 'Sudut lain: ' + f.sudut));
       d.appendChild(b);
     });
     d.appendChild(el('p', LEMAH, 'Skor suara hanya sinyal pendukung dan ini bukan diagnosis.'));
