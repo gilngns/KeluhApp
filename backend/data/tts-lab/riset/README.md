@@ -84,4 +84,14 @@ Biaya melepas model: curhatan berikutnya memuat ulang qwen (reframe ±9–11 dtk
 ## Lisensi
 
 Model `Eempostor/F5-TTS-INDO-FINETUNE-V2`: CC BY-NC 4.0 (non-komersial). Rekaman aktris "f": Amalia dkk. (2026),
-Indonesian Emotional Speech, CC BY 4.0. Semua audio di folder ini turunan keduanya.
+Indonesian Emotional Speech, CC BY 4.0. Audio di `tts-lab/`
+terdiri dari tiga kelompok:
+
+| Jenis | Folder | Berkas |
+|---|---|---:|
+| Rekaman **asli** aktris (cuplikan dataset, diolah) | `suara/`, `suara/_bersih/`, `ref/` | 9 |
+| Audio **sintetis** F5-TTS (contoh dan perbandingan versi) | `contoh/`, `contoh/banding/`, `contoh/banding/E/` | 59 |
+| Keluaran uji | `riset/audio/` (`e2e_pesan*` dari uji lewat API; **asal `duh.wav` belum terverifikasi**) | 4 |
+
+Audio sintetis menirukan suara orang nyata. Izin sang aktris untuk peniruan suara **belum terverifikasi**; lisensi
+dataset dan model tidak dengan sendirinya memberikannya. Atribusi lengkap: `docs/ATRIBUSI.md`.

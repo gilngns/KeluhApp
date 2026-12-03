@@ -22,3 +22,14 @@ Catatan etika: aktris merekam untuk riset emosi suara, bukan khusus TTS. Lisensi
 dengan atribusi; atribusi ini wajib ikut di README dan halaman `/tentang/` bila suaranya dipakai di aplikasi.
 
 Model TTS: Eempostor/F5-TTS-INDO-FINETUNE-V2 (CC BY-NC 4.0, non-komersial) di atas SWivid/F5-TTS.
+
+`netral.wav`, `senang.wav`, `sedih.wav` di folder ini identik dengan berkas bernama sama di `tts/suara/`.
+`_bersih/` berisi ketiganya sesudah pengurangan derau (spectral gating), penyesuaian puncak, dan penambahan hening di
+ujung, menurut fungsi `_bersihkan_derau` di `tts/engine.py`.
+
+## Verifikasi dan lisensi (3 Desember 2026)
+
+Potongan gelombang berkas di folder ini dicocokkan dengan klip sumber pada salinan dataset lokal (SHA-256 klip sumber
+sama dengan `file_list.csv` rilis); hasilnya sesuai tabel di atas. Lisensi rekaman:
+[CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Izin sang aktris untuk peniruan suara (kloning/TTS):
+**belum terverifikasi**; lisensi dataset tidak dengan sendirinya memberikannya.
