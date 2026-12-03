@@ -12,17 +12,20 @@ Ikatan (tidak melingkar): protokol mematok SHA skrip ini (skrip_terpatok) dan SH
 manifest, fitur_cache, fitur_inesco). Skrip TIDAK memuat SHA protokol. Praujian mencatat SHA protokol, skrip, dan input.
 
 Folder praujian ditentukan status protokol (tanpa mengedit skrip):
-  - protokol belum dikunci -> run/praujian_U_v4/   (pemeriksaan pra-kunci)
+  - protokol belum dikunci -> run/praujian_U_v5/   (pemeriksaan pra-kunci)
   - protokol 'dikunci...'  -> run/praujian_terkunci/ (wajib: protokol dan skrip sudah di-commit tanpa perubahan lokal)
-  run/praujian_U_v3/, praujian_U_v2/, praujian_U/ = bukti audit lama, tidak pernah ditulis.
+  run/praujian_U_v4/, praujian_U_v3/, praujian_U_v2/, praujian_U/ = bukti audit lama, tidak pernah ditulis.
 
 Bagian 'inferensi' memanggil periksa_gerbang_inferensi() sebagai pernyataan pertama; gerbang (raise SystemExit, bukan
-assert) menolak kecuali: (0) tanpa -O, (1) --konfirmasi-inferensi, (2) protokol berstatus 'dikunci', (3) protokol dan
-skrip terlacak git tanpa perubahan lokal, (4) byte protokol di disk = byte yang dibaca saat start dan objek PROT = byte itu;
+assert) menolak kecuali: (0) tanpa -O, (1) --konfirmasi-inferensi, (2) protokol berstatus 'dikunci', (3) byte protokol dan
+skrip yang DIPAKAI = blob di commit HEAD repo ini (id blob dihitung sendiri + git cat-file; tanpa git diff/status, semua
+variabel GIT_* dibuang, tanpa objek pengganti, .git tidak boleh dialihkan), (4) byte protokol di disk = byte yang dibaca saat start dan objek PROT = byte itu;
 SHA skrip (yang berjalan dan di disk) = skrip_terpatok, (5) run/praujian_terkunci/praujian_e3d1.json ter-commit, JSON valid,
 lulus, tahap pasca_kunci, SHA protokol dan skrip sama, (6) SHA model, manifest, fitur_cache, dan fitur_inesco = protokol
 input_terpatok (dan = catatan praujian). Semua input dimuat dari BYTE yang SHA-nya diverifikasi gerbang (tanpa membaca ulang
-disk). Semua keluaran di e3d_rencana/run/ (tanpa menimpa).
+disk). GERBANG 7 (muat_pustaka_ml, sebelum joblib.load): joblib/sklearn harus dari site-packages interpreter (berkas bayangan
+di backend/ ditolak, sys.path dibersihkan, asal modul + fungsi diverifikasi); 7b setelah unpickle: tidak ada modul dari
+backend/ selain skrip + app, kelas pipeline dari site-packages. Semua keluaran di e3d_rencana/run/ (tanpa menimpa).
 
 Prosedur pasca-kunci (lihat protokol 'prosedur_penguncian'): kunci status -> commit protokol -> --bagian praujian ->
 commit run/praujian_terkunci/ (git add -f) -> --bagian inferensi --konfirmasi-inferensi.
@@ -31,6 +34,8 @@ import argparse
 import builtins
 import hashlib
 import json
+import os
+import shutil
 import subprocess
 import sys
 import time
@@ -65,7 +70,7 @@ SHA_SKRIP = hashlib.sha256(SKRIP_BYTES).hexdigest()
 TERKUNCI = str(PROT.get("status", "")).startswith("dikunci")
 FITUR_NPZ = RUN / "fitur_inesco_em1.npz"
 # praujian_U_v3/, praujian_U_v2/, praujian_U/, dan run/praujian_e3d1*.json (definisi P) = bukti lama, TIDAK pernah ditulis
-PRAUJIAN_PRA = RUN / "praujian_U_v4"         # protokol belum dikunci
+PRAUJIAN_PRA = RUN / "praujian_U_v5"         # protokol belum dikunci (praujian_U_v4 = bukti audit putaran 4, tidak ditulis)
 PRAUJIAN_PASCA = RUN / "praujian_terkunci"   # protokol dikunci + ter-commit; HANYA folder ini yang diterima gerbang
 PRAUJIAN_DIR = PRAUJIAN_PASCA if TERKUNCI else PRAUJIAN_PRA
 PRAUJIAN_JSON = PRAUJIAN_DIR / "praujian_e3d1.json"
@@ -78,14 +83,69 @@ I_CENT = [85, 86]
 sha = lambda p: hashlib.sha256(Path(p).read_bytes()).hexdigest()
 
 
-def git(*a):
-    return subprocess.run(["git", *a], cwd=BACKEND.parent, capture_output=True, text=True)
+REPO_ROOT = BACKEND.parent
+GIT_EXE = shutil.which("git")                # di-resolve SEKALI; path + versi dicatat di praujian dan verdict
 
 
-def git_bersih(path: Path) -> bool:
-    """Berkas terlacak git DAN tanpa perubahan (staged maupun belum) terhadap HEAD."""
-    rel = path.resolve().relative_to(BACKEND.parent).as_posix()
-    return git("ls-files", "--error-unmatch", rel).returncode == 0 and git("diff", "--quiet", "HEAD", "--", rel).returncode == 0
+def git(*a) -> subprocess.CompletedProcess:
+    """git pada repo INI: semua variabel lingkungan GIT_* dibuang (GIT_DIR, GIT_WORK_TREE, GIT_INDEX_FILE,
+    GIT_OBJECT_DIRECTORY, GIT_CONFIG_*, ...) dan objek pengganti (git replace) diabaikan. Keluaran = byte."""
+    if not GIT_EXE:
+        raise SystemExit("DITOLAK: executable git tidak ditemukan di PATH")
+    env = {k: v for k, v in os.environ.items() if not k.upper().startswith("GIT_")}
+    env["GIT_NO_REPLACE_OBJECTS"] = "1"
+    return subprocess.run([GIT_EXE, "--no-replace-objects", *a], cwd=REPO_ROOT, capture_output=True, env=env)
+
+
+def info_git() -> dict:
+    v, h = git("--version"), git("rev-parse", "--verify", "HEAD")
+    return {"git_exe": GIT_EXE, "git_versi": v.stdout.decode(errors="replace").strip(),
+            "head": h.stdout.decode().strip() if h.returncode == 0 else None}
+
+
+def _norm(p) -> str:
+    return os.path.normcase(str(Path(p).resolve()))
+
+
+def repo_sah() -> str | None:
+    """None bila git benar-benar menunjuk repo INI (.git = direktori di REPO_ROOT, tidak dialihkan); selain itu alasan."""
+    top, gd = git("rev-parse", "--show-toplevel"), git("rev-parse", "--absolute-git-dir")
+    if top.returncode != 0 or gd.returncode != 0:
+        return "folder ini bukan repo git"
+    if _norm(top.stdout.decode().strip()) != _norm(REPO_ROOT):
+        return "toplevel git bukan repo ini"
+    if not (REPO_ROOT / ".git").is_dir() or _norm(gd.stdout.decode().strip()) != _norm(REPO_ROOT / ".git"):
+        return "direktori .git dialihkan ke repo lain"
+    return None
+
+
+def sama_dengan_head(path: Path, data: bytes) -> str | None:
+    """None bila `data` (byte yang benar-benar dipakai) == blob `path` di commit HEAD; selain itu alasan.
+    Tidak memakai indeks/working tree git (kebal assume-unchanged, skip-worktree, filter clean): id blob dihitung
+    sendiri dari byte lalu dibandingkan dengan entri pohon HEAD, dan isi blob dibaca ulang lewat cat-file."""
+    alasan = repo_sah()
+    if alasan:
+        return alasan
+    try:
+        rel = path.resolve().relative_to(REPO_ROOT.resolve()).as_posix()
+    except ValueError:
+        return f"{path.name} berada di luar repo"
+    r = git("rev-parse", "--verify", "--quiet", f"HEAD:{rel}")
+    if r.returncode != 0:
+        return f"{path.name} tidak ada di commit HEAD (belum di-commit)"
+    oid = r.stdout.decode().strip()
+    algo = {40: "sha1", 64: "sha256"}.get(len(oid))
+    if algo is None:
+        return "format objek git tidak dikenal"
+    h = hashlib.new(algo)
+    h.update(b"blob %d\0" % len(data))
+    h.update(data)
+    if h.hexdigest() != oid:
+        return f"{path.name} berbeda dari blob di commit HEAD (perubahan belum di-commit)"
+    c = git("cat-file", "blob", oid)
+    if c.returncode != 0 or c.stdout != data:
+        return f"isi blob HEAD untuk {path.name} tidak cocok"
+    return None
 
 
 def hex64(s) -> bool:
@@ -273,10 +333,10 @@ def bagian_praujian():
     # B3: folder ditentukan status protokol. Pasca-kunci: protokol dan skrip WAJIB sudah di-commit (praujian ini lalu
     # mengikat protokol terkunci yang ter-commit). Folder hasil lama tidak pernah ditimpa.
     if TERKUNCI:
-        for path in (PROT_PATH, SKRIP_PATH):
-            if not git_bersih(path):
-                raise SystemExit(f"PRAUJIAN PASCA-KUNCI DITOLAK: {path.name} harus terlacak git tanpa perubahan lokal "
-                                 "(commit protokol terkunci dulu)")
+        for path, data in ((PROT_PATH, PROT_BYTES), (SKRIP_PATH, SKRIP_BYTES)):
+            alasan = sama_dengan_head(path, data)
+            if alasan:
+                raise SystemExit(f"PRAUJIAN PASCA-KUNCI DITOLAK: {alasan} (commit protokol terkunci dan skrip dulu)")
     ada = [n for n in PRAUJIAN_KELUARAN if (PRAUJIAN_DIR / n).exists()]
     if ada:
         raise SystemExit(f"PRAUJIAN DITOLAK: {PRAUJIAN_DIR.name}/ sudah berisi {ada}; hasil lama tidak ditimpa")
@@ -289,16 +349,21 @@ def bagian_praujian():
     import ast
     sumber = SKRIP_BYTES.decode("utf-8")
     pohon = ast.parse(sumber)
-    lokasi = []
+    lok_pred, lok_ml = set(), set()
     for fn in [n for n in pohon.body if isinstance(n, ast.FunctionDef)]:          # fungsi tingkat atas (termasuk isi bersarangnya)
         for n in ast.walk(fn):
-            if (isinstance(n, ast.Attribute) and n.attr in ("predict_proba", "predict", "fit", "partial_fit")) or \
-               (isinstance(n, ast.Name) and n.id == "joblib") or (isinstance(n, ast.Import) and any(a.name == "joblib" for a in n.names)):
-                lokasi.append(fn.name)
+            if isinstance(n, ast.Attribute) and n.attr in ("predict_proba", "predict", "fit", "partial_fit"):
+                lok_pred.add(fn.name)
+            if (isinstance(n, ast.Name) and n.id == "joblib") or \
+               (isinstance(n, ast.Import) and any(a.name.split(".")[0] in ("joblib", "sklearn") for a in n.names)) or \
+               (isinstance(n, ast.ImportFrom) and (n.module or "").split(".")[0] in ("joblib", "sklearn")):
+                lok_ml.add(fn.name)
     modul_atas = [n for n in pohon.body if not isinstance(n, ast.FunctionDef)]
     di_modul = any((isinstance(n, ast.Attribute) and n.attr in ("predict_proba", "predict", "fit")) or (isinstance(n, ast.Name) and n.id == "joblib")
                    for m in modul_atas for n in ast.walk(m))
-    cek["predict_dan_joblib_hanya_di_bagian_inferensi"] = set(lokasi) == {"bagian_inferensi"} and not di_modul
+    # predict hanya di bagian_inferensi; impor joblib/sklearn hanya di muat_pustaka_ml (GERBANG 7); pemakaian joblib di inferensi
+    cek["predict_dan_joblib_hanya_di_bagian_inferensi"] = lok_pred == {"bagian_inferensi"} and \
+        lok_ml == {"bagian_inferensi", "muat_pustaka_ml"} and not di_modul
     # 1. ambang konfigurasi = teks AUDIT §7 (tidak diubah)
     audit = (OUT / "AUDIT_E3D_NORMALISASI_F0.md").read_text(encoding="utf-8")
     Kr = PROT["kriteria"]
@@ -428,9 +493,16 @@ def bagian_praujian():
     panggil_g = [ast.unparse(n) for n in ast.walk(g_fn) if isinstance(n, ast.Call)] if g_fn else []
     struktur = {
         "gerbang_cek_input_terpatok": "input_terpatok" in src_g and "GERBANG 6" in src_g,
-        "gerbang_cek_git_protokol_dan_skrip": "git_bersih(path)" in panggil_g and "(PROT_PATH, SKRIP_PATH)" in src_g,
+        "gerbang_cek_blob_head_protokol_dan_skrip": "sama_dengan_head(path, data)" in panggil_g
+        and "((PROT_PATH, PROT_BYTES), (SKRIP_PATH, SKRIP_BYTES))" in src_g and ("git_" + "bersih") not in sumber,
+        "git_tanpa_env_GIT_dan_tanpa_replace": "startswith(\"GIT_\")" in sumber and "--no-replace-objects" in sumber
+        and "git(\"diff\"" not in sumber and "git(\"ls-files\"" not in sumber,
+        "pustaka_ml_diverifikasi_sebelum_load": (lambda c: "muat_pustaka_ml()" in c and any(x.startswith("joblib.load(") for x in c)
+                                                 and c.index("muat_pustaka_ml()") < [i for i, x in enumerate(c) if x.startswith("joblib.load(")][0])(
+            [ast.unparse(n) for n in sorted((n for n in ast.walk(i_fn) if isinstance(n, ast.Call)), key=lambda n: (n.lineno, n.col_offset))] if i_fn else []),
+        "modul_termuat_diperiksa_setelah_load": "periksa_modul_termuat(pipe)" in panggil_i,
         "gerbang_cek_skrip_terpatok_dan_byte_protokol": "pin_skrip()" in panggil_g and "SHA_SKRIP" in src_g and "PROT_BYTES" in src_g,
-        "gerbang_hanya_praujian_terkunci_tercommit": "PRAUJIAN_PASCA" in src_g and "git_bersih(pj)" in panggil_g
+        "gerbang_hanya_praujian_terkunci_tercommit": "PRAUJIAN_PASCA" in src_g and "sama_dengan_head(pj, data_pu)" in panggil_g
         and "PRAUJIAN_PRA" not in src_g,
         "fitur_dari_byte_terverifikasi": "muat_fitur(df, data_input['fitur_inesco'])" in panggil_i,
         "inferensi_tanpa_baca_disk_langsung": not any(t in src_i for t in ("read_text(", "read_bytes(", "np.load(", "read_csv(", "PRAUJIAN_JSON")),
@@ -454,6 +526,7 @@ def bagian_praujian():
                                                  f0max_gt400_rata=("porsi_f0_max_gt_400", "mean"), n_eval_rata=("n_eval_ucapan", "mean")).reset_index()
     hasil["lulus"] = bool(all(bool(v) for v in cek.values()))
     hasil |= {"sha256_protokol": SHA_PROT, "sha256_skrip": SHA_SKRIP, "sha256_fitur_npz": hasil["sha256_input"]["fitur_inesco"],
+              "git": info_git(),
               "status_protokol": PROT.get("status"), "versi_lingkungan": versi_lingkungan(),
               "detik": round(time.time() - t0, 1), "model_dimuat": False, "inferensi": False}
     PRAUJIAN_DIR.mkdir(exist_ok=True)
@@ -501,10 +574,11 @@ def periksa_gerbang_inferensi():
         raise SystemExit("GERBANG 1 DITOLAK: butuh --konfirmasi-inferensi (persetujuan terpisah pemilik proyek)")
     if not str(PROT.get("status", "")).startswith("dikunci"):
         raise SystemExit("GERBANG 2 DITOLAK: protokol belum berstatus 'dikunci'")
-    # GERBANG 3 (B1): protokol DAN skrip terlacak git tanpa perubahan lokal terhadap HEAD
-    for path in (PROT_PATH, SKRIP_PATH):
-        if not git_bersih(path):
-            raise SystemExit(f"GERBANG 3 DITOLAK: {path.name} harus terlacak git dan tanpa perubahan lokal terhadap HEAD")
+    # GERBANG 3 (B1 + B-P4-1): byte protokol & skrip yang DIPAKAI = blob di commit HEAD repo ini (bukan git diff/status)
+    for path, data in ((PROT_PATH, PROT_BYTES), (SKRIP_PATH, SKRIP_BYTES)):
+        alasan = sama_dengan_head(path, data)
+        if alasan:
+            raise SystemExit(f"GERBANG 3 DITOLAK: {alasan}")
     # GERBANG 4 (B1 + N2): objek PROT = byte protokol yang dibaca saat start = berkas di disk; skrip = skrip_terpatok
     try:
         sama_objek = json.loads(PROT_BYTES.decode("utf-8")) == PROT
@@ -526,10 +600,12 @@ def periksa_gerbang_inferensi():
     pj = PRAUJIAN_PASCA / "praujian_e3d1.json"
     if not pj.is_file():
         raise SystemExit(f"GERBANG 5 DITOLAK: praujian pasca-kunci tidak ada ({pj})")
-    if not git_bersih(pj):
-        raise SystemExit("GERBANG 5 DITOLAK: praujian pasca-kunci harus ter-commit (git add -f) tanpa perubahan lokal")
+    data_pu = pj.read_bytes()                            # byte INI yang dibandingkan dengan HEAD DAN di-parse
+    alasan = sama_dengan_head(pj, data_pu)
+    if alasan:
+        raise SystemExit(f"GERBANG 5 DITOLAK: praujian pasca-kunci harus ter-commit (git add -f) tanpa perubahan: {alasan}")
     try:
-        pu = json.loads(pj.read_bytes().decode("utf-8"))
+        pu = json.loads(data_pu.decode("utf-8"))
     except (json.JSONDecodeError, UnicodeDecodeError) as e:
         raise SystemExit(f"GERBANG 5 DITOLAK: berkas praujian rusak / bukan JSON valid ({type(e).__name__})")
     if not isinstance(pu, dict):
@@ -566,15 +642,119 @@ def periksa_gerbang_inferensi():
     return pu, data_input
 
 
+NAMA_PUSTAKA = ("joblib", "sklearn", "threadpoolctl", "scipy", "numpy", "pandas")
+
+
+def _di_dalam(p, akar) -> bool:
+    try:
+        Path(p).resolve().relative_to(Path(akar).resolve())
+        return True
+    except (ValueError, OSError, TypeError):
+        return False
+
+
+def _site_packages() -> list:
+    import sysconfig
+    return sorted({Path(sysconfig.get_paths()[k]).resolve() for k in ("purelib", "platlib")})
+
+
+def _asal_tidak_sah(mod, nama: str, lib: list) -> str | None:
+    """Alasan bila modul TIDAK berasal dari berkas di site-packages interpreter ini; None bila sah."""
+    f = getattr(mod, "__file__", None)
+    spec = getattr(mod, "__spec__", None)
+    o = getattr(spec, "origin", None)
+    if not isinstance(f, str) or not isinstance(o, str):
+        return f"modul {nama} tanpa __file__/__spec__.origin (modul tiruan?)"
+    if getattr(spec, "name", None) != nama or _norm(f) != _norm(o) or not Path(f).is_file():
+        return f"modul {nama}: __spec__ / __file__ tidak konsisten"
+    if not any(_di_dalam(f, l) for l in lib):
+        return f"modul {nama} berasal dari {f}, bukan site-packages interpreter ini"
+    return None
+
+
+def _pindai_modul(tahap: str) -> None:
+    """Setiap modul di sys.modules harus berasal dari stdlib interpreter dasar, site-packages, backend/app, atau skrip ini."""
+    akar = [Path(sys.base_prefix).resolve(), *_site_packages()]
+    app_dir = BACKEND / "app"
+    for nama, mod in list(sys.modules.items()):
+        f = getattr(mod, "__file__", None)
+        if not isinstance(f, str) or mod is sys.modules.get("__main__"):      # __main__ dan aliasnya (__mp_main__)
+            continue
+        if any(_di_dalam(f, a) for a in akar) or _di_dalam(f, app_dir) or _norm(f) == _norm(SKRIP_PATH):
+            continue
+        raise SystemExit(f"GERBANG {tahap} DITOLAK: modul '{nama}' dimuat dari {f} (bukan stdlib/site-packages/backend/app)")
+
+
+def muat_pustaka_ml():
+    """GERBANG 7 (B-P4-2): joblib dan sklearn HARUS berasal dari site-packages interpreter yang berjalan.
+    (a) tolak berkas/folder bayangan (joblib.py, sklearn/, threadpoolctl.py, ...) di backend/ dan cwd;
+    (b) sys.path dibersihkan PERMANEN menjadi stdlib interpreter dasar + site-packages (backend/, cwd, venv root,
+        PYTHONPATH dibuang); backend/ ditambahkan di URUTAN TERAKHIR hanya selama impor paket app, lalu dibuang;
+    (c) joblib diverifikasi SEGERA setelah diimpor, lalu sklearn/sklearn.metrics: asal berkas (__file__ = __spec__.origin,
+        di site-packages) DAN co_filename fungsi yang benar-benar dipanggil (modul tiruan di sys.modules ditolak);
+    (d) seluruh sys.modules dipindai (_pindai_modul)."""
+    import inspect
+    lib = _site_packages()
+    for d in sorted({BACKEND, Path.cwd().resolve()}):
+        for n in NAMA_PUSTAKA:
+            calon = [d / f"{n}.py", d / f"{n}.pyc", d / n, *d.glob(f"{n}.*.pyd"), *d.glob(f"{n}.*.so")]
+            ada = [str(c) for c in calon if c.exists()]
+            if ada:
+                raise SystemExit(f"GERBANG 7 DITOLAK: {ada[0]} dapat membayangi pustaka '{n}'")
+    dasar = Path(sys.base_prefix).resolve()
+    bersih = [p for p in sys.path if p and (_di_dalam(p, dasar) or any(_di_dalam(p, l) for l in lib))]
+    sys.path[:] = bersih + [str(BACKEND)]
+    from app.emotion import stress_from_probs
+    sys.path[:] = bersih
+    if not _di_dalam(sys.modules["app.emotion"].__file__, BACKEND / "app"):
+        raise SystemExit("GERBANG 7 DITOLAK: paket app bukan dari backend/app")
+
+    def cek_fungsi(fn, akar, nama):
+        kode = getattr(inspect.unwrap(fn), "__code__", None)
+        if kode is None or not _di_dalam(kode.co_filename, akar):
+            raise SystemExit(f"GERBANG 7 DITOLAK: {nama} tidak berasal dari paket terpasang ({akar})")
+
+    import joblib
+    alasan = _asal_tidak_sah(sys.modules.get("joblib"), "joblib", lib)
+    if alasan or joblib is not sys.modules["joblib"]:
+        raise SystemExit(f"GERBANG 7 DITOLAK: {alasan or 'objek joblib tidak sama dengan sys.modules'}")
+    cek_fungsi(joblib.load, Path(joblib.__file__).parent, "joblib.load")
+    import sklearn
+    import sklearn.metrics
+    for nama in ("sklearn", "sklearn.metrics"):
+        alasan = _asal_tidak_sah(sys.modules.get(nama), nama, lib)
+        if alasan:
+            raise SystemExit(f"GERBANG 7 DITOLAK: {alasan}")
+    if sklearn.metrics is not sys.modules["sklearn.metrics"]:
+        raise SystemExit("GERBANG 7 DITOLAK: objek sklearn.metrics tidak sama dengan sys.modules")
+    f1, auc = sklearn.metrics.f1_score, sklearn.metrics.roc_auc_score
+    cek_fungsi(f1, Path(sklearn.__file__).parent, "f1_score")
+    cek_fungsi(auc, Path(sklearn.__file__).parent, "roc_auc_score")
+    _pindai_modul("7")
+    return joblib, f1, auc, stress_from_probs
+
+
+def periksa_modul_termuat(pipe) -> None:
+    """GERBANG 7b (setelah unpickle): pindai ulang seluruh sys.modules; kelas pipeline dan setiap langkahnya dari
+    site-packages."""
+    _pindai_modul("7b")
+    lib = _site_packages()
+    for o in [pipe, *[langkah for _, langkah in getattr(pipe, "steps", [])]]:
+        nama = type(o).__module__
+        alasan = _asal_tidak_sah(sys.modules.get(nama), nama, lib)
+        if alasan:
+            raise SystemExit(f"GERBANG 7b DITOLAK: kelas {type(o).__name__}: {alasan}")
+
+
 def bagian_inferensi():
     pu, data_input = periksa_gerbang_inferensi()                 # HARUS pernyataan pertama (dicek AST di praujian)
     import io
-    import joblib
-    from sklearn.metrics import f1_score, roc_auc_score
+    joblib, f1_score, roc_auc_score, stress_from_probs = muat_pustaka_ml()    # GERBANG 7: asal pustaka diverifikasi
     bundle = joblib.load(io.BytesIO(data_input["model"]))         # model = byte yang SHA-nya diverifikasi gerbang
     if bundle.get("feature_version") != PROT["model"]["feature_version_wajib"]:
         raise SystemExit("DITOLAK: feature_version model tidak sesuai protokol")
     pipe, labels = bundle["pipeline"], [str(x) for x in bundle["labels"]]
+    periksa_modul_termuat(pipe)                                   # GERBANG 7b
     if not set(KELAS3) <= set(labels):
         raise SystemExit(f"DITOLAK: label model tidak memuat {KELAS3}")
     i3 = [labels.index(c) for c in KELAS3]                                   # MENURUT NAMA
@@ -622,7 +802,6 @@ def bagian_inferensi():
                         "auc_ovr": float(roc_auc_score(y[k["eval"]], p3[k["eval"]], multi_class="ovr"))})
     H = pd.DataFrame(hasil_k)
     # sekunder deskriptif untuk kondisi tetap: confusion per penutur + skor stress produksi (7 kelas)
-    from app.emotion import stress_from_probs
     sek = []
     for n in ("a_baseline", "b_oracle", "e2_tanda_terbalik", "f_kontrol_non_f0"):
         kk = next(k for k in K if k["kondisi"] == n)
@@ -682,7 +861,8 @@ def bagian_inferensi():
                                       "ci95_bootstrap_klaster_kalimat": ci, "catatan": "evaluasi subset 3 kelas dari model 7 kelas; INESCO; bukan akurasi pengguna nyata",
                                       "sha256_protokol": SHA_PROT, "sha256_skrip": SHA_SKRIP,              # N3: SHA terverifikasi gerbang
                                       "sha256_input": {n: hashlib.sha256(b).hexdigest() for n, b in data_input.items()},
-                                      "praujian": "run/praujian_terkunci/praujian_e3d1.json", "versi_lingkungan": versi_lingkungan()})
+                                      "praujian": "run/praujian_terkunci/praujian_e3d1.json", "versi_lingkungan": versi_lingkungan(),
+                                      "git": info_git()})
     print(verdict, json.dumps(lol))
 
 

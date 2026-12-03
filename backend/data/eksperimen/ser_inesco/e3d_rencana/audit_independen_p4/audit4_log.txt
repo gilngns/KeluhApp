@@ -1,0 +1,89 @@
+PASS [R] HEAD repo utama = d81d7d9 dan working tree bersih :: d81d7d9 bersih=True
+PASS [SHA] e3d1.py = skrip_terpatok :: 1cb367cf6ee6386b
+PASS [SHA] model aktual = input_terpatok; path protokol = backend/models/emotion.joblib :: f5a8c24674ea5ec0
+PASS [SHA] manifest aktual = input_terpatok; path protokol = backend/data/inesco/manifest.csv :: cf15808ea2743261
+PASS [SHA] fitur_cache aktual = input_terpatok; path protokol = backend/data/fitur_cache.npz :: 95b4cc8326c25bfe
+PASS [SHA] fitur_inesco aktual = input_terpatok; path protokol = backend/data/eksperimen/ser_inesco/e3d_rencana/run/fitur_inesco_em1.npz :: b272f8d6275dacb3
+PASS [SHA] praujian v4: lulus, semua cek true, SHA protokol/skrip/input = aktual, tahap pra_kunci :: lulus=True cek=27/27
+PASS [SHA] fitur_inesco pin = SHA fitur yang dicatat praujian v3 (berkas tidak berubah sejak ekstraksi) :: b272f8d6275dacb3
+PASS [MET] field protokol yang berbeda hanya: gerbang_inferensi, input_terpatok, prosedur_penguncian, rujukan, skrip_terpatok :: ['gerbang_inferensi', 'input_terpatok', 'prosedur_penguncian', 'rujukan', 'skrip_terpatok']
+PASS [MET] input_terpatok: model/manifest/fitur_cache identik; hanya fitur_inesco + catatan ditambah/diubah :: ['catatan', 'fitur_inesco']
+PASS [MET] protokol['kriteria'] identik :: identik
+PASS [MET] protokol['rng'] identik :: identik
+PASS [MET] protokol['acuan_populasi'] identik :: identik
+PASS [MET] protokol['fitur'] identik :: identik
+PASS [MET] protokol['evaluasi'] identik :: identik
+PASS [MET] protokol['kondisi'] identik :: identik
+PASS [MET] protokol['keputusan_pemilik'] identik :: identik
+PASS [MET] protokol['revisi_definisi'] identik :: identik
+PASS [MET] protokol['model'] identik :: identik
+PASS [MET] fungsi metodologi identik AST: acuan_penutur (definisi U), rencana_kondisi (kondisi+RNG+pembagian), terapkan, ba_berbobot, metrik :: ['acuan_penutur', 'ba_berbobot', 'metrik', 'pasang_penjaga_impor', 'rencana_kondisi', 'terapkan']
+PASS [MET] diff bagian_inferensi hanya baris gerbang / sumber byte fitur / G_integritas / catatan SHA verdict :: 10 baris
+PASS [MET] CSV praujian v4 identik byte dengan v3 (kondisi, pergeseran, undian) :: 
+PASS [MET] oracle, bobot ucapan (definisi U), n_kondisi v4 = v3 :: {'fcim': -6.1842, 'fyat': -4.4744, 'mbaz': 0.3644, 'mdpa': -0.0089}
+PASS [MET] b654e01..d81d7d9 di e3d_rencana: hanya M e3d1.py, M protokol, A berkas baru (tidak ada M/D bukti lama) :: ['A\tbackend/data/eksperimen/ser_inesco/e3d_rencana/AUDIT_INDEPENDEN_E3D1_PUTARAN_3.md', 'A\tbackend/data/eksperimen/ser_inesco/e3d_rencana/PERBAIKAN_BLOCKER_E3D1_PUTARAN
+PASS [N4] v3/v4 di clone baru = repo utama setelah normalisasi akhir baris (berkas teks ini tidak diberi eol=lf; tidak dipatok SHA) :: 
+PASS [N4] clone baru (autocrlf=true): HEAD = d81d7d9; e3d1.py & protokol tanpa CRLF; SHA e3d1.py = pin; SHA protokol = v4 :: d81d7d9
+PASS [N4] clone baru: fitur_inesco & model biner utuh (SHA = pin) :: 
+PASS [B3] 1 praujian pra-kunci di clone: v4 sudah ada -> ditolak (bukti tidak ditimpa) :: PRAUJIAN DITOLAK: praujian_U_v4/ sudah berisi ['praujian_pergeseran_per_kondisi.csv', 'praujian_ringkas_per_kondisi.csv', 'praujian_e3d1.json']; hasil lama tidak ditimpa
+PASS [B3] 2 inferensi sebelum kunci :: GERBANG 2 DITOLAK: protokol belum berstatus 'dikunci'
+PASS [B3] 3a dikunci tapi belum di-commit: praujian :: PRAUJIAN PASCA-KUNCI DITOLAK: protokol_e3d1.json harus terlacak git tanpa perubahan lokal (commit protokol terkunci dulu)
+PASS [B3] 3b dikunci tapi belum di-commit: inferensi :: GERBANG 3 DITOLAK: protokol_e3d1.json harus terlacak git dan tanpa perubahan lokal terhadap HEAD
+PASS [B3] 3c protokol ter-commit tapi skrip punya perubahan lokal: praujian :: PRAUJIAN PASCA-KUNCI DITOLAK: e3d1.py harus terlacak git tanpa perubahan lokal (commit protokol terkunci dulu)
+PASS [B3] 4 inferensi sebelum praujian pasca-kunci (v3/v4 ada) :: GERBANG 5 DITOLAK: praujian pasca-kunci tidak ada (C:\Users\NITRO 5\AppData\Local\Temp\claude\fdc2d9a972add9f9\1b1621d7-6ee1-409f-aba8-eaf31d1049e6\scratchpad\audit_e3d1\
+PASS [B3] 5 praujian pasca-kunci -> praujian_terkunci/, lulus, tahap pasca_kunci, SHA protokol TERKUNCI, pin skrip & 4 input :: PRAUJIAN LULUS
+PASS [B3] 5b v3 & v4 di clone byte-identik sebelum vs sesudah praujian pasca-kunci :: 
+PASS [B3] 6 praujian terkunci belum di-commit :: GERBANG 5 DITOLAK: praujian pasca-kunci harus ter-commit (git add -f) tanpa perubahan lokal
+PASS [B3] 7a git add TANPA -f ditolak .gitignore (prosedur memang menulis -f) :: 1
+PASS [B3] 7b praujian pasca-kunci dijalankan ulang :: PRAUJIAN DITOLAK: praujian_terkunci/ sudah berisi ['praujian_pergeseran_per_kondisi.csv', 'praujian_ringkas_per_kondisi.csv', 'praujian_e3d1.json']; hasil lama tidak diti
+PASS [B3] 8a tanpa --konfirmasi-inferensi :: GERBANG 1 DITOLAK: butuh --konfirmasi-inferensi (persetujuan terpisah pemilik proyek)
+PASS [B3] 8b -OO :: DITOLAK: e3d1.py tidak boleh dijalankan dengan python -O/-OO (sys.flags.optimize = 2); jalankan tanpa -O
+PASS [B3] 9 semua syarat: G0-G6 lolos tanpa mengedit skrip; joblib.load (stub) menerima byte = pin model :: AUDIT4_STUB: berhenti, model tidak di-unpickle
+PASS [B3] 9b git status bersih setelah alur (stub & input tak terlacak/ignored saja) :: ?? backend/joblib.py
+?? backend/sklearn/
+PASS [B3] 10 alur diulang di clone independen kedua: JSON praujian identik (kecuali detik), CSV identik satu sama lain dan dengan v3 :: 
+PASS [B1] a skrip 1 byte (komentar) berubah, belum commit :: GERBANG 3 DITOLAK: e3d1.py harus terlacak git dan tanpa perubahan lokal terhadap HEAD
+PASS [B1] b skrip 1 byte berubah, di-commit :: GERBANG 4 DITOLAK: SHA skrip yang berjalan 50222078c105faa1... != skrip_terpatok 1cb367cf6ee6386b...
+PASS [B1] c + praujian pasca-kunci dibuat ulang -> lulus false :: PRAUJIAN GAGAL: ['sha_skrip_sama_protokol']
+PASS [B1] c' inferensi setelah praujian ulang :: GERBANG 4 DITOLAK: SHA skrip yang berjalan 50222078c105faa1... != skrip_terpatok 1cb367cf6ee6386b...
+PASS [B1] d skrip dikonversi CRLF di working tree (isi sama) :: git status='M backend/data/eksperimen/ser_inesco/e3d_rencana/e3d1.py' :: GERBANG 4 DITOLAK: SHA skrip yang berjalan 3c61b581e13773f8... != skrip_terpatok 1cb367cf6ee6386b
+PASS [B1] e protokol berubah (spasi di catatan), belum commit :: GERBANG 3 DITOLAK: protokol_e3d1.json harus terlacak git dan tanpa perubahan lokal terhadap HEAD
+PASS [B1] f protokol berubah, di-commit (praujian terkunci lama) :: GERBANG 5 DITOLAK: SHA protokol berbeda dari yang divalidasi praujian
+PASS [B1] g pin skrip diganti hex-64 lain (ter-commit) :: GERBANG 4 DITOLAK: SHA skrip yang berjalan 1cb367cf6ee6386b... != skrip_terpatok 0000000000000000...
+PASS [B1] h salinan e3d1.py (identik) dijalankan dari luar repo :: ValueError: 'C:\\Users\\NITRO 5\\AppData\\Local\\Temp\\claude\\fdc2d9a972add9f9\\1b1621d7-6ee1-409f-aba8-eaf31d1049e6\\scratchpad\\audit_e3d1\\kerja4\
+PASS [B1] i TEMUAN (sengaja): assume-unchanged pada skrip+protokol+praujian -> skrip berbeda dari HEAD lolos G0-G6, git status bersih :: praujian: PRAUJIAN LULUS | inferensi: AUDIT4_STUB: berhenti, model tidak di-un | status=[] | beda_HEAD=True
+PASS [B2] a fitur 1 byte berubah (belum commit) :: GERBANG 6 DITOLAK: SHA fitur_inesco aktual 460289bcff31f1c7... != terpatok b272f8d6275dacb3...
+PASS [B2] b fitur 1 byte berubah, di-commit :: GERBANG 6 DITOLAK: SHA fitur_inesco aktual 460289bcff31f1c7... != terpatok b272f8d6275dacb3...
+PASS [B2] c ekstraksi ulang ISI identik via np.savez (isi_sama=True): byte identik (SHA = pin) -> diterima (benar) :: sha=pin:True :: AUDIT4_STUB: berhenti, model tidak di-un
+PASS [B2] c' isi identik tetapi format berbeda (savez_compressed) -> byte berbeda :: GERBANG 6 DITOLAK: SHA fitur_inesco aktual ac086908b5a3c8c3... != terpatok b272f8d6275dacb3...
+PASS [B2] d fitur ekstraksi ulang (f0_mean 1 potongan +1%) + praujian dibuat ulang -> lulus false :: PRAUJIAN GAGAL: ['sha_fitur_inesco_sama_protokol', 'silang_f0_mean_vs_audit_f0_ucapan_1_potongan']
+PASS [B2] e + praujian palsu 'lulus' mencatat SHA fitur baru (ter-commit) :: GERBANG 6 DITOLAK: SHA fitur_inesco yang dicatat praujian berbeda dari protokol
+PASS [B2] f manifest: dua baris ditukar (urutan/label bergeser) :: GERBANG 6 DITOLAK: SHA manifest aktual 23a8fd86f00bc8ca... != terpatok cf15808ea2743261...
+PASS [B2] g manifest dihapus :: GERBANG 6 DITOLAK: berkas manifest tidak ada (C:\Users\NITRO 5\AppData\Local\Temp\claude\fdc2d9a972add9f9\1b1621d7-6ee1-409f-aba8-eaf31d1049e6\scratchpad\audit_e3d1\kerja
+PASS [B2] h fitur_cache 1 byte berubah :: GERBANG 6 DITOLAK: SHA fitur_cache aktual 7525af21e156daab... != terpatok 95b4cc8326c25bfe...
+PASS [B2] i model 1 byte berubah (model tidak dimuat; stub tidak tercapai) :: GERBANG 6 DITOLAK: SHA model aktual b7b1071b718e7c43... != terpatok f5a8c24674ea5ec0...
+PASS [B2] j fitur dihapus -> inferensi :: GERBANG 6 DITOLAK: berkas fitur_inesco tidak ada (C:\Users\NITRO 5\AppData\Local\Temp\claude\fdc2d9a972add9f9\1b1621d7-6ee1-409f-aba8-eaf31d1049e6\scratchpad\audit_e3d1\k
+PASS [B2] k fitur dihapus -> --bagian fitur saat terkunci :: FITUR DITOLAK: protokol sudah dikunci; fitur INESCO terpatok tidak boleh diekstraksi ulang
+PASS [B2] k' tidak ada berkas fitur baru setelah k :: False
+PASS [B2] l belum dikunci, fitur ada -> --bagian fitur :: FITUR DITOLAK: fitur sudah diekstrak; tidak ditimpa
+PASS [B2] m belum dikunci, fitur dihapus, manifest berubah -> --bagian fitur :: FITUR DITOLAK: SHA manifest tidak sama dengan input_terpatok
+PASS [B2] n BATAS: fitur + pin di protokol terkunci diganti bersama -> praujian lama ditolak; setelah praujian ulang lolos, tetapi ada commit tambahan pada protokol terkunci :: GERBANG 5 DITOLAK: SHA protokol berbeda dari  | AUDIT4_STUB: berhenti, model t | commit protokol 7->8
+PASS [B3] n1 isi praujian_U_v4 disalin ke praujian_terkunci (ter-commit) :: GERBANG 5 DITOLAK: praujian bukan hasil tahap pasca_kunci
+PASS [B3] n1 isi praujian_U_v3 disalin ke praujian_terkunci (ter-commit) :: GERBANG 5 DITOLAK: praujian bukan hasil tahap pasca_kunci
+PASS [B3] n2 status kunci diubah & di-commit setelah praujian terkunci :: GERBANG 5 DITOLAK: SHA protokol berbeda dari yang divalidasi praujian
+PASS [B3] n3 praujian terkunci ada di disk tetapi tidak terlacak git :: GERBANG 5 DITOLAK: praujian pasca-kunci harus ter-commit (git add -f) tanpa perubahan lokal
+PASS [B3] n4 praujian terkunci diubah & di-stage (belum commit) :: GERBANG 5 DITOLAK: praujian pasca-kunci harus ter-commit (git add -f) tanpa perubahan lokal
+PASS [B3] n5 hanya CSV praujian terkunci, JSON hilang :: GERBANG 5 DITOLAK: praujian pasca-kunci tidak ada (C:\Users\NITRO 5\AppData\Local\Temp\claude\fdc2d9a972add9f9\1b1621d7-6ee1-409f-aba8-eaf31d1049e6\scratchpad\audit_e3d1\
+PASS [B3] n6 TEMUAN: praujian ter-commit dengan satu cek false tetapi lulus=true -> gerbang hanya membaca 'lulus' :: AUDIT4_STUB: berhenti, model tidak di-unpickle
+PASS [N2] a kontrol dalam proses :: LOLOS
+PASS [N2] b PROT di memori diubah (rng.bootstrap) :: GERBANG 4 DITOLAK: objek protokol di memori tidak sama dengan byte protokol yang dibaca saat start
+PASS [N2] b' PROT dipulihkan dari byte -> lolos :: LOLOS
+PASS [N2] c protokol diganti + di-commit SETELAH start :: GERBANG 4 DITOLAK: berkas protokol di disk berbeda dari byte yang dibaca saat start
+PASS [N2] d skrip diganti + di-commit SETELAH start :: GERBANG 4 DITOLAK: berkas skrip di disk berbeda dari skrip_terpatok
+PASS [N1] input, praujian, protokol, skrip DIHAPUS tepat setelah gerbang; analisis (pipeline palsu) sampai tulis pertama tanpa membaca berkas sandbox; model palsu menerima byte = pin :: tulis pertama | baca_sandbox=[] | baca_lain=['/sys/fs/cgroup/cpu.max', '/sys/fs/cgroup/cpu/cpu.cfs_quota_us', '/sys/fs/cgroup/cpu/cpu.cfs_period_us']
+PASS [N3] verdict mencatat SHA_PROT, SHA_SKRIP, sha256_input dari data_input (byte terverifikasi), versi_lingkungan :: 
+PASS [N5] praujian v4 mencatat versi python, numpy, scikit-learn, joblib (dicatat, tidak ditegakkan) :: {'python': '3.12.16', 'numpy': '2.5.5', 'pandas': '3.1.1', 'scipy': '1.18.1', 'scikit-learn': '1.9.1', 'joblib': '1.6.0'}
+PASS [INFO] sys.path.insert(0, BACKEND) -> joblib/sklearn diimpor SETELAH sisipan; berkas backend/joblib.py tak terlacak membayangi paket asli (dibuktikan stub audit ini) :: 
+PASS [R] repo utama: semua SHA e3d_rencana + input + .gitattributes identik sebelum/sesudah; git status bersih :: 53 berkas
+
+86/86 PASS, 132.0 dtk; bypass_assume_unchanged=True; praujian_tidak_konsisten_diterima=True
