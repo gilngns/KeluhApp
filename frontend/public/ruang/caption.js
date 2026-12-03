@@ -8,13 +8,12 @@
   var track = box.querySelector('.caption-track');
   var spans = [];   // one <span class="word"> per word, in order
   var stamps = [];  // arrival times of new words, for the speaking rate
-  var EDGE = 48;    // keep the newest word clear of the faded right edge
 
-  // <= 1 word/s -> 320ms, >= 4 words/s -> 120ms
+  // <= 1 word/s -> 240ms, >= 4 words/s -> 100ms
   function duration(now) {
     stamps = stamps.filter(function (t) { return now - t < 1500; });
     var k = Math.max(0, Math.min(1, (stamps.length / 1.5 - 1) / 3));
-    return Math.round(320 - k * 200);
+    return Math.round(240 - k * 140);
   }
 
   function update(text) {
@@ -37,8 +36,9 @@
     }
     box.style.setProperty('--dur', duration(now) + 'ms');
 
-    // Centred while it fits; once longer, shift left so the end of the sentence stays visible.
-    var overflow = track.scrollWidth - box.clientWidth + EDGE;
+    // Centred while it fits; once longer, shift left so the newest word clears the right 16% fade mask.
+    var edgePad = Math.max(84, Math.round(box.clientWidth * 0.34));
+    var overflow = track.scrollWidth - box.clientWidth + edgePad;
     track.style.transform = overflow > 0 ? 'translateX(' + -(overflow / 2) + 'px)' : 'translateX(0)';
   }
 
