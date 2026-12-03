@@ -195,3 +195,47 @@ def test_voice_message_survives_without_llm_and_tts(client):
     client.post(f"/api/sessions/{sid}/reframe")
     v = _wait_voice(client, sid)
     assert v["status"] == "text_only" and len(v["sentences"]) >= 3  # kalimat cadangan, tampil sebagai teks
+
+
+def test_text_only_flow(client):
+    sid = new_session(client)
+    r = client.post(f"/api/sessions/{sid}/text", json={"text": "Aku emang selalu gagal, nggak ada gunanya nyoba."})
+    assert r.status_code == 200 and r.json()["vocal"] is None and r.json()["transcript"]["text"]
+    out = client.post(f"/api/sessions/{sid}/reframe").json()
+    m = out["mirror"]
+    assert m["kind"] == "text_only" and m["vocal"] is None and m["final"] == m["text"]
+
+
+def test_text_needs_consent_and_content(client):
+    sid = client.post("/api/sessions").json()["session_id"]
+    assert client.post(f"/api/sessions/{sid}/text", json={"text": "halo"}).status_code == 403
+    sid = new_session(client)
+    assert client.post(f"/api/sessions/{sid}/text", json={"text": "... "}).status_code == 422
+    assert client.post(f"/api/sessions/{sid}/text", json={"text": "a" * 4001}).status_code == 422
+
+
+def test_text_crisis_gets_support(client):
+    sid = new_session(client)
+    r = client.post(f"/api/sessions/{sid}/text", json={"text": "Aku capek hidup, rasanya pengen mati aja."}).json()
+    assert r["crisis"] is True and r["support"]
+
+
+def test_browser_transcript_skips_server_whisper(client, monkeypatch):
+    def jangan(y):
+        raise AssertionError("Whisper server tidak boleh jalan")
+
+    monkeypatch.setattr(main.transcriber, "transcribe", jangan)
+    sid = new_session(client)
+    r = client.post(f"/api/sessions/{sid}/analyze", files={"audio": ("a.wav", wav_bytes(voice_like(6)), "audio/wav")},
+                    data={"transcript": "Gue capek banget hari ini."})
+    assert r.status_code == 200, r.text
+    body = r.json()
+    assert body["stt"] == "browser" and body["transcript"]["text"] == "Gue capek banget hari ini."
+    assert 0 <= body["vocal"]["stress"] <= 100
+
+
+def test_blank_browser_transcript_falls_back_to_server(client):
+    sid = new_session(client)
+    r = client.post(f"/api/sessions/{sid}/analyze", files={"audio": ("a.wav", wav_bytes(voice_like(6)), "audio/wav")},
+                    data={"transcript": "  ... "})
+    assert r.status_code == 200 and r.json()["stt"] == "server"

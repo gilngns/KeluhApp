@@ -47,6 +47,18 @@ def level(score: float) -> str:
     return "rendah"
 
 
+def text_mirror(text_negativity: float, spend: dict | None = None) -> dict:
+    """Curhat lewat tulisan: tidak ada suara untuk dibandingkan, skor akhir = beban kata."""
+    lvl = level(text_negativity)
+    return {
+        "vocal": None, "text": round(text_negativity, 1), "gap": None, "kind": "text_only",
+        "vocal_level": None, "text_level": lvl,
+        "insight": "Kali ini kamu bercerita lewat tulisan, jadi skornya hanya dari isi kata-katamu.",
+        "final": round(text_negativity, 1), "final_level": lvl, "weights": {"voice": 0.0, "text": 1.0},
+        "shield": spend_shield(text_negativity, spend),
+    }
+
+
 def mirror(vocal_stress: float, text_negativity: float, spend: dict | None = None) -> dict:
     gap = vocal_stress - text_negativity
     final = final_score(vocal_stress, text_negativity)

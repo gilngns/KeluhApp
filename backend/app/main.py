@@ -3,7 +3,9 @@
 Alur:
   POST   /api/sessions                    -> buat sesi anonim (tanpa login)
   POST   /api/sessions/{id}/consent       -> catat persetujuan; wajib sebelum mengirim audio
-  POST   /api/sessions/{id}/analyze       -> upload audio; emosi suara + Whisper jalan paralel
+  POST   /api/sessions/{id}/analyze       -> upload audio (+ transkrip dari perangkat bila ada); emosi suara,
+                                             Whisper server hanya bila transkripnya tidak dikirim
+  POST   /api/sessions/{id}/text          -> curhat lewat tulisan (tanpa analisis suara)
   POST   /api/sessions/{id}/reframe       -> LLM lokal (Ollama) membedah distorsi kognitif
   GET    /api/sessions/{id}/voice         -> status "Pesan untukmu" (teks dikirim begitu suaranya siap)
   GET    /api/sessions/{id}/voice/audio   -> audio WAV pesan utuh (dari ElevenLabs, disimpan di RAM)
@@ -18,7 +20,7 @@ import gc
 import logging
 import threading
 
-from fastapi import FastAPI, File, HTTPException, Response, UploadFile
+from fastapi import FastAPI, File, Form, HTTPException, Response, UploadFile
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel, ConfigDict, Field, StrictBool
 
@@ -35,6 +37,7 @@ keep_uploads_in_memory()  # sebelum permintaan pertama: unggahan audio tidak bol
 
 logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s: %(message)s")
 log = logging.getLogger("echomirror")
+MAX_TEXT_CHARS = 4000  # tulisan atau transkrip dari perangkat; curhat 60 detik jauh di bawah ini
 
 # VPS 2 core: satu analisis audio & satu panggilan LLM pada satu waktu, sisanya antre.
 _audio_gate = asyncio.Semaphore(1)
@@ -150,8 +153,34 @@ def give_consent(sid: str, body: ConsentIn):
     return consent.record(_session(sid), body.version, body.agree)
 
 
+class TextIn(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    text: str = Field(max_length=MAX_TEXT_CHARS)
+
+
+@app.post("/api/sessions/{sid}/text")
+def submit_text(sid: str, body: TextIn):
+    """Curhat lewat tulisan: tanpa audio, jadi tanpa analisis suara. Persetujuan tetap wajib."""
+    s = consent.require(sid)
+    text = body.text.strip()
+    if not any(c.isalnum() for c in text):
+        raise HTTPException(422, "Tulis dulu ceritamu, ya.")
+    s.vocal = None
+    return _store_transcript(s, {"text": text, "segments": [], "language": settings.whisper_language})
+
+
+def _store_transcript(s, stt: dict) -> dict:
+    s.transcript = stt
+    s.crisis = crisis_signal(stt["text"])
+    s.reframe = s.mirror = None
+    return {"vocal": s.vocal, "transcript": s.transcript, "crisis": s.crisis,
+            "support": SUPPORT if s.crisis else None}
+
+
 @app.post("/api/sessions/{sid}/analyze")
-async def analyze(sid: str, audio: UploadFile = File(...)):
+async def analyze(sid: str, audio: UploadFile = File(...),
+                  transcript: str | None = Form(None, max_length=MAX_TEXT_CHARS)):
+    """`transcript` = hasil Whisper di perangkat (jalur utama). Bila kosong, server yang mentranskripsi (cadangan)."""
     s = consent.require(sid)  # sudah dicegat UploadGuard sebelum audio dibaca; diperiksa lagi di sini
     data = await audio.read(settings.max_upload_bytes + 1)
     await audio.close()
@@ -179,10 +208,15 @@ async def analyze(sid: str, audio: UploadFile = File(...)):
             raise HTTPException(422, f"Rekaman terlalu panjang ({dur:.0f} dtk bicara). Batasnya "
                                      f"{settings.max_seconds:.0f} detik, jadi rekam ulang yang lebih singkat, ya.")
 
-        # Dua analisis paralel: model emosi (CPU ringan) + Whisper
-        vocal_task = asyncio.to_thread(emotion_model.analyze, y)
-        stt_task = asyncio.to_thread(transcriber.transcribe, y)
-        vocal, stt = await asyncio.gather(vocal_task, stt_task)
+        from_browser = (transcript or "").strip()
+        if any(c.isalnum() for c in from_browser):
+            vocal = await asyncio.to_thread(emotion_model.analyze, y)
+            stt = {"text": from_browser, "segments": [], "language": settings.whisper_language}
+            source = "browser"
+        else:  # dua analisis paralel: model emosi (CPU ringan) + Whisper di server
+            vocal, stt = await asyncio.gather(asyncio.to_thread(emotion_model.analyze, y),
+                                              asyncio.to_thread(transcriber.transcribe, y))
+            source = "server"
         del y
 
     if store.get(sid) is not s:  # diakhiri selagi diproses: hasilnya dibuang
@@ -195,18 +229,14 @@ async def analyze(sid: str, audio: UploadFile = File(...)):
     for seg in stt["segments"]:
         seg["start"] = round(seg["start"] + offset, 2)
         seg["end"] = round(seg["end"] + offset, 2)
-    s.transcript = stt
-    s.crisis = crisis_signal(stt["text"])
-    s.reframe = s.mirror = None
-    return {"vocal": s.vocal, "transcript": s.transcript, "crisis": s.crisis,
-            "support": SUPPORT if s.crisis else None}
+    return {**_store_transcript(s, stt), "stt": source}
 
 
 @app.post("/api/sessions/{sid}/reframe")
 async def run_reframe(sid: str):
     s = _session(sid)
-    if s.transcript is None or s.vocal is None:
-        raise HTTPException(409, "Rekam dan analisis suara dulu")
+    if s.transcript is None:
+        raise HTTPException(409, "Ceritakan dulu, lewat suara atau tulisan")
     async with _llm_gate:
         if store.get(sid) is not s:  # diakhiri selagi mengantre
             raise HTTPException(404, consent.NO_SESSION)
@@ -214,7 +244,10 @@ async def run_reframe(sid: str):
     if store.get(sid) is not s:  # diakhiri selagi diproses: hasilnya dibuang, pesan suara tidak dibuat
         raise HTTPException(404, consent.NO_SESSION)
     s.reframe = result
-    s.mirror = scoring.mirror(s.vocal["stress"], result["text_negativity"], result.get("spend_shield"))
+    if s.vocal:
+        s.mirror = scoring.mirror(s.vocal["stress"], result["text_negativity"], result.get("spend_shield"))
+    else:
+        s.mirror = scoring.text_mirror(result["text_negativity"], result.get("spend_shield"))
     s.crisis = s.crisis or result["risk"]
     _start_voice(s)
     return {"reframe": s.reframe, "mirror": s.mirror, "crisis": s.crisis,

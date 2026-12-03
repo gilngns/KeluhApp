@@ -13,7 +13,7 @@ from .sessions import Session, store
 
 # Samakan dengan CONSENT_VERSION di frontend/lib/consent.ts (diperiksa tests/test_consent.py).
 # Naikkan setiap isi persetujuan berubah.
-CONSENT_VERSION = "audio-2"
+CONSENT_VERSION = "audio-3"
 
 NO_SESSION = "Sesi tidak ditemukan atau sudah berakhir"
 NOT_AGREED = "Setujui dulu pengiriman suara sebelum mengirim rekaman."

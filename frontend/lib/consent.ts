@@ -1,7 +1,7 @@
 // Persetujuan sebelum rekaman suara dikirim ke server. Berlaku selama tab ini terbuka (sessionStorage):
 // perangkat bisa dipakai bergantian, jadi tidak disimpan permanen. Server memeriksa ulang di tiap sesi.
 // Samakan dengan CONSENT_VERSION di backend/app/consent.py. Naikkan setiap isi persetujuan berubah.
-export const CONSENT_VERSION = "audio-2";
+export const CONSENT_VERSION = "audio-3";
 const KEY = `keluh.persetujuan.${CONSENT_VERSION}`;
 const SESSIONS = "keluh.persetujuan.sesi";
 
