@@ -6,7 +6,7 @@
  *  - request ke origin lain (mis. API di domain/port berbeda saat development)
  *  - blob:, data:, dan media stream mikrofon (tidak lewat fetch sama sekali)
  */
-const VERSION = "keluh-shell-v23";
+const VERSION = "keluh-shell-v24";
 const SHELL = ["/", "/ruang/index.html", "/ruang/ruang.css", "/tentang/", "/pasang/", "/manifest.webmanifest", "/favicon.svg", "/icons/icon-192.png", "/icons/icon-512.png", "/logo-keluh.svg", "/logo-b.svg", "/nuvo-transisi.js", "/nuvo/atas.webp", "/nuvo/bawah.webp"];
 
 self.addEventListener("install", (event) => {
