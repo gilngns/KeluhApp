@@ -19,7 +19,7 @@ backend/data/tess/OAF_angry/OAF_back_angry.wav ...
 backend/data/crema/AudioWAV/1001_DFA_ANG_XX.wav ...
 ```
 
-Sitasi lengkap ada di bagian "Atribusi dataset" pada README utama. Wajib dicantumkan juga di
+Sitasi lengkap ada di `docs/ATRIBUSI.md`. Wajib dicantumkan juga di
 slide/video jika menampilkan hasil model.
 
 ## 2. Latih
