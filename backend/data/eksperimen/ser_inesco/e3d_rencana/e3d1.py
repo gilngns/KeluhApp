@@ -12,9 +12,9 @@ Ikatan (tidak melingkar): protokol mematok SHA skrip ini (skrip_terpatok) dan SH
 manifest, fitur_cache, fitur_inesco). Skrip TIDAK memuat SHA protokol. Praujian mencatat SHA protokol, skrip, dan input.
 
 Folder praujian ditentukan status protokol (tanpa mengedit skrip):
-  - protokol belum dikunci -> run/praujian_U_v6/   (pemeriksaan pra-kunci; acuan ikatan kunci)
+  - protokol belum dikunci -> run/praujian_U_v7/   (pemeriksaan pra-kunci; acuan ikatan kunci)
   - protokol 'dikunci...'  -> run/praujian_terkunci/ (wajib: protokol dan skrip sudah di-commit tanpa perubahan lokal)
-  run/praujian_U_v5/, v4/, v3/, v2/, praujian_U/ = bukti audit lama, tidak pernah ditulis.
+  run/praujian_U_v6/, v5/, v4/, v3/, v2/, praujian_U/ = bukti audit lama, tidak pernah ditulis.
 
 Bagian 'inferensi' memanggil periksa_gerbang_inferensi() sebagai pernyataan pertama; gerbang (raise SystemExit, bukan
 assert) menolak kecuali: (0) tanpa -O, (1) --konfirmasi-inferensi, (2) protokol berstatus 'dikunci', (3) byte protokol dan
@@ -29,7 +29,9 @@ backend/ selain skrip + app, kelas pipeline dari site-packages. Semua keluaran d
 
 Perbaikan audit putaran 5: git dicari sendiri di entri PATH absolut di luar repo, hanya .exe (B-P5-2); paket app TIDAK
 diimpor - STRESS_WEIGHT dibaca dari byte app/emotion.py terverifikasi dan semua backend/app/*.py = HEAD (B-P5-1); protokol
-terkunci harus identik dengan protokol yang divalidasi praujian pra-kunci (run/praujian_U_v6) kecuali 'status' (B-P5-3);
+terkunci harus identik dengan protokol yang divalidasi praujian pra-kunci (run/praujian_U_v7) kecuali 'status' (B-P5-3);
+perbaikan putaran 6 (B-P6-1): git dijalankan dengan GIT_GRAFT_FILE ke path yang tidak ada; repo shallow dan berkas
+.git/info/grafts ditolak, sehingga riwayat yang dipakai ikatan_audit tidak bisa dipalsukan secara lokal;
 isi cek praujian divalidasi (W-P4-1); HEAD = cabang main = origin/main (W-P5-1); keluaran inferensi yang sudah ada
 ditolak di GERBANG 8 dan pemulihan mengikuti protokol 'prosedur_pemulihan' (W-P4-3).
 
@@ -47,7 +49,9 @@ import shutil
 import subprocess
 import sys
 import sysconfig
+import tempfile
 import time
+import uuid
 from pathlib import Path
 
 import numpy as np
@@ -79,8 +83,8 @@ SHA_SKRIP = hashlib.sha256(SKRIP_BYTES).hexdigest()
 TERKUNCI = str(PROT.get("status", "")).startswith("dikunci")
 FITUR_NPZ = RUN / "fitur_inesco_em1.npz"
 # praujian_U_v3/, praujian_U_v2/, praujian_U/, dan run/praujian_e3d1*.json (definisi P) = bukti lama, TIDAK pernah ditulis
-PRAUJIAN_PRA = RUN / "praujian_U_v6"         # protokol belum dikunci; protokol yang DIVALIDASI di sini = acuan ikatan kunci (B-P5-3)
-# praujian_U_v5 / v4 / v3 = bukti audit putaran 5 / 4 / 3, tidak pernah ditulis
+PRAUJIAN_PRA = RUN / "praujian_U_v7"         # protokol belum dikunci; protokol yang DIVALIDASI di sini = acuan ikatan kunci (B-P5-3)
+# praujian_U_v6 / v5 / v4 / v3 = bukti audit putaran 6 / 5 / 4 / 3, tidak pernah ditulis
 PRAUJIAN_PASCA = RUN / "praujian_terkunci"   # protokol dikunci + ter-commit; HANYA folder ini yang diterima gerbang
 PRAUJIAN_DIR = PRAUJIAN_PASCA if TERKUNCI else PRAUJIAN_PRA
 PRAUJIAN_JSON = PRAUJIAN_DIR / "praujian_e3d1.json"
@@ -104,6 +108,8 @@ sha = lambda p: hashlib.sha256(Path(p).read_bytes()).hexdigest()
 
 
 REPO_ROOT = BACKEND.parent
+# B-P6-1: GIT_GRAFT_FILE diarahkan ke path absolut acak yang TIDAK ADA (dicek di setiap pemanggilan git)
+GRAFT_KOSONG = (Path(tempfile.gettempdir()) / f"e3d1-tanpa-grafts-{uuid.uuid4().hex}").resolve()
 
 
 def _di_dalam(p, akar) -> bool:
@@ -153,8 +159,11 @@ def git(*a) -> subprocess.CompletedProcess:
     alasan = _git_tidak_sah(GIT_EXE) if GIT_EXE else "executable git tidak ditemukan di entri PATH absolut di luar repo"
     if alasan:
         raise SystemExit(f"GIT DITOLAK: {alasan}")
-    env = {k: v for k, v in os.environ.items() if not k.upper().startswith("GIT_")}
+    if GRAFT_KOSONG.exists():                    # B-P6-1: path penonaktif grafts harus benar-benar tidak ada
+        raise SystemExit(f"GIT DITOLAK: path penonaktif grafts ternyata ada ({GRAFT_KOSONG})")
+    env = {k: v for k, v in os.environ.items() if not k.upper().startswith("GIT_")}   # GIT_GRAFT_FILE lama ikut dibuang
     env["GIT_NO_REPLACE_OBJECTS"] = "1"
+    env["GIT_GRAFT_FILE"] = str(GRAFT_KOSONG)     # B-P6-1: --no-replace-objects TIDAK mematikan grafts; ini yang mematikan
     return subprocess.run([str(Path(GIT_EXE).resolve()), "--no-replace-objects", *a], cwd=REPO_ROOT, capture_output=True, env=env)
 
 
@@ -258,7 +267,8 @@ def ikatan_audit() -> str | None:
 
 
 def repo_sah() -> str | None:
-    """None bila git benar-benar menunjuk repo INI (.git = direktori di REPO_ROOT, tidak dialihkan); selain itu alasan."""
+    """None bila git benar-benar menunjuk repo INI (.git = direktori di REPO_ROOT, tidak dialihkan), riwayatnya utuh
+    (tidak shallow) dan tanpa berkas grafts; selain itu alasan."""
     top, gd = git("rev-parse", "--show-toplevel"), git("rev-parse", "--absolute-git-dir")
     if top.returncode != 0 or gd.returncode != 0:
         return "folder ini bukan repo git"
@@ -266,6 +276,12 @@ def repo_sah() -> str | None:
         return "toplevel git bukan repo ini"
     if not (REPO_ROOT / ".git").is_dir() or _norm(gd.stdout.decode().strip()) != _norm(REPO_ROOT / ".git"):
         return "direktori .git dialihkan ke repo lain"
+    # B-P6-1: riwayat harus utuh. Clone dangkal dan grafts memalsukan riwayat yang dipakai ikatan_audit (rev-list).
+    sh = git("rev-parse", "--is-shallow-repository")
+    if sh.returncode != 0 or sh.stdout.decode().strip() != "false" or (REPO_ROOT / ".git" / "shallow").exists():
+        return "repositori shallow (clone dangkal) ditolak: riwayat tidak utuh; gunakan clone penuh (git fetch --unshallow)"
+    if (REPO_ROOT / ".git" / "info" / "grafts").exists():
+        return "berkas .git/info/grafts ditemukan: riwayat lokal dimanipulasi; hapus berkas itu (tidak ikut di-commit/push)"
     return None
 
 
@@ -672,6 +688,8 @@ def bagian_praujian():
         "git_dicari_tanpa_cwd_dan_divalidasi": ("shutil." + "which(") not in sumber and "_cari_git()" in sumber
         and "_git_tidak_sah(GIT_EXE)" in sumber,
         "gerbang_cek_cabang_main_origin": "cabang_sah()" in panggil_g,
+        "git_tanpa_grafts_dan_shallow": 'env["GIT_GRAFT_FILE"] = str(GRAFT_KOSONG)' in sumber
+        and '"--is-shallow-repository"' in sumber and '"info" / "grafts"' in sumber,
         "gerbang_cek_ikatan_audit": "ikatan_audit()" in panggil_g,
         "gerbang_validasi_praujian_ketat": "praujian_tidak_sah(pu, 'pasca_kunci')" in panggil_g,
         "gerbang_cek_keluaran_inferensi": "KELUARAN_INFERENSI" in src_g,

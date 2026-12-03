@@ -24,3 +24,7 @@ backend/data/eksperimen/ser_inesco/e3d_rencana/run/praujian_U_v6/** -text
 backend/data/eksperimen/ser_inesco/e3d_rencana/uji_blocker_p5/** -text
 # bukti audit independen P6 disalin byte demi byte (SHA256SUMS.txt) -> tanpa konversi akhir baris
 backend/data/eksperimen/ser_inesco/e3d_rencana/audit_independen_p6/** -text
+# E3-D1: praujian pra-kunci v7 = acuan ikatan kunci (dibandingkan byte dengan blob HEAD)
+backend/data/eksperimen/ser_inesco/e3d_rencana/run/praujian_U_v7/** -text
+# bukti uji perbaikan P6 (byte apa adanya)
+backend/data/eksperimen/ser_inesco/e3d_rencana/uji_blocker_p6/** -text
