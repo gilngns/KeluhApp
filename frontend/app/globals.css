@@ -275,42 +275,13 @@ body {
   textarea { border: none; resize: none; background: transparent; }
 }
 
-/* ---------- Landing v3 (Gen Z): aurora, kaca, kilau ---------- */
-/* latar aurora: empat gumpalan warna bergeser pelan + cahaya yang mengikuti kursor (--mx/--my dari JS) */
-.aurora { position: absolute; inset: 0; z-index: -1; overflow: hidden; pointer-events: none; }
-.aurora i { position: absolute; border-radius: 999px; filter: blur(70px); opacity: 0.55; animation: aurora-gerak 22s ease-in-out infinite alternate; }
-.aurora i:nth-child(1) { width: 42vw; height: 42vw; left: -10vw; top: -12vw; background: #b9d7f7; }
-.aurora i:nth-child(2) { width: 34vw; height: 34vw; right: -8vw; top: 4vw; background: #a8ebe1; animation-duration: 26s; }
-.aurora i:nth-child(3) { width: 30vw; height: 30vw; left: 30vw; bottom: -14vw; background: #fbd8bf; animation-duration: 30s; }
-.aurora i:nth-child(4) { width: 26vw; height: 26vw; right: 18vw; bottom: -6vw; background: #d6cff6; animation-duration: 24s; }
-.aurora::after { content: ""; position: absolute; inset: 0; background: radial-gradient(28rem circle at var(--mx, 70%) var(--my, 40%), rgba(255, 255, 255, 0.55), transparent 70%); }
-@keyframes aurora-gerak { from { transform: translate3d(0, 0, 0) scale(1); } to { transform: translate3d(4vw, 3vw, 0) scale(1.12); } }
-
-/* kartu kaca */
-.kaca { background: rgba(255, 255, 255, 0.66); border: 1px solid rgba(255, 255, 255, 0.85); border-radius: 1.5rem; box-shadow: 0 22px 44px -26px rgba(11, 33, 73, 0.45); backdrop-filter: blur(18px) saturate(1.3); -webkit-backdrop-filter: blur(18px) saturate(1.3); }
-/* teks berkilau: gradasi warna Keluh yang berjalan */
-.kilau { background: linear-gradient(90deg, #2b7a80, #3fb8aa, #e8b04b, #e8878c, #2d508e, #2b7a80); background-size: 220% 100%; -webkit-background-clip: text; background-clip: text; color: transparent; animation: kilau 7s linear infinite; }
-@keyframes kilau { to { background-position: -220% 0; } }
-/* garis bawah sapuan warna di balik kata */
-.sapuan { background: linear-gradient(90deg, rgba(114, 217, 204, 0.55), rgba(232, 176, 75, 0.5)) no-repeat 0 88% / 100% 0.28em; padding-inline: 0.04em; }
-/* label kecil bertitik di atas judul */
-.label-titik { display: inline-flex; align-items: center; gap: 0.6rem; font-size: 0.78rem; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; color: var(--color-ink-soft); }
-.label-titik::before { content: ""; width: 0.45rem; height: 0.45rem; border-radius: 999px; background: var(--titik, var(--color-lagoon)); box-shadow: 0 0 12px var(--titik, var(--color-lagoon)); }
-.mengambang-a { animation: nuvo-float 6s ease-in-out infinite; }
-.mengambang-b { animation: nuvo-float 7.5s ease-in-out -2s infinite; }
-/* pita berjalan di bawah hero */
-.pita { display: flex; width: max-content; animation: pita 38s linear infinite; }
-@keyframes pita { to { transform: translateX(-50%); } }
-/* bar suara kecil di kartu */
-.bar-kecil { width: 3px; border-radius: 3px; background: currentColor; transform-origin: center; animation: wave-bar 1.1s ease-in-out infinite; }
-/* CTA melayang di bawah setelah lewat hero */
-.cta-lengket { position: fixed; left: 50%; bottom: 1rem; z-index: 45; transform: translate(-50%, 140%); opacity: 0; transition: transform 0.5s cubic-bezier(0.2, 0, 0, 1), opacity 0.3s; }
-.cta-lengket.tampil { transform: translate(-50%, 0); opacity: 1; }
-/* bar progres cuaca hati */
-.progres-isi { transform-origin: left; transform: scaleX(0); }
-.progres-jalan { animation: progres 4.2s linear forwards; }
-@keyframes progres { to { transform: scaleX(1); } }
+/* ---------- Landing v3: tanpa kartu, satu momen gerak ---------- */
+/* kalimat berat ditandai di transkrip: stabilo tergores pelan, lalu catatan pinggir muncul berurutan (--i) */
+.tandai { background: linear-gradient(transparent 55%, rgba(232, 135, 140, 0.4) 55%) no-repeat 0 0 / 0% 100%; box-decoration-break: clone; -webkit-box-decoration-break: clone; animation: tandai 1.4s 0.5s cubic-bezier(0.2, 0, 0, 1) forwards; }
+@keyframes tandai { to { background-size: 100% 100%; } }
+.catatan { opacity: 0; animation: catatan 0.6s calc(1.7s + var(--i, 0) * 0.35s) ease-out forwards; }
+@keyframes catatan { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
 @media (prefers-reduced-motion: reduce) {
-  .aurora i, .kilau, .mengambang-a, .mengambang-b, .pita, .bar-kecil { animation: none !important; }
-  .progres-jalan { animation: none; transform: scaleX(1); }
+  .tandai { animation: none; background-size: 100% 100%; }
+  .catatan { animation: none; opacity: 1; }
 }
