@@ -17,7 +17,7 @@ pytest.importorskip("httpx")
 
 from fastapi.testclient import TestClient  # noqa: E402
 
-from app import audio, consent, main, mp4, reframe, uploads, voice  # noqa: E402
+from app import audio, consent, main, mp4, reframe, uploads  # noqa: E402
 from test_core import voice_like, wav_bytes  # noqa: E402
 
 SR = 16_000
@@ -56,7 +56,6 @@ def client(monkeypatch):
         raise urllib.error.URLError("off")
 
     monkeypatch.setattr(reframe, "_post", down)
-    monkeypatch.setattr(voice, "_tts", down)
     with TestClient(main.app, raise_server_exceptions=False) as c:
         yield c
 

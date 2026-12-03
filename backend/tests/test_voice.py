@@ -76,9 +76,7 @@ def test_text_cleanup():
     assert voice._isian("x" * 200, []) is None
 
 
-def test_script_and_display():
-    s = voice.script([{"emosi": "sedih", "teks": "Duh… pasti nggak enak rasanya~"}, {"emosi": "hangat", "teks": "Aku di sini."}])
-    assert s == "[sedih] Duh… pasti nggak enak rasanya~ [hangat] Aku di sini."
+def test_display_text():
     assert voice.display_text("pasti nggak enak rasanya~") == "pasti nggak enak rasanya"
 
 

@@ -271,31 +271,9 @@ export default function TentangPage() {
               kalimat diberi warna suara sesuai isinya: ikut lirih untuk cerita berat, biasa saat memberi saran, hangat saat
               menutup, dan senang hanya untuk kabar baik. Audionya hanya ada di memori dan ikut terhapus saat sesi diakhiri.
             </p>
-            {data.tts?.model.startsWith("ElevenLabs") ? (
-              <p className="mt-4 text-sm leading-relaxed text-ink-soft">
-                Yang dikirim ke ElevenLabs hanya teks pesan balasan ini, bukan rekaman, transkrip, atau hasil analisismu.
-              </p>
-            ) : (
-            <ul className="mt-4 list-disc space-y-2 pl-5 text-sm leading-relaxed text-ink-soft">
-              <li>
-                Model suara: F5-TTS (Chen dkk., 2024) dengan penyetelan Bahasa Indonesia{" "}
-                <a className="underline hover:text-lagoon" href="https://huggingface.co/Eempostor/F5-TTS-INDO-FINETUNE-V2">
-                  Eempostor/F5-TTS-INDO-FINETUNE-V2
-                </a>
-                , lisensi CC BY-NC 4.0 (non-komersial).
-              </li>
-              <li>
-                Rekaman referensi suara: aktris &ldquo;f&rdquo; dari Amalia, Tanaka, Lydia, &amp; Rangkuti (2026),{" "}
-                <em>Indonesian Emotional Speech from Counseling Sessions, University Students, and Theater Actors</em>, Mendeley
-                Data,{" "}
-                <a className="underline hover:text-lagoon" href="https://doi.org/10.17632/d65tc8fwcg.1">
-                  doi:10.17632/d65tc8fwcg.1
-                </a>
-                , lisensi CC BY 4.0. Rekaman dipotong dan dibersihkan dari derau.
-              </li>
-              <li>Pemeriksa ucapan: faster-whisper small mendengar ulang tiap kalimat dan membuat ulang kalimat yang salah ucap.</li>
-            </ul>
-            )}
+            <p className="mt-4 text-sm leading-relaxed text-ink-soft">
+              Yang dikirim ke ElevenLabs hanya teks pesan balasan ini, bukan rekaman, transkrip, atau hasil analisismu.
+            </p>
           </section>
 
           <section aria-labelledby="h-dist">

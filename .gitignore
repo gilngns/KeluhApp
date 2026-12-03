@@ -12,10 +12,8 @@ backend/data/*
 # Model: commit emotion.joblib jika < 50 MB agar juri bisa langsung menjalankan.
 # Jika lebih besar, gunakan Git LFS atau GitHub Release.
 
-# Layanan suara: model 1,3 GB diunduh dengan tts/unduh_model.py; referensi bersih & demo dibuat ulang otomatis
-tts/model/
-tts/suara/_bersih/
-tts/contoh/
+# Sisa layanan suara F5 lokal (sudah dihapus dari repo): model 1,3 GB bisa masih ada di laptop
+tts/
 
 # Frontend
 frontend/node_modules/
@@ -24,7 +22,7 @@ frontend/out/
 frontend/*.tsbuildinfo
 frontend/.env.local
 
-# Rekaman suara tidak boleh masuk repo publik. Berkas audio yang sudah dilacak (suara TTS, video di docs/)
+# Rekaman suara tidak boleh masuk repo publik. Berkas audio yang sudah dilacak
 # tidak terpengaruh; untuk menambah aset audio baru yang memang boleh publik, pakai `git add -f` dengan sadar.
 *.wav
 *.mp3

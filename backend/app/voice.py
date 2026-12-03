@@ -9,9 +9,9 @@ Sisanya diambil dari bagian yang sudah tervalidasi: sudut pandang lain dari refr
 pembuka/penutup tetap yang sudah dicoba suaranya. Kedua isian tetap dipagari (belanja, pengulangan pikiran berat,
 kata krisis). Bila LLM mati, isian diganti kalimat cadangan, jadi pesan tetap ada.
 
-Layanan suara (ElevenLabs, atau F5-TTS lokal di tts/server.py) membacakan kalimat satu per satu, jadi pesan sudah bisa diputar sebelum
-semuanya selesai. Audio hanya ada di RAM sesi dan ikut terhapus saat sesi diakhiri. Bila layanan suara mati, pesan
-tampil sebagai teks. Saat ada sinyal krisis, pesan suara tidak dibuat (lihat main._start_voice).
+Suara dibuat ElevenLabs per kalimat lalu digabung jadi satu audio. Audio hanya ada di RAM sesi dan ikut terhapus
+saat sesi diakhiri. Bila ElevenLabs tidak diatur, gagal, atau kuotanya habis, pesan tampil sebagai teks. Saat ada
+sinyal krisis, pesan suara tidak dibuat (lihat main._start_voice).
 """
 from __future__ import annotations
 
@@ -152,7 +152,7 @@ def call_llm(transcript: str, berat: list[str], langkah: str, belanja: bool) -> 
 
 
 # --------------------------------------------------------------------------------------------- validasi
-# Akhiran -mu sering tertelan F5 ("perasaanmu" terdengar "perasaan mau"): "-mu" → " kamu".
+# Bahasa lisan: "-mu" → " kamu" ("perasaanmu" → "perasaan kamu"), terdengar lebih wajar saat dibacakan.
 # Kata yang memang berakhiran "mu" tidak disentuh.
 _BUKAN_MU = ("kamu", "ilmu", "jamu", "tamu", "temu", "semu", "ramu", "jemu", "nemu")
 _MU = re.compile(r"\b([A-Za-z]{3,})mu\b")
@@ -281,8 +281,8 @@ def susun(transcript: str, result: dict, llm: dict | None) -> list[dict]:
     return [{"emosi": e, "teks": t, "tetap": (e, t) in KALIMAT_TETAP} for e, t in pesan]
 
 
-# Semua kalimat baku yang bisa muncul (dengan emosinya). Disuarakan sekali saat server menyala lalu disimpan di
-# memori layanan suara, jadi hanya kalimat yang ditulis dari curhatan yang perlu dibuat saat itu.
+# Semua kalimat baku yang bisa muncul (dengan emosinya). Suaranya disimpan di memori setelah pertama dibuat
+# (hemat kredit ElevenLabs); kalimat yang ditulis dari curhatan tidak pernah disimpan.
 KALIMAT_TETAP: frozenset[tuple[str, str]] = frozenset(
     [("sedih", t) for t in PEMBUKA_BERAT] + [("netral", "Makasih udah mau cerita.")]
     + [("sedih", CADANGAN["empati"]["berat"]), ("senang", CADANGAN["empati"]["kabar_baik"]),
@@ -306,81 +306,23 @@ def compose(transcript: str, result: dict) -> list[dict] | None:
     return susun(transcript, result, llm)
 
 
-def script(kalimat: list[dict]) -> str:
-    """[{"emosi","teks"}] -> naskah bertag untuk layanan suara: "[sedih] … [netral] …"."""
-    return " ".join(f"[{k['emosi']}] {k['teks']}" for k in kalimat)
-
-
 def display_text(teks: str) -> str:
     return teks.replace("~", "").strip()
 
 
 # --------------------------------------------------------------------------------------------- layanan suara
-def _tts(path: str, payload: dict | None = None, timeout: float = 5.0) -> bytes:
-    req = urllib.request.Request(
-        settings.tts_url.rstrip("/") + path,
-        data=json.dumps(payload).encode() if payload is not None else None,
-        headers={"Content-Type": "application/json"},
-        method="POST" if payload is not None else "GET",
-    )
-    with urllib.request.urlopen(req, timeout=timeout) as resp:  # noqa: S310 (URL lokal dari config)
-        return resp.read()
-
-
-def _pakai_elevenlabs() -> bool:
-    return settings.tts_provider == "elevenlabs"
-
-
-def tts_local() -> bool:
-    """True bila suara dibuat layanan lokal (F5) yang berbagi GPU dengan LLM."""
-    return settings.tts_provider == "f5"
-
-
 def tts_ready() -> bool:
-    if settings.tts_provider == "off":
-        return False
-    if _pakai_elevenlabs():
-        return bool(settings.elevenlabs_api_key and settings.elevenlabs_voice_id)
-    if not settings.tts_url:
-        return False
-    try:
-        return bool(json.loads(_tts("/health", timeout=2.0)).get("ready"))
-    except (urllib.error.URLError, TimeoutError, OSError, ValueError):
-        return False
+    """True bila ElevenLabs diatur lengkap. Tidak memanggil API: kegagalan nyata ditangani saat membuat suara."""
+    return bool(settings.tts_provider == "elevenlabs" and settings.elevenlabs_api_key and settings.elevenlabs_voice_id)
 
 
 def tts_speak(k: dict) -> bytes:
-    """Satu kalimat -> WAV. tetap=True hanya untuk kalimat baku (boleh disimpan di cache layanan suara)."""
-    if _pakai_elevenlabs():
-        return _elevenlabs(k)
-    return _tts("/speak", {"naskah": f"[{k['emosi']}] {k['teks']}", "tetap": bool(k.get("tetap"))},
-                timeout=settings.tts_timeout)
-
-
-def warm_fixed(wait_seconds: float = 600) -> int:
-    """Suarakan semua kalimat baku sekali (dipanggil di latar saat server menyala). Kembalikan jumlahnya."""
-    import time
-
-    if not tts_local():  # ElevenLabs: kalimat baku disuarakan saat pertama dipakai lalu disimpan (hemat kredit)
-        return 0
-    t0 = time.time()
-    while not tts_ready():
-        if time.time() - t0 > wait_seconds:
-            return 0
-        time.sleep(3)
-    reframe.unload()  # VRAM untuk F5 (lihat main._prepare_voice)
-    n = 0
-    for emosi, teks in sorted(KALIMAT_TETAP):
-        try:
-            tts_speak({"emosi": emosi, "teks": teks, "tetap": True})
-            n += 1
-        except (urllib.error.URLError, TimeoutError, OSError):
-            return n
-    return n
+    """Satu kalimat -> WAV. tetap=True hanya untuk kalimat baku (boleh disimpan di memori)."""
+    return _elevenlabs(k)
 
 
 def join_wav(parts: list[bytes]) -> bytes:
-    """Gabungkan WAV PCM sejenis (mono 24 kHz 16-bit dari layanan suara) menjadi satu file."""
+    """Gabungkan WAV PCM sejenis (mono 24 kHz 16-bit) menjadi satu file."""
     import io
     import wave
 
@@ -420,7 +362,7 @@ def _pcm_ke_wav(pcm: bytes, rate: int = 24_000) -> bytes:
 
 
 def _elevenlabs(k: dict) -> bytes:
-    """Satu kalimat -> WAV mono 24 kHz 16-bit (format sama dengan layanan lokal, jadi join_wav tetap jalan).
+    """Satu kalimat -> WAV mono 24 kHz 16-bit.
 
     Yang dikirim hanya teks balasan AI, bukan suara atau transkrip pengguna. Teks tidak dicatat di log."""
     kunci = (k["emosi"], k["teks"])
@@ -440,7 +382,7 @@ def _elevenlabs(k: dict) -> bytes:
                  "Accept": "audio/pcm"},
         method="POST",
     )
-    with urllib.request.urlopen(req, timeout=min(settings.tts_timeout, 30)) as resp:  # noqa: S310 (URL tetap)
+    with urllib.request.urlopen(req, timeout=settings.tts_timeout) as resp:  # noqa: S310 (URL tetap)
         wav = _pcm_ke_wav(resp.read())
     if k.get("tetap"):
         _cache_tetap[kunci] = wav

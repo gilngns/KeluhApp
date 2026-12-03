@@ -18,7 +18,7 @@ type Play = "idle" | "playing" | "done" | "blocked";
 /**
  * "Pesan untukmu": balasan singkat dari teman setelah curhat. Selama disiapkan hanya kerangka (skeleton) yang tampil;
  * begitu suaranya selesai dibuat, teks dan suara muncul BERSAMAAN dan langsung diputar sebagai satu audio utuh.
- * Suara dibuat lewat ElevenLabs atau F5-TTS lokal (lihat ECHO_TTS_PROVIDER) dan diputar dari memori, tidak disimpan di perangkat.
+ * Suara dibuat lewat ElevenLabs dan diputar dari memori, tidak disimpan di perangkat.
  */
 export default function VoiceMessage({ sessionId }: Props) {
   const [state, setState] = useState<VoiceState | null>(null);

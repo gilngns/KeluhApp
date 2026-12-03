@@ -45,7 +45,7 @@ def test_ready_needs_key_and_voice(monkeypatch):
     monkeypatch.setattr(voice, "settings", s)
     assert not voice.tts_ready()
     monkeypatch.setattr(voice, "settings", dataclasses.replace(s, elevenlabs_api_key="k"))
-    assert voice.tts_ready() and not voice.tts_local()
+    assert voice.tts_ready()
 
 
 def test_off_provider_is_text_only(monkeypatch):
@@ -79,7 +79,3 @@ def test_multilingual_model_skips_language_code(eleven, monkeypatch):
     monkeypatch.setattr(voice, "settings", dataclasses.replace(voice.settings, elevenlabs_model="eleven_multilingual_v2"))
     voice.tts_speak({"emosi": "netral", "teks": "Halo."})
     assert "language_code" not in json.loads(eleven[0].data)
-
-
-def test_no_warmup_spend_for_api(eleven):
-    assert voice.warm_fixed(wait_seconds=0) == 0 and not eleven

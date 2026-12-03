@@ -1,4 +1,4 @@
-# Windows PowerShell: jalankan backend (port 8000) + layanan suara (port 8100, bila terpasang) + frontend (port 3000).
+# Windows PowerShell: jalankan backend (port 8000) + frontend (port 3000).
 # Pertama kali:  .\dev.ps1 setup     Setelah itu:  .\dev.ps1
 # Uji PWA (service worker hanya aktif di build produksi):  .\dev.ps1 pwa
 # Jika muncul error "running scripts is disabled":  Set-ExecutionPolicy -Scope CurrentUser RemoteSigned
@@ -20,20 +20,6 @@ if (-not (Test-Path backend\.venv\Scripts\uvicorn.exe)) { Write-Host "Jalankan d
 $api = Start-Process -PassThru -NoNewWindow -WorkingDirectory "$PSScriptRoot\backend" `
     -FilePath "$PSScriptRoot\backend\.venv\Scripts\uvicorn.exe" -ArgumentList "app.main:app", "--reload", "--port", "8000", "--env-file", ".env", "--no-access-log"
 
-# Layanan suara (port 8100, opsional): venv Python 3.12 + torch, lihat tts\README.md. Tanpa ini pesan tampil sebagai teks.
-# Venv/model lama di folder lab dipakai bila tts\.venv atau tts\model belum ada.
-$tts = $null
-$ttsPy = @("$PSScriptRoot\tts\.venv\Scripts\python.exe", "$PSScriptRoot\backend\data\tts-lab\.venv\Scripts\python.exe") |
-    Where-Object { Test-Path $_ } | Select-Object -First 1
-if (-not (Test-Path "$PSScriptRoot\tts\model\f5_tts_indo_v2.pt") -and (Test-Path "$PSScriptRoot\backend\data\tts-lab\model\f5_tts_indo_v2.pt")) {
-    $env:ECHO_TTS_MODEL_DIR = "$PSScriptRoot\backend\data\tts-lab\model"
-}
-if ($ttsPy) {
-    $tts = Start-Process -PassThru -NoNewWindow -WorkingDirectory "$PSScriptRoot\tts" -FilePath $ttsPy `
-        -ArgumentList "-m", "uvicorn", "server:app", "--host", "127.0.0.1", "--port", "8100", "--no-access-log"
-} else {
-    Write-Host "Layanan suara tidak dijalankan (tts\.venv belum ada). Pesan untukmu tampil sebagai teks saja."
-}
 try {
     Push-Location frontend
     if ($Mode -eq "pwa") {
@@ -50,5 +36,4 @@ try {
     Pop-Location
     # /T: ikut matikan proses anak uvicorn --reload agar port 8000 benar-benar bebas
     taskkill /PID $api.Id /T /F 2>$null | Out-Null
-    if ($tts) { taskkill /PID $tts.Id /T /F 2>$null | Out-Null }
 }

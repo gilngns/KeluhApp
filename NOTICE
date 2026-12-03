@@ -8,7 +8,7 @@ bobot model, dan rekaman suara mengikuti lisensinya masing-masing, dan sebagian 
 boleh dipakai untuk keperluan non-komersial. Contohnya:
 
   - RAVDESS: CC BY-NC-SA 4.0
-  - Bobot F5-TTS Bahasa Indonesia (Eempostor/F5-TTS-INDO-FINETUNE-V2): CC BY-NC 4.0
+  - Suara balasan dari ElevenLabs mengikuti ketentuan layanan ElevenLabs
 
 Dataset tidak didistribusikan ulang di repositori ini. Daftar lengkap sumber, sitasi,
 dan lisensinya ada di docs/ATRIBUSI.md.

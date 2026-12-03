@@ -24,7 +24,6 @@ def client(monkeypatch):
         raise urllib.error.URLError("off")
 
     monkeypatch.setattr(reframe, "_post", down)
-    monkeypatch.setattr(voice, "_tts", down)
     with TestClient(main.app) as c:
         yield c
 

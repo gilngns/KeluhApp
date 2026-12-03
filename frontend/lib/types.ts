@@ -101,7 +101,7 @@ export interface ReframeResponse {
   support: Support | null;
 }
 
-/** "Pesan untukmu": balasan singkat dari teman, dibacakan ElevenLabs atau F5-TTS lokal. Teks & suara tiba bersamaan. */
+/** "Pesan untukmu": balasan singkat dari teman, dibacakan ElevenLabs. Teks & suara tiba bersamaan. */
 export type VoiceStatus = "none" | "writing" | "speaking" | "ready" | "text_only" | "failed" | "off";
 
 export interface VoiceState {

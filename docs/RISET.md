@@ -45,7 +45,8 @@ INESCO berisi 4 penutur, ucapan akting studio, 3 kelas (marah, senang, sedih). A
 
 ## 2. Suara balasan (TTS)
 
-- Mesin produksi: F5-TTS dengan bobot Bahasa Indonesia (lihat `docs/ATRIBUSI.md`), kode di `tts/`.
+- Mesin produksi: ElevenLabs (VPS tanpa GPU). F5-TTS lokal dengan bobot Bahasa Indonesia pernah dipakai selama
+  pengembangan, lalu dihapus dari repo (butuh GPU); kodenya ada di histori git.
 - Lab suara mencoba empat versi untuk empat naskah yang sama:
   - **A**: emosi per kalimat dengan referensi berbeda.
   - **B**: perbaikan kata bocor dan kata ingkar yang hilang.

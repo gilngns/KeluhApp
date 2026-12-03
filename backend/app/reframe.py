@@ -242,14 +242,6 @@ def warmup() -> None:
         log.warning("Warmup Ollama gagal: %s", exc)
 
 
-def unload() -> None:
-    """Lepas model dari VRAM (dipakai sebelum layanan suara bekerja: GPU 4 GB tidak muat keduanya)."""
-    try:
-        _post("/api/generate", {"model": settings.ollama_model, "keep_alive": 0}, 30)
-    except Exception as exc:
-        log.warning("Melepas model Ollama gagal: %s", type(exc).__name__)
-
-
 def call_llm(transcript: str, hints: list[dict] | None = None) -> dict:
     payload = {
         "model": settings.ollama_model,

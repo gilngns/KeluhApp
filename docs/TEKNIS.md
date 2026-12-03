@@ -80,7 +80,7 @@ sebelum checkout, dan saran menenangkan diri. Tidak meminta data keuangan apa pu
 | Klasifikasi emosi | Random Forest / MLP |
 | Speech recognition | faster-whisper |
 | LLM lokal | Ollama, Qwen2.5 3B |
-| Suara | ElevenLabs Flash v2.5 (VPS) atau F5-TTS lokal (butuh GPU), pilih lewat `ECHO_TTS_PROVIDER` |
+| Suara | ElevenLabs Flash v2.5; `ECHO_TTS_PROVIDER=off` untuk teks saja |
 | PWA | Web App Manifest, service worker sendiri |
 | Server | Nginx, systemd, Let's Encrypt |
 | Pengujian | Pytest, TypeScript |
