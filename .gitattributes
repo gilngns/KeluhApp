@@ -16,3 +16,5 @@ backend/data/eksperimen/ser_inesco/e3d_rencana/protokol_e3d1.json text eol=lf
 backend/data/eksperimen/ser_inesco/e3d_rencana/run/praujian_terkunci/** -text
 # bukti audit independen P4 disalin byte demi byte (SHA256SUMS.txt) -> tanpa konversi akhir baris
 backend/data/eksperimen/ser_inesco/e3d_rencana/audit_independen_p4/** -text
+# bukti audit independen P5 disalin byte demi byte (SHA256SUMS.txt) -> tanpa konversi akhir baris
+backend/data/eksperimen/ser_inesco/e3d_rencana/audit_independen_p5/** -text
