@@ -11,7 +11,7 @@ from fastapi import HTTPException
 
 from .sessions import Session, store
 
-# Samakan dengan CONSENT_VERSION di frontend/lib/consent.ts (diperiksa tests/test_consent.py).
+# Samakan dengan CONSENT_VERSION di frontend/public/ruang/api.js (diperiksa tests/test_consent.py).
 # Naikkan setiap isi persetujuan berubah.
 CONSENT_VERSION = "audio-3"
 

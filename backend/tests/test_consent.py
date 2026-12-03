@@ -147,9 +147,7 @@ def test_session_ended_during_reframe_discards_result_and_makes_no_voice(spy, mo
 def test_frontend_and_backend_agree_on_version_and_text():
     ruang = FRONTEND / "public" / "ruang"
     api = (ruang / "api.js").read_text(encoding="utf-8")
-    versions = [re.search(r'CONSENT_VERSION = "([^"]+)"', f.read_text(encoding="utf-8")).group(1)
-                for f in (ruang / "api.js", FRONTEND / "lib" / "consent.ts")]
-    assert versions == [consent.CONSENT_VERSION] * 2
+    assert re.search(r'CONSENT_VERSION = "([^"]+)"', api).group(1) == consent.CONSENT_VERSION
     recorder = (ruang / "stt-local.js").read_text(encoding="utf-8")
     # Angka di teks persetujuan harus sama dengan perilaku
     assert settings.session_ttl_seconds == 30 * 60 and "30 menit" in api

@@ -73,7 +73,3 @@ export function speak(text: string, onEnd?: () => void): void {
   u.onerror = () => onEnd?.();
   window.speechSynthesis.speak(u);
 }
-
-export function stopSpeaking(): void {
-  if (canSpeak()) window.speechSynthesis.cancel();
-}

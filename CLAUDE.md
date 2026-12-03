@@ -35,8 +35,7 @@ Semua analisis AI jalan di server sendiri. Pengecualian: suara "Pesan untukmu" m
 - `frontend/public/ruang/`: ruang curhat (produk utama, JS tanpa framework): `app.js` (alur chat, statistik),
   `api.js` (API + persetujuan), `hasil.js` (kartu hasil, rem jeda, krisis, pesan suara), `stt-local.js` +
   `stt-worker.js` (perekam + Whisper di browser). `ruang.css` dibangun `scripts/build_ruang_css.mjs`.
-- `frontend/app/` + `components/`: landing, `/pasang/`, `/tentang/` (Next.js 15 static export). Sebagian
-  komponen UI lama (Dashboard, RecordStage, dkk.) tidak dipakai lagi, menunggu persetujuan hapus.
+- `frontend/app/` + `components/`: landing, `/pasang/`, `/tentang/` (Next.js 15 static export).
 - `frontend/public/sw.js` + `manifest.webmanifest`: satu PWA, scope `/`.
 - `deploy/`: nginx, systemd, `setup_vps.sh` (Ubuntu 24.04; BELUM dijalankan di VPS).
 
