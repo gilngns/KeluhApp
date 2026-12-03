@@ -5,10 +5,10 @@ import MedanSuara, { PALET, type Mood } from "./MedanSuara";
 
 // Tiap suasana hati: ekspresi Nuvo saat menebak, ekspresi saat membalas, dan balasannya.
 const MOOD: Record<Mood, { nuvo: string; balasNuvo: string; balas: string }> = {
-  netral: { nuvo: "mendengarkan", balasNuvo: "mendengarkan", balas: "Nuvo dengerin. Mau lanjut cerita lebih panjang?" },
+  netral: { nuvo: "mendengarkan", balasNuvo: "mendengarkan", balas: "Aku dengerin. Mau lanjut cerita lebih panjang?" },
   capek: { nuvo: "mengantuk", balasNuvo: "menyemangati", balas: "Kamu udah jalan jauh banget hari ini. Boleh kok berhenti sebentar." },
   cemas: { nuvo: "kewalahan", balasNuvo: "memeluk", balas: "Pikiranmu lagi lari ke banyak arah. Tarik napas, nanti kita urai satu-satu." },
-  kesel: { nuvo: "terkejut", balasNuvo: "mendengarkan", balas: "Wajar kesel. Keluarin aja semuanya, Nuvo nggak bakal ngehakimin." },
+  kesel: { nuvo: "terkejut", balasNuvo: "mendengarkan", balas: "Wajar kesel. Keluarin aja semuanya, nggak ada yang ngehakimin." },
   sedih: { nuvo: "sedih", balasNuvo: "memeluk", balas: "Makasih udah cerita. Sedihmu valid, dan kamu nggak sendirian." },
   lega: { nuvo: "bahagia", balasNuvo: "bahagia", balas: "Ikut lega! Apa yang bikin harimu lebih ringan?" },
 };
@@ -139,16 +139,16 @@ export default function Coba() {
                 className="absolute inset-[8%] -z-10 rounded-full transition-[background-color] duration-700"
                 style={{ background: `${PALET[mood][1]}33`, transform: "scale(calc(1 + var(--lv, 0) * 0.35))" }}
               />
-              <img key={nuvo} src={`/maskot/${nuvo}.webp`} alt="" width={288} height={288} className="maskot-pop h-24 w-24 md:h-72 md:w-72" />
+              <img key={nuvo} src={`/maskot/${nuvo}.webp`} alt="" width={288} height={288} className="maskot-pop h-24 w-24 md:h-52 md:w-52" />
             </div>
-            <p aria-live="polite" className="bubble-say mb-6 min-h-[3.4rem] flex-1 font-display text-base leading-snug md:mb-0 md:max-w-xs md:flex-none md:text-lg">
+            <p aria-live="polite" className="bubble-say mb-6 min-h-[3.4rem] flex-1 text-base leading-snug md:mb-0 md:max-w-xs md:flex-none md:text-lg">
               {bubble}
             </p>
           </div>
           {tahap === "balas" && (
             <div className="rise-in mt-4 flex flex-wrap items-center gap-x-3 gap-y-2 md:mt-6 md:flex-col">
               <a href="/ruang/index.html" className="btn-primary">
-                Lanjut cerita ke Nuvo
+                Lanjut cerita di Keluh
               </a>
               <p className="text-xs text-ink-soft">Ini contoh balasan. Yang asli ada di ruang curhat.</p>
             </div>
@@ -156,7 +156,7 @@ export default function Coba() {
         </div>
 
         <form onSubmit={onSubmit} className="min-w-0 md:col-start-1 md:row-start-2 md:mt-10">
-          <label htmlFor="coba-kalimat" className="block font-display text-[2.1rem] leading-[1.02] tracking-[-0.02em] text-ink/40 md:text-[clamp(2.4rem,6vw,5.2rem)]">
+          <label htmlFor="coba-kalimat" className="block font-tebal text-[2.1rem] font-bold leading-[1.02] tracking-[-0.04em] text-ink/35 md:text-[clamp(2.4rem,6vw,5.2rem)]">
             Hari ini aku
           </label>
           <input
@@ -166,7 +166,7 @@ export default function Coba() {
             maxLength={80}
             autoComplete="off"
             placeholder="…"
-            className="mt-1 block w-full border-b-2 bg-transparent pb-2 font-display text-[2.1rem] leading-[1.1] tracking-[-0.02em] text-ink outline-none transition-colors duration-500 placeholder:text-ink/25 md:text-[clamp(2.4rem,6vw,5.2rem)]"
+            className="mt-1 block w-full border-b-2 bg-transparent pb-2 font-tebal text-[2.1rem] font-bold leading-[1.1] tracking-[-0.04em] text-ink outline-none transition-colors duration-500 placeholder:text-ink/25 md:text-[clamp(2.4rem,6vw,5.2rem)]"
             style={{ borderColor: PALET[mood][0] }}
           />
           {/* semua kalimat contoh kelihatan sekaligus (tanpa geser); di HP chip lebih kecil supaya cukup 2-3 baris */}
@@ -187,7 +187,7 @@ export default function Coba() {
           </div>
           <div className="mt-6 flex items-center gap-3 md:mt-8 md:flex-wrap">
             <button type="submit" disabled={!teks.trim()} className="btn-primary flex-1 justify-center md:flex-none">
-              Kirim ke Nuvo
+              Kirim
             </button>
             <button
               type="button"

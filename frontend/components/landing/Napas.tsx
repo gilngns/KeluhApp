@@ -77,7 +77,7 @@ export default function Napas() {
           </button>
         ) : (
           <button type="button" onClick={mulai} className="btn-primary">
-            {selesai ? "Ulangi" : "Mulai napas bareng Nuvo"}
+            {selesai ? "Ulangi" : "Mulai napas"}
           </button>
         )}
         {selesai && (
