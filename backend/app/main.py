@@ -3,8 +3,8 @@
 Alur:
   POST   /api/sessions                    -> buat sesi anonim (tanpa login)
   POST   /api/sessions/{id}/consent       -> catat persetujuan; wajib sebelum mengirim audio
-  POST   /api/sessions/{id}/analyze       -> upload audio (+ transkrip dari perangkat bila ada); emosi suara,
-                                             Whisper server hanya bila transkripnya tidak dikirim
+  POST   /api/sessions/{id}/analyze       -> upload audio; emosi suara + Whisper jalan paralel (teks dari
+                                             perangkat boleh disertakan sebagai cadangan bila Whisper gagal)
   POST   /api/sessions/{id}/text          -> curhat lewat tulisan (tanpa analisis suara)
   POST   /api/sessions/{id}/reframe       -> LLM lokal (Ollama) membedah distorsi kognitif
   GET    /api/sessions/{id}/voice         -> status "Pesan untukmu" (teks dikirim begitu suaranya siap)
@@ -37,7 +37,7 @@ keep_uploads_in_memory()  # sebelum permintaan pertama: unggahan audio tidak bol
 
 logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s: %(message)s")
 log = logging.getLogger("echomirror")
-MAX_TEXT_CHARS = 4000  # tulisan atau transkrip dari perangkat; curhat 60 detik jauh di bawah ini
+MAX_TEXT_CHARS = 4000  # tulisan atau teks cadangan dari perangkat; curhat 60 detik jauh di bawah ini
 
 # VPS 2 core: satu analisis audio & satu panggilan LLM pada satu waktu, sisanya antre.
 _audio_gate = asyncio.Semaphore(1)
@@ -180,7 +180,8 @@ def _store_transcript(s, stt: dict) -> dict:
 @app.post("/api/sessions/{sid}/analyze")
 async def analyze(sid: str, audio: UploadFile = File(...),
                   transcript: str | None = Form(None, max_length=MAX_TEXT_CHARS)):
-    """`transcript` = hasil Whisper di perangkat (jalur utama). Bila kosong, server yang mentranskripsi (cadangan)."""
+    """Server yang mentranskripsi (jalur utama). `transcript` = teks dari Whisper di perangkat, dipakai HANYA bila
+    Whisper server gagal (lihat docs/TEKNIS.md, "Transkripsi")."""
     s = consent.require(sid)  # sudah dicegat UploadGuard sebelum audio dibaca; diperiksa lagi di sini
     data = await audio.read(settings.max_upload_bytes + 1)
     await audio.close()
@@ -208,15 +209,19 @@ async def analyze(sid: str, audio: UploadFile = File(...),
             raise HTTPException(422, f"Rekaman terlalu panjang ({dur:.0f} dtk bicara). Batasnya "
                                      f"{settings.max_seconds:.0f} detik, jadi rekam ulang yang lebih singkat, ya.")
 
-        from_browser = (transcript or "").strip()
-        if any(c.isalnum() for c in from_browser):
-            vocal = await asyncio.to_thread(emotion_model.analyze, y)
-            stt = {"text": from_browser, "segments": [], "language": settings.whisper_language}
-            source = "browser"
-        else:  # dua analisis paralel: model emosi (CPU ringan) + Whisper di server
-            vocal, stt = await asyncio.gather(asyncio.to_thread(emotion_model.analyze, y),
-                                              asyncio.to_thread(transcriber.transcribe, y))
-            source = "server"
+        cadangan = (transcript or "").strip()
+
+        def salin():
+            try:
+                return transcriber.transcribe(y), "server"
+            except Exception as exc:  # model gagal dimuat, kehabisan memori, dll.
+                if not any(c.isalnum() for c in cadangan):
+                    raise
+                log.warning("Whisper server gagal (%s), memakai teks dari perangkat", type(exc).__name__)
+                return {"text": cadangan, "segments": [], "language": settings.whisper_language}, "browser"
+
+        # Dua analisis paralel: model emosi (CPU ringan) + Whisper
+        vocal, (stt, source) = await asyncio.gather(asyncio.to_thread(emotion_model.analyze, y), asyncio.to_thread(salin))
         del y
 
     if store.get(sid) is not s:  # diakhiri selagi diproses: hasilnya dibuang

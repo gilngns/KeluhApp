@@ -1,18 +1,17 @@
 // Perekam ruang curhat + speech-to-text di perangkat (Whisper di stt-worker.js).
 // Satu aliran mikrofon dipakai dua hal: berkas rekaman (dikirim ke server untuk nada suara) dan teks langsung.
-// Teks di perangkat adalah jalur utama; bila belum siap/gagal, server yang menyalin.
+// Transkrip utama dibuat server (lebih akurat); teks di perangkat dipakai untuk tampilan langsung dan cadangan.
 // API: KeluhLocalSTT.start({ onText, onStatus, onTick, onLimit }) -> Promise (ditolak bila mikrofon tidak bisa)
-//      KeluhLocalSTT.stop() -> { seconds, audio: Promise<Blob>, text: Promise<string> }  text '' = pakai server
+//      KeluhLocalSTT.stop() -> { seconds, audio: Promise<Blob>, text: string }  text = teks langsung terakhir (cadangan)
 //      KeluhLocalSTT.cancel()
 (function () {
   var MAX_SECONDS = 60;
   var RATE = 16000;
   var SEGMENT = RATE * 6;
-  var TUNGGU_TEKS = 12000; // ms menunggu teks di perangkat sebelum menyerahkannya ke server
   var worker = null, ready = false, seq = 0, pending = {}, hooks = {};
   var stream = null, ctx = null, node = null, rec = null, chunks = [], mulaiPada = 0, detak = null;
   var buf = new Float32Array(RATE * 60), length = 0;      // seluruh rekaman, 16 kHz mono
-  var segStart = 0, committed = '', lastSent = 0, busy = false;
+  var segStart = 0, committed = '', terakhir = '', lastSent = 0, busy = false;
 
   function status(msg) { if (hooks.onStatus) hooks.onStatus(msg); }
 
@@ -85,6 +84,7 @@
       if (!stream || from !== segStart) return; // sudah berhenti, atau segmen sudah pindah
       var shown = (committed + ' ' + text).trim();
       if (to - from >= SEGMENT) { committed = shown; segStart = to; } // kunci segmen ini
+      if (shown) terakhir = shown;
       if (shown && hooks.onText) hooks.onText(shown);
     }, function () { busy = false; });
   }
@@ -97,7 +97,7 @@
     node = ctx = stream = null;
   }
 
-  function reset() { length = 0; segStart = 0; committed = ''; lastSent = 0; busy = false; }
+  function reset() { length = 0; segStart = 0; committed = ''; terakhir = ''; lastSent = 0; busy = false; }
 
   function pickMime() {
     return ['audio/webm;codecs=opus', 'audio/webm', 'audio/ogg;codecs=opus', 'audio/mp4']
@@ -146,18 +146,12 @@
       r.onstop = jadi;
       r.stop();
     });
-    var audio = buf.slice(0, length);
+    var teks = terakhir;
     rec = null;
     blob.then(release, release); // lepaskan mikrofon sesudah potongan terakhir diterima
     reset();
-    var text = Promise.resolve('');
-    // model belum siap (masih diunduh) → jangan membuat orang menunggu: server yang menyalin
-    if (ready && hasSpeech(audio)) {
-      var batas = new Promise(function (resolve) { setTimeout(function () { resolve(''); }, TUNGGU_TEKS); });
-      text = Promise.race([transcribe(audio), batas]).catch(function () { return ''; });
-    }
     status('');
-    return { seconds: seconds, audio: blob, text: text };
+    return { seconds: seconds, audio: blob, text: teks };
   }
 
   function cancel() {

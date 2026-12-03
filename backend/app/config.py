@@ -29,7 +29,7 @@ class Settings:
     segment_seconds: float = float(_env("ECHO_SEGMENT_SECONDS", "3.0"))
 
     # Whisper
-    whisper_model: str = _env("ECHO_WHISPER_MODEL", "base")
+    whisper_model: str = _env("ECHO_WHISPER_MODEL", "small")
     whisper_compute_type: str = _env("ECHO_WHISPER_COMPUTE", "int8")
     whisper_threads: int = int(_env("ECHO_WHISPER_THREADS", "2"))
     whisper_language: str = _env("ECHO_WHISPER_LANG", "id")

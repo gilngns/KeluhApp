@@ -67,18 +67,36 @@ polanya, alternatif yang lebih seimbang, dan satu langkah kecil.
 Muncul bila Skor Stres Akhir (`0,20 × suara + 0,80 × kata`) ≥ 40: jeda 5 atau 10 menit, tiga pertanyaan reflektif
 sebelum checkout, dan saran menenangkan diri. Tidak meminta data keuangan apa pun.
 
+### Transkripsi: server utama, browser cadangan
+
+Diputuskan 4 Desember 2026 dari pengukuran di laptop pengembang (CPU, tanpa GPU). Bahan: 4 klip ucapan akting
+Bahasa Indonesia, 30 detik, 72 kata (*Indonesian Emotional Speech*, lihat atribusi).
+
+| Mesin | Salah kata (WER) | Waktu untuk 30 detik audio |
+|---|---|---|
+| faster-whisper `small` int8 di server, 2 thread | 9,7% | 10,3 dtk |
+| faster-whisper `base` int8 di server, 2 thread | 30,6% | 3,5 dtk |
+| Whisper `base` q8 di browser (WASM, tanpa WebGPU) | 25,0% | ±15 dtk, lebih lama lagi di HP |
+
+- **Utama:** server dengan model `small`. Audio memang harus dikirim ke server untuk model emosi, jadi transkripsi di
+  server tidak menambah data yang keluar dari perangkat.
+- **Browser:** teks langsung selagi merekam, dan cadangan bila Whisper server gagal.
+- **Batas pengukuran ini:** sampelnya kecil, bersih, dan diakting; bukan curhat spontan. VPS 2 vCPU kemungkinan lebih
+  lambat daripada laptop. Ulangi `python -m scripts.bench` di VPS; bila terlalu lambat, turunkan ke `base`
+  (`ECHO_WHISPER_MODEL=base`) dengan sadar bahwa salah katanya jauh lebih banyak.
+
 ## Teknologi
 
 | Komponen | Teknologi |
 |:---|:---|
 | Frontend | Next.js 15 (static export), React, Tailwind CSS 4 |
 | Ruang curhat (PWA) | HTML + JavaScript tanpa framework, Tailwind 4 terkompilasi |
-| Speech-to-text di perangkat | transformers.js + Whisper (WebGPU, cadangan wasm) |
+| Teks langsung & cadangan di perangkat | transformers.js + Whisper `base` (WebGPU, cadangan wasm) |
 | Animasi logo | Canvas 2D (splash) |
 | Backend | Python, FastAPI |
 | Audio processing | FFmpeg, NumPy, SciPy |
 | Klasifikasi emosi | Random Forest / MLP |
-| Speech recognition | faster-whisper |
+| Transkripsi utama | faster-whisper `small` di server |
 | LLM lokal | Ollama, Qwen2.5 3B |
 | Suara | ElevenLabs Flash v2.5; `ECHO_TTS_PROVIDER=off` untuk teks saja |
 | PWA | Web App Manifest, service worker sendiri |

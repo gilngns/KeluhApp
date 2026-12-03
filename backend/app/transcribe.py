@@ -12,26 +12,17 @@ log = logging.getLogger("echomirror.stt")
 
 # Prompt awal mengarahkan gaya & kosakata Whisper. Ditulis santai agar kata gaul ("gue", "nggak", "banget")
 # tidak "dibakukan" atau salah tangkap. Jangan isi dengan kalimat uji tertentu (bisa memicu halusinasi).
-PROMPT_BAKU = "Ini adalah curhatan sehari-hari dalam bahasa Indonesia."
 PROMPT_GAUL = (
     "Jadi gini, aku lagi cerita aja ya. Gue tuh ngerasa nggak enak, kayaknya emang lagi susah sih. "
     "Kuliah, kerjaan, temen-temen, keluarga, semuanya kepikiran banget."
 )
 # Gaya lisan: memuat filler ("eee", "hmm") dan pengulangan agar Whisper menuliskannya, bukan membuangnya.
 # Whisper dilatih pada transkrip yang "dirapikan"; contoh di prompt menggeser gayanya ke verbatim.
-# (Jangan memuat frasa dari naskah uji data/stt/: versi pertama prompt ini berbagi "udah, udah dicoba semua" dengan
-# naskah4 sehingga hasil uji bias; diganti sebelum angka dipakai.)
 PROMPT_LISAN = (
     "Hmm, gimana ya. Eee, aku tuh, aku tuh bingung. Terus, eh, ya udah gue diem aja, kayak males ngomong. "
     "Kuliah, kerjaan, temen-temen, keluarga, semuanya kepikiran."
 )
 PROMPTS = {"gaul": None, "lisan": PROMPT_LISAN}  # None → PROMPT_GAUL (lihat di bawah)
-
-# Kandidat: PROMPT_GAUL + kosakata domain EchoMirror (stres & belanja impulsif). Belum dipakai sebelum
-# terbukti lebih baik dengan scripts/stt_compare.py, termasuk pada rekaman netral (cek halusinasi kata).
-PROMPT_DOMAIN = PROMPT_GAUL + (
-    " Lagi stres, capek, deadline mepet, terus pengen jajan atau checkout belanja online, abis gajian malah nyesel."
-)
 
 
 class Transcriber:

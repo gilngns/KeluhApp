@@ -220,22 +220,22 @@ def test_text_crisis_gets_support(client):
     assert r["crisis"] is True and r["support"]
 
 
-def test_browser_transcript_skips_server_whisper(client, monkeypatch):
-    def jangan(y):
-        raise AssertionError("Whisper server tidak boleh jalan")
+def _kirim(client, sid, **data):
+    return client.post(f"/api/sessions/{sid}/analyze", data=data,
+                       files={"audio": ("a.wav", wav_bytes(voice_like(6)), "audio/wav")})
 
-    monkeypatch.setattr(main.transcriber, "transcribe", jangan)
-    sid = new_session(client)
-    r = client.post(f"/api/sessions/{sid}/analyze", files={"audio": ("a.wav", wav_bytes(voice_like(6)), "audio/wav")},
-                    data={"transcript": "Gue capek banget hari ini."})
+
+def test_server_whisper_wins_over_browser_text(client):
+    r = _kirim(client, new_session(client), transcript="teks dari perangkat").json()
+    assert r["stt"] == "server" and r["transcript"]["text"] != "teks dari perangkat"
+
+
+def test_browser_text_is_the_backup_when_server_whisper_fails(client, monkeypatch):
+    def rusak(y):
+        raise RuntimeError("model gagal")
+
+    monkeypatch.setattr(main.transcriber, "transcribe", rusak)
+    r = _kirim(client, new_session(client), transcript="Gue capek banget hari ini.")
     assert r.status_code == 200, r.text
-    body = r.json()
-    assert body["stt"] == "browser" and body["transcript"]["text"] == "Gue capek banget hari ini."
-    assert 0 <= body["vocal"]["stress"] <= 100
-
-
-def test_blank_browser_transcript_falls_back_to_server(client):
-    sid = new_session(client)
-    r = client.post(f"/api/sessions/{sid}/analyze", files={"audio": ("a.wav", wav_bytes(voice_like(6)), "audio/wav")},
-                    data={"transcript": "  ... "})
-    assert r.status_code == 200 and r.json()["stt"] == "server"
+    assert r.json()["stt"] == "browser" and r.json()["transcript"]["text"] == "Gue capek banget hari ini."
+    assert 0 <= r.json()["vocal"]["stress"] <= 100

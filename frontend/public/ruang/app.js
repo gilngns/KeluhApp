@@ -674,11 +674,11 @@
     tunggu.bubble.parentElement.setAttribute('data-balasan', '');
     var tampil = function () { return current === sesi; }; // pengguna bisa pindah obrolan selagi menunggu
     var sid, analisis;
-    var siap = cerita.rekaman ? Promise.all([cerita.rekaman.audio, cerita.rekaman.text]) : Promise.resolve([]);
-    siap.then(function (r) {
+    var siap = cerita.rekaman ? cerita.rekaman.audio : Promise.resolve();
+    siap.then(function (blob) {
       return KeluhAPI.sesiBaru().then(function (id) {
         sid = id;
-        return cerita.rekaman ? KeluhAPI.analisis(id, r[0], r[1]) : KeluhAPI.tulis(id, cerita.teks);
+        return cerita.rekaman ? KeluhAPI.analisis(id, blob, cerita.rekaman.text) : KeluhAPI.tulis(id, cerita.teks);
       });
     }).then(function (a) {
       analisis = a;

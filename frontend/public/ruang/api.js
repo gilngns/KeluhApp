@@ -8,7 +8,7 @@
   // Samakan dengan CONSENT_VERSION di backend/app/consent.py (diperiksa tests/test_consent.py). Naikkan bila teks berubah.
   var CONSENT_VERSION = "audio-3";
   var POIN_PERSETUJUAN = [
-    'Rekaman suaramu (paling lama 1 menit) dikirim ke server Keluh untuk dibaca ketegangan nadanya. Teksnya disalin di perangkatmu; kalau belum bisa, server Keluh yang menyalin.',
+    'Rekaman suaramu (paling lama 1 menit) dikirim ke server Keluh untuk diubah jadi teks dan dibaca ketegangan nadanya. Teks yang tampil selagi kamu bicara dibuat di perangkatmu.',
     'Tulisan yang kamu ketik juga dikirim ke server Keluh. Semua teks diolah model AI di server Keluh sendiri, bukan layanan AI pihak ketiga.',
     'Pesan balasan untukmu dibacakan lewat ElevenLabs. Yang dikirim hanya teks pesan balasan itu (isinya bisa menyinggung ceritamu), bukan rekaman atau transkripmu.',
     'Aplikasi Keluh tidak menyimpan rekamanmu: diproses di memori server, lalu dilepas.',
