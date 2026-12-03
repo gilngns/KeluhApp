@@ -7,12 +7,25 @@ Dari folder backend (venv lab):
 
 Seluruh skrip menolak python -O/-OO (termasuk PYTHONOPTIMIZE) sebelum kode lain berjalan.
 Bagian 'fitur' dan 'praujian' tidak memuat model, tidak memanggil predict/predict_proba, dan tidak melatih apa pun.
+
+Ikatan (tidak melingkar): protokol mematok SHA skrip ini (skrip_terpatok) dan SHA keempat input (input_terpatok: model,
+manifest, fitur_cache, fitur_inesco). Skrip TIDAK memuat SHA protokol. Praujian mencatat SHA protokol, skrip, dan input.
+
+Folder praujian ditentukan status protokol (tanpa mengedit skrip):
+  - protokol belum dikunci -> run/praujian_U_v4/   (pemeriksaan pra-kunci)
+  - protokol 'dikunci...'  -> run/praujian_terkunci/ (wajib: protokol dan skrip sudah di-commit tanpa perubahan lokal)
+  run/praujian_U_v3/, praujian_U_v2/, praujian_U/ = bukti audit lama, tidak pernah ditulis.
+
 Bagian 'inferensi' memanggil periksa_gerbang_inferensi() sebagai pernyataan pertama; gerbang (raise SystemExit, bukan
-assert) menolak kecuali: (1) --konfirmasi-inferensi, (2) protokol berstatus 'dikunci', (3) protokol terlacak git tanpa
-perubahan lokal, (4) praujian (run/praujian_U_v3) ada, JSON valid, lulus, SHA protokol dan skrip sama, (5) SHA fitur INESCO
-= tervalidasi praujian, (6) SHA model, manifest, dan fitur_cache = protokol input_terpatok (dan = catatan praujian).
-Fitur, model, manifest, dan cache untuk inferensi dimuat dari BYTE yang SHA-nya diverifikasi gerbang (tanpa membaca ulang
+assert) menolak kecuali: (0) tanpa -O, (1) --konfirmasi-inferensi, (2) protokol berstatus 'dikunci', (3) protokol dan
+skrip terlacak git tanpa perubahan lokal, (4) byte protokol di disk = byte yang dibaca saat start dan objek PROT = byte itu;
+SHA skrip (yang berjalan dan di disk) = skrip_terpatok, (5) run/praujian_terkunci/praujian_e3d1.json ter-commit, JSON valid,
+lulus, tahap pasca_kunci, SHA protokol dan skrip sama, (6) SHA model, manifest, fitur_cache, dan fitur_inesco = protokol
+input_terpatok (dan = catatan praujian). Semua input dimuat dari BYTE yang SHA-nya diverifikasi gerbang (tanpa membaca ulang
 disk). Semua keluaran di e3d_rencana/run/ (tanpa menimpa).
+
+Prosedur pasca-kunci (lihat protokol 'prosedur_penguncian'): kunci status -> commit protokol -> --bagian praujian ->
+commit run/praujian_terkunci/ (git add -f) -> --bagian inferensi --konfirmasi-inferensi.
 """
 import argparse
 import builtins
@@ -35,6 +48,8 @@ if sys.flags.optimize:                       # -O/-OO membuang assert -> semua p
     raise SystemExit("DITOLAK: e3d1.py tidak boleh dijalankan dengan python -O/-OO (sys.flags.optimize = "
                      f"{sys.flags.optimize}); jalankan tanpa -O")
 
+SKRIP_PATH = Path(__file__).resolve()
+SKRIP_BYTES = SKRIP_PATH.read_bytes()        # byte skrip saat start; SHA-nya dibandingkan dengan skrip_terpatok (protokol)
 BACKEND = Path.cwd().resolve()
 assert (BACKEND / "app" / "features.py").exists(), "jalankan dari folder backend"
 sys.path.insert(0, str(BACKEND))
@@ -43,13 +58,20 @@ OUT = EKS / "e3d_rencana"
 RUN = OUT / "run"
 RUN.mkdir(exist_ok=True)
 PROT_PATH = OUT / "protokol_e3d1.json"
-PROT = json.loads(PROT_PATH.read_text(encoding="utf-8"))
+PROT_BYTES = PROT_PATH.read_bytes()          # dibaca SEKALI; PROT diturunkan dari byte ini; gerbang memverifikasi byte ini
+PROT = json.loads(PROT_BYTES.decode("utf-8"))
+SHA_PROT = hashlib.sha256(PROT_BYTES).hexdigest()
+SHA_SKRIP = hashlib.sha256(SKRIP_BYTES).hexdigest()
+TERKUNCI = str(PROT.get("status", "")).startswith("dikunci")
 FITUR_NPZ = RUN / "fitur_inesco_em1.npz"
-PRAUJIAN_DIR = RUN / "praujian_U_v3"       # + input terpatok; praujian_U_v2/, praujian_U/, dan run/ (definisi P) = riwayat
-PRAUJIAN_DIR.mkdir(exist_ok=True)
+# praujian_U_v3/, praujian_U_v2/, praujian_U/, dan run/praujian_e3d1*.json (definisi P) = bukti lama, TIDAK pernah ditulis
+PRAUJIAN_PRA = RUN / "praujian_U_v4"         # protokol belum dikunci
+PRAUJIAN_PASCA = RUN / "praujian_terkunci"   # protokol dikunci + ter-commit; HANYA folder ini yang diterima gerbang
+PRAUJIAN_DIR = PRAUJIAN_PASCA if TERKUNCI else PRAUJIAN_PRA
 PRAUJIAN_JSON = PRAUJIAN_DIR / "praujian_e3d1.json"
+PRAUJIAN_KELUARAN = ("praujian_pergeseran_per_kondisi.csv", "praujian_ringkas_per_kondisi.csv", "praujian_e3d1.json")
 INPUT = {"model": BACKEND / "models" / "emotion.joblib", "manifest": BACKEND / "data" / "inesco" / "manifest.csv",
-         "fitur_cache": BACKEND / "data" / "fitur_cache.npz"}            # SHA terpatok di PROT["input_terpatok"]
+         "fitur_cache": BACKEND / "data" / "fitur_cache.npz", "fitur_inesco": FITUR_NPZ}   # SHA terpatok di PROT["input_terpatok"]
 PENUTUR, KELAS3 = ["fcim", "fyat", "mbaz", "mdpa"], ["angry", "happy", "sad"]
 I_F0 = [93, 94, 95, 96, 97]
 I_CENT = [85, 86]
@@ -60,19 +82,48 @@ def git(*a):
     return subprocess.run(["git", *a], cwd=BACKEND.parent, capture_output=True, text=True)
 
 
+def git_bersih(path: Path) -> bool:
+    """Berkas terlacak git DAN tanpa perubahan (staged maupun belum) terhadap HEAD."""
+    rel = path.resolve().relative_to(BACKEND.parent).as_posix()
+    return git("ls-files", "--error-unmatch", rel).returncode == 0 and git("diff", "--quiet", "HEAD", "--", rel).returncode == 0
+
+
+def hex64(s) -> bool:
+    return isinstance(s, str) and len(s) == 64 and all(c in "0123456789abcdef" for c in s)
+
+
+def pin_skrip():
+    sk = PROT.get("skrip_terpatok")
+    return sk.get("sha256") if isinstance(sk, dict) else None
+
+
+def versi_lingkungan() -> dict:
+    """Versi paket dari metadata (TANPA mengimpor sklearn/joblib)."""
+    from importlib import metadata
+    v = {"python": sys.version.split()[0]}
+    for p in ("numpy", "pandas", "scipy", "scikit-learn", "joblib"):
+        try:
+            v[p] = metadata.version(p)
+        except metadata.PackageNotFoundError:
+            v[p] = None
+    return v
+
+
 def tulis(path: Path, data) -> None:
     assert not path.exists(), f"{path.name} sudah ada: tidak ditimpa"
     if isinstance(data, pd.DataFrame):
         data.to_csv(path, index=False)
     else:
-        path.write_text(json.dumps(data, indent=1, ensure_ascii=False, default=float), encoding="utf-8")
+        path.write_bytes(json.dumps(data, indent=1, ensure_ascii=False, default=float).encode("utf-8"))   # LF
 
 
 # ------------------------------------------------ data dasar (tanpa model) ------------------------------------------------
-def muat_manifest(data: bytes | None = None) -> pd.DataFrame:
-    """data = byte manifest yang SHA-nya sudah diverifikasi; None = baca berkas."""
+def muat_manifest(data: bytes) -> pd.DataFrame:
+    """data = byte manifest yang SHA-nya sudah diverifikasi (tidak ada jalur baca berkas)."""
     import io
-    m = pd.read_csv(io.BytesIO(data) if data is not None else INPUT["manifest"])
+    if not isinstance(data, bytes):
+        raise SystemExit("DITOLAK: muat_manifest butuh byte terverifikasi")
+    m = pd.read_csv(io.BytesIO(data))
     df = m[m["status"] == "ok"].copy().reset_index(drop=True)
     assert len(df) == 2398
     df["label"] = df["emosi"].map({"anger": "angry", "happiness": "happy", "sadness": "sad"})
@@ -82,6 +133,16 @@ def muat_manifest(data: bytes | None = None) -> pd.DataFrame:
 
 
 def bagian_fitur():
+    # Semua penolakan SEBELUM impor app / ekstraksi. Fitur INESCO terpatok di input_terpatok['fitur_inesco']: berkas hasil
+    # ekstraksi ulang yang berbeda SHA ditolak praujian dan GERBANG 6, tetapi jalur ini juga menolak lebih awal.
+    if TERKUNCI:
+        raise SystemExit("FITUR DITOLAK: protokol sudah dikunci; fitur INESCO terpatok tidak boleh diekstraksi ulang")
+    if FITUR_NPZ.exists():
+        raise SystemExit("FITUR DITOLAK: fitur sudah diekstrak; tidak ditimpa")
+    harap = (PROT.get("input_terpatok", {}).get("manifest") or {}).get("sha256")
+    data_manifest = INPUT["manifest"].read_bytes()
+    if not hex64(harap) or hashlib.sha256(data_manifest).hexdigest() != harap:
+        raise SystemExit("FITUR DITOLAK: SHA manifest tidak sama dengan input_terpatok")
     from app import audio, features
     from app.config import settings
     assert features.FEATURE_VERSION == PROT["model"]["feature_version_wajib"]
@@ -89,8 +150,7 @@ def bagian_fitur():
     assert settings.segment_seconds == seg_s, f"segment_seconds {settings.segment_seconds} != protokol {seg_s}"
     for n, i in {**PROT["fitur"]["diubah"], "voiced_ratio": 98, "f0_jitter": 99}.items():
         assert features.FEATURE_NAMES[i] == n, f"indeks {n} tidak cocok"
-    assert not FITUR_NPZ.exists(), "fitur sudah diekstrak: tidak ditimpa"
-    df = muat_manifest()
+    df = muat_manifest(data_manifest)
     X, utt, rms, t0 = [], [], [], time.time()
     for i, r in df.iterrows():
         y = audio.decode_bytes((BACKEND / "data" / "inesco" / r["path"]).read_bytes())   # jalur /analyze
@@ -106,12 +166,18 @@ def bagian_fitur():
              feature_version=np.array(features.FEATURE_VERSION), sha256_features_py=np.array(sha(BACKEND / "app" / "features.py")),
              sha256_audio_py=np.array(sha(BACKEND / "app" / "audio.py")))
     print(f"selesai: {len(X)} potongan dari {len(df)} ucapan, {time.time() - t0:.0f} dtk -> {FITUR_NPZ.name}")
+    pin_f = (PROT.get("input_terpatok", {}).get("fitur_inesco") or {}).get("sha256")
+    if pin_f:
+        print("SHA fitur baru", "SAMA" if sha(FITUR_NPZ) == pin_f else "BERBEDA (akan ditolak praujian dan gerbang)",
+              "dengan input_terpatok['fitur_inesco']")
 
 
-def muat_fitur(df, data: bytes | None = None):
-    """data = byte berkas fitur yang SHA-nya sudah diverifikasi (inferensi); None = baca berkas (fitur/praujian)."""
+def muat_fitur(df, data: bytes):
+    """data = byte berkas fitur yang SHA-nya sudah diverifikasi (praujian dan inferensi; tidak ada jalur baca berkas)."""
     import io
-    z = np.load(io.BytesIO(data) if data is not None else FITUR_NPZ, allow_pickle=False)
+    if not isinstance(data, bytes):
+        raise SystemExit("DITOLAK: muat_fitur butuh byte terverifikasi")
+    z = np.load(io.BytesIO(data), allow_pickle=False)
     if str(z["feature_version"]) != PROT["model"]["feature_version_wajib"]:
         raise SystemExit("DITOLAK: feature_version berkas fitur tidak sesuai protokol")
     if not (z["path"] == df["path"].to_numpy().astype(str)).all():
@@ -119,10 +185,12 @@ def muat_fitur(df, data: bytes | None = None):
     return z["X"], z["utt"], z["rms"]
 
 
-def acuan_latih(data: bytes | None = None):
+def acuan_latih(data: bytes):
     """Acuan populasi + 127 acuan penutur latih dari fitur_cache.npz (data, bukan model). data = byte terverifikasi."""
     import io
-    z = np.load(io.BytesIO(data) if data is not None else INPUT["fitur_cache"], allow_pickle=False)
+    if not isinstance(data, bytes):
+        raise SystemExit("DITOLAK: acuan_latih butuh byte terverifikasi")
+    z = np.load(io.BytesIO(data), allow_pickle=False)
     assert "fitur em-feat-v1" in str(z["kunci"])
     X, g, aug = z["X"], z["g"], z["is_aug"]
     f0 = X[~aug, I_F0[0]].astype(np.float64)
@@ -202,11 +270,25 @@ def pasang_penjaga_impor():
 
 def bagian_praujian():
     pasang_penjaga_impor()
-    hasil, t0 = {"cek": {}}, time.time()
+    # B3: folder ditentukan status protokol. Pasca-kunci: protokol dan skrip WAJIB sudah di-commit (praujian ini lalu
+    # mengikat protokol terkunci yang ter-commit). Folder hasil lama tidak pernah ditimpa.
+    if TERKUNCI:
+        for path in (PROT_PATH, SKRIP_PATH):
+            if not git_bersih(path):
+                raise SystemExit(f"PRAUJIAN PASCA-KUNCI DITOLAK: {path.name} harus terlacak git tanpa perubahan lokal "
+                                 "(commit protokol terkunci dulu)")
+    ada = [n for n in PRAUJIAN_KELUARAN if (PRAUJIAN_DIR / n).exists()]
+    if ada:
+        raise SystemExit(f"PRAUJIAN DITOLAK: {PRAUJIAN_DIR.name}/ sudah berisi {ada}; hasil lama tidak ditimpa")
+    hasil, t0 = {"cek": {}, "tahap": "pasca_kunci" if TERKUNCI else "pra_kunci", "folder": PRAUJIAN_DIR.name}, time.time()
     cek = hasil["cek"]
+    # 0a. B1: SHA skrip (byte saat start dan di disk) = skrip_terpatok protokol; N2: byte protokol di disk = byte saat start
+    cek["sha_skrip_sama_protokol"] = hex64(pin_skrip()) and SHA_SKRIP == pin_skrip() and sha(SKRIP_PATH) == pin_skrip()
+    cek["protokol_disk_sama_byte_start"] = sha(PROT_PATH) == SHA_PROT
     # 0. struktur skrip: joblib / predict_proba hanya di fungsi bagian_inferensi dan turunannya
     import ast
-    pohon = ast.parse(Path(__file__).read_text(encoding="utf-8"))
+    sumber = SKRIP_BYTES.decode("utf-8")
+    pohon = ast.parse(sumber)
     lokasi = []
     for fn in [n for n in pohon.body if isinstance(n, ast.FunctionDef)]:          # fungsi tingkat atas (termasuk isi bersarangnya)
         for n in ast.walk(fn):
@@ -226,8 +308,8 @@ def bagian_praujian():
         f"(a) − {fmt(Kr['K_oracle']['penutur_lain_turun_maks'])}", f"{int(Kr['K_plasebo']['kelipatan'])} × manfaat plasebo",
         f"≥ {int(Kr['K_realistis']['porsi_manfaat_oracle_min'] * 100)}% manfaat", f"(a) − {fmt(Kr['K_satu_emosi']['ba_turun_maks'])}",
         f"turun > {fmt(Kr['K_satu_emosi']['recall_kelas_turun_maks'])}"])
-    # 1b. input terpatok (model / manifest / fitur_cache): SHA berkas = protokol; berkas hilang -> praujian ditolak.
-    #     Model HANYA di-hash (byte), tidak dimuat. Manifest & cache dipakai dari byte yang diverifikasi.
+    # 1b. input terpatok (model / manifest / fitur_cache / fitur_inesco): SHA berkas = protokol; berkas hilang -> ditolak.
+    #     Model HANYA di-hash (byte), tidak dimuat. Manifest, cache, dan fitur dipakai dari byte yang diverifikasi.
     terpatok = PROT.get("input_terpatok", {})
     byte_input, hasil["sha256_input"] = {}, {}
     for nama, path in INPUT.items():
@@ -235,7 +317,8 @@ def bagian_praujian():
             raise SystemExit(f"PRAUJIAN DITOLAK: berkas input '{nama}' tidak ada ({path})")
         byte_input[nama] = path.read_bytes()
         hasil["sha256_input"][nama] = hashlib.sha256(byte_input[nama]).hexdigest()
-        cek[f"sha_{nama}_sama_protokol"] = hasil["sha256_input"][nama] == (terpatok.get(nama) or {}).get("sha256")
+        harap = (terpatok.get(nama) or {}).get("sha256")
+        cek[f"sha_{nama}_sama_protokol"] = hex64(harap) and hasil["sha256_input"][nama] == harap
     # 2. acuan populasi & 127 acuan latih
     pop_hitung, ref_latih, rng_latih = acuan_latih(byte_input["fitur_cache"])
     pop = PROT["acuan_populasi"]["nilai_terkunci"]["log2"]          # NILAI TERKUNCI dipakai; hitung ulang hanya verifikasi
@@ -246,7 +329,7 @@ def bagian_praujian():
     cek["127_acuan_latih_sama_r1"] = len(ref_latih) == 127 and np.allclose(ref_latih.to_numpy(), r1.reindex(ref_latih.index).to_numpy(), atol=1e-6)
     # 3. fitur INESCO
     df = muat_manifest(byte_input["manifest"])
-    X, utt, rms = muat_fitur(df)
+    X, utt, rms = muat_fitur(df, byte_input["fitur_inesco"])
     hasil["fitur"] = {"potongan": int(len(X)), "ucapan": int(len(np.unique(utt))), "potongan_per_ucapan_maks": int(np.bincount(utt).max()),
                       "potongan_tak_bersuara": int((X[:, I_F0[0]] <= 0).sum()), "nan_inf": int((~np.isfinite(X)).sum())}
     cek["semua_ucapan_punya_potongan"] = hasil["fitur"]["ucapan"] == len(df)
@@ -339,11 +422,18 @@ def bagian_praujian():
     fns = {n.name: n for n in pohon.body if isinstance(n, ast.FunctionDef)}
     g_fn, i_fn = fns.get("periksa_gerbang_inferensi"), fns.get("bagian_inferensi")
     pertama = i_fn.body[0] if i_fn else None
-    src_g = ast.get_source_segment(Path(__file__).read_text(encoding="utf-8"), g_fn) if g_fn else ""
-    src_i = ast.get_source_segment(Path(__file__).read_text(encoding="utf-8"), i_fn) if i_fn else ""
+    src_g = ast.get_source_segment(sumber, g_fn) if g_fn else ""
+    src_i = ast.get_source_segment(sumber, i_fn) if i_fn else ""
     panggil_i = [ast.unparse(n) for n in ast.walk(i_fn) if isinstance(n, ast.Call)] if i_fn else []
+    panggil_g = [ast.unparse(n) for n in ast.walk(g_fn) if isinstance(n, ast.Call)] if g_fn else []
     struktur = {
         "gerbang_cek_input_terpatok": "input_terpatok" in src_g and "GERBANG 6" in src_g,
+        "gerbang_cek_git_protokol_dan_skrip": "git_bersih(path)" in panggil_g and "(PROT_PATH, SKRIP_PATH)" in src_g,
+        "gerbang_cek_skrip_terpatok_dan_byte_protokol": "pin_skrip()" in panggil_g and "SHA_SKRIP" in src_g and "PROT_BYTES" in src_g,
+        "gerbang_hanya_praujian_terkunci_tercommit": "PRAUJIAN_PASCA" in src_g and "git_bersih(pj)" in panggil_g
+        and "PRAUJIAN_PRA" not in src_g,
+        "fitur_dari_byte_terverifikasi": "muat_fitur(df, data_input['fitur_inesco'])" in panggil_i,
+        "inferensi_tanpa_baca_disk_langsung": not any(t in src_i for t in ("read_text(", "read_bytes(", "np.load(", "read_csv(", "PRAUJIAN_JSON")),
         "gerbang_tangani_json_rusak": "JSONDecodeError" in src_g,
         "model_dimuat_dari_byte_terverifikasi": "joblib.load(io.BytesIO(data_input['model']))" in panggil_i
         and sum(c.startswith("joblib.load(") for c in panggil_i) == 1,
@@ -352,7 +442,7 @@ def bagian_praujian():
         "pertama_panggil_gerbang": isinstance(pertama, ast.Assign) and isinstance(pertama.value, ast.Call)
         and getattr(pertama.value.func, "id", None) == "periksa_gerbang_inferensi",
         "tanpa_assert_di_gerbang_dan_inferensi": g_fn is not None and not any(isinstance(n, ast.Assert) for f in (g_fn, i_fn) for n in ast.walk(f)),
-        "gerbang_cek_optimize_dan_sha_fitur": "sys.flags.optimize" in src_g and "sha256_fitur_npz" in src_g,
+        "gerbang_cek_optimize": "sys.flags.optimize" in src_g,
         "gerbang_tanpa_impor_model": not any(isinstance(n, (ast.Import, ast.ImportFrom)) for n in ast.walk(g_fn)) if g_fn else False,
         "tolak_optimize_tingkat_modul": any(isinstance(n, ast.If) and "sys.flags.optimize" in ast.unparse(n.test) for n in pohon.body)}
     hasil["struktur_gerbang"] = struktur
@@ -362,9 +452,11 @@ def bagian_praujian():
                                                  geser_st_min=("geser_st", "min"), geser_st_maks=("geser_st", "max"),
                                                  luar_latih_rata=("porsi_f0_mean_di_luar_latih", "mean"),
                                                  f0max_gt400_rata=("porsi_f0_max_gt_400", "mean"), n_eval_rata=("n_eval_ucapan", "mean")).reset_index()
-    hasil["lulus"] = bool(all(cek.values()))
-    hasil |= {"sha256_protokol": sha(PROT_PATH), "sha256_skrip": sha(Path(__file__)), "sha256_fitur_npz": sha(FITUR_NPZ),
+    hasil["lulus"] = bool(all(bool(v) for v in cek.values()))
+    hasil |= {"sha256_protokol": SHA_PROT, "sha256_skrip": SHA_SKRIP, "sha256_fitur_npz": hasil["sha256_input"]["fitur_inesco"],
+              "status_protokol": PROT.get("status"), "versi_lingkungan": versi_lingkungan(),
               "detik": round(time.time() - t0, 1), "model_dimuat": False, "inferensi": False}
+    PRAUJIAN_DIR.mkdir(exist_ok=True)
     tulis(PRAUJIAN_DIR / "praujian_pergeseran_per_kondisi.csv", G)
     tulis(PRAUJIAN_DIR / "praujian_ringkas_per_kondisi.csv", ring)
     tulis(PRAUJIAN_JSON, hasil)
@@ -401,38 +493,56 @@ def metrik(df, p3, mask, w=None):
 
 def periksa_gerbang_inferensi():
     """Seluruh syarat inferensi sebagai pemeriksaan EKSPLISIT (raise SystemExit, bukan assert), dijalankan SEBELUM impor
-    joblib/sklearn, sebelum fitur dimuat, dan sebelum model dimuat. Mengembalikan (hasil praujian, byte fitur terverifikasi)."""
+    joblib/sklearn, sebelum data dimuat, dan sebelum model dimuat. Mengembalikan (praujian terverifikasi, byte input
+    terverifikasi). Tidak ada berkas yang dibaca ulang setelah gerbang."""
     if sys.flags.optimize:
         raise SystemExit("GERBANG 0 DITOLAK: python -O/-OO terdeteksi (sys.flags.optimize > 0)")
     if not arg.konfirmasi_inferensi:
         raise SystemExit("GERBANG 1 DITOLAK: butuh --konfirmasi-inferensi (persetujuan terpisah pemilik proyek)")
     if not str(PROT.get("status", "")).startswith("dikunci"):
         raise SystemExit("GERBANG 2 DITOLAK: protokol belum berstatus 'dikunci'")
-    rel = PROT_PATH.relative_to(BACKEND.parent).as_posix()
-    if git("ls-files", "--error-unmatch", rel).returncode != 0 or git("diff", "--quiet", "HEAD", "--", rel).returncode != 0:
-        raise SystemExit("GERBANG 3 DITOLAK: protokol harus terlacak git dan tanpa perubahan lokal terhadap HEAD")
-    if not PRAUJIAN_JSON.exists():
-        raise SystemExit(f"GERBANG 4 DITOLAK: hasil praujian tidak ada ({PRAUJIAN_JSON})")
+    # GERBANG 3 (B1): protokol DAN skrip terlacak git tanpa perubahan lokal terhadap HEAD
+    for path in (PROT_PATH, SKRIP_PATH):
+        if not git_bersih(path):
+            raise SystemExit(f"GERBANG 3 DITOLAK: {path.name} harus terlacak git dan tanpa perubahan lokal terhadap HEAD")
+    # GERBANG 4 (B1 + N2): objek PROT = byte protokol yang dibaca saat start = berkas di disk; skrip = skrip_terpatok
     try:
-        pu = json.loads(PRAUJIAN_JSON.read_text(encoding="utf-8"))
+        sama_objek = json.loads(PROT_BYTES.decode("utf-8")) == PROT
+    except (json.JSONDecodeError, UnicodeDecodeError):
+        sama_objek = False
+    if not sama_objek or hashlib.sha256(PROT_BYTES).hexdigest() != SHA_PROT:
+        raise SystemExit("GERBANG 4 DITOLAK: objek protokol di memori tidak sama dengan byte protokol yang dibaca saat start")
+    if sha(PROT_PATH) != SHA_PROT:
+        raise SystemExit("GERBANG 4 DITOLAK: berkas protokol di disk berbeda dari byte yang dibaca saat start")
+    harap_skrip = pin_skrip()
+    if not hex64(harap_skrip):
+        raise SystemExit("GERBANG 4 DITOLAK: skrip_terpatok.sha256 di protokol tidak ada / bukan hex-64 huruf kecil")
+    sha_jalan = hashlib.sha256(SKRIP_BYTES).hexdigest()
+    if sha_jalan != harap_skrip or SHA_SKRIP != harap_skrip:
+        raise SystemExit(f"GERBANG 4 DITOLAK: SHA skrip yang berjalan {sha_jalan[:16]}... != skrip_terpatok {harap_skrip[:16]}...")
+    if sha(SKRIP_PATH) != harap_skrip:
+        raise SystemExit("GERBANG 4 DITOLAK: berkas skrip di disk berbeda dari skrip_terpatok")
+    # GERBANG 5 (B3): HANYA praujian pasca-kunci yang ter-commit; folder pra-kunci / lama tidak diterima
+    pj = PRAUJIAN_PASCA / "praujian_e3d1.json"
+    if not pj.is_file():
+        raise SystemExit(f"GERBANG 5 DITOLAK: praujian pasca-kunci tidak ada ({pj})")
+    if not git_bersih(pj):
+        raise SystemExit("GERBANG 5 DITOLAK: praujian pasca-kunci harus ter-commit (git add -f) tanpa perubahan lokal")
+    try:
+        pu = json.loads(pj.read_bytes().decode("utf-8"))
     except (json.JSONDecodeError, UnicodeDecodeError) as e:
-        raise SystemExit(f"GERBANG 4 DITOLAK: berkas praujian rusak / bukan JSON valid ({type(e).__name__})")
+        raise SystemExit(f"GERBANG 5 DITOLAK: berkas praujian rusak / bukan JSON valid ({type(e).__name__})")
     if not isinstance(pu, dict):
-        raise SystemExit("GERBANG 4 DITOLAK: isi praujian bukan objek JSON")
+        raise SystemExit("GERBANG 5 DITOLAK: isi praujian bukan objek JSON")
     if pu.get("lulus") is not True:
-        raise SystemExit("GERBANG 4 DITOLAK: praujian tidak lulus")
-    if pu.get("sha256_protokol") != sha(PROT_PATH):
-        raise SystemExit("GERBANG 4 DITOLAK: SHA protokol berbeda dari yang divalidasi praujian")
-    if pu.get("sha256_skrip") != sha(Path(__file__)):
-        raise SystemExit("GERBANG 4 DITOLAK: SHA skrip berbeda dari yang divalidasi praujian")
-    if not FITUR_NPZ.exists():
-        raise SystemExit(f"GERBANG 5 DITOLAK: berkas fitur tidak ada ({FITUR_NPZ})")
-    data = FITUR_NPZ.read_bytes()                       # byte INI yang diverifikasi DAN dipakai (tanpa celah cek-lalu-pakai)
-    sha_aktual = hashlib.sha256(data).hexdigest()
-    if not pu.get("sha256_fitur_npz") or pu["sha256_fitur_npz"] != sha_aktual:
-        raise SystemExit(f"GERBANG 5 DITOLAK: SHA fitur aktual {sha_aktual[:16]}... != tervalidasi praujian "
-                         f"{str(pu.get('sha256_fitur_npz'))[:16]}...")
-    # GERBANG 6: input penentu hasil terpatok (model, manifest/label, fitur_cache/acuan e1)
+        raise SystemExit("GERBANG 5 DITOLAK: praujian tidak lulus")
+    if pu.get("tahap") != "pasca_kunci":
+        raise SystemExit("GERBANG 5 DITOLAK: praujian bukan hasil tahap pasca_kunci")
+    if pu.get("sha256_protokol") != SHA_PROT:
+        raise SystemExit("GERBANG 5 DITOLAK: SHA protokol berbeda dari yang divalidasi praujian")
+    if pu.get("sha256_skrip") != harap_skrip:
+        raise SystemExit("GERBANG 5 DITOLAK: SHA skrip berbeda dari yang divalidasi praujian")
+    # GERBANG 6 (W1 + B2): model, manifest, fitur_cache, fitur_inesco terpatok di PROTOKOL (bukan hanya di praujian)
     terpatok = PROT.get("input_terpatok")
     if not isinstance(terpatok, dict):
         raise SystemExit("GERBANG 6 DITOLAK: protokol tidak memuat input_terpatok")
@@ -442,7 +552,7 @@ def periksa_gerbang_inferensi():
     data_input = {}
     for nama, path in INPUT.items():
         harap = terpatok.get(nama, {}).get("sha256") if isinstance(terpatok.get(nama), dict) else None
-        if not isinstance(harap, str) or len(harap) != 64 or any(c not in "0123456789abcdef" for c in harap):
+        if not hex64(harap):
             raise SystemExit(f"GERBANG 6 DITOLAK: SHA {nama} di protokol tidak ada / bukan hex-64 huruf kecil")
         if catatan_pu.get(nama) != harap:
             raise SystemExit(f"GERBANG 6 DITOLAK: SHA {nama} yang dicatat praujian berbeda dari protokol")
@@ -453,11 +563,11 @@ def periksa_gerbang_inferensi():
         if aktual != harap:
             raise SystemExit(f"GERBANG 6 DITOLAK: SHA {nama} aktual {aktual[:16]}... != terpatok {harap[:16]}...")
         data_input[nama] = b
-    return pu, data, data_input
+    return pu, data_input
 
 
 def bagian_inferensi():
-    pu, data_fitur, data_input = periksa_gerbang_inferensi()     # HARUS pernyataan pertama (dicek AST di praujian)
+    pu, data_input = periksa_gerbang_inferensi()                 # HARUS pernyataan pertama (dicek AST di praujian)
     import io
     import joblib
     from sklearn.metrics import f1_score, roc_auc_score
@@ -469,7 +579,7 @@ def bagian_inferensi():
         raise SystemExit(f"DITOLAK: label model tidak memuat {KELAS3}")
     i3 = [labels.index(c) for c in KELAS3]                                   # MENURUT NAMA
     df = muat_manifest(data_input["manifest"])                               # label = byte terverifikasi
-    X, utt, rms = muat_fitur(df, data_fitur)                                 # byte yang SHA-nya sudah diverifikasi
+    X, utt, rms = muat_fitur(df, data_input["fitur_inesco"])                 # byte terverifikasi (terpatok di protokol)
     pop_hitung, ref_latih, rng_latih = acuan_latih(data_input["fitur_cache"])  # acuan e1 = byte terverifikasi
     pop = PROT["acuan_populasi"]["nilai_terkunci"]["log2"]
     if abs(pop_hitung - pop) >= 1e-6:
@@ -493,7 +603,7 @@ def bagian_inferensi():
 
     base, base7 = p3_dari(terapkan(X, utt, df, K[0]))
     base_ulang, _ = p3_dari(terapkan(X, utt, df, K[0]))
-    G_integritas = bool(np.array_equal(base, base_ulang)) and json.loads(PRAUJIAN_JSON.read_text(encoding="utf-8"))["lulus"]
+    G_integritas = bool(np.array_equal(base, base_ulang)) and pu["lulus"] is True        # N1: objek praujian terverifikasi
     hasil_k, prob_k = [], {}
     for k in K:
         p3, _ = (base, None) if k["kondisi"] == "a_baseline" else p3_dari(terapkan(X, utt, df, k))
@@ -570,7 +680,9 @@ def bagian_inferensi():
     tulis(RUN / "e3d1_verdict.json", {"verdict": verdict, "lolos": lol, "K_oracle": K_oracle, "K_plasebo": K_plasebo,
                                       "manfaat_e1_rata": m_e1, "manfaat_f": m_f, "K_realistis": K_realistis, "K_satu_emosi": K_satu,
                                       "ci95_bootstrap_klaster_kalimat": ci, "catatan": "evaluasi subset 3 kelas dari model 7 kelas; INESCO; bukan akurasi pengguna nyata",
-                                      "sha256_protokol": sha(PROT_PATH), "sha256_skrip": sha(Path(__file__))})
+                                      "sha256_protokol": SHA_PROT, "sha256_skrip": SHA_SKRIP,              # N3: SHA terverifikasi gerbang
+                                      "sha256_input": {n: hashlib.sha256(b).hexdigest() for n, b in data_input.items()},
+                                      "praujian": "run/praujian_terkunci/praujian_e3d1.json", "versi_lingkungan": versi_lingkungan()})
     print(verdict, json.dumps(lol))
 
 

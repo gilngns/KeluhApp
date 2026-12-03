@@ -8,3 +8,7 @@ deploy/** text eol=lf
 
 *.png binary
 *.joblib binary
+
+# E3-D1: SHA e3d1.py dan protokol dipatok sebagai byte LF; jangan dikonversi ke CRLF saat checkout di Windows
+backend/data/eksperimen/ser_inesco/e3d_rencana/e3d1.py text eol=lf
+backend/data/eksperimen/ser_inesco/e3d_rencana/protokol_e3d1.json text eol=lf
