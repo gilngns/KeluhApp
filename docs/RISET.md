@@ -41,7 +41,7 @@ INESCO berisi 4 penutur, ucapan akting studio, 3 kelas (marah, senang, sedih). A
 - Dataset emosi yang diakting dengan sedikit penutur tidak cukup untuk menilai suara curhat sungguhan.
 - Model lebih mudah mengenali *siapa* yang bicara daripada *apa* yang dirasakan.
 - Langkah yang masuk akal berikutnya adalah data nyata dengan persetujuan peserta (rencana di
-  `_arsip/docs/ser-pilot-v1/`), bukan tuning lebih lanjut pada data akting.
+  arsip lokal tim, tidak di repo publik), bukan tuning lebih lanjut pada data akting.
 
 ## 2. Suara balasan (TTS)
 
@@ -56,6 +56,7 @@ INESCO berisi 4 penutur, ucapan akting studio, 3 kelas (marah, senang, sedih). A
 
 ## 3. Pengenalan ucapan (STT)
 
-- Produksi: faster-whisper di server, dan Whisper di perangkat (transformers.js) untuk teks langsung saat merekam.
-- Protokol evaluasi STT pada curhat Bahasa Indonesia sudah disusun (`_arsip/docs/stt-benchmark/`) tetapi belum
-  dijalankan, karena butuh rekaman peserta dengan persetujuan tertulis.
+- Produksi: faster-whisper `small` di server (utama); Whisper di perangkat untuk teks langsung dan cadangan.
+  Pengukuran yang mendasarinya ada di `docs/TEKNIS.md`.
+- Evaluasi STT pada curhat Bahasa Indonesia spontan belum dilakukan, karena butuh rekaman peserta dengan
+  persetujuan tertulis.

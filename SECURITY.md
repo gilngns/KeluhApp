@@ -34,7 +34,7 @@ Kami paling ingin tahu kalau kamu menemukan salah satu hal berikut:
 - isi curhatan (audio, transkrip, atau hasil analisis) tersimpan ke disk, log, atau cache, atau terkirim ke
   layanan pihak ketiga;
 - sesi milik orang lain bisa ditebak atau dibaca lewat API (`/api/...`);
-- data masih tersisa setelah pengguna menekan "Akhiri sesi" atau setelah batas waktu sesi habis;
+- data masih tersisa setelah pengguna menghapus cerita dari server atau setelah batas waktu sesi habis;
 - XSS atau injeksi lewat transkrip, kutipan, atau keluaran LLM yang ditampilkan di halaman;
 - service worker yang menyimpan respons API atau halaman berisi data pengguna;
 - prompt injection yang membuat LLM lolos dari validasi, misalnya id distorsi di luar katalog atau kutipan
@@ -51,7 +51,7 @@ Kami paling ingin tahu kalau kamu menemukan salah satu hal berikut:
 ## Cara kami menjaga data
 
 Analisis AI (STT, emosi suara, LLM) berjalan di server sendiri. Suara balasan dibuat lewat ElevenLabs: yang dikirim
-hanya teks balasan AI, bukan audio atau transkrip pengguna. Audio diproses di memori lewat pipa
+hanya teks balasan (yang bisa menyinggung isi cerita), bukan audio atau transkrip pengguna. Audio diproses di memori lewat pipa
 ffmpeg; file sementara hanya dipakai sebagai cadangan dan langsung dihapus. Sesi hanya hidup di RAM, punya batas
 waktu, dan bisa dihapus permanen oleh pengguna.
 

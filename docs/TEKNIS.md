@@ -43,10 +43,21 @@ flowchart TB
 
 ### Dua tahap analisis
 
-1. **`/analyze`** menjalankan analisis suara dan transkripsi secara paralel. Hasil awal langsung dikirim ke
-   frontend, jadi pengguna tidak menunggu seluruh proses AI selesai.
+1. **`/analyze`** (suara) menjalankan analisis nada suara dan transkripsi secara paralel. **`/text`** menerima curhat
+   lewat tulisan, tanpa analisis suara. Keduanya mewajibkan persetujuan yang dicatat di server.
 2. **`/reframe`** menjalankan Qwen2.5 lewat Ollama. Hasilnya divalidasi dengan JSON Schema dan pemeriksaan kutipan
    terhadap transkrip asli. Bila LLM tidak tersedia, detektor pola Bahasa Indonesia dipakai sebagai cadangan.
+   Sesudahnya "Pesan untukmu" disiapkan di latar dan dibacakan ElevenLabs.
+
+### Saat ada yang gagal
+
+| Gangguan | Yang dialami pengguna |
+|---|---|
+| Mikrofon ditolak | Diminta mengetik; kotak tulis langsung aktif |
+| Whisper server gagal | Teks langsung dari perangkat dipakai sebagai cadangan |
+| Ollama mati | Pola pikir dibaca dengan pencocokan pola, diberi keterangan |
+| ElevenLabs gagal atau kuota habis | Pesan tampil sebagai tulisan |
+| Server tidak bisa dihubungi | Penjelasan dan tombol "Coba lagi"; kartu bantuan tetap muncul bila ada kata krisis |
 
 ### Analisis suara
 
@@ -64,7 +75,7 @@ polanya, alternatif yang lebih seimbang, dan satu langkah kecil.
 
 ### Stress-Spend Shield
 
-Muncul bila Skor Stres Akhir (`0,20 × suara + 0,80 × kata`) ≥ 40: jeda 5 atau 10 menit, tiga pertanyaan reflektif
+Muncul bila Skor Stres Akhir (`0,20 × suara + 0,80 × kata`; curhat tulisan: kata saja) ≥ 40: jeda 5 atau 10 menit, tiga pertanyaan reflektif
 sebelum checkout, dan saran menenangkan diri. Tidak meminta data keuangan apa pun.
 
 ### Transkripsi: server utama, browser cadangan
@@ -114,6 +125,7 @@ Bahasa Indonesia, 30 detik, 72 kata (*Indonesian Emotional Speech*, lihat atribu
 | Log akses | Dinonaktifkan |
 | Inferensi AI | Analisis di infrastruktur sendiri; hanya teks balasan dikirim ke ElevenLabs untuk dibacakan |
 | Riwayat ruang curhat | `localStorage` perangkat, bisa dihapus dari Pengaturan |
+| Permintaan ke pihak lain dari browser | Google Fonts, serta pustaka dan model Whisper dari jsdelivr/Hugging Face (unduhan saja, tanpa data cerita) |
 
 Service worker hanya menyimpan cangkang aplikasi, tidak menyimpan hasil analisis maupun request API.
 
@@ -123,7 +135,7 @@ Service worker hanya menyimpan cangkang aplikasi, tidak menyimpan hasil analisis
 KeluhApp/
 ├── backend/
 │   ├── app/          # main.py, features.py, transcribe.py, scoring.py, distortions.py, reframe.py, safety.py, voice.py
-│   ├── ml/           # training model emosi
+│   ├── ml/           # training model emosi (sudah selesai; disimpan sebagai bukti)
 │   ├── models/
 │   ├── scripts/      # doctor, eval_reframe, bench
 │   └── tests/
@@ -131,9 +143,10 @@ KeluhApp/
 │   ├── app/          # landing, /pasang, /tentang (Next.js)
 │   ├── components/   # landing/: hero langit, coba, cara kerja, napas
 │   └── public/
-│       ├── ruang/    # ruang curhat (PWA): app.js, caption, STT Whisper
-│       ├── maskot/   # 15 ekspresi Nuvo
-│       └── nuvo/     # tepian nuvo untuk transisi
+│       ├── ruang/    # ruang curhat: app.js, api.js, hasil.js, perekam + Whisper di perangkat
+│       ├── maskot/   # ekspresi Nuvo
+│       ├── nuvo/     # tepian nuvo untuk transisi
+│       └── sw.js     # satu service worker untuk seluruh situs
 ├── deploy/           # nginx, systemd, setup_vps.sh, duckdns.sh
 ├── docs/
 ├── dev.sh
@@ -148,12 +161,32 @@ cd frontend && npm run typecheck && npm run build        # frontend
 cd backend && python -m scripts.eval_reframe --show      # kualitas reframing (juga: --set heldout, --no-llm)
 ```
 
+## Latensi (simulasi VPS di laptop)
+
+Diukur 4 Desember 2026 dengan klip 45 detik: proses API dibatasi 2 core fisik, Whisper `small` 2 thread, Ollama
+`qwen2.5:3b` hanya CPU 2 thread. **Bukan angka VPS**; vCPU VPS kemungkinan lebih lambat.
+
+| Tahap | Waktu |
+|---|---|
+| Decode ffmpeg | 0,1 dtk |
+| Model emosi suara | 0,4–0,5 dtk |
+| Whisper `small` | 7–10 dtk |
+| Ollama reframe (model sudah dimuat) | 42–52 dtk |
+| Ollama pesan untukmu | 5–14 dtk |
+| Suara ElevenLabs | belum diukur |
+| Reframe pertama sesudah model dimuat ulang | sampai ±2 menit |
+
+Puncak RAM proses API ±0,8 GB; model Ollama ±2,2 GB.
+
 ## Deployment
 
-Target: VPS 2 vCPU, RAM 8 GB, swap 4 GB.
+Target: Hostinger KVM 2 (2 vCPU, RAM 8 GB, tanpa GPU), Ubuntu 24.04, swap 4 GB.
 
 ```bash
-sudo DOMAIN=your-domain.duckdns.org EMAIL=your-email@example.com bash deploy/setup_vps.sh
+cd frontend && npm ci && npm run build && cd ..
+sudo DOMAIN=domainmu.com EMAIL=emailmu@example.com bash deploy/setup_vps.sh
+# sesudahnya isi ELEVENLABS_API_KEY dan ELEVENLABS_VOICE_ID di /opt/echomirror/backend/.env, lalu:
+sudo systemctl restart echomirror-api
 ```
 
 Skrip ini memasang Nginx, FFmpeg, Ollama, environment Python, model Whisper, layanan systemd, dan HTTPS.

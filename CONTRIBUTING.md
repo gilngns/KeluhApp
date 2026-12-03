@@ -14,7 +14,7 @@ perubahan perlu menjaga dua hal: privasi pengguna dan nada yang hangat tanpa men
 
 ## Menyiapkan proyek
 
-Kamu butuh Python 3.10+, Node.js 20+, FFmpeg, dan Ollama.
+Kamu butuh Python 3.11+, Node.js 20+, FFmpeg, dan Ollama.
 
 ```bash
 git clone https://github.com/gilngns/KeluhApp.git && cd KeluhApp

@@ -46,7 +46,7 @@ Ceritakan isi pikiranmu 30–45 detik ke Nuvo, lewat suara atau tulisan. Keluh l
 - **mengarahkan ke bantuan profesional** (Healing119) saat ada tanda krisis.
 
 Analisis AI berjalan di server sendiri, dan ceritamu bisa dihapus kapan saja. Pesan balasan dibacakan lewat
-ElevenLabs: yang dikirim hanya teks balasan itu, bukan suara atau ceritamu.
+ElevenLabs: yang dikirim hanya teks balasan itu (isinya bisa menyinggung ceritamu), bukan rekaman atau transkripmu.
 
 <p align="center">
   <img src="docs/images/keluh-carousel.svg" alt="Logo Keluh App berubah jadi carousel tujuh layar HP yang terus berputar" width="100%"/>
@@ -65,7 +65,7 @@ ollama pull qwen2.5:3b
 ./dev.sh setup && ./dev.sh      # Windows: .\dev.ps1 setup  lalu  .\dev.ps1
 ```
 
-Buka **http://localhost:3000**. Butuh Python 3.10+, Node.js 20+, FFmpeg, dan Ollama.
+Buka **http://localhost:3000**. Butuh Python 3.11+, Node.js 20+, FFmpeg, dan Ollama.
 
 ## Tim
 
