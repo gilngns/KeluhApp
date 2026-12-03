@@ -12,9 +12,9 @@ Ikatan (tidak melingkar): protokol mematok SHA skrip ini (skrip_terpatok) dan SH
 manifest, fitur_cache, fitur_inesco). Skrip TIDAK memuat SHA protokol. Praujian mencatat SHA protokol, skrip, dan input.
 
 Folder praujian ditentukan status protokol (tanpa mengedit skrip):
-  - protokol belum dikunci -> run/praujian_U_v5/   (pemeriksaan pra-kunci)
+  - protokol belum dikunci -> run/praujian_U_v6/   (pemeriksaan pra-kunci; acuan ikatan kunci)
   - protokol 'dikunci...'  -> run/praujian_terkunci/ (wajib: protokol dan skrip sudah di-commit tanpa perubahan lokal)
-  run/praujian_U_v4/, praujian_U_v3/, praujian_U_v2/, praujian_U/ = bukti audit lama, tidak pernah ditulis.
+  run/praujian_U_v5/, v4/, v3/, v2/, praujian_U/ = bukti audit lama, tidak pernah ditulis.
 
 Bagian 'inferensi' memanggil periksa_gerbang_inferensi() sebagai pernyataan pertama; gerbang (raise SystemExit, bukan
 assert) menolak kecuali: (0) tanpa -O, (1) --konfirmasi-inferensi, (2) protokol berstatus 'dikunci', (3) byte protokol dan
@@ -27,17 +27,26 @@ disk). GERBANG 7 (muat_pustaka_ml, sebelum joblib.load): joblib/sklearn harus da
 di backend/ ditolak, sys.path dibersihkan, asal modul + fungsi diverifikasi); 7b setelah unpickle: tidak ada modul dari
 backend/ selain skrip + app, kelas pipeline dari site-packages. Semua keluaran di e3d_rencana/run/ (tanpa menimpa).
 
-Prosedur pasca-kunci (lihat protokol 'prosedur_penguncian'): kunci status -> commit protokol -> --bagian praujian ->
-commit run/praujian_terkunci/ (git add -f) -> --bagian inferensi --konfirmasi-inferensi.
+Perbaikan audit putaran 5: git dicari sendiri di entri PATH absolut di luar repo, hanya .exe (B-P5-2); paket app TIDAK
+diimpor - STRESS_WEIGHT dibaca dari byte app/emotion.py terverifikasi dan semua backend/app/*.py = HEAD (B-P5-1); protokol
+terkunci harus identik dengan protokol yang divalidasi praujian pra-kunci (run/praujian_U_v6) kecuali 'status' (B-P5-3);
+isi cek praujian divalidasi (W-P4-1); HEAD = cabang main = origin/main (W-P5-1); keluaran inferensi yang sudah ada
+ditolak di GERBANG 8 dan pemulihan mengikuti protokol 'prosedur_pemulihan' (W-P4-3).
+
+Prosedur (lihat protokol 'prosedur_penguncian'): praujian pra-kunci -> commit+push -> kunci status -> commit+push ->
+--bagian praujian -> commit run/praujian_terkunci/ (git add -f) + push -> --bagian inferensi --konfirmasi-inferensi.
 """
 import argparse
+import ast
 import builtins
 import hashlib
+import inspect
 import json
 import os
 import shutil
 import subprocess
 import sys
+import sysconfig
 import time
 from pathlib import Path
 
@@ -70,11 +79,22 @@ SHA_SKRIP = hashlib.sha256(SKRIP_BYTES).hexdigest()
 TERKUNCI = str(PROT.get("status", "")).startswith("dikunci")
 FITUR_NPZ = RUN / "fitur_inesco_em1.npz"
 # praujian_U_v3/, praujian_U_v2/, praujian_U/, dan run/praujian_e3d1*.json (definisi P) = bukti lama, TIDAK pernah ditulis
-PRAUJIAN_PRA = RUN / "praujian_U_v5"         # protokol belum dikunci (praujian_U_v4 = bukti audit putaran 4, tidak ditulis)
+PRAUJIAN_PRA = RUN / "praujian_U_v6"         # protokol belum dikunci; protokol yang DIVALIDASI di sini = acuan ikatan kunci (B-P5-3)
+# praujian_U_v5 / v4 / v3 = bukti audit putaran 5 / 4 / 3, tidak pernah ditulis
 PRAUJIAN_PASCA = RUN / "praujian_terkunci"   # protokol dikunci + ter-commit; HANYA folder ini yang diterima gerbang
 PRAUJIAN_DIR = PRAUJIAN_PASCA if TERKUNCI else PRAUJIAN_PRA
 PRAUJIAN_JSON = PRAUJIAN_DIR / "praujian_e3d1.json"
 PRAUJIAN_KELUARAN = ("praujian_pergeseran_per_kondisi.csv", "praujian_ringkas_per_kondisi.csv", "praujian_e3d1.json")
+KELUARAN_INFERENSI = (RUN / "e3d1_confusion_stress.csv", RUN / "e3d1_hasil_per_kondisi.csv", RUN / "e3d1_verdict.json")
+CEK_WAJIB = ("sha_skrip_sama_protokol", "protokol_disk_sama_byte_start", "predict_dan_joblib_hanya_di_bagian_inferensi",
+             "ambang_sama_dengan_AUDIT", "sha_model_sama_protokol", "sha_manifest_sama_protokol", "sha_fitur_cache_sama_protokol",
+             "sha_fitur_inesco_sama_protokol", "acuan_populasi_sama_protokol", "rentang_latih_sama_protokol", "127_acuan_latih_sama_r1",
+             "semua_ucapan_punya_potongan", "fitur_baseline_finite", "silang_f0_mean_vs_audit_f0_ucapan_1_potongan",
+             "rencana_kondisi_deterministik", "jumlah_undian_sesuai", "fitur_di_luar_kolom_terubah_identik_semua_kondisi",
+             "fitur_terubah_tanpa_negatif_nan_inf", "skala_tepat_r_semua_kondisi", "potongan_tak_bersuara_tetap_nol",
+             "e1_acuan_dari_127_latih", "e2_tepat_kebalikan_oracle", "geser_oracle_sama_review_r2_dalam_0_5_st",
+             "bobot_ucapan_sama_invarian_penggandaan_potongan", "bobot_ucapan_sama_implementasi_independen",
+             "gerbang_inferensi_eksplisit_sebelum_model", "joblib_sklearn_torch_tidak_diimpor")
 INPUT = {"model": BACKEND / "models" / "emotion.joblib", "manifest": BACKEND / "data" / "inesco" / "manifest.csv",
          "fitur_cache": BACKEND / "data" / "fitur_cache.npz", "fitur_inesco": FITUR_NPZ}   # SHA terpatok di PROT["input_terpatok"]
 PENUTUR, KELAS3 = ["fcim", "fyat", "mbaz", "mdpa"], ["angry", "happy", "sad"]
@@ -84,27 +104,157 @@ sha = lambda p: hashlib.sha256(Path(p).read_bytes()).hexdigest()
 
 
 REPO_ROOT = BACKEND.parent
-GIT_EXE = shutil.which("git")                # di-resolve SEKALI; path + versi dicatat di praujian dan verdict
+
+
+def _di_dalam(p, akar) -> bool:
+    try:
+        Path(p).resolve().relative_to(Path(akar).resolve())
+        return True
+    except (ValueError, OSError, TypeError):
+        return False
+
+
+def _git_tidak_sah(p) -> str | None:
+    """Alasan bila `p` bukan executable git yang boleh dipakai: harus path absolut, berkas ada, di LUAR repo, dan di
+    Windows berekstensi .exe (.cmd/.bat ditolak). None bila sah."""
+    if not isinstance(p, (str, Path)) or not str(p) or not os.path.isabs(str(p)):
+        return f"executable git bukan path absolut ({p!r})"
+    rp = Path(p).resolve()
+    if not rp.is_file():
+        return f"executable git tidak ada ({p})"
+    if _di_dalam(rp, REPO_ROOT):
+        return f"executable git berada di dalam repo ({rp})"
+    if os.name == "nt" and rp.suffix.lower() != ".exe":
+        return f"executable git bukan .exe ({rp.name}); .cmd/.bat ditolak"
+    return None
+
+
+def _cari_git() -> str | None:
+    """B-P5-2: git dicari SENDIRI (bukan shutil): hanya entri PATH yang absolut dan di luar repo, hanya berkas git.exe
+    (Windows) / git (POSIX). Folder kerja dan entri relatif tidak pernah dipakai, sehingga tidak bergantung pada
+    NoDefaultCurrentDirectoryInExePath."""
+    nama = "git.exe" if os.name == "nt" else "git"
+    for d in os.environ.get("PATH", "").split(os.pathsep):
+        d = d.strip().strip('"')
+        if not d or not os.path.isabs(d) or _di_dalam(d, REPO_ROOT):
+            continue
+        f = Path(d) / nama
+        if f.is_file() and _git_tidak_sah(f) is None:
+            return str(f.resolve())
+    return None
+
+
+GIT_EXE = _cari_git()                        # di-resolve SEKALI; divalidasi ulang di setiap pemanggilan; dicatat
 
 
 def git(*a) -> subprocess.CompletedProcess:
-    """git pada repo INI: semua variabel lingkungan GIT_* dibuang (GIT_DIR, GIT_WORK_TREE, GIT_INDEX_FILE,
-    GIT_OBJECT_DIRECTORY, GIT_CONFIG_*, ...) dan objek pengganti (git replace) diabaikan. Keluaran = byte."""
-    if not GIT_EXE:
-        raise SystemExit("DITOLAK: executable git tidak ditemukan di PATH")
+    """git pada repo INI dengan executable terverifikasi: semua variabel lingkungan GIT_* dibuang (GIT_DIR,
+    GIT_WORK_TREE, GIT_INDEX_FILE, GIT_OBJECT_DIRECTORY, GIT_CONFIG_*, ...) dan objek pengganti diabaikan. Keluaran = byte."""
+    alasan = _git_tidak_sah(GIT_EXE) if GIT_EXE else "executable git tidak ditemukan di entri PATH absolut di luar repo"
+    if alasan:
+        raise SystemExit(f"GIT DITOLAK: {alasan}")
     env = {k: v for k, v in os.environ.items() if not k.upper().startswith("GIT_")}
     env["GIT_NO_REPLACE_OBJECTS"] = "1"
-    return subprocess.run([GIT_EXE, "--no-replace-objects", *a], cwd=REPO_ROOT, capture_output=True, env=env)
+    return subprocess.run([str(Path(GIT_EXE).resolve()), "--no-replace-objects", *a], cwd=REPO_ROOT, capture_output=True, env=env)
 
 
 def info_git() -> dict:
     v, h = git("--version"), git("rev-parse", "--verify", "HEAD")
+    s, o = git("symbolic-ref", "-q", "HEAD"), git("rev-parse", "--verify", "-q", "refs/remotes/origin/main")
     return {"git_exe": GIT_EXE, "git_versi": v.stdout.decode(errors="replace").strip(),
-            "head": h.stdout.decode().strip() if h.returncode == 0 else None}
+            "head": h.stdout.decode().strip() if h.returncode == 0 else None,
+            "cabang": s.stdout.decode().strip() if s.returncode == 0 else None,
+            "origin_main": o.stdout.decode().strip() if o.returncode == 0 else None}
+
+
+def cabang_sah() -> str | None:
+    """W-P5-1: HEAD harus cabang main (bukan detached/cabang lain) dan sama dengan refs/remotes/origin/main (sudah di-push)."""
+    s = git("symbolic-ref", "-q", "HEAD")
+    if s.returncode != 0 or s.stdout.decode().strip() != "refs/heads/main":
+        return "HEAD harus cabang main (detached HEAD / cabang lain ditolak)"
+    h, o = git("rev-parse", "--verify", "HEAD"), git("rev-parse", "--verify", "-q", "refs/remotes/origin/main")
+    if o.returncode != 0:
+        return "refs/remotes/origin/main tidak ada (push lalu fetch dulu)"
+    if h.returncode != 0 or o.stdout.strip() != h.stdout.strip():
+        return "HEAD belum sama dengan origin/main (push commit kunci/praujian dulu)"
+    return None
+
+
+def praujian_tidak_sah(pu, tahap: str) -> str | None:
+    """W-P4-1: validasi isi praujian, bukan hanya 'lulus'. None bila sah."""
+    if not isinstance(pu, dict):
+        return "isi praujian bukan objek JSON"
+    if pu.get("lulus") is not True:
+        return "praujian tidak lulus"
+    if pu.get("tahap") != tahap:
+        return f"praujian bukan hasil tahap {tahap}"
+    cek = pu.get("cek")
+    if not isinstance(cek, dict) or not cek:
+        return "cek praujian tidak ada / bukan objek"
+    hilang, asing = [k for k in CEK_WAJIB if k not in cek], [k for k in cek if k not in CEK_WAJIB]
+    if hilang or asing:
+        return f"daftar cek praujian tidak sesuai (hilang {hilang}, asing {asing})"
+    salah = [k for k, v in cek.items() if v is not True]
+    if salah:
+        return f"cek praujian tidak bernilai true (bool): {salah}"
+    return None
 
 
 def _norm(p) -> str:
     return os.path.normcase(str(Path(p).resolve()))
+
+
+def ikatan_audit() -> str | None:
+    """B-P5-3: protokol terkunci (PROT) HARUS identik dengan protokol yang divalidasi praujian pra-kunci (PRAUJIAN_PRA,
+    ter-commit sekali, sah), kecuali field 'status'. Protokol acuan = blob protokol di commit yang menambahkan praujian
+    pra-kunci (dibaca git cat-file) dan SHA-256-nya harus = yang dicatat praujian itu. None bila sah."""
+    pj = PRAUJIAN_PRA / "praujian_e3d1.json"
+    if not pj.is_file():
+        return f"praujian pra-kunci {PRAUJIAN_PRA.name}/ tidak ada"
+    b = pj.read_bytes()
+    alasan = sama_dengan_head(pj, b)
+    if alasan:
+        return f"praujian pra-kunci harus ter-commit: {alasan}"
+    try:
+        pra = json.loads(b.decode("utf-8"))
+    except (json.JSONDecodeError, UnicodeDecodeError):
+        return "praujian pra-kunci rusak / bukan JSON valid"
+    alasan = praujian_tidak_sah(pra, "pra_kunci")
+    if alasan:
+        return f"praujian pra-kunci: {alasan}"
+    if pra.get("sha256_skrip") != pin_skrip():
+        return "praujian pra-kunci dijalankan dengan skrip yang berbeda dari skrip_terpatok"
+    sha_pra = pra.get("sha256_protokol")
+    if not hex64(sha_pra):
+        return "praujian pra-kunci tidak mencatat sha256_protokol yang sah"
+    # praujian pra-kunci harus ditambahkan TEPAT SEKALI dan tidak pernah diubah/dibuat ulang; protokol acuan = protokol
+    # di commit yang sama (bukan dicari bebas di riwayat), sehingga v6 palsu yang menunjuk versi lain tidak bisa dipakai
+    rel_pj = pj.resolve().relative_to(REPO_ROOT.resolve()).as_posix()
+    rel = PROT_PATH.resolve().relative_to(REPO_ROOT.resolve()).as_posix()
+    log_pj = git("rev-list", "HEAD", "--", rel_pj)
+    if log_pj.returncode != 0:
+        return "riwayat git praujian pra-kunci tidak terbaca"
+    commit_pj = log_pj.stdout.decode().split()
+    if len(commit_pj) != 1:
+        return f"praujian pra-kunci diubah/dibuat ulang setelah ditambahkan ({len(commit_pj)} commit menyentuhnya)"
+    r = git("rev-parse", "--verify", "--quiet", f"{commit_pj[0]}:{rel}")
+    isi = git("cat-file", "blob", r.stdout.decode().strip()) if r.returncode == 0 else r
+    if r.returncode != 0 or isi.returncode != 0 or hashlib.sha256(isi.stdout).hexdigest() != sha_pra:
+        return f"protokol di commit praujian pra-kunci ({commit_pj[0][:10]}) bukan protokol yang divalidasinya"
+    try:
+        diaudit = json.loads(isi.stdout.decode("utf-8"))
+    except (json.JSONDecodeError, UnicodeDecodeError):
+        return "protokol acuan di riwayat git rusak"
+    if not isinstance(diaudit, dict):
+        return f"protokol yang divalidasi {PRAUJIAN_PRA.name} ({sha_pra[:16]}...) tidak ditemukan di riwayat git HEAD"
+    if str(diaudit.get("status", "")).startswith("dikunci"):
+        return "protokol acuan praujian pra-kunci sudah berstatus dikunci"
+    a = {k: v for k, v in diaudit.items() if k != "status"}
+    z = {k: v for k, v in PROT.items() if k != "status"}
+    if a != z:
+        beda = sorted(k for k in set(a) | set(z) if a.get(k) != z.get(k))
+        return f"protokol terkunci berbeda dari protokol yang diaudit selain 'status' (field: {beda})"
+    return None
 
 
 def repo_sah() -> str | None:
@@ -119,10 +269,12 @@ def repo_sah() -> str | None:
     return None
 
 
-def sama_dengan_head(path: Path, data: bytes) -> str | None:
+def sama_dengan_head(path: Path, data: bytes, normalisasi_eol: bool = False) -> str | None:
     """None bila `data` (byte yang benar-benar dipakai) == blob `path` di commit HEAD; selain itu alasan.
     Tidak memakai indeks/working tree git (kebal assume-unchanged, skip-worktree, filter clean): id blob dihitung
-    sendiri dari byte lalu dibandingkan dengan entri pohon HEAD, dan isi blob dibaca ulang lewat cat-file."""
+    sendiri dari byte lalu dibandingkan dengan entri pohon HEAD, dan isi blob dibaca ulang lewat cat-file.
+    normalisasi_eol=True (HANYA untuk kode backend/app yang tidak dieksekusi): CRLF di working tree dinormalisasi ke LF
+    seperti git menyimpannya (core.autocrlf / text=auto); skrip, protokol, dan praujian tetap dibandingkan byte-persis."""
     alasan = repo_sah()
     if alasan:
         return alasan
@@ -137,11 +289,16 @@ def sama_dengan_head(path: Path, data: bytes) -> str | None:
     algo = {40: "sha1", 64: "sha256"}.get(len(oid))
     if algo is None:
         return "format objek git tidak dikenal"
-    h = hashlib.new(algo)
-    h.update(b"blob %d\0" % len(data))
-    h.update(data)
-    if h.hexdigest() != oid:
-        return f"{path.name} berbeda dari blob di commit HEAD (perubahan belum di-commit)"
+    def oid_dari(b: bytes) -> str:
+        h = hashlib.new(algo)
+        h.update(b"blob %d\0" % len(b))
+        h.update(b)
+        return h.hexdigest()
+    if oid_dari(data) != oid:
+        if normalisasi_eol and oid_dari(data.replace(b"\r\n", b"\n")) == oid:
+            data = data.replace(b"\r\n", b"\n")
+        else:
+            return f"{path.name} berbeda dari blob di commit HEAD (perubahan belum di-commit)"
     c = git("cat-file", "blob", oid)
     if c.returncode != 0 or c.stdout != data:
         return f"isi blob HEAD untuk {path.name} tidak cocok"
@@ -337,6 +494,12 @@ def bagian_praujian():
             alasan = sama_dengan_head(path, data)
             if alasan:
                 raise SystemExit(f"PRAUJIAN PASCA-KUNCI DITOLAK: {alasan} (commit protokol terkunci dan skrip dulu)")
+        alasan = cabang_sah()
+        if alasan:
+            raise SystemExit(f"PRAUJIAN PASCA-KUNCI DITOLAK: {alasan}")
+        alasan = ikatan_audit()
+        if alasan:
+            raise SystemExit(f"PRAUJIAN PASCA-KUNCI DITOLAK: ikatan audit: {alasan}")
     ada = [n for n in PRAUJIAN_KELUARAN if (PRAUJIAN_DIR / n).exists()]
     if ada:
         raise SystemExit(f"PRAUJIAN DITOLAK: {PRAUJIAN_DIR.name}/ sudah berisi {ada}; hasil lama tidak ditimpa")
@@ -501,6 +664,17 @@ def bagian_praujian():
                                                  and c.index("muat_pustaka_ml()") < [i for i, x in enumerate(c) if x.startswith("joblib.load(")][0])(
             [ast.unparse(n) for n in sorted((n for n in ast.walk(i_fn) if isinstance(n, ast.Call)), key=lambda n: (n.lineno, n.col_offset))] if i_fn else []),
         "modul_termuat_diperiksa_setelah_load": "periksa_modul_termuat(pipe)" in panggil_i,
+        "tanpa_impor_app_di_jalur_inferensi": not any(
+            (isinstance(n, ast.ImportFrom) and (n.module or "").split(".")[0] == "app") or
+            (isinstance(n, ast.Import) and any(a.name.split(".")[0] == "app" for a in n.names))
+            for f in ("periksa_gerbang_inferensi", "muat_pustaka_ml", "muat_stress_produksi", "periksa_modul_termuat", "bagian_inferensi")
+            if f in fns for n in ast.walk(fns[f])) and "muat_stress_produksi()" in sumber,
+        "git_dicari_tanpa_cwd_dan_divalidasi": ("shutil." + "which(") not in sumber and "_cari_git()" in sumber
+        and "_git_tidak_sah(GIT_EXE)" in sumber,
+        "gerbang_cek_cabang_main_origin": "cabang_sah()" in panggil_g,
+        "gerbang_cek_ikatan_audit": "ikatan_audit()" in panggil_g,
+        "gerbang_validasi_praujian_ketat": "praujian_tidak_sah(pu, 'pasca_kunci')" in panggil_g,
+        "gerbang_cek_keluaran_inferensi": "KELUARAN_INFERENSI" in src_g,
         "gerbang_cek_skrip_terpatok_dan_byte_protokol": "pin_skrip()" in panggil_g and "SHA_SKRIP" in src_g and "PROT_BYTES" in src_g,
         "gerbang_hanya_praujian_terkunci_tercommit": "PRAUJIAN_PASCA" in src_g and "sama_dengan_head(pj, data_pu)" in panggil_g
         and "PRAUJIAN_PRA" not in src_g,
@@ -524,7 +698,10 @@ def bagian_praujian():
                                                  geser_st_min=("geser_st", "min"), geser_st_maks=("geser_st", "max"),
                                                  luar_latih_rata=("porsi_f0_mean_di_luar_latih", "mean"),
                                                  f0max_gt400_rata=("porsi_f0_max_gt_400", "mean"), n_eval_rata=("n_eval_ucapan", "mean")).reset_index()
-    hasil["lulus"] = bool(all(bool(v) for v in cek.values()))
+    for k in list(cek):
+        cek[k] = bool(cek[k])
+    hasil["daftar_cek_sesuai"] = set(cek) == set(CEK_WAJIB)
+    hasil["lulus"] = bool(all(cek.values())) and hasil["daftar_cek_sesuai"]
     hasil |= {"sha256_protokol": SHA_PROT, "sha256_skrip": SHA_SKRIP, "sha256_fitur_npz": hasil["sha256_input"]["fitur_inesco"],
               "git": info_git(),
               "status_protokol": PROT.get("status"), "versi_lingkungan": versi_lingkungan(),
@@ -579,6 +756,9 @@ def periksa_gerbang_inferensi():
         alasan = sama_dengan_head(path, data)
         if alasan:
             raise SystemExit(f"GERBANG 3 DITOLAK: {alasan}")
+    alasan = cabang_sah()                                        # W-P5-1: cabang main = origin/main
+    if alasan:
+        raise SystemExit(f"GERBANG 3 DITOLAK: {alasan}")
     # GERBANG 4 (B1 + N2): objek PROT = byte protokol yang dibaca saat start = berkas di disk; skrip = skrip_terpatok
     try:
         sama_objek = json.loads(PROT_BYTES.decode("utf-8")) == PROT
@@ -608,16 +788,16 @@ def periksa_gerbang_inferensi():
         pu = json.loads(data_pu.decode("utf-8"))
     except (json.JSONDecodeError, UnicodeDecodeError) as e:
         raise SystemExit(f"GERBANG 5 DITOLAK: berkas praujian rusak / bukan JSON valid ({type(e).__name__})")
-    if not isinstance(pu, dict):
-        raise SystemExit("GERBANG 5 DITOLAK: isi praujian bukan objek JSON")
-    if pu.get("lulus") is not True:
-        raise SystemExit("GERBANG 5 DITOLAK: praujian tidak lulus")
-    if pu.get("tahap") != "pasca_kunci":
-        raise SystemExit("GERBANG 5 DITOLAK: praujian bukan hasil tahap pasca_kunci")
+    alasan = praujian_tidak_sah(pu, "pasca_kunci")              # W-P4-1: isi cek divalidasi, bukan hanya 'lulus'
+    if alasan:
+        raise SystemExit(f"GERBANG 5 DITOLAK: {alasan}")
     if pu.get("sha256_protokol") != SHA_PROT:
         raise SystemExit("GERBANG 5 DITOLAK: SHA protokol berbeda dari yang divalidasi praujian")
     if pu.get("sha256_skrip") != harap_skrip:
         raise SystemExit("GERBANG 5 DITOLAK: SHA skrip berbeda dari yang divalidasi praujian")
+    alasan = ikatan_audit()                                      # B-P5-3: terkunci = diaudit, kecuali status
+    if alasan:
+        raise SystemExit(f"GERBANG 5 DITOLAK: ikatan audit: {alasan}")
     # GERBANG 6 (W1 + B2): model, manifest, fitur_cache, fitur_inesco terpatok di PROTOKOL (bukan hanya di praujian)
     terpatok = PROT.get("input_terpatok")
     if not isinstance(terpatok, dict):
@@ -639,22 +819,17 @@ def periksa_gerbang_inferensi():
         if aktual != harap:
             raise SystemExit(f"GERBANG 6 DITOLAK: SHA {nama} aktual {aktual[:16]}... != terpatok {harap[:16]}...")
         data_input[nama] = b
+    # GERBANG 8 (W-P4-3): keluaran inferensi belum ada (ditolak SEBELUM komputasi; ulangan ikut prosedur_pemulihan)
+    ada = [str(p.name) for p in KELUARAN_INFERENSI if p.exists()]
+    if ada:
+        raise SystemExit(f"GERBANG 8 DITOLAK: keluaran inferensi sudah ada {ada}; ikuti prosedur_pemulihan di protokol")
     return pu, data_input
 
 
 NAMA_PUSTAKA = ("joblib", "sklearn", "threadpoolctl", "scipy", "numpy", "pandas")
 
 
-def _di_dalam(p, akar) -> bool:
-    try:
-        Path(p).resolve().relative_to(Path(akar).resolve())
-        return True
-    except (ValueError, OSError, TypeError):
-        return False
-
-
 def _site_packages() -> list:
-    import sysconfig
     return sorted({Path(sysconfig.get_paths()[k]).resolve() for k in ("purelib", "platlib")})
 
 
@@ -673,16 +848,57 @@ def _asal_tidak_sah(mod, nama: str, lib: list) -> str | None:
 
 
 def _pindai_modul(tahap: str) -> None:
-    """Setiap modul di sys.modules harus berasal dari stdlib interpreter dasar, site-packages, backend/app, atau skrip ini."""
+    """Setiap modul di sys.modules harus berasal dari stdlib interpreter dasar, site-packages, atau skrip ini.
+    (B-P5-1: paket app TIDAK lagi diimpor, jadi tidak ada pengecualian untuk backend/app.)"""
     akar = [Path(sys.base_prefix).resolve(), *_site_packages()]
-    app_dir = BACKEND / "app"
     for nama, mod in list(sys.modules.items()):
         f = getattr(mod, "__file__", None)
         if not isinstance(f, str) or mod is sys.modules.get("__main__"):      # __main__ dan aliasnya (__mp_main__)
             continue
-        if any(_di_dalam(f, a) for a in akar) or _di_dalam(f, app_dir) or _norm(f) == _norm(SKRIP_PATH):
+        if any(_di_dalam(f, a) for a in akar) or _norm(f) == _norm(SKRIP_PATH):
             continue
-        raise SystemExit(f"GERBANG {tahap} DITOLAK: modul '{nama}' dimuat dari {f} (bukan stdlib/site-packages/backend/app)")
+        raise SystemExit(f"GERBANG {tahap} DITOLAK: modul '{nama}' dimuat dari {f} (bukan stdlib/site-packages)")
+
+
+RUMUS_STRESS = ("def stress_from_probs(probs: dict[str, float]) -> float:\n"
+                "    return 100.0 * sum(STRESS_WEIGHT.get(k, 0.3) * p for k, p in probs.items())\n")
+
+
+def muat_stress_produksi():
+    """B-P5-1: skor stress produksi (deskriptif) TANPA mengimpor/mengeksekusi backend/app. Semua .py di backend/app harus
+    = blob HEAD (yang tak terlacak/berubah ditolak); STRESS_WEIGHT dibaca ast.literal_eval dari byte app/emotion.py yang
+    terverifikasi; rumus stress_from_probs produksi harus identik (AST) dengan RUMUS_STRESS, lalu dihitung di sini dengan
+    rumus yang sama. Rumus/perilaku produksi tidak diubah."""
+    app_dir = BACKEND / "app"
+    byte_app = {}
+    for p in sorted(app_dir.rglob("*.py")):
+        if "__pycache__" in p.parts:
+            continue
+        b = p.read_bytes()
+        alasan = sama_dengan_head(p, b, normalisasi_eol=True)
+        if alasan:
+            raise SystemExit(f"GERBANG 7 DITOLAK: backend/app: {alasan}")
+        byte_app[p.name if p.parent == app_dir else p.relative_to(app_dir).as_posix()] = b.replace(b"\r\n", b"\n")   # = isi blob
+    if "emotion.py" not in byte_app:
+        raise SystemExit("GERBANG 7 DITOLAK: backend/app/emotion.py tidak ada")
+    pohon = ast.parse(byte_app["emotion.py"].decode("utf-8"))
+    tugas = [n for n in pohon.body if isinstance(n, ast.Assign) and any(getattr(t, "id", None) == "STRESS_WEIGHT" for t in n.targets)]
+    fn = [n for n in pohon.body if isinstance(n, ast.FunctionDef) and n.name == "stress_from_probs"]
+    jumlah_nama = sum(isinstance(n, ast.Name) and n.id == "STRESS_WEIGHT" for n in ast.walk(pohon))
+    if len(tugas) != 1 or len(tugas[0].targets) != 1 or len(fn) != 1 or jumlah_nama != 2:
+        raise SystemExit("GERBANG 7 DITOLAK: definisi STRESS_WEIGHT / stress_from_probs di app/emotion.py tidak sesuai pola yang diverifikasi")
+    if ast.dump(fn[0]) != ast.dump(ast.parse(RUMUS_STRESS).body[0]):
+        raise SystemExit("GERBANG 7 DITOLAK: rumus stress_from_probs produksi berbeda dari RUMUS_STRESS")
+    try:
+        bobot = ast.literal_eval(tugas[0].value)
+    except ValueError:
+        raise SystemExit("GERBANG 7 DITOLAK: STRESS_WEIGHT bukan literal")
+    if not isinstance(bobot, dict) or not all(isinstance(k, str) and type(v) in (int, float) for k, v in bobot.items()):
+        raise SystemExit("GERBANG 7 DITOLAK: STRESS_WEIGHT bukan dict str -> angka")
+
+    def stress_from_probs(probs: dict) -> float:
+        return 100.0 * sum(bobot.get(k, 0.3) * p for k, p in probs.items())
+    return stress_from_probs
 
 
 def muat_pustaka_ml():
@@ -693,8 +909,8 @@ def muat_pustaka_ml():
     (c) joblib diverifikasi SEGERA setelah diimpor, lalu sklearn/sklearn.metrics: asal berkas (__file__ = __spec__.origin,
         di site-packages) DAN co_filename fungsi yang benar-benar dipanggil (modul tiruan di sys.modules ditolak);
     (d) seluruh sys.modules dipindai (_pindai_modul)."""
-    import inspect
     lib = _site_packages()
+    stress_from_probs = muat_stress_produksi()                   # B-P5-1: tanpa impor app
     for d in sorted({BACKEND, Path.cwd().resolve()}):
         for n in NAMA_PUSTAKA:
             calon = [d / f"{n}.py", d / f"{n}.pyc", d / n, *d.glob(f"{n}.*.pyd"), *d.glob(f"{n}.*.so")]
@@ -703,11 +919,7 @@ def muat_pustaka_ml():
                 raise SystemExit(f"GERBANG 7 DITOLAK: {ada[0]} dapat membayangi pustaka '{n}'")
     dasar = Path(sys.base_prefix).resolve()
     bersih = [p for p in sys.path if p and (_di_dalam(p, dasar) or any(_di_dalam(p, l) for l in lib))]
-    sys.path[:] = bersih + [str(BACKEND)]
-    from app.emotion import stress_from_probs
     sys.path[:] = bersih
-    if not _di_dalam(sys.modules["app.emotion"].__file__, BACKEND / "app"):
-        raise SystemExit("GERBANG 7 DITOLAK: paket app bukan dari backend/app")
 
     def cek_fungsi(fn, akar, nama):
         kode = getattr(inspect.unwrap(fn), "__code__", None)
@@ -814,7 +1026,7 @@ def bagian_inferensi():
                 mm = m & (df["y3"].to_numpy() == i)
                 sek.append({"kondisi": n, "penutur": p, "label": c, **{f"pred_{c2}": int((yhat[mm] == j).sum()) for j, c2 in enumerate(KELAS3)},
                             "stress_rata": float(stress[mm].mean())})
-    tulis(RUN / "e3d1_confusion_stress.csv", pd.DataFrame(sek))
+    tulis(KELUARAN_INFERENSI[0], pd.DataFrame(sek))
     # bootstrap klaster nomor kalimat, stratifikasi emosi, untuk kondisi tetap b, e2, f
     rngb = np.random.default_rng(20261206)
     kal = df["kalimat_no"].to_numpy()
@@ -855,8 +1067,8 @@ def bagian_inferensi():
         verdict = "GO_ke_rancangan_training"
     else:
         verdict = "riset_saja"
-    tulis(RUN / "e3d1_hasil_per_kondisi.csv", H)
-    tulis(RUN / "e3d1_verdict.json", {"verdict": verdict, "lolos": lol, "K_oracle": K_oracle, "K_plasebo": K_plasebo,
+    tulis(KELUARAN_INFERENSI[1], H)
+    tulis(KELUARAN_INFERENSI[2], {"verdict": verdict, "lolos": lol, "K_oracle": K_oracle, "K_plasebo": K_plasebo,
                                       "manfaat_e1_rata": m_e1, "manfaat_f": m_f, "K_realistis": K_realistis, "K_satu_emosi": K_satu,
                                       "ci95_bootstrap_klaster_kalimat": ci, "catatan": "evaluasi subset 3 kelas dari model 7 kelas; INESCO; bukan akurasi pengguna nyata",
                                       "sha256_protokol": SHA_PROT, "sha256_skrip": SHA_SKRIP,              # N3: SHA terverifikasi gerbang
