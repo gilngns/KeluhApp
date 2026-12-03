@@ -66,7 +66,7 @@ export default function Napas() {
         <img key={nuvo} src={`/maskot/${nuvo}.webp`} alt="" width={176} height={176} className="maskot-pop relative h-36 w-36 sm:h-44 sm:w-44" />
       </div>
 
-      <p aria-live="polite" className="mt-6 min-h-[2.6rem] font-tebal text-[clamp(1.5rem,2.8vw,2rem)] font-bold tracking-[-0.02em] text-ink">
+      <p aria-live="polite" className="mt-6 min-h-[2.6rem] font-display text-[clamp(1.6rem,3vw,2.2rem)] text-ink">
         {jalan ? `${fase.teks} · ${Math.max(sisa, 1)}` : selesai ? "Nah. Gimana rasanya sekarang?" : "Ikuti lingkarannya, tiga putaran."}
       </p>
       {jalan && <p className="mt-1 text-sm text-ink/70">Putaran {putaran + 1} dari {PUTARAN}</p>}
@@ -77,7 +77,7 @@ export default function Napas() {
           </button>
         ) : (
           <button type="button" onClick={mulai} className="btn-primary">
-            {selesai ? "Ulangi" : "Mulai napas"}
+            {selesai ? "Ulangi" : "Mulai napas bareng Nuvo"}
           </button>
         )}
         {selesai && (

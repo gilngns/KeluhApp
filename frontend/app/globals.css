@@ -21,7 +21,6 @@ html, body, * { scrollbar-width: none; -ms-overflow-style: none; }
 
   --font-display: var(--font-newsreader), "Newsreader", ui-serif, Georgia, serif;
   --font-body: var(--font-jakarta), "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
-  --font-tebal: var(--font-bricolage), "Bricolage Grotesque", ui-sans-serif, system-ui, sans-serif;
 }
 
 /* Navbar: gulir halus ke tiap bagian, berhenti di bawah header yang menempel */
@@ -273,15 +272,4 @@ body {
   body { background: #fff; }
   article, section { break-inside: avoid; }
   textarea { border: none; resize: none; background: transparent; }
-}
-
-/* ---------- Landing v3: tanpa kartu, satu momen gerak ---------- */
-/* kalimat berat ditandai di transkrip: stabilo tergores pelan, lalu catatan pinggir muncul berurutan (--i) */
-.tandai { background: linear-gradient(transparent 55%, rgba(232, 135, 140, 0.4) 55%) no-repeat 0 0 / 0% 100%; box-decoration-break: clone; -webkit-box-decoration-break: clone; animation: tandai 1.4s 0.5s cubic-bezier(0.2, 0, 0, 1) forwards; }
-@keyframes tandai { to { background-size: 100% 100%; } }
-.catatan { opacity: 0; animation: catatan 0.6s calc(1.7s + var(--i, 0) * 0.35s) ease-out forwards; }
-@keyframes catatan { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
-@media (prefers-reduced-motion: reduce) {
-  .tandai { animation: none; background-size: 100% 100%; }
-  .catatan { animation: none; opacity: 1; }
 }

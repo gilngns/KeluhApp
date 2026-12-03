@@ -1,6 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import type { ReactNode } from "react";
-import { Bricolage_Grotesque, Newsreader, Plus_Jakarta_Sans } from "next/font/google";
+import { Newsreader, Plus_Jakarta_Sans } from "next/font/google";
 import PwaRegister from "@/components/PwaRegister";
 import Splash from "@/components/Splash";
 import "./globals.css";
@@ -9,8 +9,6 @@ import "./globals.css";
 // tidak pernah menghubungi Google Fonts (sejalan dengan prinsip zero-cloud).
 const display = Newsreader({ subsets: ["latin"], weight: ["400", "500", "600"], variable: "--font-newsreader", display: "swap" });
 const body = Plus_Jakarta_Sans({ subsets: ["latin"], weight: ["400", "500", "600", "700"], variable: "--font-jakarta", display: "swap" });
-// judul landing: grotesk tebal, lebih "anak muda" daripada serif
-const tebal = Bricolage_Grotesque({ subsets: ["latin"], weight: ["600", "700", "800"], variable: "--font-bricolage", display: "swap" });
 
 export const metadata: Metadata = {
   title: "Keluh — refleksi suara yang menjaga privasimu",
@@ -30,7 +28,7 @@ export const viewport: Viewport = { themeColor: "#F3F6FB", width: "device-width"
 
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
-    <html lang="id" className={`${display.variable} ${body.variable} ${tebal.variable}`} suppressHydrationWarning>
+    <html lang="id" className={`${display.variable} ${body.variable}`} suppressHydrationWarning>
       <head>
         {/* splash sudah tampil di tab ini: sembunyikan sebelum render pertama supaya tidak berkedip */}
         <script dangerouslySetInnerHTML={{ __html: "try{sessionStorage.getItem('keluh-splash')&&document.documentElement.classList.add('no-splash')}catch(e){}" }} />
@@ -55,6 +53,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
               <a href="/#cara-kerja" className="underline-offset-4 hover:underline">Cara kerja</a>
               <a href="/#ruang-napas" className="underline-offset-4 hover:underline">Ruang napas</a>
               <a href="/#faq" className="underline-offset-4 hover:underline">FAQ</a>
+              <a href="/#pasang" className="underline-offset-4 hover:underline">Pasang</a>
             </nav>
             <a href="/ruang/index.html" className="rounded-full bg-ink px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-dusk">
               Mulai cerita
@@ -65,10 +64,11 @@ export default function RootLayout({ children }: { children: ReactNode }) {
         <footer id="lainnya" className="bg-night text-white print:hidden">
           <div className="bintang relative isolate">
             <div className="mx-auto flex w-full max-w-[90rem] flex-col items-center px-5 pb-20 pt-24 text-center md:px-10 md:pt-28">
-              <p className="font-tebal text-[clamp(2.6rem,6vw,5rem)] font-extrabold leading-none tracking-[-0.045em]">
-                Siap untuk curhat?
+              <img src="/maskot/menyemangati.webp" alt="" width={128} height={128} className="nuvo-float h-28 w-28" loading="lazy" />
+              <p className="mt-6 font-display text-[clamp(2.6rem,6vw,5rem)] leading-none tracking-[-0.03em]">
+                Siap untuk <span className="text-sea">curhat?</span>
               </p>
-              <p className="mt-4 text-lg text-white/70">Keluh siap dengerin. Kamu tinggal mulai.</p>
+              <p className="mt-4 text-lg text-white/70">Nuvo udah siap dengerin. Kamu tinggal mulai.</p>
               <a href="/ruang/index.html" className="btn-glow mt-8 px-8 py-4 text-lg">
                 Ayo cerita
               </a>
@@ -80,7 +80,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
                 <img src="/logo-keluh.svg" alt="" className="h-9 w-9" />
                 <span className="font-display text-2xl">Keluh</span>
               </a>
-              <p className="mt-3 leading-relaxed text-white/65">Ruang curhat lewat suara. Cerita aja, Keluh dengerin, tanpa dihakimi.</p>
+              <p className="mt-3 leading-relaxed text-white/65">Ruang curhat lewat suara. Cerita aja, Nuvo dengerin, tanpa dihakimi.</p>
               <p className="mt-5 rounded-2xl bg-white/[0.07] px-4 py-3 text-sm leading-relaxed text-white/85">
                 Keluh bukan pengganti psikolog. Kalau beban terasa terlalu berat, hubungi{" "}
                 <a href="https://www.healing119.id/" target="_blank" rel="noopener noreferrer" className="font-semibold text-sea underline underline-offset-4">Healing119 di 119 ext 8</a> (24 jam).
