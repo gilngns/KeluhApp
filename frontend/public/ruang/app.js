@@ -836,7 +836,13 @@
 
   btnClear.addEventListener('click', newChat);
 
+  // Satu service worker untuk seluruh situs (/sw.js). Pendaftaran lama khusus /ruang/ dicabut.
   if ('serviceWorker' in navigator) {
-    window.addEventListener('load', function () { navigator.serviceWorker.register('sw.js'); });
+    window.addEventListener('load', function () {
+      navigator.serviceWorker.getRegistrations().then(function (daftar) {
+        daftar.forEach(function (r) { if (new URL(r.scope).pathname === '/ruang/') r.unregister(); });
+        return navigator.serviceWorker.register('/sw.js', { scope: '/' });
+      }).catch(function () {});
+    });
   }
 })();
