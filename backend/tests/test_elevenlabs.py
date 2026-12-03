@@ -75,14 +75,6 @@ def test_fixed_sentences_cached(eleven):
     assert len(eleven) == 2  # kalimat dari curhatan tidak pernah disimpan
 
 
-def test_ekspresif_falls_back_to_per_sentence(eleven):
-    kal = [{"emosi": "netral", "teks": "Satu."}, {"emosi": "senang", "teks": "Dua."}]
-    wav = voice.tts_speak_ekspresif(kal, None)
-    with wave.open(io.BytesIO(wav)) as w:
-        assert w.getnframes() == 4800
-    assert len(eleven) == 2
-
-
 def test_multilingual_model_skips_language_code(eleven, monkeypatch):
     monkeypatch.setattr(voice, "settings", dataclasses.replace(voice.settings, elevenlabs_model="eleven_multilingual_v2"))
     voice.tts_speak({"emosi": "netral", "teks": "Halo."})

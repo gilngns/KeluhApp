@@ -54,9 +54,6 @@ class Settings:
     # Layanan suara lokal (penyedia "f5"). Kosongkan untuk mematikan.
     tts_url: str = _env("ECHO_TTS_URL", "http://127.0.0.1:8100")
     tts_timeout: float = float(_env("ECHO_TTS_TIMEOUT", "90"))  # per kalimat (termasuk percobaan ulang)
-    # "d" = baseline yang disetujui (bawaan). "ekspresif" = eksperimen E: emosi pengguna (suara + kata) ikut
-    # menentukan pembuka pesan, dan pesan dibacakan lewat pengendali ekspresi (tts/ekspresi.py).
-    voice_mode: str = _env("ECHO_VOICE_MODE", "d")
 
     # Sesi
     session_ttl_seconds: int = int(_env("ECHO_SESSION_TTL", "1800"))
