@@ -4,7 +4,7 @@ import InstallTabs from "@/components/landing/InstallTabs";
 import Langkah from "@/components/landing/Langkah";
 import Napas from "@/components/landing/Napas";
 
-// Desain lama ada di backup/desain-v1/. Halaman ini satu langit: pagi di atas, malam di bawah.
+// Halaman ini satu langit: pagi di atas, malam di bawah.
 
 const FAQ = [
   ["Apa Keluh pengganti psikolog?", "Bukan. Keluh alat refleksi diri, bukan diagnosis. Kalau beban terasa terlalu berat, hubungi Healing119 di 119 ext 8 (24 jam)."],

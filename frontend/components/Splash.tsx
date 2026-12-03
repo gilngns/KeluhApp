@@ -69,7 +69,7 @@ export default function Splash() {
         }
       return pts;
     };
-    // Bentuk berudu (kepala radius 1 di 0,0 menghadap +x). Sama dengan motion/src/LogoMorph.tsx.
+    // Bentuk berudu (kepala radius 1 di 0,0 menghadap +x).
     const BODY = new Path2D("M-0.77-0.64A1 1 0 1 1-0.77 0.64C-1.6 0.55-2.4 0.5-3.4 0.25C-2.4 0.05-1.6-0.4-0.77-0.64Z");
     const clamp01 = (v: number) => (v < 0 ? 0 : v > 1 ? 1 : v);
     const easeOut = (t: number) => 1 - Math.pow(1 - t, 3);

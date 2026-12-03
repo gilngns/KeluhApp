@@ -74,7 +74,7 @@ sebelum checkout, dan saran menenangkan diri. Tidak meminta data keuangan apa pu
 | Frontend | Next.js 15 (static export), React, Tailwind CSS 4 |
 | Ruang curhat (PWA) | HTML + JavaScript tanpa framework, Tailwind 4 terkompilasi |
 | Speech-to-text di perangkat | transformers.js + Whisper (WebGPU, cadangan wasm) |
-| Animasi logo | Canvas 2D (splash), Remotion (video) |
+| Animasi logo | Canvas 2D (splash) |
 | Backend | Python, FastAPI |
 | Audio processing | FFmpeg, NumPy, SciPy |
 | Klasifikasi emosi | Random Forest / MLP |
@@ -112,7 +112,6 @@ KeluhApp/
 ├── frontend/
 │   ├── app/          # landing, /pasang, /tentang (Next.js)
 │   ├── components/   # landing/: hero langit, coba, cara kerja, napas
-│   ├── motion/       # animasi logo (Remotion)
 │   └── public/
 │       ├── ruang/    # ruang curhat (PWA): app.js, caption, STT Whisper
 │       ├── maskot/   # 15 ekspresi Nuvo
