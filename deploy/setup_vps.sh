@@ -1,17 +1,20 @@
 #!/usr/bin/env bash
-# Setup EchoMirror di VPS Ubuntu 22.04/24.04 (8 GB RAM, 2 core).
+# Setup Keluh App di VPS Ubuntu 24.04 (Hostinger KVM 2: 2 vCPU, RAM 8 GB, tanpa GPU).
+# Butuh Python 3.11+ (scikit-learn yang dipakai model emosi); Ubuntu 22.04 masih 3.10.
 # Jalankan sebagai root dari folder repo:  sudo DOMAIN=echomirror.duckdns.org EMAIL=kamu@mail.com bash deploy/setup_vps.sh
 set -euo pipefail
 
 DOMAIN="${DOMAIN:?Set DOMAIN, contoh: DOMAIN=echomirror.duckdns.org}"
 EMAIL="${EMAIL:?Set EMAIL untuk sertifikat SSL}"
 LLM_MODEL="${LLM_MODEL:-qwen2.5:3b}"
-WHISPER_MODEL="${WHISPER_MODEL:-base}"
+WHISPER_MODEL="${WHISPER_MODEL:-small}"
 SWAP_GB="${SWAP_GB:-4}"
 REPO_DIR="$(cd "$(dirname "$0")/.." && pwd)"
 APP_DIR=/opt/echomirror
 
 log() { printf '\n\033[1;35m==> %s\033[0m\n' "$*"; }
+
+python3 -c 'import sys; sys.exit(sys.version_info < (3, 11))' 2>/dev/null || { echo "Butuh Python 3.11 atau lebih baru (pakai Ubuntu 24.04)."; exit 1; }
 
 log "Paket sistem"
 apt-get update
@@ -47,8 +50,15 @@ rsync -a --delete --exclude '.venv' --exclude 'data' --exclude 'models' --exclud
 # models/ disalin tanpa --delete agar model yang di-upload manual ke server tidak terhapus
 mkdir -p "$APP_DIR/backend/models"
 rsync -a "$REPO_DIR/backend/models/" "$APP_DIR/backend/models/" 2>/dev/null || true
-[ -f "$APP_DIR/backend/.env" ] || cp "$APP_DIR/backend/.env.example" "$APP_DIR/backend/.env"
-sed -i "s/^ECHO_OLLAMA_MODEL=.*/ECHO_OLLAMA_MODEL=${LLM_MODEL}/; s/^ECHO_WHISPER_MODEL=.*/ECHO_WHISPER_MODEL=${WHISPER_MODEL}/" "$APP_DIR/backend/.env"
+# .env dibuat SEKALI. Setelah itu tidak pernah ditimpa: API key dan perubahanmu aman saat skrip diulang.
+ENV_FILE="$APP_DIR/backend/.env"
+if [ ! -f "$ENV_FILE" ]; then
+  cp "$APP_DIR/backend/.env.example" "$ENV_FILE"
+  sed -i "s|^ECHO_OLLAMA_MODEL=.*|ECHO_OLLAMA_MODEL=${LLM_MODEL}|; s|^ECHO_WHISPER_MODEL=.*|ECHO_WHISPER_MODEL=${WHISPER_MODEL}|; s|^ECHO_CORS_ORIGINS=.*|ECHO_CORS_ORIGINS=https://${DOMAIN}|" "$ENV_FILE"
+fi
+chmod 600 "$ENV_FILE"
+WHISPER_MODEL="$(sed -n 's/^ECHO_WHISPER_MODEL=//p' "$ENV_FILE" | tr -d '[:space:]')"
+WHISPER_MODEL="${WHISPER_MODEL:-small}"
 chown -R echomirror:echomirror "$APP_DIR"
 
 log "Python venv + dependensi"
@@ -73,6 +83,11 @@ systemctl restart echomirror-api
 
 log "Frontend statis"
 if [ -d "$REPO_DIR/frontend/out" ]; then
+  # Build untuk uji lokal (.\dev.ps1 pwa) menanam alamat localhost: jangan sampai ikut terpasang
+  if grep -rq "localhost:8000" "$REPO_DIR/frontend/out/_next"; then
+    echo "BERHENTI: frontend/out dibuat untuk uji lokal. Hapus NEXT_PUBLIC_API_BASE lalu 'npm run build' lagi."
+    exit 1
+  fi
   mkdir -p /var/www/echomirror
   rsync -a --delete "$REPO_DIR/frontend/out/" /var/www/echomirror/
 else
@@ -87,4 +102,9 @@ nginx -t && systemctl reload nginx
 certbot --nginx -d "$DOMAIN" -m "$EMAIL" --agree-tos --non-interactive --redirect
 
 log "Selesai"
+# Hanya memeriksa terisi atau tidak; nilainya tidak ditampilkan
+if ! grep -q '^ELEVENLABS_API_KEY=..*' "$ENV_FILE" || ! grep -q '^ELEVENLABS_VOICE_ID=..*' "$ENV_FILE"; then
+  echo "SUARA BELUM AKTIF: isi ELEVENLABS_API_KEY dan ELEVENLABS_VOICE_ID di $ENV_FILE,"
+  echo "                   lalu: systemctl restart echomirror-api   (sementara itu pesan tampil sebagai teks)"
+fi
 echo "Buka https://${DOMAIN}  |  cek kesehatan: curl -s https://${DOMAIN}/api/health"

@@ -1,5 +1,5 @@
 [Unit]
-Description=EchoMirror API (FastAPI)
+Description=Keluh App API (FastAPI)
 After=network.target ollama.service
 Wants=ollama.service
 
@@ -7,6 +7,7 @@ Wants=ollama.service
 User=echomirror
 Group=echomirror
 WorkingDirectory=/opt/echomirror/backend
+# Semua pengaturan, termasuk ELEVENLABS_API_KEY, dibaca dari berkas ini (chmod 600, tidak ada di repo)
 EnvironmentFile=-/opt/echomirror/backend/.env
 Environment=PYTHONUNBUFFERED=1
 Environment=HF_HOME=/opt/echomirror/.cache/huggingface

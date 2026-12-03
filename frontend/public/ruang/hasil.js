@@ -182,7 +182,7 @@
       });
     }
     function lagi() {
-      if (++kali < 150) setTimeout(cek, 1000); else k.remove();
+      if (++kali < 200) setTimeout(cek, 1500); else k.remove(); // ±5 menit; cukup jarang untuk batas Nginx
     }
     setTimeout(cek, 300);
     return k;
