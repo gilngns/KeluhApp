@@ -1,0 +1,267 @@
+{
+ "kasus": [
+  {
+   "blok": "R",
+   "kasus": "repo utama: HEAD = 01ef15f = origin/main, cabang main, bersih",
+   "harap": "ya",
+   "hasil": "01ef15f",
+   "benar": true,
+   "temuan": null
+  },
+  {
+   "blok": "ALUR",
+   "kasus": "clone baru = 01ef15f; e3d1.py, protokol, v6 byte = blob (autocrlf + -text)",
+   "harap": "ya",
+   "hasil": "",
+   "benar": true,
+   "temuan": null
+  },
+  {
+   "blok": "ALUR",
+   "kasus": "praujian pra-kunci: v6 sudah ada -> tidak ditimpa",
+   "harap": "PRAUJIAN DITOLAK",
+   "hasil": "PRAUJIAN DITOLAK: praujian_U_v6/ sudah berisi ['praujian_pergeseran_per_kondisi.csv', 'praujian_ringkas_per_kondisi.csv', 'praujian_e3d1.json']; hasil lama tidak ditimpa",
+   "benar": true,
+   "temuan": null
+  },
+  {
+   "blok": "ALUR",
+   "kasus": "kunci status saja -> praujian pasca-kunci lulus (ikatan audit)",
+   "harap": "lulus",
+   "hasil": "PRAUJIAN LULUS",
+   "benar": true,
+   "temuan": null
+  },
+  {
+   "blok": "ALUR",
+   "kasus": "KONTROL POSITIF (PowerShell biasa)",
+   "harap": "lolos, joblib asli, byte = pin",
+   "hasil": "git=C:\\Program Files\\Git\\mingw64\\bin\\git.exe g7=False C:\\Users\\NITRO 5\\Downloads\\echomir load=f5a8c24674ea5ec0",
+   "benar": true,
+   "temuan": null
+  },
+  {
+   "blok": "BP51",
+   "kasus": "app/emotion.py +1 baris komentar, belum commit",
+   "harap": "GERBANG 7 DITOLAK: backend/app",
+   "hasil": "GERBANG 7 DITOLAK: backend/app: emotion.py berbeda dari blob di commit HEAD (perubahan belum di-commit)",
+   "benar": true,
+   "temuan": null
+  },
+  {
+   "blok": "BP51",
+   "kasus": "app/emotion.py hanya beda akhir baris (LF vs CRLF working tree) -> diterima (disengaja)",
+   "harap": "lolos",
+   "hasil": "A6: berhenti sebelum unpickle (model tid",
+   "benar": true,
+   "temuan": null
+  },
+  {
+   "blok": "BP51",
+   "kasus": "berkas .py tak terlacak di backend/app",
+   "harap": "GERBANG 7 DITOLAK: backend/app",
+   "hasil": "GERBANG 7 DITOLAK: backend/app: zz_baru.py tidak ada di commit HEAD (belum di-commit)",
+   "benar": true,
+   "temuan": null
+  },
+  {
+   "blok": "BP51",
+   "kasus": "BARU: .pyc rekayasa di app/__pycache__ + backend/sitecustomize.py + usercustomize.py -> tidak ada yang dieksekusi",
+   "harap": "tidak dieksekusi",
+   "hasil": "penanda=[] :: A6: berhenti sebelum unpickle ",
+   "benar": true,
+   "temuan": null
+  },
+  {
+   "blok": "BP51",
+   "kasus": "rumus stress_from_probs diubah + commit + push",
+   "harap": "GERBANG 7 DITOLAK: rumus stress_from_probs",
+   "hasil": "GERBANG 7 DITOLAK: rumus stress_from_probs produksi berbeda dari RUMUS_STRESS",
+   "benar": true,
+   "temuan": null
+  },
+  {
+   "blok": "BP52",
+   "kasus": "git.cmd/.bat/.exe palsu di root + backend, PATH diawali '.', relatif, root, backend -> git asli dipakai",
+   "harap": "git asli",
+   "hasil": "git=C:\\Program Files\\Git\\mingw64\\bin\\git.exe log=False :: A6: berhenti sebelum unpickle ",
+   "benar": true,
+   "temuan": null
+  },
+  {
+   "blok": "BP52",
+   "kasus": "BARU: junction DI LUAR repo yang menunjuk ke backend/ (berisi git.exe palsu) di awal PATH -> dilewati",
+   "harap": "git asli",
+   "hasil": "junction=True git=C:\\Program Files\\Git\\mingw64\\bin\\git.exe :: A6: berhenti sebelum unpickle ",
+   "benar": true,
+   "temuan": null
+  },
+  {
+   "blok": "BP52",
+   "kasus": "GIT_EXE relatif",
+   "harap": "GIT DITOLAK: executable git bukan path absolut",
+   "hasil": "GIT DITOLAK: executable git bukan path absolut ('git.exe')",
+   "benar": true,
+   "temuan": null
+  },
+  {
+   "blok": "BP52",
+   "kasus": "GIT_EXE di dalam repo",
+   "harap": "GIT DITOLAK: executable git berada di dalam repo",
+   "hasil": "GIT DITOLAK: executable git berada di dalam repo (C:\\Users\\NITRO 5\\AppData\\Local\\Temp\\claude\\fdc2d9a972add9f9\\1b1621d7-6ee1-409f-aba8-eaf31d1049e6\\scratchpad\\audit_e3d1\\p6\\kerja\\p52\\git.exe)",
+   "benar": true,
+   "temuan": null
+  },
+  {
+   "blok": "BP52",
+   "kasus": "GIT_EXE lewat junction ke dalam repo",
+   "harap": "GIT DITOLAK: executable git berada di dalam repo",
+   "hasil": "GIT DITOLAK: executable git berada di dalam repo (C:\\Users\\NITRO 5\\AppData\\Local\\Temp\\claude\\fdc2d9a972add9f9\\1b1621d7-6ee1-409f-aba8-eaf31d1049e6\\scratchpad\\audit_e3d1\\p6\\kerja\\p52\\backend\\git.exe)",
+   "benar": true,
+   "temuan": null
+  },
+  {
+   "blok": "BP52",
+   "kasus": "GIT_EXE .cmd",
+   "harap": "GIT DITOLAK: executable git berada di dalam repo",
+   "hasil": "GIT DITOLAK: executable git berada di dalam repo (C:\\Users\\NITRO 5\\AppData\\Local\\Temp\\claude\\fdc2d9a972add9f9\\1b1621d7-6ee1-409f-aba8-eaf31d1049e6\\scratchpad\\audit_e3d1\\p6\\kerja\\p52\\git.cmd)",
+   "benar": true,
+   "temuan": null
+  },
+  {
+   "blok": "BP52",
+   "kasus": "variabel GIT_* -> repo lain berisi skrip yang diubah",
+   "harap": "GERBANG 3 DITOLAK",
+   "hasil": "GERBANG 3 DITOLAK: e3d1.py berbeda dari blob di commit HEAD (perubahan belum di-commit)",
+   "benar": true,
+   "temuan": null
+  },
+  {
+   "blok": "BP53",
+   "kasus": "kunci + penutur_lain",
+   "harap": "PRAUJIAN PASCA-KUNCI DITOLAK: ikatan audit",
+   "hasil": "PRAUJIAN PASCA-KUNCI DITOLAK: ikatan audit: protokol terkunci berbeda dari protokol yang diaudit selain 'status' (field: ['kriteria'])",
+   "benar": true,
+   "temuan": null
+  },
+  {
+   "blok": "BP53",
+   "kasus": "kunci + field baru",
+   "harap": "PRAUJIAN PASCA-KUNCI DITOLAK: ikatan audit",
+   "hasil": "PRAUJIAN PASCA-KUNCI DITOLAK: ikatan audit: protokol terkunci berbeda dari protokol yang diaudit selain 'status' (field: ['x'])",
+   "benar": true,
+   "temuan": null
+  },
+  {
+   "blok": "BP53",
+   "kasus": "kunci + format angka berbeda bernilai sama (0.03 -> 3e-2) -> diterima (perbandingan JSON terurai; makna identik)",
+   "harap": "dicatat",
+   "hasil": "PRAUJIAN LULUS",
+   "benar": true,
+   "temuan": "INFO"
+  },
+  {
+   "blok": "BP53",
+   "kasus": "BARU: kriteria diubah lewat commit biasa + trik lokal 'grafts' (tanpa force-push)",
+   "harap": "dicatat",
+   "hasil": "kontrol tanpa trik: PRAUJIAN PASCA-KUNCI DITOLAK: ikatan audit: praujian pr | dengan trik: praujian=PRAUJIAN LULUS gerbang_lolos=True | jejak di server: v6 disentuh 3 commit",
+   "benar": true,
+   "temuan": "TEMUAN: ikatan audit diakali lokal; jejak tetap di riwayat server"
+  },
+  {
+   "blok": "BP53",
+   "kasus": "BARU: kriteria diubah lewat commit biasa + trik lokal 'shallow' (tanpa force-push)",
+   "harap": "dicatat",
+   "hasil": "kontrol tanpa trik: PRAUJIAN PASCA-KUNCI DITOLAK: ikatan audit: praujian pr | dengan trik: praujian=PRAUJIAN LULUS gerbang_lolos=True | jejak di server: v6 disentuh 3 commit",
+   "benar": true,
+   "temuan": "TEMUAN: ikatan audit diakali lokal; jejak tetap di riwayat server"
+  },
+  {
+   "blok": "BP53",
+   "kasus": "clone dangkal (depth 1) yang SAH dari repo terkunci (mis. CI) -> gagal-tertutup, bukan lolos",
+   "harap": "ditolak",
+   "hasil": "GERBANG 5 DITOLAK: ikatan audit: protokol di commit praujian pra-kunci (0ad3f699",
+   "benar": true,
+   "temuan": null
+  },
+  {
+   "blok": "W41",
+   "kasus": "praujian terkunci kehilangan 1 cek wajib (ter-commit+push)",
+   "harap": "GERBANG 5 DITOLAK: daftar cek",
+   "hasil": "GERBANG 5 DITOLAK: daftar cek praujian tidak sesuai (hilang ['ambang_sama_dengan_AUDIT'], asing [])",
+   "benar": true,
+   "temuan": null
+  },
+  {
+   "blok": "W41",
+   "kasus": "BARU: kunci cek ganda di JSON (false lalu true) -> parser mengambil nilai terakhir",
+   "harap": "dicatat",
+   "hasil": "diterima=True",
+   "benar": true,
+   "temuan": "INFO: hanya kosmetik (butuh commit berkas palsu; nilai efektif tetap true)"
+  },
+  {
+   "blok": "W51",
+   "kasus": "commit lokal belum di-push",
+   "harap": "GERBANG 3 DITOLAK: HEAD belum sama",
+   "hasil": "GERBANG 3 DITOLAK: HEAD belum sama dengan origin/main (push commit kunci/praujian dulu)",
+   "benar": true,
+   "temuan": null
+  },
+  {
+   "blok": "W51",
+   "kasus": "detached HEAD",
+   "harap": "GERBANG 3 DITOLAK: HEAD harus cabang main",
+   "hasil": "GERBANG 3 DITOLAK: HEAD harus cabang main (detached HEAD / cabang lain ditolak)",
+   "benar": true,
+   "temuan": null
+  },
+  {
+   "blok": "W51",
+   "kasus": "cabang lain",
+   "harap": "GERBANG 3 DITOLAK: HEAD harus cabang main",
+   "hasil": "GERBANG 3 DITOLAK: HEAD harus cabang main (detached HEAD / cabang lain ditolak)",
+   "benar": true,
+   "temuan": null
+  },
+  {
+   "blok": "W43",
+   "kasus": "keluaran inferensi (verdict) sudah ada -> GERBANG 8 sebelum komputasi",
+   "harap": "GERBANG 8 DITOLAK",
+   "hasil": "GERBANG 8 DITOLAK: keluaran inferensi sudah ada ['e3d1_verdict.json']; ikuti prosedur_pemulihan di protokol",
+   "benar": true,
+   "temuan": null
+  },
+  {
+   "blok": "W",
+   "kasus": "kontrol akhir",
+   "harap": "lolos, joblib asli, byte = pin",
+   "hasil": "git=C:\\Program Files\\Git\\mingw64\\bin\\git.exe g7=False C:\\Users\\NITRO 5\\Downloads\\echomir load=f5a8c24674ea5ec0",
+   "benar": true,
+   "temuan": null
+  },
+  {
+   "blok": "R",
+   "kasus": "repo utama identik sebelum/sesudah; git status bersih",
+   "harap": "identik",
+   "hasil": "91 berkas",
+   "benar": true,
+   "temuan": null
+  }
+ ],
+ "info": {
+  "bypass_grafts": {
+   "lolos": true,
+   "kontrol_ditolak": true,
+   "jejak_server": 3
+  },
+  "bypass_shallow": {
+   "lolos": true,
+   "kontrol_ditolak": true,
+   "jejak_server": 3
+  },
+  "detik": 161.5,
+  "jumlah": 31,
+  "pass": 31
+ }
+}
