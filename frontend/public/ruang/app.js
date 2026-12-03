@@ -685,11 +685,28 @@
     caption.classList.toggle('opacity-0', !active);
   }
 
-  // Selalu pakai pengenal suara di perangkat (stt-local.js) agar kata marah/kasar tidak disensor jadi *** oleh layanan browser,
-  // dan audio tetap privat di perangkat. Preload otomatis jalan setelah splash selesai.
+  // Pengenal suara browser (tanpa unduhan). Whisper di perangkat (stt-local.js, unduh ~80 MB) hanya dipakai
+  // bila browser tidak punya layanan suara (mis. Brave, Firefox) atau sedang offline.
   var Recognition = window.SpeechRecognition || window.webkitSpeechRecognition;
   var rec = null;
-  var useLocal = true;
+  var useLocal = !Recognition;
+
+  // Layanan suara browser menyensor kata kasar jadi huruf awal + bintang ("k*****"). Saat marah kata itu wajar,
+  // jadi dikembalikan dari huruf awal + panjangnya.
+  // shortcut: satu kata per kombinasi huruf+panjang; tambah ke daftar ini kalau ada kata lain yang sering tersensor.
+  var KASAR = {};
+  ['kontol', 'memek', 'asu', 'pukimak', 'henceut', 'anjing', 'bangsat', 'babi', 'tai', 'goblok', 'tolol', 'bajingan',
+    'jancok', 'kampret', 'ngentot', 'ngewe', 'peler', 'kimak', 'monyet', 'entot', 'cuk', 'fuck', 'shit'].forEach(function (w) {
+    var key = w[0] + w.length;
+    if (!KASAR[key]) KASAR[key] = w;
+  });
+  function unmask(text) {
+    return String(text).replace(/([a-z])(\*+)/gi, function (all, first, stars) {
+      var word = KASAR[first.toLowerCase() + (stars.length + 1)];
+      if (!word) return all;
+      return first === first.toUpperCase() ? first + word.slice(1) : word;
+    });
+  }
   var activeMode = 'none'; // 'none' | 'web' | 'local'
   var recWantStop = false;
   var recSendOnEnd = false;
@@ -784,7 +801,7 @@
       recSessionFinal = sessionFinal;
       var combined = joinSpeech(recCommitted, sessionFinal, interim);
       if (combined) recRestarts = 0;
-      transcript = combined;
+      transcript = unmask(combined);
       if (window.KeluhCaption) KeluhCaption.update(transcript); // live words immediately as user speaks
     };
     rec.onerror = function (e) {
