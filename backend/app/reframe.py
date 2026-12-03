@@ -15,6 +15,7 @@ import urllib.request
 
 from . import distortions as dist
 from .config import settings
+from . import safety
 from .safety import crisis_signal
 
 log = logging.getLogger("echomirror.reframe")
@@ -417,6 +418,13 @@ def build_result(transcript: str, llm: dict | None) -> dict:
         risk = crisis_signal(transcript)
         shield = None  # scoring.spend_shield memakai saran bawaan
 
+    if risk:
+        # Sinyal krisis: JANGAN beri kartu reframing (menafsirkan kalimat paling berat sebagai "pikiran menjebak"
+        # bisa terasa meremehkan), dan teks yang bisa ditampilkan/dibacakan UI diganti dukungan yang tenang yang
+        # mendorong menghubungi manusia. Kontrak API tetap sama (field & tipe tidak berubah).
+        findings = []
+        summary, question, step = safety.CRISIS_SUMMARY, safety.CRISIS_QUESTION, safety.CRISIS_STEP
+
     return {
         "source": source,
         "summary": summary,
@@ -436,5 +444,13 @@ def analyze(transcript: str) -> dict:
     try:
         llm = call_llm(transcript, dist.detect(transcript))
     except (urllib.error.URLError, TimeoutError, json.JSONDecodeError, OSError, ValueError) as exc:
-        log.warning("LLM tidak tersedia, pakai detektor pola: %s", exc)
-    return build_result(transcript, llm)
+        log.warning("LLM tidak tersedia, pakai detektor pola: %s", type(exc).__name__)
+    except Exception as exc:  # noqa: BLE001 - kegagalan LLM apa pun TIDAK boleh melewatkan pemeriksaan risiko
+        log.warning("LLM gagal tak terduga, pakai detektor pola: %s", type(exc).__name__)
+    if not isinstance(llm, dict):
+        llm = None  # mis. LLM mengembalikan JSON array: perlakukan seperti LLM mati
+    try:
+        return build_result(transcript, llm)
+    except Exception as exc:  # noqa: BLE001 - keluaran LLM aneh (tipe field salah, dll.)
+        log.warning("Keluaran LLM tidak bisa dipakai, pakai detektor pola: %s", type(exc).__name__)
+        return build_result(transcript, None)
