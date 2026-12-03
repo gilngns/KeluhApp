@@ -25,7 +25,7 @@
           loadingMsg = '';
           status('');
         } else if (m.type === 'progress') {
-          loadingMsg = 'Mengunduh suara di perangkat (' + m.pct + '%) · sekali saja';
+          loadingMsg = 'Mengunduh pengenal suara (' + m.pct + '%) · cuma sekali';
           if (stream) status(loadingMsg);
         } else if (m.type === 'status') {
           loadingMsg = m.text || '';
@@ -175,7 +175,7 @@
       status('');
       return Promise.resolve(baseText);
     }
-    status(ready ? 'Menyelesaikan transkrip…' : (loadingMsg || 'Mengunduh suara di perangkat · sekali saja…'));
+    status(ready ? 'Menyelesaikan transkrip…' : (loadingMsg || 'Mengunduh pengenal suara · cuma sekali…'));
     // never leave the user waiting forever (e.g. GPU stalls): give up after 45 s, the caller shows a message
     var timeout = new Promise(function (_, reject) { setTimeout(function () { reject(new Error('timeout')); }, 45000); });
     return Promise.race([transcribe(audio, false), timeout]).then(function (text) {
