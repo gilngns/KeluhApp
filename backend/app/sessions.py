@@ -19,6 +19,7 @@ class Session:
     id: str
     created: float = field(default_factory=time.time)
     touched: float = field(default_factory=time.time)
+    consent: dict | None = None  # {"version", "at"}: persetujuan mengirim audio (lihat app/consent.py)
     transcript: dict | None = None
     vocal: dict | None = None
     reframe: dict | None = None
@@ -43,7 +44,7 @@ class Session:
     def wipe(self) -> None:
         if self.voice:
             self.voice.get("audio", []).clear()
-        self.transcript = self.vocal = self.reframe = self.mirror = self.voice = None
+        self.consent = self.transcript = self.vocal = self.reframe = self.mirror = self.voice = None
 
 
 class SessionStore:

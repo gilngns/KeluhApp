@@ -5,6 +5,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 export const TARGET_SECONDS = 45;
 export const MAX_SECONDS = 60;
 export const MIN_SECONDS = 5;
+export const WARN_SECONDS = 50; // mulai beri tahu bahwa batas sudah dekat
 
 export type RecorderState = "idle" | "requesting" | "recording" | "denied" | "unsupported";
 
@@ -18,7 +19,7 @@ function pickMime(): string | undefined {
  * `levelRef` berisi energi suara 0–1 yang diperbarui tiap frame — dibaca langsung oleh
  * visual riak air tanpa memicu re-render React.
  */
-export function useRecorder(onDone: (blob: Blob, seconds: number) => void) {
+export function useRecorder(onDone: (blob: Blob, seconds: number, autoStopped: boolean) => void) {
   const [state, setState] = useState<RecorderState>("idle");
   const [elapsed, setElapsed] = useState(0);
   const levelRef = useRef(0);
@@ -28,12 +29,15 @@ export function useRecorder(onDone: (blob: Blob, seconds: number) => void) {
   const ctx = useRef<AudioContext | null>(null);
   const raf = useRef<number>(0);
   const startedAt = useRef(0);
+  const deadline = useRef<number | undefined>(undefined);
+  const autoStopped = useRef(false);
   const chunks = useRef<Blob[]>([]);
   const doneRef = useRef(onDone);
   doneRef.current = onDone;
 
   const cleanup = useCallback(() => {
     cancelAnimationFrame(raf.current);
+    clearTimeout(deadline.current);
     stream.current?.getTracks().forEach((t) => t.stop());
     stream.current = null;
     ctx.current?.close().catch(() => undefined);
@@ -41,12 +45,28 @@ export function useRecorder(onDone: (blob: Blob, seconds: number) => void) {
     levelRef.current = 0;
   }, []);
 
-  useEffect(() => cleanup, [cleanup]);
+  // Komponen ditutup di tengah rekaman = batal. Lepas handler dulu: mematikan mikrofon menghentikan
+  // MediaRecorder, yang tanpa ini akan ikut mengirim rekaman yang tidak jadi dikirim pengguna.
+  useEffect(
+    () => () => {
+      const r = rec.current;
+      if (r) r.onstop = r.ondataavailable = null;
+      chunks.current = [];
+      cleanup();
+    },
+    [cleanup],
+  );
 
   const stop = useCallback(() => {
     const r = rec.current;
     if (r && r.state !== "inactive") r.stop();
   }, []);
+
+  const stopAtLimit = useCallback(() => {
+    if (rec.current?.state !== "recording") return;
+    autoStopped.current = true;
+    stop();
+  }, [stop]);
 
   const start = useCallback(async () => {
     if (typeof window === "undefined" || !navigator.mediaDevices?.getUserMedia || typeof MediaRecorder === "undefined") {
@@ -81,11 +101,14 @@ export function useRecorder(onDone: (blob: Blob, seconds: number) => void) {
       chunks.current = [];
       cleanup();
       setState("idle");
-      doneRef.current(blob, seconds);
+      doneRef.current(blob, seconds, autoStopped.current);
     };
     rec.current = r;
     r.start(250);
     startedAt.current = performance.now();
+    autoStopped.current = false;
+    // Pengatur waktu tersendiri: requestAnimationFrame berhenti di tab latar, jadi tidak bisa jadi satu-satunya batas
+    deadline.current = window.setTimeout(stopAtLimit, MAX_SECONDS * 1000);
     setElapsed(0);
     setState("recording");
 
@@ -105,13 +128,13 @@ export function useRecorder(onDone: (blob: Blob, seconds: number) => void) {
         setElapsed(secs);
       }
       if (secs >= MAX_SECONDS) {
-        stop();
+        stopAtLimit();
         return;
       }
       raf.current = requestAnimationFrame(loop);
     };
     raf.current = requestAnimationFrame(loop);
-  }, [cleanup, stop]);
+  }, [cleanup, stopAtLimit]);
 
   return { state, elapsed, levelRef, start, stop };
 }

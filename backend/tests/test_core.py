@@ -60,26 +60,6 @@ def test_decode_safari_style_mp4():
     assert 2.8 < audio.duration(audio.decode_bytes(m4a)) < 3.2
 
 
-def test_decode_falls_back_to_tempfile_and_cleans_up(monkeypatch, tmp_path):
-    import os
-    real = audio._run_ffmpeg
-
-    def pipe_fails(args, data):
-        if "pipe:0" in args:
-            raise audio.AudioError("Format audio tidak bisa dibaca")
-        return real(args, data)
-
-    monkeypatch.setattr(audio, "_run_ffmpeg", pipe_fails)
-    old = audio.settings.tmp_dir
-    object.__setattr__(audio.settings, "tmp_dir", str(tmp_path))  # settings frozen
-    try:
-        out = audio.decode_bytes(wav_bytes(voice_like(2.0)))
-    finally:
-        object.__setattr__(audio.settings, "tmp_dir", old)
-    assert 1.9 < audio.duration(out) < 2.1
-    assert os.listdir(tmp_path) == []  # file sementara sudah dihapus
-
-
 def test_decode_garbage_raises():
     with pytest.raises(audio.AudioError):
         audio.decode_bytes(b"bukan audio sama sekali")

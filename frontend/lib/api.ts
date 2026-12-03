@@ -1,3 +1,4 @@
+import { CONSENT_VERSION, forgetSessions, hasConsent, rememberSession, revokeConsent, sessionIds } from "./consent";
 import type { About, AnalyzeResponse, ReframeResponse, VoiceState } from "./types";
 
 // Produksi: kosong (frontend & API satu domain lewat Nginx). Dev: http://localhost:8000
@@ -33,11 +34,31 @@ export function createSession() {
   return call<{ session_id: string; ttl: number }>("/api/sessions", { method: "POST" });
 }
 
-export function analyze(sessionId: string, audio: Blob) {
+const NEEDS_CONSENT = "Setujui dulu pengiriman suara sebelum merekam.";
+
+/** Satu-satunya jalan audio keluar dari perangkat. Persetujuan dicatat di server dulu; tanpa itu tidak ada unggahan. */
+export async function analyze(sessionId: string, audio: Blob) {
+  if (!hasConsent()) throw new ApiError(403, NEEDS_CONSENT);
+  await call(`/api/sessions/${sessionId}/consent`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ version: CONSENT_VERSION, agree: true }),
+  });
+  rememberSession(sessionId);
+  if (!hasConsent()) throw new ApiError(403, NEEDS_CONSENT); // dibatalkan selagi menunggu
   const form = new FormData();
   const ext = audio.type.includes("mp4") ? "m4a" : audio.type.includes("ogg") ? "ogg" : "webm";
   form.append("audio", audio, `rekaman.${ext}`);
   return call<AnalyzeResponse>(`/api/sessions/${sessionId}/analyze`, { method: "POST", body: form });
+}
+
+/** Batalkan persetujuan dan minta server menghapus teks serta hasil sesi yang dibuat dari tab ini. */
+export async function withdrawConsent() {
+  revokeConsent();
+  const ids = sessionIds();
+  forgetSessions();
+  const done = await Promise.allSettled(ids.map((id) => endSession(id)));
+  return done.every((r) => r.status === "fulfilled");
 }
 
 export function reframe(sessionId: string) {

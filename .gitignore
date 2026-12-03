@@ -27,6 +27,20 @@ frontend/out/
 frontend/*.tsbuildinfo
 frontend/.env.local
 
+# Rekaman suara tidak boleh masuk repo publik. Berkas audio yang sudah dilacak (suara TTS, video di docs/)
+# tidak terpengaruh; untuk menambah aset audio baru yang memang boleh publik, pakai `git add -f` dengan sadar.
+*.wav
+*.mp3
+*.m4a
+*.aac
+*.ogg
+*.opus
+*.flac
+*.webm
+*.weba
+*.3gp
+*.amr
+
 # Sistem
 .DS_Store
 *.log

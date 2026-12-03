@@ -1,10 +1,14 @@
 "use client";
 
+import { useEffect, useState } from "react";
+import ConsentCard from "./ConsentCard";
 import InstallHint from "./InstallHint";
 import MomentsNote from "./MomentsNote";
 import Pond from "./Pond";
 import Contours from "./landing/Contours";
-import { MIN_SECONDS, TARGET_SECONDS, useRecorder } from "@/lib/useRecorder";
+import { withdrawConsent } from "@/lib/api";
+import { grantConsent, hasConsent } from "@/lib/consent";
+import { MAX_SECONDS, MIN_SECONDS, TARGET_SECONDS, WARN_SECONDS, useRecorder } from "@/lib/useRecorder";
 
 const PROMPTS = [
   "Lagi pengen checkout sesuatu? Ceritain kenapa.",
@@ -23,16 +27,29 @@ interface Props {
 }
 
 export default function RecordStage({ onRecorded, notice }: Props) {
-  const { state, elapsed, levelRef, start, stop } = useRecorder(onRecorded);
+  // Rekaman yang dihentikan otomatis tidak langsung dikirim: pengguna diberi tahu dulu, lalu memilih
+  const [held, setHeld] = useState<{ blob: Blob; seconds: number } | null>(null);
+  const [revokeNote, setRevokeNote] = useState<string | null>(null);
+  const { state, elapsed, levelRef, start, stop } = useRecorder((blob, seconds, autoStopped) => {
+    if (autoStopped) setHeld({ blob, seconds });
+    else onRecorded(blob, seconds);
+  });
   const recording = state === "recording";
+  const nearLimit = recording && elapsed >= WARN_SECONDS;
+  const [consent, setConsent] = useState(false); // dibaca sesudah mount: halaman diekspor statis
+  useEffect(() => setConsent(hasConsent()), []);
 
   let status: string;
-  if (recording) {
+  if (held) {
+    status = "Waktunya habis. Rekamanmu belum dikirim.";
+  } else if (nearLimit) {
+    status = "Hampir sampai batas 1 menit. Rampungkan kalimatmu, ya.";
+  } else if (recording) {
     status = elapsed < MIN_SECONDS ? "Nuvo dengerin…" : elapsed < 30 ? "Lanjutin, Nuvo masih dengerin." : "Udah cukup. Tekan tombol buat selesai, atau terusin.";
   } else if (state === "requesting") {
     status = "Izinkan akses mikrofon di browsermu.";
   } else {
-    status = "Tekan tombol dan mulai bicara.";
+    status = consent ? "Tekan tombol dan mulai bicara." : "Baca ini dulu, ya.";
   }
 
   // Ekspresi Nuvo mengikuti keadaan perekaman
@@ -78,22 +95,75 @@ export default function RecordStage({ onRecorded, notice }: Props) {
           </div>
 
           <div className="text-center">
-            <Pond
-              levelRef={levelRef}
-              active={recording}
-              progress={elapsed / TARGET_SECONDS}
-              onPress={recording ? stop : start}
-              disabled={state === "requesting"}
-              label={recording ? "Selesai merekam" : "Mulai merekam"}
-            />
-            <p className="mt-2 font-display text-4xl tabular-nums" aria-live="off">
-              {clock(recording ? elapsed : 0)}
-              <span className="text-white/40"> / {clock(TARGET_SECONDS)}</span>
-            </p>
-            {masalah && (
-              <p role="alert" className="mx-auto mt-5 max-w-sm rounded-2xl bg-white px-4 py-3 text-sm text-ink">
-                {masalah}
-              </p>
+            {!consent && (
+              <ConsentCard
+                onAgree={() => {
+                  grantConsent();
+                  setConsent(true);
+                }}
+              />
+            )}
+            {consent && held && (
+              <div role="alert" className="rounded-3xl bg-white p-6 text-left text-ink">
+                <h2 className="font-display text-2xl leading-snug">Rekaman berhenti di batas {MAX_SECONDS} detik</h2>
+                <p className="mt-3 text-sm leading-relaxed text-ink-soft">
+                  Yang kamu ucapkan sesudah itu tidak ikut terekam. Belum ada yang dikirim.
+                </p>
+                <div className="mt-5 flex flex-wrap items-center gap-4">
+                  <button
+                    type="button"
+                    className="btn-primary"
+                    onClick={() => {
+                      setHeld(null);
+                      onRecorded(held.blob, held.seconds);
+                    }}
+                  >
+                    Kirim rekaman ini
+                  </button>
+                  <button type="button" className="btn-secondary" onClick={() => setHeld(null)}>
+                    Buang dan rekam ulang
+                  </button>
+                </div>
+              </div>
+            )}
+            {consent && !held && (
+              <>
+                <Pond
+                  levelRef={levelRef}
+                  active={recording}
+                  progress={elapsed / TARGET_SECONDS}
+                  onPress={recording ? stop : start}
+                  disabled={state === "requesting"}
+                  label={recording ? "Selesai merekam" : "Mulai merekam"}
+                />
+                <p className="mt-2 font-display text-4xl tabular-nums" aria-live="off">
+                  {clock(recording ? elapsed : 0)}
+                  <span className="text-white/40"> / {clock(TARGET_SECONDS)}</span>
+                </p>
+                <p className={`mt-1 text-sm ${nearLimit ? "font-semibold text-amber" : "text-white/60"}`}>
+                  {nearLimit ? `Berhenti otomatis ${Math.max(0, Math.ceil(MAX_SECONDS - elapsed))} detik lagi` : `Paling lama ${clock(MAX_SECONDS)}`}
+                </p>
+                {masalah && (
+                  <p role="alert" className="mx-auto mt-5 max-w-sm rounded-2xl bg-white px-4 py-3 text-sm text-ink">
+                    {masalah}
+                  </p>
+                )}
+                {state === "idle" && (
+                  <button
+                    type="button"
+                    className="mt-4 text-sm text-white/60 underline underline-offset-4 hover:text-white"
+                    onClick={() => {
+                      setConsent(false);
+                      setRevokeNote(null);
+                      void withdrawConsent().then((ok) => {
+                        if (!ok) setRevokeNote("Server belum bisa dihubungi. Teks sesi sebelumnya akan terhapus otomatis sesudah 30 menit.");
+                      });
+                    }}
+                  >
+                    Batalkan persetujuan
+                  </button>
+                )}
+              </>
             )}
           </div>
         </div>
@@ -106,7 +176,7 @@ export default function RecordStage({ onRecorded, notice }: Props) {
             <path d="m9 12 2 2 4-4" strokeLinecap="round" strokeLinejoin="round" />
           </svg>
           <span>
-            Tanpa akun. Suaramu diproses di server Keluh sendiri, nggak dikirim ke layanan AI pihak ketiga, dan dihapus saat kamu mengakhiri sesi.
+            Tanpa akun. Suaramu diproses di server Keluh sendiri, nggak dikirim ke layanan AI pihak ketiga, dan rekamannya tidak disimpan sesudah dianalisis. Teks dan hasilnya dihapus saat kamu mengakhiri sesi, atau otomatis sesudah 30 menit tanpa aktivitas.
           </span>
         </p>
         <div className="space-y-4">

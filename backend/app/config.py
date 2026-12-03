@@ -2,7 +2,6 @@
 from __future__ import annotations
 
 import os
-import tempfile
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -20,9 +19,10 @@ class Settings:
     max_upload_bytes: int = int(_env("ECHO_MAX_UPLOAD_BYTES", str(8 * 1024 * 1024)))
     min_seconds: float = float(_env("ECHO_MIN_SECONDS", "3"))
     max_seconds: float = float(_env("ECHO_MAX_SECONDS", "90"))
-    # Tempat file sementara (hanya dipakai bila decode lewat pipe gagal).
-    # Linux: /dev/shm = RAM disk, tidak menyentuh SSD. Windows/macOS: folder temp sistem.
-    tmp_dir: str = _env("ECHO_TMP_DIR", "/dev/shm" if os.path.isdir("/dev/shm") else tempfile.gettempdir())
+    # Batas durasi unggahan (ditolak bila lebih): file kecil berbitrate rendah bisa mekar jadi ratusan MB di RAM
+    max_decode_seconds: float = float(_env("ECHO_MAX_DECODE_SECONDS", "180"))
+    # Jumlah unggahan audio yang boleh diterima/mengantre bersamaan (tiap unggahan menahan RAM)
+    max_pending_uploads: int = int(_env("ECHO_MAX_PENDING_UPLOADS", "6"))
 
     # Model emosi suara (hasil ml/train_emotion.py)
     emotion_model_path: Path = Path(_env("ECHO_EMOTION_MODEL", str(BASE_DIR / "models" / "emotion.joblib")))

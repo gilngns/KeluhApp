@@ -1,21 +1,23 @@
 """Decode audio apa pun (webm/opus dari browser, wav, mp3) menjadi float32 mono 16 kHz.
 
-Semua decoding lewat ffmpeg via pipe stdin/stdout, jadi audio pengguna tidak pernah
-ditulis ke disk. Fungsi yang sama dipakai saat training agar fitur train == fitur serve.
+Unggahan didecode lewat ffmpeg via pipe stdin/stdout, tanpa berkas sementara. Fungsi yang sama dipakai saat training agar fitur train == fitur serve.
 """
 from __future__ import annotations
 
-import os
 import subprocess
-import tempfile
 from pathlib import Path
 
 import numpy as np
 
+from . import mp4
 from .config import settings
 
 
 class AudioError(ValueError):
+    pass
+
+
+class AudioTooLong(AudioError):
     pass
 
 
@@ -40,36 +42,36 @@ def _out_args(sr: int) -> list[str]:
 
 
 def decode_bytes(data: bytes, sr: int = settings.sample_rate) -> np.ndarray:
-    """Decode bytes audio dari memori -> np.float32 [-1, 1].
+    """Decode bytes audio dari memori -> np.float32 [-1, 1]. Rekaman TIDAK PERNAH ditulis ke berkas.
 
-    Jalur utama: pipe stdin (tidak menyentuh disk). Beberapa file MP4/M4A dari Safari
-    menaruh metadata `moov` di akhir file sehingga butuh input yang bisa di-seek; untuk
-    kasus itu kita tulis sementara ke RAM disk (/dev/shm di Linux) lalu langsung dihapus.
+    ffmpeg membaca lewat pipa. MP4/M4A yang `moov`-nya di akhir disusun ulang dulu di RAM (app/mp4.py)
+    karena pipa tidak bisa di-seek. Audio lebih panjang dari `max_decode_seconds` ditolak, bukan dipotong.
     """
     if not data:
         raise AudioError("Audio kosong")
-    try:
-        raw = _run_ffmpeg(["-i", "pipe:0", *_out_args(sr)], data)
-        if raw:
-            return _finish(np.frombuffer(raw, dtype=np.float32))
-    except AudioError as exc:
-        if "ffmpeg tidak ditemukan" in str(exc):
-            raise
-    return _decode_via_tempfile(data, sr)
-
-
-def _decode_via_tempfile(data: bytes, sr: int) -> np.ndarray:
-    fd, path = tempfile.mkstemp(prefix="echo-", dir=settings.tmp_dir)
-    try:
-        with os.fdopen(fd, "wb") as fh:
-            fh.write(data)
-        raw = _run_ffmpeg(["-i", path, *_out_args(sr)], None)
-        return _finish(np.frombuffer(raw, dtype=np.float32))
-    finally:
+    is_mp4 = data[4:8] == b"ftyp"  # penanda wadah MP4/M4A/MOV
+    unreadable = "Rekaman MP4 ini tidak bisa dibaca. Coba rekam ulang." if is_mp4 else "Format audio tidak bisa dibaca"
+    if is_mp4:
         try:
-            os.remove(path)
-        except OSError:
-            pass
+            data = mp4.move_moov_first(data) or data
+        except mp4.Mp4Error as exc:
+            raise AudioError(unreadable) from exc
+    # Minta sedetik lebih dari batas: kalau terisi, berarti rekamannya memang kepanjangan
+    limit = ["-t", str(settings.max_decode_seconds + 1)]
+    try:
+        raw = _run_ffmpeg(["-i", "pipe:0", *limit, *_out_args(sr)], data)
+    except AudioError as exc:
+        if "Format audio" in str(exc):
+            raise AudioError(unreadable) from exc
+        raise
+    if not raw:
+        raise AudioError(unreadable)
+    y = _finish(np.frombuffer(raw, dtype=np.float32))
+    if duration(y, sr) > settings.max_decode_seconds + 0.5:
+        raise AudioTooLong(
+            f"Rekaman lebih dari {settings.max_decode_seconds:.0f} detik. Rekam ulang yang lebih singkat, ya."
+        )
+    return y
 
 
 def decode_file(path: str | Path, sr: int = settings.sample_rate) -> np.ndarray:

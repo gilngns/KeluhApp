@@ -1,0 +1,23 @@
+{
+ "nama": "ser_whisper_base_kandidat_v1",
+ "status": "eksperimental; bukan model produksi",
+ "protokol_l3": "data/eksperimen/eval_ser/l3_rencana_v1/protokol_l3_v2.json",
+ "sha256_protokol_l3": "1ec5843609ae5ca17efb460258b3dbf1e0c0a9f68c4bb3d9983a5df425191595",
+ "hasil_l3": "data/eksperimen/eval_ser/l3_hasil_v2",
+ "lengan": "W_mean_std",
+ "rotasi": 0,
+ "pilihan_sel": {
+  "C2": {
+   "set": "C2_r0_k3_03-04-05",
+   "keterangan": "REKOMENDASI. Sel yang mendukung keputusan berhasil (H2, H3, H4). 24 file per penutur, bobot kelas seimbang"
+  },
+  "C1": {
+   "set": "C1_r0_k3_03-04-05_d0",
+   "keterangan": "Alternatif. Sel dengan H1 tidak lolos. 8 file per penutur, pangsa bobot Indonesia 12%"
+  }
+ },
+ "aturan_set": "rotasi 0 (indeks pertama) dan tiga penutur pool pertama menurut nomor; ditetapkan menurut urutan, bukan hasil",
+ "sumber_C": "l3_hasil_v2/seleksi.json, kunci '0|<sel>|3', lengan W_mean_std (dipilih dari val saja; tidak ada tuning ulang)",
+ "penutur_indowave": {"latih": ["03", "04", "05"], "val": ["02", "09"], "uji_tertahan": ["01", "06", "07", "08"], "tidak_dipakai": ["10"]},
+ "folder_model": "data/eksperimen/ser_kandidat_whisper_v1"
+}

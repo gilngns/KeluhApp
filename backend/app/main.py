@@ -2,6 +2,7 @@
 
 Alur:
   POST   /api/sessions                    -> buat sesi anonim (tanpa login)
+  POST   /api/sessions/{id}/consent       -> catat persetujuan; wajib sebelum mengirim audio
   POST   /api/sessions/{id}/analyze       -> upload audio; emosi suara + Whisper jalan paralel
   POST   /api/sessions/{id}/reframe       -> LLM lokal (Ollama) membedah distorsi kognitif
   GET    /api/sessions/{id}/voice         -> status "Pesan untukmu" (teks dikirim begitu suaranya siap)
@@ -19,14 +20,18 @@ import threading
 
 from fastapi import FastAPI, File, HTTPException, Response, UploadFile
 from fastapi.middleware.cors import CORSMiddleware
+from pydantic import BaseModel, ConfigDict, Field, StrictBool
 
 from . import audio as audio_io
-from . import affect, distortions, reframe, scoring, voice
+from . import affect, consent, distortions, reframe, scoring, voice
 from .config import settings
 from .emotion import emotion_model
 from .safety import SUPPORT, crisis_signal
 from .sessions import store
 from .transcribe import transcriber
+from .uploads import UploadGuard, keep_uploads_in_memory
+
+keep_uploads_in_memory()  # sebelum permintaan pertama: unggahan audio tidak boleh pindah ke disk
 
 logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s: %(message)s")
 log = logging.getLogger("echomirror")
@@ -68,6 +73,7 @@ async def lifespan(_: FastAPI):
 
 app = FastAPI(title="EchoMirror API", version="1.0.0", lifespan=lifespan,
               docs_url="/api/docs", openapi_url="/api/openapi.json", redoc_url=None)
+app.add_middleware(UploadGuard, gate=consent.problem)  # ditambahkan lebih dulu = berada di dalam CORS, agar 413/503 terbaca browser
 app.add_middleware(
     CORSMiddleware,
     allow_origins=list(settings.cors_origins),
@@ -136,17 +142,31 @@ def create_session():
     return {"session_id": s.id, "ttl": settings.session_ttl_seconds}
 
 
+class ConsentIn(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    version: str = Field(max_length=32)
+    agree: StrictBool  # harus boolean true; "ya", "true", atau 1 ditolak
+
+
+@app.post("/api/sessions/{sid}/consent")
+def give_consent(sid: str, body: ConsentIn):
+    return consent.record(_session(sid), body.version, body.agree)
+
+
 @app.post("/api/sessions/{sid}/analyze")
 async def analyze(sid: str, audio: UploadFile = File(...)):
-    s = _session(sid)
+    s = consent.require(sid)  # sudah dicegat UploadGuard sebelum audio dibaca; diperiksa lagi di sini
     data = await audio.read(settings.max_upload_bytes + 1)
     await audio.close()
     if len(data) > settings.max_upload_bytes:
         raise HTTPException(413, "Rekaman terlalu besar")
 
     async with _audio_gate:
+        consent.require(sid)  # sesi bisa diakhiri selagi mengantre: jangan proses audionya
         try:
             y = await asyncio.to_thread(audio_io.decode_bytes, data)
+        except audio_io.AudioTooLong as exc:
+            raise HTTPException(422, str(exc)) from exc
         except audio_io.AudioError as exc:
             raise HTTPException(400, str(exc)) from exc
         finally:
@@ -158,14 +178,18 @@ async def analyze(sid: str, audio: UploadFile = File(...)):
         dur = audio_io.duration(y)
         if dur < settings.min_seconds:
             raise HTTPException(422, f"Suara terlalu pendek ({dur:.1f} dtk). Coba bicara minimal {settings.min_seconds:.0f} detik.")
-        if dur > settings.max_seconds:
-            y = y[: int(settings.max_seconds * settings.sample_rate)]
+        if dur > settings.max_seconds:  # ditolak dengan pemberitahuan; tidak pernah dipotong diam-diam
+            raise HTTPException(422, f"Rekaman terlalu panjang ({dur:.0f} dtk bicara). Batasnya "
+                                     f"{settings.max_seconds:.0f} detik, jadi rekam ulang yang lebih singkat, ya.")
 
         # Dua analisis paralel: model emosi (CPU ringan) + Whisper
         vocal_task = asyncio.to_thread(emotion_model.analyze, y)
         stt_task = asyncio.to_thread(transcriber.transcribe, y)
         vocal, stt = await asyncio.gather(vocal_task, stt_task)
         del y
+
+    if store.get(sid) is not s:  # diakhiri selagi diproses: hasilnya dibuang
+        raise HTTPException(404, consent.NO_SESSION)
 
     # Semua waktu (grafik & segmen transkrip) dinyatakan relatif terhadap rekaman ASLI, bukan audio yang
     # sudah dipotong heningnya, supaya "detik ke-…" di layar cocok dengan yang dialami pengguna.
@@ -187,7 +211,11 @@ async def run_reframe(sid: str):
     if s.transcript is None or s.vocal is None:
         raise HTTPException(409, "Rekam dan analisis suara dulu")
     async with _llm_gate:
+        if store.get(sid) is not s:  # diakhiri selagi mengantre
+            raise HTTPException(404, consent.NO_SESSION)
         result = await asyncio.to_thread(reframe.analyze, s.transcript["text"])
+    if store.get(sid) is not s:  # diakhiri selagi diproses: hasilnya dibuang, pesan suara tidak dibuat
+        raise HTTPException(404, consent.NO_SESSION)
     s.reframe = result
     s.mirror = scoring.mirror(s.vocal["stress"], result["text_negativity"], result.get("spend_shield"))
     s.crisis = s.crisis or result["risk"]

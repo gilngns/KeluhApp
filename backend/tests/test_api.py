@@ -10,6 +10,7 @@ from fastapi.testclient import TestClient  # noqa: E402
 
 from app import main, reframe, voice  # noqa: E402
 from test_core import voice_like, wav_bytes  # noqa: E402
+from test_consent import new_session  # noqa: E402
 
 
 @pytest.fixture()
@@ -33,7 +34,7 @@ def test_times_are_relative_to_original_recording(client):
 
     sr = 16_000
     y = np.concatenate([np.zeros(2 * sr, np.float32), voice_like(5)])  # diam 2 dtk dulu, lalu bicara
-    sid = client.post("/api/sessions").json()["session_id"]
+    sid = new_session(client)
     body = client.post(f"/api/sessions/{sid}/analyze", files={"audio": ("a.wav", wav_bytes(y), "audio/wav")}).json()
     v = body["vocal"]
     assert 1.8 <= v["offset"] <= 2.1 and abs(v["recorded"] - 7.0) < 0.1
@@ -42,7 +43,7 @@ def test_times_are_relative_to_original_recording(client):
 
 
 def test_full_flow(client):
-    sid = client.post("/api/sessions").json()["session_id"]
+    sid = new_session(client)
     r = client.post(f"/api/sessions/{sid}/analyze", files={"audio": ("a.wav", wav_bytes(voice_like(6)), "audio/wav")})
     assert r.status_code == 200, r.text
     body = r.json()
@@ -65,7 +66,7 @@ def test_full_flow(client):
 
 
 def test_rejects_short_and_garbage(client):
-    sid = client.post("/api/sessions").json()["session_id"]
+    sid = new_session(client)
     r = client.post(f"/api/sessions/{sid}/analyze", files={"audio": ("a.wav", wav_bytes(voice_like(1)), "audio/wav")})
     assert r.status_code == 422
     r = client.post(f"/api/sessions/{sid}/analyze", files={"audio": ("a.webm", b"xx", "audio/webm")})
@@ -73,7 +74,7 @@ def test_rejects_short_and_garbage(client):
 
 
 def test_reframe_requires_analysis(client):
-    sid = client.post("/api/sessions").json()["session_id"]
+    sid = new_session(client)
     assert client.post(f"/api/sessions/{sid}/reframe").status_code == 409
 
 
@@ -87,7 +88,7 @@ def test_about(client):
 
 
 def _analyze(client) -> str:
-    sid = client.post("/api/sessions").json()["session_id"]
+    sid = new_session(client)
     client.post(f"/api/sessions/{sid}/analyze", files={"audio": ("a.wav", wav_bytes(voice_like(6)), "audio/wav")})
     return sid
 
@@ -180,7 +181,7 @@ def test_crisis_reframe_has_no_reframing_cards(client, monkeypatch):
     # dan respons /reframe tidak membawa kartu reframing apa pun untuk ditampilkan atau dibacakan.
     monkeypatch.setattr(main.transcriber, "transcribe", lambda y: {
         "text": "Gue emang beban keluarga. Gue udah nggak kuat, mending gue ilang aja.", "language": "id", "segments": []})
-    sid = client.post("/api/sessions").json()["session_id"]
+    sid = new_session(client)
     from test_core import voice_like, wav_bytes as _wav_bytes  # noqa: PLC0415
     a = client.post(f"/api/sessions/{sid}/analyze", files={"audio": ("a.wav", _wav_bytes(voice_like(5)), "audio/wav")}).json()
     assert a["crisis"] is True and a["support"]

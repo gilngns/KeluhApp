@@ -1,0 +1,1 @@
+session_id,participant_id,session_date,protocol_version,device_type,device_model,os_version,recorder_app,microphone_type,mic_distance_cm,sample_rate,channels,processing_off,environment,noise_level,start_time,end_time,notes

@@ -18,7 +18,7 @@ if ($Mode -eq "setup") {
 if (-not (Test-Path backend\.venv\Scripts\uvicorn.exe)) { Write-Host "Jalankan dulu: .\dev.ps1 setup"; exit 1 }
 
 $api = Start-Process -PassThru -NoNewWindow -WorkingDirectory "$PSScriptRoot\backend" `
-    -FilePath "$PSScriptRoot\backend\.venv\Scripts\uvicorn.exe" -ArgumentList "app.main:app", "--reload", "--port", "8000", "--env-file", ".env"
+    -FilePath "$PSScriptRoot\backend\.venv\Scripts\uvicorn.exe" -ArgumentList "app.main:app", "--reload", "--port", "8000", "--env-file", ".env", "--no-access-log"
 
 # Layanan suara (port 8100, opsional): venv Python 3.12 + torch, lihat tts\README.md. Tanpa ini pesan tampil sebagai teks.
 # Venv/model lama di folder lab dipakai bila tts\.venv atau tts\model belum ada.
