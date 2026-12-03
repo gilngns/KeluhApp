@@ -1,0 +1,21 @@
+{
+ "jenis": "E3-A tahap 0c (inferensi saja)",
+ "selesai": "2026-12-02T20:32:03",
+ "sha256_skrip": "15472ae0d49f9f40f99b41df495ca4bbd60a915120fdd000553260289a169689",
+ "sha256_konfigurasi": "a8147951deef85f33946cc2a60d67eab01c79df0e5a4ee56fce8bd5ca7f5b480",
+ "sidik_folder_dilindungi": {
+  "e1b_a572ce1adc": "892456dd3b2cd45a0d20a1fcc0aaf5210dd14574fce0d3fb9c031d977997f6ec",
+  "e2a_a58f4dcbd1": "106d70c65fa233f5701f7f170553b941dfcd0491a73e9bef2916fe470d15f2a9",
+  "e2c_77505a7fea": "7baa7e6747f7a7d7c3290d35857983f519b8f0b4795052ad7697894e17e2ec4b",
+  "e3a_tahap0": "97c52d7a98ffefd9aef9ce9f4dcd0d287add176a189962805d53a4f716b8a205",
+  "e3a_tahap0b": "d7341d04336caf00593ee7fa35a4b276441610a8096142c80cd3508c8e0c890d"
+ },
+ "folder_lama_utuh": true,
+ "versi": {
+  "python": "3.12.16",
+  "torch": "2.11.0+cu128",
+  "numpy": "2.5.5",
+  "pandas": "3.1.1"
+ },
+ "perangkat": "Windows-11-10.0.26300-SP0 | cpu | 4 thread"
+}

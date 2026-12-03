@@ -1,0 +1,174 @@
+{
+ "f0_median_st_per_penutur_emosi": {
+  "angry": {
+   "fcim": 17.76,
+   "fyat": 21.36,
+   "mbaz": 14.86,
+   "mdpa": 17.06
+  },
+  "happy": {
+   "fcim": 15.06,
+   "fyat": 12.56,
+   "mbaz": 9.86,
+   "mdpa": 9.71
+  },
+  "sad": {
+   "fcim": 18.76,
+   "fyat": 17.46,
+   "mbaz": 8.76,
+   "mdpa": 10.86
+  }
+ },
+ "f0_median_hz_per_penutur_emosi": {
+  "angry": {
+   "fcim": 278.9,
+   "fyat": 343.4,
+   "mbaz": 235.9,
+   "mdpa": 267.8
+  },
+  "happy": {
+   "fcim": 238.6,
+   "fyat": 206.5,
+   "mbaz": 176.7,
+   "mdpa": 175.2
+  },
+  "sad": {
+   "fcim": 295.5,
+   "fyat": 274.1,
+   "mbaz": 165.8,
+   "mdpa": 187.2
+  }
+ },
+ "f0_iqr_st_per_penutur_emosi": {
+  "angry": {
+   "fcim": 3.7,
+   "fyat": 3.25,
+   "mbaz": 3.13,
+   "mdpa": 3.55
+  },
+  "happy": {
+   "fcim": 3.85,
+   "fyat": 2.7,
+   "mbaz": 3.7,
+   "mdpa": 4.3
+  },
+  "sad": {
+   "fcim": 2.35,
+   "fyat": 1.9,
+   "mbaz": 2.0,
+   "mdpa": 2.4
+  }
+ },
+ "rentang_antaremosi_dalam_penutur_st": {
+  "fcim": 3.7,
+  "fyat": 8.8,
+  "mbaz": 6.1,
+  "mdpa": 7.35
+ },
+ "jarak_angry_sad_dalam_penutur_st": {
+  "fcim": -1.0,
+  "fyat": 3.9,
+  "mbaz": 6.1,
+  "mdpa": 6.2
+ },
+ "jarak_happy_sad_dalam_penutur_st": {
+  "fcim": -3.7,
+  "fyat": -4.9,
+  "mbaz": 1.1,
+  "mdpa": -1.15
+ },
+ "selisih_penutur_sama_gender_st": {
+  "F fcim-fyat": 0.07,
+  "M mbaz-mdpa": -1.38
+ },
+ "selisih_gender_st": 5.31,
+ "eta2_f0_penutur": 0.329,
+ "eta2_f0_emosi": 0.255,
+ "eta2_f0_emosi_dalam_penutur": 0.38,
+ "n_subset": 300,
+ "tanpa_voiced": 0,
+ "eta2_cmn_cmvn": [
+  {
+   "besaran": "rata_per_pita (dihapus CMN, sudah ada)",
+   "pita": "semua pita",
+   "eta2_penutur": 0.164,
+   "eta2_emosi": 0.116,
+   "eta2_emosi_dalam_penutur": 0.141
+  },
+  {
+   "besaran": "rata_per_pita (dihapus CMN, sudah ada)",
+   "pita": "pita 0-15 (rendah)",
+   "eta2_penutur": 0.104,
+   "eta2_emosi": 0.109,
+   "eta2_emosi_dalam_penutur": 0.135
+  },
+  {
+   "besaran": "rata_per_pita (dihapus CMN, sudah ada)",
+   "pita": "pita 16-47 (tengah)",
+   "eta2_penutur": 0.126,
+   "eta2_emosi": 0.124,
+   "eta2_emosi_dalam_penutur": 0.141
+  },
+  {
+   "besaran": "rata_per_pita (dihapus CMN, sudah ada)",
+   "pita": "pita 48-63 (tinggi)",
+   "eta2_penutur": 0.3,
+   "eta2_emosi": 0.108,
+   "eta2_emosi_dalam_penutur": 0.149
+  },
+  {
+   "besaran": "sd_per_pita setelah CMN (akan dihapus CMVN)",
+   "pita": "semua pita",
+   "eta2_penutur": 0.226,
+   "eta2_emosi": 0.039,
+   "eta2_emosi_dalam_penutur": 0.051
+  },
+  {
+   "besaran": "sd_per_pita setelah CMN (akan dihapus CMVN)",
+   "pita": "pita 0-15 (rendah)",
+   "eta2_penutur": 0.262,
+   "eta2_emosi": 0.044,
+   "eta2_emosi_dalam_penutur": 0.064
+  },
+  {
+   "besaran": "sd_per_pita setelah CMN (akan dihapus CMVN)",
+   "pita": "pita 16-47 (tengah)",
+   "eta2_penutur": 0.234,
+   "eta2_emosi": 0.041,
+   "eta2_emosi_dalam_penutur": 0.052
+  },
+  {
+   "besaran": "sd_per_pita setelah CMN (akan dihapus CMVN)",
+   "pita": "pita 48-63 (tinggi)",
+   "eta2_penutur": 0.174,
+   "eta2_emosi": 0.031,
+   "eta2_emosi_dalam_penutur": 0.035
+  }
+ ],
+ "sd_pita_per_penutur_emosi": {
+  "angry": {
+   "fcim": 3.49,
+   "fyat": 3.094,
+   "mbaz": 3.576,
+   "mdpa": 3.035
+  },
+  "happy": {
+   "fcim": 3.441,
+   "fyat": 3.146,
+   "mbaz": 3.523,
+   "mdpa": 2.997
+  },
+  "sad": {
+   "fcim": 3.409,
+   "fyat": 3.111,
+   "mbaz": 3.374,
+   "mdpa": 3.088
+  }
+ },
+ "detik": 64.3,
+ "versi": {
+  "librosa": "1.0.1",
+  "numpy": "2.5.5",
+  "pandas": "3.1.1"
+ }
+}

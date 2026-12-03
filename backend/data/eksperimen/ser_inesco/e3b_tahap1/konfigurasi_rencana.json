@@ -1,0 +1,87 @@
+{
+ "eksperimen": "E3-B: training SER yang lebih tahan perbedaan penutur tanpa kalibrasi data pengguna",
+ "tahap": "1 (audit dan perencanaan; tanpa training)",
+ "dibuat": "2026-12-02",
+ "status": "USULAN. Belum dikunci. Dikunci (status diganti 'dikunci', sha256 dicatat) hanya setelah disetujui pemilik proyek dan SEBELUM model E3-B pertama dilatih. Ambang tidak boleh diubah setelah melihat hasil.",
+ "rujukan": ["../e2c_77505a7fea/konfigurasi.json", "../e2c_77505a7fea/LAPORAN_E2C_FINAL.md", "../AUDIT_E3_NORMALISASI.md",
+             "../e3a_tahap0/LAPORAN_TAHAP0.md", "../e3a_tahap0b/LAPORAN_TAHAP0B.md", "../e3a_tahap0c/LAPORAN_TAHAP0C.md"],
+ "desain_evaluasi": {
+  "dasar": "E2-C desain B, tidak diubah",
+  "split": "e2c_77505a7fea/manifest_split.csv, sidik isi 7ed66e1ff60adcec; model M(s,g) dilatih pada penutur != s DAN lipatan kalimat != g",
+  "himpunan_evaluasi": {"utama": "kalimat_baru (penutur s, lipatan g, +/- 120 ucapan)", "pendukung": "kalimat_terlihat (untuk delta hafalan)"},
+  "seed_training": [42, 7, 2027],
+  "model_per_lengan": 60,
+  "epoch": "tetap 20 (tanpa validasi, early stopping, atau pemilihan checkpoint); bobot epoch 10 hanya dicatat",
+  "hyperparameter": "identik E2-C/LOSO loso_209850ca5e: AdamW lr 1e-3 wd 1e-4, batch 32, dropout 0.3, SpecAugment, bobot kelas, CROP 150 frame, potongan acak 1 per ucapan per epoch, jendela evaluasi geser CROP//2",
+  "kontrol_durasi": "regresi logistik log(durasi) dari indeks latih, sama dengan E2-C"
+ },
+ "pembanding": {
+  "sumber": "checkpoint E2-C yang sudah ada (tidak dilatih ulang) + estimator gabungan_berlapis dari tahap 0c",
+  "snapshot_ema": {"ba_rata": 0.5946, "per_penutur": {"fcim": 0.5496, "fyat": 0.6448, "mbaz": 0.5637, "mdpa": 0.6205}, "tidak_layak": 28, "macro_f1": 0.537,
+                   "recall": {"angry": 0.687, "happy": 0.545, "sad": 0.552}},
+  "snapshot_bn_gabungan_berlapis": {"ba_rata": 0.6493, "per_penutur": {"fcim": 0.4911, "fyat": 0.7335, "mbaz": 0.5784, "mdpa": 0.7944},
+                                    "tidak_layak": 12, "macro_f1": 0.620, "recall": {"angry": 0.813, "happy": 0.647, "sad": 0.488},
+                                    "sd_antar_model_per_penutur_maks": 0.101,
+                                    "per_seed": {"42": {"ba_rata": 0.6288, "tidak_layak": 5}, "7": {"ba_rata": 0.6718, "tidak_layak": 2}, "2027": {"ba_rata": 0.6473, "tidak_layak": 5}}},
+  "batas_atas_bukan_target": {"adabn_kumpulan_480": 0.7822, "adabn_penutur_600": 0.7812, "catatan": "memakai audio penutur test; TIDAK boleh jadi solusi produksi"},
+  "konvensi_ba": "BA per model, dirata per penutur (15 model), lalu dirata antarpenutur. BA gabungan prediksi 5 lipatan (konvensi laporan E2-C) dilaporkan berdampingan; keduanya sama sampai 3 desimal untuk pembanding di atas"
+ },
+ "estimator_bn": {
+  "nama": "gabungan_berlapis",
+  "sumber": "e3a_tahap0c/kode/tahap0c.py fungsi kalibrasi_baru, diambil lewat AST tanpa disalin; sha256 berkas (akhir baris LF) wajib = e3a_tahap0c/provenans.json sha256_skrip 15472ae0d49f...",
+  "uji_pakai_ulang": "analisis/uji_pakai_ulang_bn.json: 6/6 identik (selisih prob 0,0) terhadap prob tahap 0c",
+  "dipakai_untuk": "snapshot_bn semua lengan (data latih model itu, jendela tanpa augmentasi, dengan normalisasi lengan itu)"
+ },
+ "gerbang_sebelum_training_lengan": {
+  "G1_reproduksi_pipeline": "skrip/notebook E3-B baru dengan lengan 'kontrol' melatih ulang 42/B_fcim_g0 dan 7/B_mbaz_g2: state_dict epoch 20 HARUS identik (torch.equal) dengan checkpoint E2-C. Gagal = berhenti dan lapor (tidak diperbaiki diam-diam). +/- 4 menit training",
+  "G2_estimator": "lulus di tahap 1 (uji_pakai_ulang_bn)",
+  "G3_cache_vtlp": "hanya untuk lengan B1: cache alpha = 1,00 dari pipeline baru harus sama dengan cache_logmel64.npz (selisih maks <= 1e-4)",
+  "G4_split": "cek_sel_e2c (aturan E2-C) diulang untuk 60 model sebelum training"
+ },
+ "lengan": {
+  "A1_cmvn_pita": {
+   "urutan": 1,
+   "perubahan_tunggal": "normalisasi per ucapan: x -> (x - rata_pita(x)) / (sd_pita(x) + 1e-5), rata dan sd per pita mel dihitung pada SELURUH frame ucapan itu (sebelum dipotong/diulang); lalu z-score global dengan statistik dari indeks latih (alur kode sama, nilainya hampir identitas)",
+   "tetap": "semua hal lain identik dengan kontrol (SpecAugment, potongan, bobot kelas, seed, epoch)",
+   "kebocoran": "statistik per ucapan hanya dari ucapan itu sendiri; statistik global hanya dari indeks latih",
+   "evaluasi_lengan": ["snapshot_ema", "snapshot_bn (gabungan_berlapis, data latih)"],
+   "biaya": "+/- 100 dtk per model (setara E2-C) -> +/- 1,7 jam per 60 model, plus +/- 20 dtk per model untuk snapshot_bn"
+  },
+  "B1_vtlp": {
+   "urutan": 2,
+   "syarat": "dijalankan hanya setelah verdict A1 dilaporkan dan disetujui terpisah",
+   "perubahan_tunggal": "augmentasi warp frekuensi gaya VTLP (Jaitly & Hinton 2013) pada data latih: per ucapan per epoch alpha dipilih seragam dari {0,90; 0,95; 1,00; 1,05; 1,10}; peta piecewise-linear f -> alpha f di bawah batas, linear ke Nyquist di atasnya; diterapkan pada spektrum STFT sebelum filterbank mel, dari audio dengan preprocessing produksi (decode_bytes -> voiced_bounds -> peak_normalize)",
+   "implementasi": "4 cache log-mel tambahan (alpha != 1) dihitung sekali dari audio INESCO lokal dengan librosa (sudah terpasang); +/- 4 x 173 MB; tanpa unduhan",
+   "kebocoran": "alpha hanya disampel untuk indeks latih; evaluasi, kontrol durasi, statistik normalisasi global, dan snapshot_bn memakai alpha = 1,00",
+   "distribusi_kelas": "alpha disampel independen dari label; jumlah sampel per (alpha, kelas) per epoch dicatat dan diuji chi-kuadrat (dilaporkan, bukan verdict); jumlah sampel per epoch TIDAK bertambah",
+   "evaluasi_lengan": ["snapshot_ema", "snapshot_bn (gabungan_berlapis, data latih alpha = 1)"],
+   "biaya": "cache +/- 10-20 menit sekali; training +/- 1,7-2 jam per 60 model"
+  },
+  "B2_pitch_shift": {
+   "urutan": "tidak direncanakan",
+   "alasan": "lihat laporan sec. 4b: F0 di INESCO lebih banyak membawa emosi daripada penutur (eta2 emosi dalam penutur 0,38; rentang antaremosi 3,7-8,8 semiton; fcim vs fyat 0,07 semiton). Pergeseran pitch mengenai isyarat emosi dan tidak menyasar pergeseran yang teramati. Formant-preserving pitch shift butuh pustaka yang belum terpasang (pyworld/parselmouth)"
+  }
+ },
+ "kriteria_per_lengan": {
+  "dinilai_pada": "snapshot_bn (gabungan_berlapis) lengan vs pembanding snapshot_bn_gabungan_berlapis, kalimat_baru, epoch 20, 3 seed (60 model)",
+  "K1_stabilitas": "TIDAK LAYAK <= 6/60",
+  "K2_ba_rata": ">= 0,6793 (pembanding + 0,03)",
+  "K3_penutur_bergeser": "fcim >= 0,5411 DAN mbaz >= 0,6284 (masing-masing pembanding + 0,05)",
+  "K4_tidak_merugikan": "fyat >= 0,7035 DAN mdpa >= 0,7644 (masing-masing pembanding - 0,03)",
+  "K5_sebaran": "sd BA antar 15 model per penutur, maks < 0,07",
+  "P1_pengaman_hafalan": "delta hafalan (kalimat_terlihat - kalimat_baru) lengan dengan aturan E2-C: tidak boleh 'berarti' (d >= 0,05 dan tanda sama >= 10/12)",
+  "verdict": {"berhasil": "K1-K5 lulus DAN P1 lulus", "sebagian": "K1 dan K4 lulus, K2 atau K3 tidak (lebih stabil tetapi tidak menutup pergeseran penutur)", "gagal": "selain itu", "tidak_sah": "P1 gagal (kenaikan mungkin dari hafalan isi)"},
+  "deskriptif_tanpa_verdict": ["snapshot_ema lengan vs snapshot_ema pembanding (0,5946; TIDAK LAYAK 28/60)", "selisih berpasangan 60 model (seed, penutur, lipatan sama) + interval bootstrap per klaster seed x penutur",
+                               "macro-F1, recall dan porsi per kelas", "AUC makro", "kalimat_terlihat", "kurva train loss", "porsi jendela snapshot_bn",
+                               "pemakaian isi (uji 13i E2-C)"],
+  "aturan_kelayakan": "nilai_kelayakan E2-C tanpa perubahan: recall kelas < 10%, satu kelas > 80% prediksi, BA < acak + 5%, BA <= kontrol durasi"
+ },
+ "tahapan_usulan": {
+  "tahap_2a": "G1 (+/- 4 menit training, perlu persetujuan) lalu A1 seed 42 (20 model, +/- 40 menit). Laporan tanpa verdict",
+  "aturan_henti_seed42": "dilaporkan, bukan otomatis: bila A1 seed 42 snapshot_bn rata < 0,5988 (pembanding seed 42 0,6288 - 0,03) DAN TIDAK LAYAK >= 5, disarankan berhenti; keputusan di pemilik proyek",
+  "tahap_2b": "A1 seed 7 dan 2027 (+/- 1,3 jam) -> verdict K1-K5 + P1",
+  "tahap_3": "B1 (G3, lalu 3 seed) hanya setelah tahap 2b disetujui",
+  "penggabungan_A1_B1": "tidak direncanakan; butuh praregistrasi baru"
+ },
+ "batasan": "tidak mengubah notebook E1/E2/E3-A, folder eksperimen lama, SER produksi (app/emotion.py, models/emotion.joblib, app/features.py), TTS, folder E, API, database, frontend; tanpa unduhan; hasil INESCO bukan akurasi pengguna nyata; pemilik proyek menjalankan training sendiri"
+}

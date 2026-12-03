@@ -1,0 +1,78 @@
+{
+ "konstanta_notebook": {
+  "N_THREADS": 4,
+  "BATCH_SIZE": 32,
+  "LEARNING_RATE": 0.001,
+  "WEIGHT_DECAY": 0.0001,
+  "DROPOUT": 0.3,
+  "EARLY_STOP_PATIENCE": 8,
+  "EARLY_STOP_MIN_DELTA": 0.002,
+  "CROP_DETIK": 1.5,
+  "N_MELS": 64,
+  "SPEC_AUGMENT": true,
+  "CMN_PER_UCAPAN": true,
+  "BOBOT_KELAS": true,
+  "SR": 16000,
+  "HOP": 160,
+  "N_FFT": 400,
+  "CROP": 150,
+  "KELAS": [
+   "angry",
+   "happy",
+   "sad"
+  ]
+ },
+ "konstanta_e2c": {
+  "E2C_SIDIK_ISI_SPLIT": "7ed66e1ff60adcec",
+  "E2C_K": 5,
+  "E2C_EPOCH": 20,
+  "E2C_EPOCH_CATAT": [
+   10,
+   20
+  ],
+  "E2C_SEED_RANCANGAN": [
+   42,
+   7,
+   2027
+  ],
+  "E2C_MIN_PER_KELAS": 20
+ },
+ "split_20_sel_lulus": true,
+ "kontrol_cmn_sama_notebook": true,
+ "a1_cmn_adalah_cmvn": true,
+ "stat_identik_42_B_fcim_g0": true,
+ "jalur_eval_42_B_fcim_g0": {
+  "snapshot_vs_e2c": 2.086162567138672e-07,
+  "snapshot_bn_vs_0c": 0.0
+ },
+ "stat_identik_7_B_mbaz_g2": true,
+ "jalur_eval_7_B_mbaz_g2": {
+  "snapshot_vs_e2c": 3.5762786865234375e-07,
+  "snapshot_bn_vs_0c": 0.0
+ },
+ "cmvn_maks_abs": 7.677276611328125,
+ "cmvn_dtype": "float32",
+ "lulus": true,
+ "selesai": "2026-12-02T21:00:44",
+ "detik_total": 53.6,
+ "sha256_skrip": "bbfad1e9032998334982eaa1b438be5f49894e24e2aa520eeca5adcd019a1cd6",
+ "sidik_folder_dilindungi": {
+  "loso_209850ca5e": "3ca3166cec3f3332e93da511097d0fde113cba2b73f95972a4e6dbfc350e2185",
+  "diag_e1_20261202_002213": "334f6c56a3a816215dff823b1abad935736d27b4336068008021a313f8e3309b",
+  "e1b_a572ce1adc": "892456dd3b2cd45a0d20a1fcc0aaf5210dd14574fce0d3fb9c031d977997f6ec",
+  "e2a_a58f4dcbd1": "106d70c65fa233f5701f7f170553b941dfcd0491a73e9bef2916fe470d15f2a9",
+  "e2c_77505a7fea": "7baa7e6747f7a7d7c3290d35857983f519b8f0b4795052ad7697894e17e2ec4b",
+  "e3a_tahap0": "97c52d7a98ffefd9aef9ce9f4dcd0d287add176a189962805d53a4f716b8a205",
+  "e3a_tahap0b": "d7341d04336caf00593ee7fa35a4b276441610a8096142c80cd3508c8e0c890d",
+  "e3a_tahap0c": "21d945ba02b894411843deab7a222a19889cc79c3b7d55ff0b0e922094b530b0",
+  "e3b_tahap1": "2b42f5e1d54b199ef4ab8e092e16b30416ca66ee9554e9e48f2dee849c3097fc"
+ },
+ "folder_lama_utuh": true,
+ "versi": {
+  "python": "3.12.16",
+  "torch": "2.11.0+cu128",
+  "numpy": "2.5.5",
+  "pandas": "3.1.1"
+ },
+ "perangkat": "Windows-11-10.0.26300-SP0 | cpu | 4 thread"
+}

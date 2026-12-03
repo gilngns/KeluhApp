@@ -1,0 +1,13 @@
+penutur,emosi,n,urutan_chunk,originator,n_tanggal_unik,tanggal,jam_min,jam_maks,description,coding_history
+fcim,anger,189,JUNK/fmt /fact/bext/acid/data,,1,2019-05-04,10-00-50,13-11-57,,
+fcim,happiness,211,JUNK/fmt /fact/bext/acid/data,,2,2019-05-03 | 2019-05-04,08-12-41,18-41-13,,
+fcim,sadness,199,JUNK/fmt /fact/bext/acid/data,,1,2019-05-04,13-15-56,17-04-37,,
+fyat,anger,190,bext/fmt /minf/elm1/data/regn/umid/DGDA,Pro Tools,1,2019-04-02,18:07:58,18:56:06,,
+fyat,happiness,211,bext/fmt /minf/elm1/data/regn/umid/DGDA,Pro Tools,2,2019-03-31 | 2019-04-02,16:46:37,19:58:33,,
+fyat,sadness,199,bext/fmt /minf/elm1/data/regn/umid/DGDA,Pro Tools,1,2019-04-02,18:56:06,19:27:10,,
+mbaz,anger,190,JUNK/fmt /fact/bext/acid/data,,1,2019-05-02,08-09-08,22-21-51,,
+mbaz,happiness,210,JUNK/fmt /fact/bext/acid/data,,5,2019-04-29 | 2019-04-30 | 2019-05-01 | 2019-05-02 | 2019-05-11,07-46-45,20-23-42,,
+mbaz,sadness,199,JUNK/fmt /fact/bext/acid/data,,2,2019-05-02 | 2019-05-03,09-28-32,23-14-05,,
+mdpa,anger,190,bext/fmt /minf/elm1/data/regn/umid/DGDA,Pro Tools,2,2019-04-02 | 2019-04-04,17:00:42,21:33:06,,
+mdpa,happiness,211,bext/fmt /minf/elm1/data/regn/umid/DGDA,Pro Tools,2,2019-04-01 | 2019-04-02,15:59:24,20:39:35,,
+mdpa,sadness,199,bext/fmt /minf/elm1/data/regn/umid/DGDA,Pro Tools,1,2019-04-04,17:00:42,19:02:57,,

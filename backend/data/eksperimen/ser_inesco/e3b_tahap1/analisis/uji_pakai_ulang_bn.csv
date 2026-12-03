@@ -1,0 +1,7 @@
+seed,model,kondisi,selisih_prob_maks,prediksi_identik,detik
+42,B_fcim_g0,snapshot_bn,0.0,True,23.4
+42,B_fcim_g0,adabn_penutur,0.0,True,31.9
+7,B_mbaz_g2,snapshot_bn,0.0,True,21.2
+7,B_mbaz_g2,adabn_penutur,0.0,True,28.9
+2027,B_mdpa_g4,snapshot_bn,0.0,True,20.1
+2027,B_mdpa_g4,adabn_penutur,0.0,True,27.3

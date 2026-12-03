@@ -1,0 +1,588 @@
+{
+ "dijalankan": "2026-12-03 07:52:57",
+ "kasus": [
+  {
+   "blok": "P",
+   "kasus": "1 praujian pra-kunci -> run/praujian_U_v4, lulus, tahap pra_kunci",
+   "harap": "rc 0",
+   "hasil": {
+    "rc": 0,
+    "akhir": "PRAUJIAN LULUS",
+    "stub_sha_model": null
+   },
+   "benar": true
+  },
+  {
+   "blok": "P",
+   "kasus": "2 inferensi sebelum kunci",
+   "harap": "GERBANG 2",
+   "hasil": {
+    "rc": 1,
+    "akhir": "GERBANG 2 DITOLAK: protokol belum berstatus 'dikunci'",
+    "stub_sha_model": null
+   },
+   "benar": true
+  },
+  {
+   "blok": "P",
+   "kasus": "3a praujian setelah kunci, protokol BELUM di-commit",
+   "harap": "PRAUJIAN PASCA-KUNCI DITOLAK",
+   "hasil": {
+    "rc": 1,
+    "akhir": "PRAUJIAN PASCA-KUNCI DITOLAK: protokol_e3d1.json harus terlacak git tanpa perubahan lokal (commit protokol terkunci dulu)",
+    "stub_sha_model": null
+   },
+   "benar": true
+  },
+  {
+   "blok": "P",
+   "kasus": "3b inferensi setelah kunci, protokol BELUM di-commit",
+   "harap": "GERBANG 3",
+   "hasil": {
+    "rc": 1,
+    "akhir": "GERBANG 3 DITOLAK: protokol_e3d1.json harus terlacak git dan tanpa perubahan lokal terhadap HEAD",
+    "stub_sha_model": null
+   },
+   "benar": true
+  },
+  {
+   "blok": "P",
+   "kasus": "4 inferensi: hanya praujian_U_v4/v3 ada (belum ada praujian_terkunci)",
+   "harap": "GERBANG 5 DITOLAK: praujian pasca-kunci tidak ada",
+   "hasil": {
+    "rc": 1,
+    "akhir": "GERBANG 5 DITOLAK: praujian pasca-kunci tidak ada (C:\\Users\\NITRO 5\\AppData\\Local\\Temp\\e3d1_uji_blocker_ipdhysqz\\alur\\backend\\data\\eksperimen\\ser_inesco\\e3d_rencana\\run\\praujian_terkunci\\praujian_e3d1",
+    "stub_sha_model": null
+   },
+   "benar": true
+  },
+  {
+   "blok": "P",
+   "kasus": "5 praujian pasca-kunci -> run/praujian_terkunci, lulus, tahap pasca_kunci, SHA protokol terkunci",
+   "harap": "rc 0",
+   "hasil": {
+    "rc": 0,
+    "akhir": "PRAUJIAN LULUS",
+    "stub_sha_model": null
+   },
+   "benar": true
+  },
+  {
+   "blok": "P",
+   "kasus": "5b bukti v3 dan v4 tidak berubah setelah praujian pasca-kunci",
+   "harap": "SHA sama",
+   "hasil": {
+    "akhir": "dibandingkan"
+   },
+   "benar": true
+  },
+  {
+   "blok": "P",
+   "kasus": "6 inferensi: praujian_terkunci belum di-commit",
+   "harap": "GERBANG 5 DITOLAK: praujian pasca-kunci harus ter-commit",
+   "hasil": {
+    "rc": 1,
+    "akhir": "GERBANG 5 DITOLAK: praujian pasca-kunci harus ter-commit (git add -f) tanpa perubahan lokal",
+    "stub_sha_model": null
+   },
+   "benar": true
+  },
+  {
+   "blok": "P",
+   "kasus": "7 praujian pasca-kunci dijalankan ulang (tidak menimpa)",
+   "harap": "PRAUJIAN DITOLAK",
+   "hasil": {
+    "rc": 1,
+    "akhir": "PRAUJIAN DITOLAK: praujian_terkunci/ sudah berisi ['praujian_pergeseran_per_kondisi.csv', 'praujian_ringkas_per_kondisi.csv', 'praujian_e3d1.json']; hasil lama tidak ditimpa",
+    "stub_sha_model": null
+   },
+   "benar": true
+  },
+  {
+   "blok": "P",
+   "kasus": "8a tanpa --konfirmasi-inferensi",
+   "harap": "GERBANG 1",
+   "hasil": {
+    "rc": 1,
+    "akhir": "GERBANG 1 DITOLAK: butuh --konfirmasi-inferensi (persetujuan terpisah pemilik proyek)",
+    "stub_sha_model": null
+   },
+   "benar": true
+  },
+  {
+   "blok": "P",
+   "kasus": "8b python -O",
+   "harap": "DITOLAK: e3d1.py tidak boleh",
+   "hasil": {
+    "rc": 1,
+    "akhir": "DITOLAK: e3d1.py tidak boleh dijalankan dengan python -O/-OO (sys.flags.optimize = 1); jalankan tanpa -O",
+    "stub_sha_model": null
+   },
+   "benar": true
+  },
+  {
+   "blok": "P",
+   "kasus": "9 semua syarat dipenuhi: gerbang 0-6 lolos, joblib.load (STUB) menerima byte = pin model",
+   "harap": "STUB",
+   "hasil": {
+    "rc": 1,
+    "akhir": "STUB: berhenti sebelum prediksi (model tidak di-unpickle)",
+    "stub_sha_model": "f5a8c24674ea5ec035603fdb7f752e9fbcf7e72997bf199f817b131ff5f79a60"
+   },
+   "benar": true
+  },
+  {
+   "blok": "B1",
+   "kasus": "a skrip berubah 1 byte (belum di-commit)",
+   "harap": "GERBANG 3",
+   "hasil": {
+    "rc": 1,
+    "akhir": "GERBANG 3 DITOLAK: e3d1.py harus terlacak git dan tanpa perubahan lokal terhadap HEAD",
+    "stub_sha_model": null
+   },
+   "benar": true
+  },
+  {
+   "blok": "B1",
+   "kasus": "b skrip berubah 1 byte, di-commit",
+   "harap": "GERBANG 4",
+   "hasil": {
+    "rc": 1,
+    "akhir": "GERBANG 4 DITOLAK: SHA skrip yang berjalan 249dc2b427fd5005... != skrip_terpatok 1cb367cf6ee6386b...",
+    "stub_sha_model": null
+   },
+   "benar": true
+  },
+  {
+   "blok": "B1",
+   "kasus": "c praujian DIBUAT ULANG dengan skrip berubah -> lulus false (sha_skrip_sama_protokol false)",
+   "harap": "lulus false",
+   "hasil": {
+    "rc": 0,
+    "akhir": "PRAUJIAN GAGAL: ['sha_skrip_sama_protokol']",
+    "stub_sha_model": null
+   },
+   "benar": true
+  },
+  {
+   "blok": "B1",
+   "kasus": "c' inferensi setelah praujian ulang (skrip berubah)",
+   "harap": "GERBANG 4",
+   "hasil": {
+    "rc": 1,
+    "akhir": "GERBANG 4 DITOLAK: SHA skrip yang berjalan 249dc2b427fd5005... != skrip_terpatok 1cb367cf6ee6386b...",
+    "stub_sha_model": null
+   },
+   "benar": true
+  },
+  {
+   "blok": "B1",
+   "kasus": "d skrip berubah + praujian palsu mencatat SHA skrip baru (ter-commit)",
+   "harap": "GERBANG 4",
+   "hasil": {
+    "rc": 1,
+    "akhir": "GERBANG 4 DITOLAK: SHA skrip yang berjalan 249dc2b427fd5005... != skrip_terpatok 1cb367cf6ee6386b...",
+    "stub_sha_model": null
+   },
+   "benar": true
+  },
+  {
+   "blok": "B1",
+   "kasus": "e skrip_terpatok hilang (ter-commit)",
+   "harap": "GERBANG 4 DITOLAK: skrip_terpatok",
+   "hasil": {
+    "rc": 1,
+    "akhir": "GERBANG 4 DITOLAK: skrip_terpatok.sha256 di protokol tidak ada / bukan hex-64 huruf kecil",
+    "stub_sha_model": null
+   },
+   "benar": true
+  },
+  {
+   "blok": "B1",
+   "kasus": "e skrip_terpatok huruf besar (ter-commit)",
+   "harap": "GERBANG 4 DITOLAK: skrip_terpatok",
+   "hasil": {
+    "rc": 1,
+    "akhir": "GERBANG 4 DITOLAK: skrip_terpatok.sha256 di protokol tidak ada / bukan hex-64 huruf kecil",
+    "stub_sha_model": null
+   },
+   "benar": true
+  },
+  {
+   "blok": "B1",
+   "kasus": "e skrip_terpatok 63 karakter (ter-commit)",
+   "harap": "GERBANG 4 DITOLAK: skrip_terpatok",
+   "hasil": {
+    "rc": 1,
+    "akhir": "GERBANG 4 DITOLAK: skrip_terpatok.sha256 di protokol tidak ada / bukan hex-64 huruf kecil",
+    "stub_sha_model": null
+   },
+   "benar": true
+  },
+  {
+   "blok": "B1",
+   "kasus": "f BATAS: skrip + pin protokol terkunci sama-sama diubah -> praujian lama ditolak (GERBANG 5); setelah praujian ulang lolos, TETAPI protokol terkunci punya commit tambahan di riwayat git",
+   "harap": "terlihat di git",
+   "hasil": {
+    "akhir": "GERBANG 5 DITOLAK: SHA protokol berbeda dari yang divalidasi | lalu: STUB: berhenti sebelum prediksi (model t | commit protokol: 3"
+   },
+   "benar": true
+  },
+  {
+   "blok": "B2",
+   "kasus": "a fitur berubah 1 byte di disk (belum di-commit)",
+   "harap": "GERBANG 6 DITOLAK: SHA fitur_inesco aktual",
+   "hasil": {
+    "rc": 1,
+    "akhir": "GERBANG 6 DITOLAK: SHA fitur_inesco aktual da1a7a2b56a14274... != terpatok b272f8d6275dacb3...",
+    "stub_sha_model": null
+   },
+   "benar": true
+  },
+  {
+   "blok": "B2",
+   "kasus": "b fitur berubah 1 byte, di-commit",
+   "harap": "GERBANG 6 DITOLAK: SHA fitur_inesco aktual",
+   "hasil": {
+    "rc": 1,
+    "akhir": "GERBANG 6 DITOLAK: SHA fitur_inesco aktual da1a7a2b56a14274... != terpatok b272f8d6275dacb3...",
+    "stub_sha_model": null
+   },
+   "benar": true
+  },
+  {
+   "blok": "B2",
+   "kasus": "c fitur diekstraksi ulang + praujian DIBUAT ULANG -> lulus false (sha_fitur_inesco_sama_protokol false)",
+   "harap": "lulus false",
+   "hasil": {
+    "rc": 0,
+    "akhir": "PRAUJIAN GAGAL: ['sha_fitur_inesco_sama_protokol']",
+    "stub_sha_model": null
+   },
+   "benar": true
+  },
+  {
+   "blok": "B2",
+   "kasus": "c' inferensi setelah ekstraksi ulang + praujian ulang",
+   "harap": "GERBANG 5 DITOLAK: praujian tidak lulus",
+   "hasil": {
+    "rc": 1,
+    "akhir": "GERBANG 5 DITOLAK: praujian tidak lulus",
+    "stub_sha_model": null
+   },
+   "benar": true
+  },
+  {
+   "blok": "B2",
+   "kasus": "d fitur ekstraksi ulang + praujian palsu 'lulus' mencatat SHA fitur baru (ter-commit)",
+   "harap": "GERBANG 6 DITOLAK: SHA fitur_inesco yang dicatat praujian",
+   "hasil": {
+    "rc": 1,
+    "akhir": "GERBANG 6 DITOLAK: SHA fitur_inesco yang dicatat praujian berbeda dari protokol",
+    "stub_sha_model": null
+   },
+   "benar": true
+  },
+  {
+   "blok": "B2",
+   "kasus": "e fitur hilang",
+   "harap": "GERBANG 6 DITOLAK: berkas fitur_inesco",
+   "hasil": {
+    "rc": 1,
+    "akhir": "GERBANG 6 DITOLAK: berkas fitur_inesco tidak ada (C:\\Users\\NITRO 5\\AppData\\Local\\Temp\\e3d1_uji_blocker_ipdhysqz\\b2e\\backend\\data\\eksperimen\\ser_inesco\\e3d_rencana\\run\\fitur_inesco_em1.npz)",
+    "stub_sha_model": null
+   },
+   "benar": true
+  },
+  {
+   "blok": "B2",
+   "kasus": "f pin fitur_inesco hilang di protokol + praujian ulang",
+   "harap": "GERBANG 5 DITOLAK: praujian tidak lulus",
+   "hasil": {
+    "rc": 1,
+    "akhir": "GERBANG 5 DITOLAK: praujian tidak lulus",
+    "stub_sha_model": null
+   },
+   "benar": true
+  },
+  {
+   "blok": "B2",
+   "kasus": "f pin fitur_inesco non-hex di protokol + praujian ulang",
+   "harap": "GERBANG 5 DITOLAK: praujian tidak lulus",
+   "hasil": {
+    "rc": 1,
+    "akhir": "GERBANG 5 DITOLAK: praujian tidak lulus",
+    "stub_sha_model": null
+   },
+   "benar": true
+  },
+  {
+   "blok": "B2",
+   "kasus": "g --bagian fitur saat protokol dikunci",
+   "harap": "FITUR DITOLAK: protokol sudah dikunci",
+   "hasil": {
+    "rc": 1,
+    "akhir": "FITUR DITOLAK: protokol sudah dikunci; fitur INESCO terpatok tidak boleh diekstraksi ulang",
+    "stub_sha_model": null
+   },
+   "benar": true
+  },
+  {
+   "blok": "B2",
+   "kasus": "g' --bagian fitur saat dikunci dan berkas fitur dihapus",
+   "harap": "FITUR DITOLAK: protokol sudah dikunci",
+   "hasil": {
+    "rc": 1,
+    "akhir": "FITUR DITOLAK: protokol sudah dikunci; fitur INESCO terpatok tidak boleh diekstraksi ulang",
+    "stub_sha_model": null
+   },
+   "benar": true
+  },
+  {
+   "blok": "B2",
+   "kasus": "g'' tidak ada berkas fitur baru yang dibuat",
+   "harap": "tidak ada",
+   "hasil": {
+    "akhir": "cek berkas"
+   },
+   "benar": true
+  },
+  {
+   "blok": "B2",
+   "kasus": "h --bagian fitur (belum dikunci) saat berkas fitur ada",
+   "harap": "FITUR DITOLAK: fitur sudah diekstrak",
+   "hasil": {
+    "rc": 1,
+    "akhir": "FITUR DITOLAK: fitur sudah diekstrak; tidak ditimpa",
+    "stub_sha_model": null
+   },
+   "benar": true
+  },
+  {
+   "blok": "B2",
+   "kasus": "h' --bagian fitur (belum dikunci), fitur dihapus, manifest berubah",
+   "harap": "FITUR DITOLAK: SHA manifest",
+   "hasil": {
+    "rc": 1,
+    "akhir": "FITUR DITOLAK: SHA manifest tidak sama dengan input_terpatok",
+    "stub_sha_model": null
+   },
+   "benar": true
+  },
+  {
+   "blok": "B3",
+   "kasus": "a isi praujian_U_v4 (pra-kunci) disalin ke praujian_terkunci (ter-commit)",
+   "harap": "GERBANG 5 DITOLAK",
+   "hasil": {
+    "rc": 1,
+    "akhir": "GERBANG 5 DITOLAK: praujian bukan hasil tahap pasca_kunci",
+    "stub_sha_model": null
+   },
+   "benar": true
+  },
+  {
+   "blok": "B3",
+   "kasus": "a isi praujian_U_v3 (bukti lama) disalin ke praujian_terkunci (ter-commit)",
+   "harap": "GERBANG 5 DITOLAK",
+   "hasil": {
+    "rc": 1,
+    "akhir": "GERBANG 5 DITOLAK: praujian bukan hasil tahap pasca_kunci",
+    "stub_sha_model": null
+   },
+   "benar": true
+  },
+  {
+   "blok": "B3",
+   "kasus": "b praujian_terkunci berubah setelah commit",
+   "harap": "GERBANG 5 DITOLAK: praujian pasca-kunci harus ter-commit",
+   "hasil": {
+    "rc": 1,
+    "akhir": "GERBANG 5 DITOLAK: praujian pasca-kunci harus ter-commit (git add -f) tanpa perubahan lokal",
+    "stub_sha_model": null
+   },
+   "benar": true
+  },
+  {
+   "blok": "B3",
+   "kasus": "c praujian_terkunci lulus false (ter-commit)",
+   "harap": "GERBANG 5 DITOLAK",
+   "hasil": {
+    "rc": 1,
+    "akhir": "GERBANG 5 DITOLAK: praujian tidak lulus",
+    "stub_sha_model": null
+   },
+   "benar": true
+  },
+  {
+   "blok": "B3",
+   "kasus": "c praujian_terkunci lulus 'true' (ter-commit)",
+   "harap": "GERBANG 5 DITOLAK",
+   "hasil": {
+    "rc": 1,
+    "akhir": "GERBANG 5 DITOLAK: praujian tidak lulus",
+    "stub_sha_model": null
+   },
+   "benar": true
+  },
+  {
+   "blok": "B3",
+   "kasus": "c praujian_terkunci tahap pra_kunci (ter-commit)",
+   "harap": "GERBANG 5 DITOLAK",
+   "hasil": {
+    "rc": 1,
+    "akhir": "GERBANG 5 DITOLAK: praujian bukan hasil tahap pasca_kunci",
+    "stub_sha_model": null
+   },
+   "benar": true
+  },
+  {
+   "blok": "B3",
+   "kasus": "c praujian_terkunci sha protokol lama (ter-commit)",
+   "harap": "GERBANG 5 DITOLAK",
+   "hasil": {
+    "rc": 1,
+    "akhir": "GERBANG 5 DITOLAK: SHA protokol berbeda dari yang divalidasi praujian",
+    "stub_sha_model": null
+   },
+   "benar": true
+  },
+  {
+   "blok": "B3",
+   "kasus": "d praujian_terkunci JSON rusak (ter-commit)",
+   "harap": "GERBANG 5 DITOLAK: berkas praujian rusak",
+   "hasil": {
+    "rc": 1,
+    "akhir": "GERBANG 5 DITOLAK: berkas praujian rusak / bukan JSON valid (JSONDecodeError)",
+    "stub_sha_model": null
+   },
+   "benar": true
+  },
+  {
+   "blok": "B3",
+   "kasus": "e bukti v3 di semua sandbox tidak berubah",
+   "harap": "SHA sama",
+   "hasil": {
+    "akhir": "dibandingkan"
+   },
+   "benar": true
+  },
+  {
+   "blok": "N2",
+   "kasus": "a kontrol dalam proses: gerbang lolos",
+   "harap": "LOLOS",
+   "hasil": {
+    "akhir": "LOLOS"
+   },
+   "benar": true
+  },
+  {
+   "blok": "N2",
+   "kasus": "b objek PROT di memori diubah (kriteria) setelah start",
+   "harap": "GERBANG 4",
+   "hasil": {
+    "akhir": "GERBANG 4 DITOLAK: objek protokol di memori tidak sama dengan byte protokol yang dibaca saat start"
+   },
+   "benar": true
+  },
+  {
+   "blok": "N2",
+   "kasus": "c byte skrip yang berjalan berbeda dari pin",
+   "harap": "GERBANG 4",
+   "hasil": {
+    "akhir": "GERBANG 4 DITOLAK: SHA skrip yang berjalan cb11a265581d38ab... != skrip_terpatok 1cb367cf6ee6386b..."
+   },
+   "benar": true
+  },
+  {
+   "blok": "N2",
+   "kasus": "d berkas protokol diganti + di-commit SETELAH start (git bersih)",
+   "harap": "GERBANG 4",
+   "hasil": {
+    "akhir": "GERBANG 4 DITOLAK: berkas protokol di disk berbeda dari byte yang dibaca saat start"
+   },
+   "benar": true
+  },
+  {
+   "blok": "N2",
+   "kasus": "e berkas skrip diganti + di-commit SETELAH start (git bersih)",
+   "harap": "GERBANG 4",
+   "hasil": {
+    "akhir": "GERBANG 4 DITOLAK: berkas skrip di disk berbeda dari skrip_terpatok"
+   },
+   "benar": true
+  },
+  {
+   "blok": "N1",
+   "kasus": "semua input + praujian + protokol DIHAPUS dari disk tepat setelah gerbang: analisis tetap berjalan sampai tulis pertama (G_integritas dari objek praujian terverifikasi; tanpa baca ulang); model palsu menerima byte = pin",
+   "harap": "tulis pertama tercapai",
+   "hasil": {
+    "akhir": "tulis pertama tercapai",
+    "baca_data_setelah_gerbang": [],
+    "baca_lain_setelah_gerbang": [
+     "C:\\Users\\NITRO 5\\Downloads\\echomirror\\echomirror\\backend\\data\\tts-lab\\.venv\\Lib\\site-packages\\numpy-2.5.5.dist-info\\direct_url.json"
+    ]
+   },
+   "benar": true
+  },
+  {
+   "blok": "REPO",
+   "kasus": "bukti lama di repo asli (run/ termasuk praujian_U_v3/v2/U, laporan .md, uji lama, 3 input) tidak berubah",
+   "harap": "SHA sama",
+   "hasil": {
+    "akhir": "32 berkas"
+   },
+   "benar": true
+  }
+ ],
+ "bukti_lama_sha": {
+  "run/fitur_inesco_em1.npz": "b272f8d6275dacb3e5085f878033d2ef2141382111a2bbf4807946d8fa4aa016",
+  "run/praujian_e3d1.json": "4302dd3a06502a8818630a9f2b7573773312931ec3c4043d52e0d8d7bd9e9752",
+  "run/praujian_e3d1_run1.json": "6783c63e884e88c9b8067a885ae1c5b29ca1ee446896f2651ca3f11741c19b2a",
+  "run/praujian_pergeseran_per_kondisi.csv": "3204889a61a726520ea7b679e5abff0942bce619bee8a2401e318a6170730332",
+  "run/praujian_pergeseran_per_kondisi_run1.csv": "e96a80a954fa7b4c249695c6a13ea5531a5d61f33ce33fca1ac0c9dd0d1cee1b",
+  "run/praujian_ringkas_per_kondisi.csv": "a56e90bb854252d9aace8b1ab2ea8ce1de73bb6156b18be912fd6ca9bdde8bee",
+  "run/praujian_ringkas_per_kondisi_run1.csv": "dd705b3295e6e3691cf2ddab2780bacc718341e4b88b7669a113e7feef8587d4",
+  "run/praujian_U/praujian_e3d1.json": "c17b84d9a04a34303dea3a56a12ad26c2c0c09723fceaaea81426b7607c5860a",
+  "run/praujian_U/praujian_pergeseran_per_kondisi.csv": "218dc638481cf0caff8ec44c4b32105be7c8d5d91a91ee38f102da2a83d55399",
+  "run/praujian_U/praujian_ringkas_per_kondisi.csv": "00fb642e1db7d9b0a0099daab738db541c8d024beb2c8307d6cdfb1087ab6651",
+  "run/praujian_U_v2/praujian_e3d1.json": "e1c9f198467cfb0f441588600363304c40871359c1ad6d344bce2dc190866ebf",
+  "run/praujian_U_v2/praujian_pergeseran_per_kondisi.csv": "218dc638481cf0caff8ec44c4b32105be7c8d5d91a91ee38f102da2a83d55399",
+  "run/praujian_U_v2/praujian_ringkas_per_kondisi.csv": "00fb642e1db7d9b0a0099daab738db541c8d024beb2c8307d6cdfb1087ab6651",
+  "run/praujian_U_v3/praujian_e3d1.json": "938671eedd106a909d590547e17256f3e1353f5ddb94ed4c2bc0a8ace612048d",
+  "run/praujian_U_v3/praujian_pergeseran_per_kondisi.csv": "218dc638481cf0caff8ec44c4b32105be7c8d5d91a91ee38f102da2a83d55399",
+  "run/praujian_U_v3/praujian_ringkas_per_kondisi.csv": "00fb642e1db7d9b0a0099daab738db541c8d024beb2c8307d6cdfb1087ab6651",
+  "AUDIT_E3D_NORMALISASI_F0.md": "eac23625311071030c016c68426a3aead47383e3865c5a652f7ed473d6d71369",
+  "AUDIT_INDEPENDEN_E3D1.md": "98ceb72be5e442bdfe5ce7f474b0c4e1d51dc00f739003abeae83f26f2d00bcd",
+  "AUDIT_INDEPENDEN_E3D1_PUTARAN_2.md": "aab59fc29ee55b2149e229a9db36566b8d596c30a4038b079c683af19c62fd68",
+  "AUDIT_INDEPENDEN_E3D1_PUTARAN_3.md": "cafa761c1c9e5ba5aed0de94e90ec7716fc0fb5cb48411a058a29ac684d5b983",
+  "AUDIT_PRAINFERENSI_E3D1.md": "cd02a7f65bdcdce528e4be8132d43abfb8823a7a0a10c29c622d5a09f7b398ea",
+  "PERBAIKAN_BLOCKER_E3D1_PUTARAN_3.md": "d2248667063671b12dfd79561cd89fb98f3c258b01cdae4859bf2801357c5b5c",
+  "PERBAIKAN_GERBANG_E3D1.md": "0d3055f660b953ebcf00138b6861582ff0a34b046aec4c0a8d523817c4cc1c51",
+  "PERBAIKAN_INTEGRITAS_INPUT_E3D1.md": "6814ac74e53b2239cde43ab18b40da5beb78b7f9307a69d39d6a8527ba89ec1f",
+  "REVIEW_PROTOKOL_E3D1.md": "54f5b28387a3d6b6eb1d778b3b8e797a9e291b2edc77818ecaad1e5239c74f3b",
+  "uji_gerbang/hasil_uji_gerbang.json": "16f53307894a0c7f7478e8ba989b8d6fc5b7fe6052758126074882f4326fcde8",
+  "uji_gerbang/uji_gerbang_e3d1.py": "b361dd17fc5a3db2c501d2a2dabea86f9f0f2f823e546c3dbd6d6a5b82b8ad79",
+  "uji_integritas_input/hasil_uji_integritas_input.json": "c18a2e06440c9cdd3afca37641ec256b357c0027c5427edb10568214dbdafab6",
+  "uji_integritas_input/uji_integritas_input_e3d1.py": "7ab48fe7072f1b4c2d25ecf556015d0ecf73de3e3a21144404060d43a168aa52",
+  "models/emotion.joblib": "f5a8c24674ea5ec035603fdb7f752e9fbcf7e72997bf199f817b131ff5f79a60",
+  "data/inesco/manifest.csv": "cf15808ea274326191a152cefae7e6670954b21e913ea268498a3e89e82cb598",
+  "data/fitur_cache.npz": "95b4cc8326c25bfe3a3f74da648f58b254ec905ec2b150a8a91e1e5a5f032794"
+ },
+ "v3_sha": {
+  "run/praujian_U_v3/praujian_e3d1.json": "938671eedd106a909d590547e17256f3e1353f5ddb94ed4c2bc0a8ace612048d",
+  "run/praujian_U_v3/praujian_pergeseran_per_kondisi.csv": "218dc638481cf0caff8ec44c4b32105be7c8d5d91a91ee38f102da2a83d55399",
+  "run/praujian_U_v3/praujian_ringkas_per_kondisi.csv": "00fb642e1db7d9b0a0099daab738db541c8d024beb2c8307d6cdfb1087ab6651"
+ },
+ "pin": {
+  "skrip_terpatok": "1cb367cf6ee6386b489f55c1aef13e44ad88a99bd48640895a860082ef11a7db",
+  "model": "f5a8c24674ea5ec035603fdb7f752e9fbcf7e72997bf199f817b131ff5f79a60",
+  "manifest": "cf15808ea274326191a152cefae7e6670954b21e913ea268498a3e89e82cb598",
+  "fitur_cache": "95b4cc8326c25bfe3a3f74da648f58b254ec905ec2b150a8a91e1e5a5f032794",
+  "fitur_inesco": "b272f8d6275dacb3e5085f878033d2ef2141382111a2bbf4807946d8fa4aa016"
+ },
+ "jumlah": 50,
+ "benar": 50,
+ "semua_benar": true,
+ "detik": 76.6,
+ "model_asli_dimuat": false
+}

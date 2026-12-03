@@ -1,0 +1,104 @@
+{
+ "eksperimen": "E3-D1: normalisasi F0 per penutur saat inferensi pada model produksi yang dibekukan (INESCO, inferensi saja)",
+ "status": "dikunci 2026-12-03 oleh pemilik proyek; protokol identik dengan versi yang divalidasi praujian_U_v7 (commit 214834f) kecuali field status ini; ambang GO/NO-GO sama dengan AUDIT_E3D_NORMALISASI_F0.md §7 dan TIDAK diubah; inferensi menunggu persetujuan terpisah pemilik proyek",
+ "rujukan": ["AUDIT_E3D_NORMALISASI_F0.md", "REVIEW_PROTOKOL_E3D1.md", "AUDIT_PRAINFERENSI_E3D1.md", "AUDIT_INDEPENDEN_E3D1.md", "PERBAIKAN_GERBANG_E3D1.md", "AUDIT_INDEPENDEN_E3D1_PUTARAN_2.md", "PERBAIKAN_INTEGRITAS_INPUT_E3D1.md", "AUDIT_INDEPENDEN_E3D1_PUTARAN_3.md", "PERBAIKAN_BLOCKER_E3D1_PUTARAN_3.md", "AUDIT_INDEPENDEN_E3D1_PUTARAN_4.md", "PERBAIKAN_BLOCKER_E3D1_PUTARAN_4.md", "AUDIT_INDEPENDEN_E3D1_PUTARAN_5.md", "PERBAIKAN_BLOCKER_E3D1_PUTARAN_5.md", "AUDIT_INDEPENDEN_E3D1_PUTARAN_6.md", "PERBAIKAN_BLOCKER_P6_DAN_VERIFIKASI_TERARAH.md"],
+ "keputusan_pemilik": {
+  "tanggal": "2026-12-03",
+  "plasebo": "DISETUJUI: e1 = acuan penutur acak dari 127 acuan penutur latih produksi, 50 undian per penutur, RNG default_rng([20261205, indeks_penutur, undian]); e2 = pembalikan tanda (r -> 1/r), HANYA deskriptif, bukan kriteria. Ambang K-plasebo tidak berubah",
+  "mbaz": "OPSI A: hipotesis, K-oracle, ambang, dan semua kriteria asli dipertahankan; mbaz TIDAK dikecualikan; acuan populasi TIDAK diganti acuan relatif INESCO. Bila kriteria mbaz gagal, dilaporkan sebagai kegagalan hipotesis normalisasi LEVEL F0 untuk mengatasi bias mbaz; ambang tidak diubah setelah melihat hasil"
+ },
+ "model": {"berkas": "models/emotion.joblib (dibekukan; hanya predict_proba, HANYA di bagian inferensi yang terkunci)", "feature_version_wajib": "em-feat-v1",
+           "label": "diambil dari bundle['labels'] (= classes_ sklearn, urut abjad); kolom angry/happy/sad dipilih MENURUT NAMA, tidak menurut indeks"},
+ "input_terpatok": {
+  "catatan": "SHA-256 berkas mentah (byte), dicatat 2026-12-03 SEBELUM penguncian; praujian dan gerbang inferensi menolak bila berkas hilang atau SHA berbeda; praujian dan inferensi memuat dari byte yang SHA-nya diverifikasi (tanpa membaca ulang disk). fitur_inesco ditambahkan 2026-12-03 (blocker B2 audit putaran 3): nilainya = SHA berkas yang sama sejak ekstraksi (tercatat di praujian v1-v3)",
+  "model": {"path": "backend/models/emotion.joblib", "sha256": "f5a8c24674ea5ec035603fdb7f752e9fbcf7e72997bf199f817b131ff5f79a60",
+            "peran": "model produksi em-feat-v1 yang DIEVALUASI (dibekukan); terlacak git sejak 4838ac7"},
+  "manifest": {"path": "backend/data/inesco/manifest.csv", "sha256": "cf15808ea274326191a152cefae7e6670954b21e913ea268498a3e89e82cb598",
+               "peran": "daftar 2.398 ucapan valid, urutan, penutur, dan LABEL EVALUASI (kolom emosi -> y3)"},
+  "fitur_cache": {"path": "backend/data/fitur_cache.npz", "sha256": "95b4cc8326c25bfe3a3f74da648f58b254ec905ec2b150a8a91e1e5a5f032794",
+                  "peran": "fitur latih produksi (non-aug): acuan populasi (dicek terhadap nilai terkunci) dan 127 acuan penutur latih untuk plasebo e1 (K-plasebo)"},
+  "fitur_inesco": {"path": "backend/data/eksperimen/ser_inesco/e3d_rencana/run/fitur_inesco_em1.npz", "sha256": "b272f8d6275dacb3e5085f878033d2ef2141382111a2bbf4807946d8fa4aa016",
+                   "peran": "fitur em-feat-v1 INESCO (jalur /analyze) yang DIPREDIKSI; terlacak git; ekstraksi ulang dengan SHA berbeda ditolak praujian dan GERBANG 6; --bagian fitur menolak bila protokol dikunci"}
+ },
+ "skrip_terpatok": {"path": "backend/data/eksperimen/ser_inesco/e3d_rencana/e3d1.py", "sha256": "4e1763d499a867e2cb7d9237b8b34c230dfe1e307c3f8e5fe359896af3eb94af",
+                    "catatan": "SHA-256 byte e3d1.py (akhir baris LF, dikunci .gitattributes eol=lf). Protokol mengikat skrip; skrip tidak memuat SHA protokol (tidak melingkar); praujian mencatat keduanya. Gerbang 3-5 dan praujian menolak skrip yang berbeda"},
+ "fitur": {
+  "ekstraksi": "jalur /analyze: app.audio.decode_bytes -> voiced_bounds -> peak_normalize(y[awal:akhir]) -> app.features.segments(y, 16000, segment_seconds) -> app.features.extract (apa adanya); energi potongan = sqrt(mean(s^2)) seperti emotion.analyze",
+  "segment_seconds": 3.0,
+  "diubah": {"f0_mean": 93, "f0_std": 94, "f0_min": 95, "f0_max": 96, "f0_range": 97},
+  "tidak_diubah": {"voiced_ratio": 98, "f0_jitter": 99, "lainnya": "indeks 0-92"},
+  "transformasi": "x' = float32(float64(x) * r) untuk 5 fitur di atas, r = 2^(acuan_populasi_log2 - acuan_penutur_log2) > 0; potongan tak bersuara (f0_mean = 0) tetap 0. Setara menskala seluruh kontur F0 bersuara dengan r; voiced_ratio dan jitter invarian skala",
+  "validasi_wajib": ["95 fitur lain identik bit per bit dengan baseline (np.array_equal) untuk setiap potongan dan kondisi (kondisi f: 98 fitur selain centroid_mean/std identik)",
+                     "tidak ada nilai < 0, NaN, atau inf pada fitur terubah",
+                     "porsi potongan bersuara dengan f0_max' > 400 atau f0_mean' di luar rentang latih non-aug [87,05; 391,76] Hz DILAPORKAN per kondisi; TIDAK di-clip"]
+ },
+ "acuan_populasi": {
+  "sumber": "data/fitur_cache.npz (kunci '--ravdess ... --indo-actor ... | fitur em-feat-v1'), hanya baris is_aug = False dan f0_mean > 0",
+  "rumus": "acuan = median atas penutur g dari [ median atas baris penutur g dari log2(f0_mean) ] (bobot sama per penutur)",
+  "nilai_terkunci": {"log2": 7.625189781188965, "hz": 197.43},
+  "rentang_latih_f0_mean_hz": [87.05005645751953, 391.76324462890625],
+  "catatan": "definisi berbobot per baris memberi 197,74 Hz (selisih 0,03 st); duplikat 7 baris non-aug tidak mengubah median"
+ },
+ "acuan_penutur_inesco": "DEFINISI U (revisi 2026-12-03): (1) untuk setiap ucapan, median log2(f0_mean) atas seluruh potongan BERSUARA (f0_mean > 0) ucapan itu (estimator produksi); (2) acuan penutur = median atas ucapan dari nilai (1). Setiap ucapan berbobot sama, terlepas dari jumlah potongan atau durasinya. Berlaku untuk oracle (semua ucapan penutur; transduktif, batas atas) dan SEMUA kondisi kalibrasi c/d (ucapan kalibrasi saja)",
+ "revisi_definisi": [
+  {"tanggal": "2026-12-03", "oleh": "pemilik proyek", "jenis": "revisi definisi acuan penutur (BUKAN perubahan hipotesis atau ambang)",
+   "dari": "P: median log2(f0_mean) atas seluruh potongan bersuara penutur",
+   "ke": "U: median atas ucapan dari median per ucapan",
+   "alasan": "definisi P memberi bobot lebih pada ucapan yang lebih panjang (lebih banyak potongan 3 dtk), sehingga acuan condong ke emosi berucapan panjang (fyat: sad 2,42 vs angry 1,27 potongan per ucapan; acuan 241,6 vs 255,7 Hz) dan satuannya tidak setara dengan acuan populasi yang kurang lebih berbobot per klip",
+   "diketahui_sebelum_inferensi": "ya; ditemukan pada praujian run 1-2 (AUDIT_PRAINFERENSI_E3D1.md §3), tanpa hasil model",
+   "tidak_berubah": ["acuan populasi 197,43 Hz", "kriteria dan ambang GO/NO-GO", "mbaz opsi A", "e1 (127 acuan latih, 50 undian)", "e2 deskriptif", "kontrol non-F0", "model/fitur produksi, /analyze"]}
+ ],
+ "kondisi": {
+  "a_baseline": "tanpa perubahan",
+  "b_oracle": "acuan dari SEMUA UCAPAN penutur menurut definisi U (median per ucapan dari median log2 f0_mean potongan bersuara, lalu median antarucapan; bobot ucapan sama); transduktif, batas atas",
+  "c_kalibrasi_campuran": "N = 10 dan 20 ucapan acak (tanpa memandang label) dari penutur itu, 20 undian; ucapan kalibrasi DIKELUARKAN dari evaluasi",
+  "d_kalibrasi_satu_emosi": "N = 10 ucapan acak dari satu emosi (angry/happy/sad), 20 undian per emosi; ucapan kalibrasi dikeluarkan dari evaluasi",
+  "e1_plasebo": "acuan penutur ditarik acak (dengan pengembalian antar undian) dari 127 acuan penutur latih produksi (median log2 per penutur, sama dengan r1_cache_per_penutur.csv), 50 undian per penutur; KRITERIA K-plasebo memakai rata manfaat 50 undian",
+  "e2_tanda_terbalik": "r -> 1/r_oracle; DESKRIPTIF SAJA, bukan kriteria",
+  "f_kontrol_non_f0": "centroid_mean (85) dan centroid_std (86) dikali r oracle penutur itu (besar log-pergeseran sama); 5 fitur F0 tidak diubah"
+ },
+ "rng": {"kalibrasi": "default_rng([20261204, indeks_penutur, kode_kondisi, undian]); kode_kondisi: c10 = 1, c20 = 2, d_angry = 3, d_happy = 4, d_sad = 5; indeks_penutur: fcim 0, fyat 1, mbaz 2, mdpa 3",
+         "plasebo_e1": "default_rng([20261205, indeks_penutur, undian])", "bootstrap": "default_rng(20261206)"},
+ "evaluasi": {
+  "agregasi_ucapan": "probabilitas 7 kelas per potongan, dirata per ucapan dengan bobot energi seperti emotion.analyze (w = rms/maks per ucapan; w < 0,15 -> 0; semua 0 -> 1). Bobot tidak bergantung pada F0, jadi sama di semua kondisi",
+  "tiga_kelas": "p3 = [p_angry, p_happy, p_sad] / jumlahnya; prediksi = argmax p3. Ini EVALUASI SUBSET 3 KELAS dari model 7 kelas, BUKAN akurasi model secara keseluruhan",
+  "metrik_utama": "BA 3 kelas per penutur, lalu rata 4 penutur; selisih berpasangan (ucapan sama) terhadap baseline",
+  "metrik_sekunder": ["macro-F1 3 kelas", "recall per kelas per penutur", "porsi prediksi kelas bias (fcim->angry, mbaz->happy) pada label lain", "confusion per penutur", "AUC one-vs-rest pada p3", "skor stress_from_probs 7 kelas (deskriptif)", "besar pergeseran aktual (st) per penutur per kondisi"],
+  "bootstrap": "1.000 sampel ulang KLASTER NOMOR KALIMAT, distratifikasi per emosi (nomor kalimat terikat satu emosi), dihitung untuk selisih kondisi tetap (b, e2, f) terhadap a; BA rata antarpenutur dihitung berbobot jumlah kemunculan; CI 95% persentil",
+  "kondisi_berundian": "untuk c, d, e1: metrik dihitung per undian; dilaporkan rata dan persentil 2,5/97,5 antar undian (variasi undian), tanpa bootstrap tambahan",
+  "pasangan_kalibrasi": "untuk setiap undian c/d, baseline dan oracle dihitung pada SUBSET evaluasi yang sama (tanpa ucapan kalibrasi). K-realistis = rata manfaat c(N=10) / rata manfaat oracle pada subset yang sama",
+  "recall_kelas_untuk_K_satu_emosi": "recall per kelas dirata atas 4 penutur, lalu dirata atas undian; dibandingkan baseline pada subset yang sama"
+ },
+ "kriteria": {
+  "sumber": "AUDIT_E3D_NORMALISASI_F0.md §7 (angka disalin tanpa perubahan; skrip mencocokkan angka dengan teks AUDIT)",
+  "G_integritas": "fitur di luar kolom yang diubah identik bit per bit; baseline (a) diprediksi 2x dan identik",
+  "K_oracle": {"ba_naik_min": 0.03, "porsi_bias_turun_min": 0.05, "penutur_bias": {"fcim": "angry", "mbaz": "happy"},
+               "penutur_lain": ["fyat", "mdpa"], "penutur_lain_turun_maks": 0.03},
+  "K_plasebo": {"kelipatan": 2.0, "pembanding": ["e1 (rata 50 undian)", "f"], "aturan": "manfaat BA oracle > kelipatan x manfaat e1 DAN > kelipatan x manfaat f"},
+  "K_realistis": {"N": 10, "porsi_manfaat_oracle_min": 0.5},
+  "K_satu_emosi": {"ba_turun_maks": 0.01, "recall_kelas_turun_maks": 0.10},
+  "verdict": {"GO_ke_rancangan_training": "K_oracle, K_plasebo, K_realistis, K_satu_emosi semua lolos",
+              "riset_saja": "K_oracle dan K_plasebo lolos, K_realistis atau K_satu_emosi gagal",
+              "hentikan_hipotesis": "K_oracle atau K_plasebo gagal",
+              "berhenti": "G_integritas gagal"}
+ },
+ "gerbang_inferensi": "pemeriksaan EKSPLISIT (raise SystemExit, bukan assert) di periksa_gerbang_inferensi(), dijalankan sebelum impor joblib/sklearn dan sebelum data/model dimuat: (0) python -O/-OO ditolak (juga di tingkat modul untuk semua bagian); (1) flag --konfirmasi-inferensi; (2) status protokol diawali 'dikunci'; (3) byte protokol DAN e3d1.py yang dipakai = blob di commit HEAD repo ini (id blob dihitung sendiri dari byte + git cat-file; TIDAK memakai git diff/status sehingga kebal assume-unchanged/skip-worktree/filter; semua variabel GIT_* dibuang; --no-replace-objects; .git harus direktori repo ini); (4) objek protokol = byte protokol yang dibaca saat start = berkas di disk, dan SHA e3d1.py (byte yang berjalan dan berkas di disk) = skrip_terpatok; (5) HANYA run/praujian_terkunci/praujian_e3d1.json: ada, byte = blob di commit HEAD, JSON valid, lulus, tahap pasca_kunci, SHA protokol dan skrip sama; praujian_U_v7 (pra-kunci) dan praujian_U_v6/v5/v4/v3/v2/U (bukti lama) tidak diterima; (6) SHA model, manifest, fitur_cache, dan fitur_inesco = input_terpatok protokol (juga = yang dicatat praujian); berkas hilang, SHA tidak ada/salah format/berbeda = ditolak; semua input dimuat dari byte terverifikasi; (3b) HEAD = refs/heads/main = refs/remotes/origin/main (W-P5-1); (3c) riwayat git utuh: setiap pemanggilan git memakai GIT_GRAFT_FILE ke path acak yang tidak ada (grafts mati), repo shallow dan berkas .git/info/grafts ditolak (B-P6-1); (5b) praujian divalidasi isinya: lulus true, tahap benar, daftar cek tepat sama dengan daftar wajib dan semuanya true (W-P4-1); (5c) ikatan audit: protokol terkunci == protokol yang divalidasi praujian pra-kunci run/praujian_U_v7 (ter-commit, dicari di riwayat git menurut SHA-256, dibaca git cat-file) kecuali status (B-P5-3); (8) keluaran inferensi yang sudah ada ditolak sebelum komputasi (W-P4-3); executable git dicari sendiri hanya di entri PATH absolut di luar repo, hanya .exe, divalidasi ulang tiap pemanggilan (B-P5-2); tidak ada berkas yang dibaca ulang setelah gerbang (G_integritas memakai objek praujian terverifikasi); (7) muat_pustaka_ml sebelum joblib.load: paket app TIDAK diimpor - semua backend/app/*.py harus = blob HEAD, STRESS_WEIGHT dibaca ast.literal_eval dari byte app/emotion.py dan rumus stress_from_probs harus identik AST (B-P5-1); berkas/folder bayangan joblib/sklearn/threadpoolctl/scipy/numpy/pandas di backend/ atau cwd ditolak, sys.path dibersihkan menjadi stdlib + site-packages interpreter, asal modul joblib/sklearn/sklearn.metrics dan fungsi joblib.load/f1_score/roc_auc_score harus site-packages (modul tiruan di sys.modules ditolak); (7b) setelah unpickle: tidak ada modul dari luar stdlib/site-packages selain skrip, kelas pipeline dan langkahnya dari site-packages",
+ "prosedur_penguncian": {
+  "catatan": "folder praujian dipilih dari status protokol, tanpa mengedit skrip; hasil yang sudah ada tidak pernah ditimpa; bukti lama (praujian_U_v6, praujian_U_v5, praujian_U_v4, praujian_U_v3, praujian_U_v2, praujian_U, run/praujian_e3d1*.json) tidak disentuh; semua langkah di cabang main, setiap commit di-push sebelum langkah berikutnya (gerbang dan praujian pasca-kunci mewajibkan HEAD = refs/heads/main = refs/remotes/origin/main)",
+  "1_persiapan": "protokol BELUM dikunci: dari folder backend, python -I data/eksperimen/ser_inesco/e3d_rencana/e3d1.py --bagian praujian -> run/praujian_U_v7/ (verifikasi skrip_terpatok + 4 input_terpatok + semua cek); git add -f run/praujian_U_v7/ + commit + push; audit independen atas commit itu",
+  "2_kunci": "ubah HANYA field status menjadi diawali 'dikunci' (contoh: 'dikunci YYYY-MM-DD oleh pemilik proyek; ...'); field lain apa pun yang berubah ditolak otomatis oleh ikatan audit (protokol terkunci == protokol yang divalidasi praujian_U_v7, kecuali status)",
+  "3_commit_protokol": "git add protokol_e3d1.json lalu commit + push (git fetch bila perlu agar origin/main = HEAD)",
+  "4_praujian_pasca_kunci": "python -I data/eksperimen/ser_inesco/e3d_rencana/e3d1.py --bagian praujian -> run/praujian_terkunci/ (tahap pasca_kunci; menolak bila protokol/skrip bukan blob HEAD, HEAD bukan main = origin/main, atau ikatan audit gagal); harus lulus",
+  "5_commit_praujian": "git add -f run/praujian_terkunci/ (.gitattributes -text menjaga byte) lalu commit + push",
+  "6_inferensi": "python -I data/eksperimen/ser_inesco/e3d_rencana/e3d1.py --bagian inferensi --konfirmasi-inferensi, HANYA setelah persetujuan terpisah pemilik proyek; gerbang 0-8 memverifikasi ulang semuanya sebelum model dimuat; keluaran inferensi lalu git add -f + commit + push",
+  "verifikasi_origin": "sebelum langkah 4 dan 6: git fetch origin; git rev-parse HEAD harus = git rev-parse origin/main (gerbang memeriksa ref lokal refs/remotes/origin/main, jadi fetch/push terakhir harus mencerminkan server)",
+  "batas": "mengubah skrip atau input setelah dikunci menuntut perubahan skrip_terpatok/input_terpatok; itu kini DITOLAK ikatan audit kecuali melalui praujian pra-kunci baru + audit ulang + kunci baru (lihat prosedur_pemulihan); penguncian ditegakkan git + audit, bukan kriptografi"
+ },
+ "prosedur_pemulihan": {
+  "prinsip": "setiap pemulihan meninggalkan jejak git: commit baru dengan pesan berawalan 'PEMULIHAN E3-D1:' yang menyebut alasan; TIDAK ada git reset/amend/rebase/force-push atas commit yang sudah di-push; bukti TIDAK dihapus, hanya dipindah dengan git mv ke folder bernomor *_gagal_<n> dan di-commit; ambang, seed, metrik, bootstrap, dan metodologi tidak berubah dalam pemulihan",
+  "kesalahan_saat_kunci": "commit kunci memuat perubahan selain status: praujian pasca-kunci DITOLAK sebelum menulis apa pun (ikatan audit). Perbaiki dengan commit baru yang mengembalikan semua field selain status persis seperti protokol praujian_U_v7 (git show <commit praujian_U_v7>:protokol_e3d1.json sebagai acuan), commit 'PEMULIHAN E3-D1: perbaiki commit kunci', push, lalu ulangi langkah 4",
+  "praujian_pasca_kunci_gagal": "praujian_terkunci/ tertulis dengan lulus false (atau terputus): git add -f run/praujian_terkunci/ + commit 'PEMULIHAN E3-D1: praujian pasca-kunci gagal (<alasan>)'; git mv run/praujian_terkunci run/praujian_terkunci_gagal_<n> + commit; push. Bila penyebabnya lingkungan (bukan protokol/kode/input), ulangi langkah 4. Bila perbaikan butuh mengubah kode, input, atau field protokol selain status: kembalikan status ke BELUM DIKUNCI lewat commit baru, praujian pra-kunci di folder baru (praujian_U_v8, butuh perubahan PRAUJIAN_PRA di skrip = skrip baru = audit independen ulang), lalu kunci ulang",
+  "inferensi_gagal": "gerbang 0-8 menolak: tidak ada yang ditulis, perbaiki penyebab sesuai pesan. Terputus setelah sebagian keluaran tertulis: git add -f keluaran yang ada + commit 'PEMULIHAN E3-D1: inferensi terputus (<alasan>)'; git mv tiap berkas ke run/inferensi_gagal_<n>/ + commit; push; lalu jalankan ulang langkah 6 (GERBANG 8 menolak bila keluaran lama masih di run/)",
+  "pengulangan_inferensi_sah": "keluaran yang sudah ter-commit TIDAK ditimpa dan tidak dipindah. Pengulangan untuk verifikasi reprodusibilitas dijalankan di clone baru pada commit yang sama (git clone + checkout main pada hash yang sama, input yang di-gitignore disalin dan diverifikasi gerbang), lalu verdict/hasil dibandingkan; hasil pengulangan dilaporkan di dokumen terpisah, tidak menggantikan keluaran asli"
+ }
+}

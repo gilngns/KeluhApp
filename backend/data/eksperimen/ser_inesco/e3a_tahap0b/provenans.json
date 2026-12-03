@@ -1,0 +1,20 @@
+{
+ "jenis": "E3-A tahap 0b (inferensi saja)",
+ "selesai": "2026-12-02T16:27:05",
+ "sha256_skrip": "8afbb494ec0eb7162650dfd8f4a501a12ba70f231ebf0ce06dd54f48fd83918a",
+ "sha256_konfigurasi": "73ff97d3df9b47c22b25914333b4d65fa781d7265ec50c0405b47ed01f64ee26",
+ "e2c_utuh": true,
+ "sha256_daftar_berkas_e2c": "7baa7e6747f7a7d7c3290d35857983f519b8f0b4795052ad7697894e17e2ec4b",
+ "sha256_per_kalibrasi": {
+  "42": "669b2c2af8f576f1f9acc1ce7e7957cf03b43801d0d3354f585d8769edb25a83",
+  "7": "b92cf38d72cdfdbbb5e1c53d891683e1ff2245339837292039175a93f3dc022a",
+  "2027": "5d27a32c3bad8704ed81dc32b60fbd6ad57b2c8ef40df1000f78b43b20a11611"
+ },
+ "versi": {
+  "python": "3.12.16",
+  "torch": "2.11.0+cu128",
+  "numpy": "2.5.5",
+  "pandas": "3.1.1"
+ },
+ "perangkat": "Windows-11-10.0.26300-SP0 | cpu | 4 thread"
+}

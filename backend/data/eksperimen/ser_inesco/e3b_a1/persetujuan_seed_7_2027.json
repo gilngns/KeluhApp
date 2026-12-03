@@ -1,0 +1,22 @@
+{
+ "tanggal": "2026-12-02",
+ "keputusan_pemilik": "lanjutkan A1 CMVN per pita untuk seed 7 dan 2027 (40 model) dengan desain, split, preprocessing, arsitektur, hyperparameter, estimator, dan kriteria yang sama persis dengan seed 42",
+ "pemeriksaan_pra_training_yang_gagal": "konfigurasi.json tahap_2a.seed_diizinkan = [42]; skrip (sha256 bbfad1e9...) menolak seed lain (assert di bagian a1)",
+ "opsi_disetujui": "ubah SATU field konfigurasi: tahap_2a.seed_diizinkan [42] -> [42, 7, 2027]; skrip TIDAK diubah",
+ "yang_tidak_berubah": ["status dikunci", "desain", "lengan", "evaluasi_lengan", "gerbang", "pembanding", "kriteria K1-K5 dan P1 beserta ambangnya",
+                        "aturan verdict", "aturan_henti_seed42", "kode/e3b_a1.py", "PENGAMAN_METODOLOGIS.md", "artefak seed 42"],
+ "sha256_konfigurasi_sebelum": "92ea48f0c9e6b8ce20b44205c873417ab4ed0c98a66622619b31bac8d51fb97a",
+ "sha256_konfigurasi_sesudah": "656a3748884f9a9e27c2ebe591cdc5b9dc5e07758ebebd604b9e5c233f2321f9",
+ "diff": "- \"tahap_2a\": {\"seed_diizinkan\": [42], \"catatan\": ...}  ->  + \"tahap_2a\": {\"seed_diizinkan\": [42, 7, 2027],\"catatan\": ...} (teks catatan tidak diubah)",
+ "sha256_skrip": "bbfad1e9032998334982eaa1b438be5f49894e24e2aa520eeca5adcd019a1cd6",
+ "pemeriksaan_lain_sebelum_training": {
+  "commit_acuan": "6d884048a1b44a8e70a6a793ccf4bf4f3e5e2c30 (HEAD), berkas e3b_a1 terlacak sama dengan commit",
+  "sha256_pengaman": "9a276431f2b7419f65c1c964f313a0bfe11eccefe5085f57343018567856270c (sama dengan konfigurasi)",
+  "folder_lama_9": "sidik SHA-256 sama dengan a1_42.json",
+  "checkpoint_seed42": "20 berkas, mtime terakhir 21.50 (run seed 42)",
+  "input_seed_7_2027": "40 checkpoint E2-C + 40 prob tahap 0c ada; kontrol durasi 20+20 baris per seed",
+  "split": "tidak bergantung seed; 20 sel lulus cek_sel_e2c di statis.json",
+  "keluaran": "belum ada berkas *_7* atau *_2027* di e3b_a1 (tidak ada yang tertimpa)",
+  "statis_tidak_dijalankan_ulang": "--bagian statis akan menimpa statis.json milik seed 42, jadi diganti pemeriksaan baca-saja"
+ }
+}

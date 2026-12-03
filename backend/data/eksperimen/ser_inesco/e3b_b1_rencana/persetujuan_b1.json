@@ -1,0 +1,9 @@
+{
+ "catatan": "Diisi HANYA oleh pemilik proyek. Ubah false -> true untuk menyetujui satu langkah. Berkas ini terpisah dari konfigurasi_b1.json supaya konfigurasi yang dikunci tidak berubah; SHA berkas ini dicatat di setiap keluaran.",
+ "cache_vtlp": true,
+ "b1_0": true,
+ "g1b": false,
+ "pilot_seed42": false,
+ "seed_7": false,
+ "seed_2027": false
+}

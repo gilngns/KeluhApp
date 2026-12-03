@@ -1,0 +1,27 @@
+{
+ "feature_version_produksi": "em-feat-v1",
+ "pitch_track": {
+  "F0_MIN": 60.0,
+  "F0_MAX": 400.0,
+  "PITCH_WIN": 640,
+  "HOP": 160
+ },
+ "estimator": {
+  "korelasi_spearman_st": 0.9822553256768354,
+  "beda_abs_gt_1st_semua": 0.08381984987489574,
+  "oktaf_salah_semua": 0.010842368640533779,
+  "pyin_median_gt_400": 59
+ },
+ "acuan_oracle_st": {
+  "fcim": 18.056,
+  "fyat": 15.956,
+  "mbaz": 11.156,
+  "mdpa": 11.606
+ },
+ "acuan_oracle_hz": {
+  "fcim": 283.8,
+  "fyat": 251.4,
+  "mbaz": 190.5,
+  "mdpa": 195.5
+ }
+}

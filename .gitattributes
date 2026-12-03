@@ -8,3 +8,23 @@ deploy/** text eol=lf
 
 *.png binary
 *.joblib binary
+
+# E3-D1: SHA e3d1.py dan protokol dipatok sebagai byte LF; jangan dikonversi ke CRLF saat checkout di Windows
+backend/data/eksperimen/ser_inesco/e3d_rencana/e3d1.py text eol=lf
+backend/data/eksperimen/ser_inesco/e3d_rencana/protokol_e3d1.json text eol=lf
+# E3-D1: gerbang membandingkan byte praujian terkunci dengan blob HEAD -> simpan byte apa adanya (tanpa konversi CRLF)
+backend/data/eksperimen/ser_inesco/e3d_rencana/run/praujian_terkunci/** -text
+# bukti audit independen P4 disalin byte demi byte (SHA256SUMS.txt) -> tanpa konversi akhir baris
+backend/data/eksperimen/ser_inesco/e3d_rencana/audit_independen_p4/** -text
+# bukti audit independen P5 disalin byte demi byte (SHA256SUMS.txt) -> tanpa konversi akhir baris
+backend/data/eksperimen/ser_inesco/e3d_rencana/audit_independen_p5/** -text
+# E3-D1: praujian pra-kunci v6 = acuan ikatan kunci; gerbang membandingkan byte-nya dengan blob HEAD -> tanpa konversi
+backend/data/eksperimen/ser_inesco/e3d_rencana/run/praujian_U_v6/** -text
+# bukti uji perbaikan P5 (byte apa adanya)
+backend/data/eksperimen/ser_inesco/e3d_rencana/uji_blocker_p5/** -text
+# bukti audit independen P6 disalin byte demi byte (SHA256SUMS.txt) -> tanpa konversi akhir baris
+backend/data/eksperimen/ser_inesco/e3d_rencana/audit_independen_p6/** -text
+# E3-D1: praujian pra-kunci v7 = acuan ikatan kunci (dibandingkan byte dengan blob HEAD)
+backend/data/eksperimen/ser_inesco/e3d_rencana/run/praujian_U_v7/** -text
+# bukti uji perbaikan P6 (byte apa adanya)
+backend/data/eksperimen/ser_inesco/e3d_rencana/uji_blocker_p6/** -text

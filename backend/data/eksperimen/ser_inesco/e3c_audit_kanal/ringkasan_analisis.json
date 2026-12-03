@@ -1,0 +1,435 @@
+{
+ "sha256_hasil_per_ucapan": "4288260cc374e6e248a3a5734541fc4d865753865b82ab59f00fbc49fd5f1628",
+ "sha256_skrip": "07bb7a38927000ef7d20b6517bf8d68e577307e81c291b1b0b8d149b4bad82fc",
+ "porsi_prediksi_bias_pada_label_lain": {
+  "model:a1_bn": {
+   "fcim->angry": 0.5707317073170731,
+   "mbaz->happy": 0.5012853470437018,
+   "fyat->angry": 0.12439024390243902,
+   "mdpa->happy": 0.11311053984575835
+  },
+  "model:e2c_bn": {
+   "fcim->angry": 0.7390243902439024,
+   "mbaz->happy": 0.6032562125107113,
+   "fyat->angry": 0.16016260162601625,
+   "mdpa->happy": 0.07540702656383891
+  },
+  "model:e2c_ema": {
+   "fcim->angry": 0.43821138211382116,
+   "mbaz->happy": 0.5269922879177378,
+   "fyat->angry": 0.16585365853658537,
+   "mdpa->happy": 0.10197086546700942
+  },
+  "pusat_kelas:kanal:norm=False": {
+   "fcim->angry": 0.3951219512195122,
+   "mbaz->happy": 0.4910025706940874,
+   "fyat->angry": 0.08292682926829269,
+   "mdpa->happy": 0.09768637532133675
+  },
+  "pusat_kelas:kanal:norm=True": {
+   "fcim->angry": 0.24878048780487805,
+   "mbaz->happy": 0.33161953727506427,
+   "fyat->angry": 0.15609756097560976,
+   "mdpa->happy": 0.12596401028277635
+  },
+  "pusat_kelas:spektral:norm=False": {
+   "fcim->angry": 0.4560975609756098,
+   "mbaz->happy": 0.11568123393316196,
+   "fyat->angry": 0.03414634146341464,
+   "mdpa->happy": 0.2133676092544987
+  },
+  "pusat_kelas:spektral:norm=True": {
+   "fcim->angry": 0.22926829268292684,
+   "mbaz->happy": 0.4190231362467866,
+   "fyat->angry": 0.15609756097560976,
+   "mdpa->happy": 0.1953727506426735
+  },
+  "pusat_kelas:vokal:norm=False": {
+   "fcim->angry": 0.5439024390243903,
+   "mbaz->happy": 0.42930591259640105,
+   "fyat->angry": 0.0951219512195122,
+   "mdpa->happy": 0.2493573264781491
+  },
+  "pusat_kelas:vokal:norm=True": {
+   "fcim->angry": 0.1926829268292683,
+   "mbaz->happy": 0.23136246786632392,
+   "fyat->angry": 0.16097560975609757,
+   "mdpa->happy": 0.2185089974293059
+  },
+  "pusat_kelas:vokal+spektral:norm=False": {
+   "fcim->angry": 0.5439024390243903,
+   "mbaz->happy": 0.2570694087403599,
+   "fyat->angry": 0.03414634146341464,
+   "mdpa->happy": 0.2596401028277635
+  },
+  "pusat_kelas:vokal+spektral:norm=True": {
+   "fcim->angry": 0.22439024390243903,
+   "mbaz->happy": 0.26735218508997427,
+   "fyat->angry": 0.13902439024390245,
+   "mdpa->happy": 0.22879177377892032
+  }
+ },
+ "korelasi_signifikan_bonferroni": [
+  {
+   "lengan": "e2c_bn",
+   "penutur": "mbaz",
+   "label_benar": "angry",
+   "prob_bias": "p_happy",
+   "fitur": "f0_median_hz",
+   "keluarga": "vokal",
+   "n": 190,
+   "spearman_rho": -0.7499,
+   "p": 0.0,
+   "p_bonferroni": 0.0
+  },
+  {
+   "lengan": "a1_bn",
+   "penutur": "mbaz",
+   "label_benar": "angry",
+   "prob_bias": "p_happy",
+   "fitur": "f0_median_hz",
+   "keluarga": "vokal",
+   "n": 190,
+   "spearman_rho": -0.6912,
+   "p": 0.0,
+   "p_bonferroni": 0.0
+  },
+  {
+   "lengan": "e2c_bn",
+   "penutur": "fcim",
+   "label_benar": "sad",
+   "prob_bias": "p_angry",
+   "fitur": "pra_norm_rms_dbfs",
+   "keluarga": "kanal",
+   "n": 199,
+   "spearman_rho": 0.6029,
+   "p": 0.0,
+   "p_bonferroni": 0.0
+  },
+  {
+   "lengan": "a1_bn",
+   "penutur": "fcim",
+   "label_benar": "sad",
+   "prob_bias": "p_angry",
+   "fitur": "pra_norm_rms_dbfs",
+   "keluarga": "kanal",
+   "n": 199,
+   "spearman_rho": 0.5861,
+   "p": 0.0,
+   "p_bonferroni": 0.0
+  },
+  {
+   "lengan": "a1_bn",
+   "penutur": "fcim",
+   "label_benar": "sad",
+   "prob_bias": "p_angry",
+   "fitur": "pra_norm_peak_dbfs",
+   "keluarga": "kanal",
+   "n": 199,
+   "spearman_rho": 0.5672,
+   "p": 0.0,
+   "p_bonferroni": 0.0
+  },
+  {
+   "lengan": "e2c_bn",
+   "penutur": "fcim",
+   "label_benar": "sad",
+   "prob_bias": "p_angry",
+   "fitur": "rentang_dinamis_db",
+   "keluarga": "kanal",
+   "n": 199,
+   "spearman_rho": 0.5665,
+   "p": 0.0,
+   "p_bonferroni": 0.0
+  },
+  {
+   "lengan": "a1_bn",
+   "penutur": "fcim",
+   "label_benar": "sad",
+   "prob_bias": "p_angry",
+   "fitur": "rentang_dinamis_db",
+   "keluarga": "kanal",
+   "n": 199,
+   "spearman_rho": 0.5224,
+   "p": 0.0,
+   "p_bonferroni": 0.0
+  },
+  {
+   "lengan": "e2c_bn",
+   "penutur": "fcim",
+   "label_benar": "sad",
+   "prob_bias": "p_angry",
+   "fitur": "f0_median_hz",
+   "keluarga": "vokal",
+   "n": 199,
+   "spearman_rho": 0.5161,
+   "p": 0.0,
+   "p_bonferroni": 0.0
+  },
+  {
+   "lengan": "e2c_bn",
+   "penutur": "fcim",
+   "label_benar": "sad",
+   "prob_bias": "p_angry",
+   "fitur": "pra_norm_peak_dbfs",
+   "keluarga": "kanal",
+   "n": 199,
+   "spearman_rho": 0.4792,
+   "p": 0.0,
+   "p_bonferroni": 0.0
+  },
+  {
+   "lengan": "e2c_bn",
+   "penutur": "mbaz",
+   "label_benar": "angry",
+   "prob_bias": "p_happy",
+   "fitur": "pra_norm_rms_dbfs",
+   "keluarga": "kanal",
+   "n": 190,
+   "spearman_rho": -0.4678,
+   "p": 0.0,
+   "p_bonferroni": 0.0
+  },
+  {
+   "lengan": "a1_bn",
+   "penutur": "mbaz",
+   "label_benar": "angry",
+   "prob_bias": "p_happy",
+   "fitur": "pra_norm_rms_dbfs",
+   "keluarga": "kanal",
+   "n": 190,
+   "spearman_rho": -0.4635,
+   "p": 0.0,
+   "p_bonferroni": 0.0
+  },
+  {
+   "lengan": "a1_bn",
+   "penutur": "fcim",
+   "label_benar": "sad",
+   "prob_bias": "p_angry",
+   "fitur": "f0_median_hz",
+   "keluarga": "vokal",
+   "n": 199,
+   "spearman_rho": 0.4272,
+   "p": 0.0,
+   "p_bonferroni": 0.0
+  },
+  {
+   "lengan": "e2c_bn",
+   "penutur": "fcim",
+   "label_benar": "sad",
+   "prob_bias": "p_angry",
+   "fitur": "ucapan_pita_2000_4000",
+   "keluarga": "spektral",
+   "n": 199,
+   "spearman_rho": 0.4115,
+   "p": 0.0,
+   "p_bonferroni": 0.0
+  },
+  {
+   "lengan": "a1_bn",
+   "penutur": "mbaz",
+   "label_benar": "angry",
+   "prob_bias": "p_happy",
+   "fitur": "rentang_dinamis_db",
+   "keluarga": "kanal",
+   "n": 190,
+   "spearman_rho": -0.4109,
+   "p": 0.0,
+   "p_bonferroni": 0.0
+  },
+  {
+   "lengan": "a1_bn",
+   "penutur": "mbaz",
+   "label_benar": "angry",
+   "prob_bias": "p_happy",
+   "fitur": "durasi_proses",
+   "keluarga": "vokal",
+   "n": 190,
+   "spearman_rho": 0.4001,
+   "p": 0.0,
+   "p_bonferroni": 0.0
+  },
+  {
+   "lengan": "a1_bn",
+   "penutur": "fcim",
+   "label_benar": "sad",
+   "prob_bias": "p_angry",
+   "fitur": "ucapan_pita_2000_4000",
+   "keluarga": "spektral",
+   "n": 199,
+   "spearman_rho": 0.3914,
+   "p": 0.0,
+   "p_bonferroni": 0.0
+  },
+  {
+   "lengan": "e2c_bn",
+   "penutur": "mbaz",
+   "label_benar": "angry",
+   "prob_bias": "p_happy",
+   "fitur": "rms_norm_db",
+   "keluarga": "vokal",
+   "n": 190,
+   "spearman_rho": -0.3844,
+   "p": 0.0,
+   "p_bonferroni": 0.0
+  },
+  {
+   "lengan": "e2c_bn",
+   "penutur": "mbaz",
+   "label_benar": "angry",
+   "prob_bias": "p_happy",
+   "fitur": "crest_db",
+   "keluarga": "vokal",
+   "n": 190,
+   "spearman_rho": 0.3844,
+   "p": 0.0,
+   "p_bonferroni": 0.0
+  },
+  {
+   "lengan": "e2c_bn",
+   "penutur": "mbaz",
+   "label_benar": "angry",
+   "prob_bias": "p_happy",
+   "fitur": "rentang_dinamis_db",
+   "keluarga": "kanal",
+   "n": 190,
+   "spearman_rho": -0.3747,
+   "p": 0.0,
+   "p_bonferroni": 0.0
+  },
+  {
+   "lengan": "a1_bn",
+   "penutur": "fcim",
+   "label_benar": "happy",
+   "prob_bias": "p_angry",
+   "fitur": "f0_median_hz",
+   "keluarga": "vokal",
+   "n": 211,
+   "spearman_rho": 0.3562,
+   "p": 0.0,
+   "p_bonferroni": 0.0
+  },
+  {
+   "lengan": "e2c_bn",
+   "penutur": "fcim",
+   "label_benar": "happy",
+   "prob_bias": "p_angry",
+   "fitur": "f0_median_hz",
+   "keluarga": "vokal",
+   "n": 211,
+   "spearman_rho": 0.3509,
+   "p": 0.0,
+   "p_bonferroni": 0.0
+  },
+  {
+   "lengan": "a1_bn",
+   "penutur": "mbaz",
+   "label_benar": "angry",
+   "prob_bias": "p_happy",
+   "fitur": "rms_norm_db",
+   "keluarga": "vokal",
+   "n": 190,
+   "spearman_rho": -0.3542,
+   "p": 0.0,
+   "p_bonferroni": 0.0001
+  },
+  {
+   "lengan": "a1_bn",
+   "penutur": "mbaz",
+   "label_benar": "angry",
+   "prob_bias": "p_happy",
+   "fitur": "crest_db",
+   "keluarga": "vokal",
+   "n": 190,
+   "spearman_rho": 0.3542,
+   "p": 0.0,
+   "p_bonferroni": 0.0001
+  },
+  {
+   "lengan": "e2c_bn",
+   "penutur": "fcim",
+   "label_benar": "happy",
+   "prob_bias": "p_angry",
+   "fitur": "pra_norm_rms_dbfs",
+   "keluarga": "kanal",
+   "n": 211,
+   "spearman_rho": 0.3298,
+   "p": 0.0,
+   "p_bonferroni": 0.0002
+  },
+  {
+   "lengan": "e2c_bn",
+   "penutur": "mbaz",
+   "label_benar": "angry",
+   "prob_bias": "p_happy",
+   "fitur": "durasi_proses",
+   "keluarga": "vokal",
+   "n": 190,
+   "spearman_rho": 0.3346,
+   "p": 0.0,
+   "p_bonferroni": 0.0005
+  },
+  {
+   "lengan": "a1_bn",
+   "penutur": "fcim",
+   "label_benar": "happy",
+   "prob_bias": "p_angry",
+   "fitur": "bandwidth_hz",
+   "keluarga": "spektral",
+   "n": 211,
+   "spearman_rho": 0.3051,
+   "p": 0.0,
+   "p_bonferroni": 0.0014
+  },
+  {
+   "lengan": "a1_bn",
+   "penutur": "mbaz",
+   "label_benar": "angry",
+   "prob_bias": "p_happy",
+   "fitur": "pra_norm_peak_dbfs",
+   "keluarga": "kanal",
+   "n": 190,
+   "spearman_rho": -0.3152,
+   "p": 0.0,
+   "p_bonferroni": 0.002
+  },
+  {
+   "lengan": "e2c_bn",
+   "penutur": "mbaz",
+   "label_benar": "sad",
+   "prob_bias": "p_happy",
+   "fitur": "centroid_hz",
+   "keluarga": "spektral",
+   "n": 199,
+   "spearman_rho": 0.3071,
+   "p": 0.0,
+   "p_bonferroni": 0.0022
+  },
+  {
+   "lengan": "e2c_bn",
+   "penutur": "mbaz",
+   "label_benar": "sad",
+   "prob_bias": "p_happy",
+   "fitur": "zcr",
+   "keluarga": "vokal",
+   "n": 199,
+   "spearman_rho": 0.3047,
+   "p": 0.0,
+   "p_bonferroni": 0.0026
+  },
+  {
+   "lengan": "e2c_bn",
+   "penutur": "fcim",
+   "label_benar": "sad",
+   "prob_bias": "p_angry",
+   "fitur": "porsi_voiced",
+   "keluarga": "vokal",
+   "n": 199,
+   "spearman_rho": 0.2899,
+   "p": 0.0,
+   "p_bonferroni": 0.0071
+  }
+ ],
+ "n_uji_korelasi": 216
+}

@@ -1,0 +1,655 @@
+{
+ "kasus": [
+  {
+   "blok": "R",
+   "kasus": "HEAD repo utama = cd34d3c, working tree bersih",
+   "harap": "ya",
+   "hasil": "cd34d3c",
+   "benar": true,
+   "temuan": null
+  },
+  {
+   "blok": "SHA",
+   "kasus": "e3d1.py = skrip_terpatok",
+   "harap": "412ae75006a294a3",
+   "hasil": "412ae75006a294a3",
+   "benar": true,
+   "temuan": null
+  },
+  {
+   "blok": "SHA",
+   "kasus": "model = input_terpatok",
+   "harap": "f5a8c24674ea5ec0",
+   "hasil": "f5a8c24674ea5ec0",
+   "benar": true,
+   "temuan": null
+  },
+  {
+   "blok": "SHA",
+   "kasus": "manifest = input_terpatok",
+   "harap": "cf15808ea2743261",
+   "hasil": "cf15808ea2743261",
+   "benar": true,
+   "temuan": null
+  },
+  {
+   "blok": "SHA",
+   "kasus": "fitur_cache = input_terpatok",
+   "harap": "95b4cc8326c25bfe",
+   "hasil": "95b4cc8326c25bfe",
+   "benar": true,
+   "temuan": null
+  },
+  {
+   "blok": "SHA",
+   "kasus": "fitur_inesco = input_terpatok",
+   "harap": "b272f8d6275dacb3",
+   "hasil": "b272f8d6275dacb3",
+   "benar": true,
+   "temuan": null
+  },
+  {
+   "blok": "SHA",
+   "kasus": "praujian v5: lulus, semua cek, struktur 17/17, SHA protokol/skrip/input = aktual",
+   "harap": "ya",
+   "hasil": "cek 27/27 struktur 17/17",
+   "benar": true,
+   "temuan": null
+  },
+  {
+   "blok": "SHA",
+   "kasus": "CSV praujian v3 = v4 = v5 (byte); oracle/bobot_ucapan/n_kondisi v3 = v4 = v5",
+   "harap": "identik",
+   "hasil": "",
+   "benar": true,
+   "temuan": null
+  },
+  {
+   "blok": "SHA",
+   "kasus": "bukti P4 (audit_independen_p4) = SHA256SUMS; audit_putaran4.py = 31d19137 (dikutip laporan P4)",
+   "harap": "ok",
+   "hasil": "",
+   "benar": true,
+   "temuan": null
+  },
+  {
+   "blok": "MET",
+   "kasus": "protokol b654e01 -> cd34d3c: hanya gerbang_inferensi, input_terpatok, prosedur_penguncian, rujukan, skrip_terpatok",
+   "harap": "5 field",
+   "hasil": [
+    "gerbang_inferensi",
+    "input_terpatok",
+    "prosedur_penguncian",
+    "rujukan",
+    "skrip_terpatok"
+   ],
+   "benar": true,
+   "temuan": null
+  },
+  {
+   "blok": "MET",
+   "kasus": "input_terpatok: model/manifest/fitur_cache identik dengan b654e01",
+   "harap": "identik",
+   "hasil": "",
+   "benar": true,
+   "temuan": null
+  },
+  {
+   "blok": "MET",
+   "kasus": "protokol d81d7d9 -> cd34d3c: hanya gerbang_inferensi, prosedur_penguncian, rujukan, skrip_terpatok",
+   "harap": "4 field",
+   "hasil": [
+    "gerbang_inferensi",
+    "prosedur_penguncian",
+    "rujukan",
+    "skrip_terpatok"
+   ],
+   "benar": true,
+   "temuan": null
+  },
+  {
+   "blok": "MET",
+   "kasus": "protokol['kriteria'] identik dengan b654e01",
+   "harap": "identik",
+   "hasil": "",
+   "benar": true,
+   "temuan": null
+  },
+  {
+   "blok": "MET",
+   "kasus": "protokol['rng'] identik dengan b654e01",
+   "harap": "identik",
+   "hasil": "",
+   "benar": true,
+   "temuan": null
+  },
+  {
+   "blok": "MET",
+   "kasus": "protokol['acuan_populasi'] identik dengan b654e01",
+   "harap": "identik",
+   "hasil": "",
+   "benar": true,
+   "temuan": null
+  },
+  {
+   "blok": "MET",
+   "kasus": "protokol['fitur'] identik dengan b654e01",
+   "harap": "identik",
+   "hasil": "",
+   "benar": true,
+   "temuan": null
+  },
+  {
+   "blok": "MET",
+   "kasus": "protokol['evaluasi'] identik dengan b654e01",
+   "harap": "identik",
+   "hasil": "",
+   "benar": true,
+   "temuan": null
+  },
+  {
+   "blok": "MET",
+   "kasus": "protokol['kondisi'] identik dengan b654e01",
+   "harap": "identik",
+   "hasil": "",
+   "benar": true,
+   "temuan": null
+  },
+  {
+   "blok": "MET",
+   "kasus": "protokol['revisi_definisi'] identik dengan b654e01",
+   "harap": "identik",
+   "hasil": "",
+   "benar": true,
+   "temuan": null
+  },
+  {
+   "blok": "MET",
+   "kasus": "protokol['keputusan_pemilik'] identik dengan b654e01",
+   "harap": "identik",
+   "hasil": "",
+   "benar": true,
+   "temuan": null
+  },
+  {
+   "blok": "MET",
+   "kasus": "protokol['model'] identik dengan b654e01",
+   "harap": "identik",
+   "hasil": "",
+   "benar": true,
+   "temuan": null
+  },
+  {
+   "blok": "MET",
+   "kasus": "protokol['status'] identik dengan b654e01",
+   "harap": "identik",
+   "hasil": "",
+   "benar": true,
+   "temuan": null
+  },
+  {
+   "blok": "MET",
+   "kasus": "fungsi inti identik AST dengan b654e01: acuan_penutur, rencana_kondisi, terapkan, ba_berbobot, metrik",
+   "harap": "identik",
+   "hasil": [
+    "acuan_penutur",
+    "rencana_kondisi",
+    "terapkan",
+    "ba_berbobot",
+    "metrik"
+   ],
+   "benar": true,
+   "temuan": null
+  },
+  {
+   "blok": "MET",
+   "kasus": "diff bagian_inferensi d81d7d9 -> cd34d3c hanya: impor pustaka (G7), periksa_modul_termuat, hapus impor app di tengah, catatan git verdict",
+   "harap": "ya",
+   "hasil": "8 baris",
+   "benar": true,
+   "temuan": null
+  },
+  {
+   "blok": "N4",
+   "kasus": "clone baru: HEAD = cd34d3c; e3d1.py & protokol LF, SHA = pin/v5; bukti P4 byte utuh (-text)",
+   "harap": "ya",
+   "hasil": "",
+   "benar": true,
+   "temuan": null
+  },
+  {
+   "blok": "ALUR",
+   "kasus": "praujian pra-kunci di clone: v5 sudah ada",
+   "harap": "PRAUJIAN DITOLAK",
+   "hasil": "PRAUJIAN DITOLAK: praujian_U_v5/ sudah berisi ['praujian_pergeseran_per_kondisi.csv', 'praujian_ringkas_per_kondisi.csv', 'praujian_e3d1.json']; hasil lama tidak ditimpa",
+   "benar": true,
+   "temuan": null
+  },
+  {
+   "blok": "ALUR",
+   "kasus": "inferensi sebelum kunci",
+   "harap": "GERBANG 2",
+   "hasil": "GERBANG 2 DITOLAK: protokol belum berstatus 'dikunci'",
+   "benar": true,
+   "temuan": null
+  },
+  {
+   "blok": "ALUR",
+   "kasus": "dikunci belum commit: praujian",
+   "harap": "PRAUJIAN PASCA-KUNCI DITOLAK",
+   "hasil": "PRAUJIAN PASCA-KUNCI DITOLAK: protokol_e3d1.json berbeda dari blob di commit HEAD (perubahan belum di-commit) (commit protokol terkunci dan skrip dulu)",
+   "benar": true,
+   "temuan": null
+  },
+  {
+   "blok": "ALUR",
+   "kasus": "dikunci belum commit: inferensi",
+   "harap": "GERBANG 3",
+   "hasil": "GERBANG 3 DITOLAK: protokol_e3d1.json berbeda dari blob di commit HEAD (perubahan belum di-commit)",
+   "benar": true,
+   "temuan": null
+  },
+  {
+   "blok": "ALUR",
+   "kasus": "belum ada praujian terkunci",
+   "harap": "GERBANG 5",
+   "hasil": "GERBANG 5 DITOLAK: praujian pasca-kunci tidak ada (C:\\Users\\NITRO 5\\AppData\\Local\\Temp\\claude\\fdc2d9a972add9f9\\1b1621d7-6ee1-409f-aba8-eaf31d1049e6\\scratchpad\\audit_e3d1\\p5\\kerja\\A\\backend\\data\\eksper",
+   "benar": true,
+   "temuan": null
+  },
+  {
+   "blok": "ALUR",
+   "kasus": "praujian pasca-kunci lulus; git.head = commit kunci; SHA protokol terkunci",
+   "harap": "lulus",
+   "hasil": "PRAUJIAN LULUS",
+   "benar": true,
+   "temuan": null
+  },
+  {
+   "blok": "ALUR",
+   "kasus": "praujian terkunci belum commit",
+   "harap": "GERBANG 5",
+   "hasil": "GERBANG 5 DITOLAK: praujian pasca-kunci harus ter-commit (git add -f) tanpa perubahan: praujian_e3d1.json tidak ada di commit HEAD (belum di-commit)",
+   "benar": true,
+   "temuan": null
+  },
+  {
+   "blok": "ALUR",
+   "kasus": "praujian pasca-kunci diulang",
+   "harap": "PRAUJIAN DITOLAK",
+   "hasil": "PRAUJIAN DITOLAK: praujian_terkunci/ sudah berisi ['praujian_pergeseran_per_kondisi.csv', 'praujian_ringkas_per_kondisi.csv', 'praujian_e3d1.json']; hasil lama tidak ditimpa",
+   "benar": true,
+   "temuan": null
+  },
+  {
+   "blok": "ALUR",
+   "kasus": "KONTROL POSITIF: G0-G7 lolos, joblib asli (bukan tiruan), byte model = pin",
+   "harap": "lolos",
+   "hasil": "palsu=False load=f5a8c24674ea5ec0 git=C:\\Program Files\\Git\\mingw64\\bin\\git.EXE",
+   "benar": true,
+   "temuan": null
+  },
+  {
+   "blok": "INFO",
+   "kasus": "impor yang dicari saat backend/ masih sys.path[0] (rentan bayangan, sebelum pembersihan G7)",
+   "harap": "dicatat",
+   "hasil": "[]",
+   "benar": true,
+   "temuan": null
+  },
+  {
+   "blok": "ALUR",
+   "kasus": "v3/v4/v5 tidak berubah (isi) setelah alur",
+   "harap": "sama",
+   "hasil": "",
+   "benar": true,
+   "temuan": null
+  },
+  {
+   "blok": "ALUR",
+   "kasus": "clone segar repo terkunci (autocrlf) -> lolos (praujian terkunci byte utuh)",
+   "harap": "lolos",
+   "hasil": "A5: berhenti sebelum unpickle (model tidak dimuat)",
+   "benar": true,
+   "temuan": null
+  },
+  {
+   "blok": "BP41",
+   "kasus": "skenario bypass P4 (skrip+pin+praujian, assume-unchanged; status=''): praujian",
+   "harap": "PRAUJIAN PASCA-KUNCI DITOLAK",
+   "hasil": "PRAUJIAN PASCA-KUNCI DITOLAK: protokol_e3d1.json berbeda dari blob di commit HEAD (perubahan belum di-commit) (commit protokol terkunci dan skrip dulu)",
+   "benar": true,
+   "temuan": null
+  },
+  {
+   "blok": "BP41",
+   "kasus": "... inferensi",
+   "harap": "GERBANG 3",
+   "hasil": "GERBANG 3 DITOLAK: protokol_e3d1.json berbeda dari blob di commit HEAD (perubahan belum di-commit)",
+   "benar": true,
+   "temuan": null
+  },
+  {
+   "blok": "BP41",
+   "kasus": "protokol berubah + skip-worktree",
+   "harap": "GERBANG 3",
+   "hasil": "GERBANG 3 DITOLAK: protokol_e3d1.json berbeda dari blob di commit HEAD (perubahan belum di-commit)",
+   "benar": true,
+   "temuan": null
+  },
+  {
+   "blok": "BP41",
+   "kasus": "protokol berubah + git replace blob",
+   "harap": "GERBANG 3",
+   "hasil": "GERBANG 3 DITOLAK: protokol_e3d1.json berbeda dari blob di commit HEAD (perubahan belum di-commit)",
+   "benar": true,
+   "temuan": null
+  },
+  {
+   "blok": "BP41",
+   "kasus": "kontrol: repo lain (skrip+pin ter-commit + praujian ulang) lolos di repo itu sendiri (batas by design, terlihat)",
+   "harap": "lolos",
+   "hasil": "",
+   "benar": true,
+   "temuan": null
+  },
+  {
+   "blok": "BP41",
+   "kasus": "GIT_DIR/WORK_TREE/INDEX_FILE/NAMESPACE/CONFIG_* -> repo lain",
+   "harap": "GERBANG 3",
+   "hasil": "GERBANG 3 DITOLAK: protokol_e3d1.json berbeda dari blob di commit HEAD (perubahan belum di-commit)",
+   "benar": true,
+   "temuan": null
+  },
+  {
+   "blok": "BP41",
+   "kasus": "BARU: core.worktree di .git/config -> repo lain",
+   "harap": "GERBANG 3",
+   "hasil": "GERBANG 3 DITOLAK: toplevel git bukan repo ini",
+   "benar": true,
+   "temuan": null
+  },
+  {
+   "blok": "BP41",
+   "kasus": "BARU: objects/info/alternates ke repo lain (objek tersedia, pohon HEAD tetap)",
+   "harap": "GERBANG 3",
+   "hasil": "GERBANG 3 DITOLAK: protokol_e3d1.json berbeda dari blob di commit HEAD (perubahan belum di-commit)",
+   "benar": true,
+   "temuan": null
+  },
+  {
+   "blok": "BP41",
+   "kasus": ".git = berkas gitdir: ke repo lain",
+   "harap": "GERBANG 3 DITOLAK: direktori .git dialihkan",
+   "hasil": "GERBANG 3 DITOLAK: direktori .git dialihkan ke repo lain",
+   "benar": true,
+   "temuan": null
+  },
+  {
+   "blok": "BP41",
+   "kasus": "BARU: commit skrip+pin di HEAD terlepas (tidak di main) -> diterima; jejak hanya hash HEAD di verdict/praujian",
+   "harap": "dicatat",
+   "hasil": "lolos=True cabang_berisi_HEAD='* (HEAD detached from ec2e649)' main_tidak_berubah=True",
+   "benar": true,
+   "temuan": "W"
+  },
+  {
+   "blok": "BP52",
+   "kasus": "BARU: variabel TIDAK diset + HANYA backend/git.cmd -> which() memilih .\\git.CMD, dijalankan dengan cwd=root repo -> tidak ditemukan -> gerbang gagal-tertutup",
+   "harap": "dicatat",
+   "hasil": "GIT_EXE=.\\git.CMD :: GERBANG 3 DITOLAK: folder ini bukan repo git",
+   "benar": true,
+   "temuan": null
+  },
+  {
+   "blok": "BP52",
+   "kasus": "kontrol: NoDefaultCurrentDirectoryInExePath DISET (lingkungan alat) -> git asli dipakai",
+   "harap": "git asli",
+   "hasil": "C:\\Program Files\\Git\\mingw64\\bin\\git.EXE",
+   "benar": true,
+   "temuan": null
+  },
+  {
+   "blok": "BP52",
+   "kasus": "BARU: variabel TIDAK diset (= PowerShell biasa) + git.cmd tak terlacak di backend/ DAN root repo -> gerbang memakai git.cmd",
+   "harap": "dicatat",
+   "hasil": "GIT_EXE=.\\git.CMD log_git_palsu=True :: A5: berhenti sebelum unpickle (model tidak dimuat)",
+   "benar": true,
+   "temuan": "BLOCKER"
+  },
+  {
+   "blok": "BP52",
+   "kasus": "BARU: bypass penuh - skrip & pin berbeda dari HEAD repo ini, tanpa commit di repo ini, git.cmd tak terlacak mengalihkan pertanyaan blob ke repo lain -> G0-G7 lolos",
+   "harap": "dicatat",
+   "hasil": "lolos=True :: A5: berhenti sebelum unpickle (model tidak dimuat) :: git status repo ini=5 baris",
+   "benar": true,
+   "temuan": "BLOCKER"
+  },
+  {
+   "blok": "BP42",
+   "kasus": "backend/joblib.py",
+   "harap": "GERBANG 7 DITOLAK",
+   "hasil": "GERBANG 7 DITOLAK: C:\\Users\\NITRO 5\\AppData\\Local\\Temp\\claude\\fdc2d9a972add9f9\\1b1621d7-6ee1-409f-aba8-eaf31d1049e6\\scratchpad\\audit_e3d1\\p5\\kerja\\b42\\backend\\joblib.py dapat membayangi pustaka 'jobli",
+   "benar": true,
+   "temuan": null
+  },
+  {
+   "blok": "BP42",
+   "kasus": "backend/sklearn/",
+   "harap": "GERBANG 7 DITOLAK",
+   "hasil": "GERBANG 7 DITOLAK: C:\\Users\\NITRO 5\\AppData\\Local\\Temp\\claude\\fdc2d9a972add9f9\\1b1621d7-6ee1-409f-aba8-eaf31d1049e6\\scratchpad\\audit_e3d1\\p5\\kerja\\b42\\backend\\sklearn dapat membayangi pustaka 'sklearn",
+   "benar": true,
+   "temuan": null
+  },
+  {
+   "blok": "BP42",
+   "kasus": "BARU: backend/joblib/ (paket)",
+   "harap": "GERBANG 7 DITOLAK",
+   "hasil": "GERBANG 7 DITOLAK: C:\\Users\\NITRO 5\\AppData\\Local\\Temp\\claude\\fdc2d9a972add9f9\\1b1621d7-6ee1-409f-aba8-eaf31d1049e6\\scratchpad\\audit_e3d1\\p5\\kerja\\b42\\backend\\joblib dapat membayangi pustaka 'joblib'",
+   "benar": true,
+   "temuan": null
+  },
+  {
+   "blok": "BP42",
+   "kasus": "sys.path[0] -> folder luar: palsu diabaikan, pustaka asli",
+   "harap": "asli",
+   "hasil": "palsu=False impor_palsu=False",
+   "benar": true,
+   "temuan": null
+  },
+  {
+   "blok": "BP42",
+   "kasus": "PYTHONPATH -> folder luar, python tanpa -I: palsu diabaikan, pustaka asli",
+   "harap": "asli",
+   "hasil": "palsu=False impor_palsu=False",
+   "benar": true,
+   "temuan": null
+  },
+  {
+   "blok": "BP42",
+   "kasus": "BARU: joblib tiruan IN-PROCESS dengan __file__/__spec__ asli + co_filename load dipalsukan ke paket joblib",
+   "harap": "dicatat",
+   "hasil": "G7 menerima tiruan=True",
+   "benar": true,
+   "temuan": "BATAS"
+  },
+  {
+   "blok": "BP42",
+   "kasus": "7b: pipeline sklearn asli -> lolos",
+   "harap": "LOLOS",
+   "hasil": "T_ASLI LOLOS",
+   "benar": true,
+   "temuan": null
+  },
+  {
+   "blok": "BP42",
+   "kasus": "7b: kelas lokal driver (modul __main__ alias) sebagai langkah",
+   "harap": "dicatat",
+   "hasil": "T_KELAS_DRIVER DITOLAK GERBANG 7b DITOLAK: kelas Lokal: modul __main__ tanpa __file__/__spec__.origin (modul tiruan?)",
+   "benar": true,
+   "temuan": null
+  },
+  {
+   "blok": "BP42",
+   "kasus": "BARU: 7b kelas lokal yang mengaku __module__ = sklearn.preprocessing._data",
+   "harap": "dicatat",
+   "hasil": "T_NYAMAR_MODUL LOLOS",
+   "benar": true,
+   "temuan": "BATAS"
+  },
+  {
+   "blok": "BP42",
+   "kasus": "BARU: backend/app/emotion.py dimodifikasi tanpa commit (git status 'M backend/app/emotion.py') -> joblib tiruan lolos G7",
+   "harap": "dicatat",
+   "hasil": "G7 menerima tiruan=True :: A5: berhenti sebelum unpickle (model tidak dimuat)",
+   "benar": true,
+   "temuan": "BLOCKER"
+  },
+  {
+   "blok": "REG",
+   "kasus": "B1: skrip 1 byte ter-commit (pin tetap)",
+   "harap": "GERBANG 4",
+   "hasil": "GERBANG 4 DITOLAK: SHA skrip yang berjalan 1f886fdc75b26625... != skrip_terpatok 412ae75006a294a3...",
+   "benar": true,
+   "temuan": null
+  },
+  {
+   "blok": "REG",
+   "kasus": "B2: fitur 1 byte",
+   "harap": "GERBANG 6",
+   "hasil": "GERBANG 6 DITOLAK: SHA fitur_inesco aktual d252fde88fe951b2... != terpatok b272f8d6275dacb3...",
+   "benar": true,
+   "temuan": null
+  },
+  {
+   "blok": "REG",
+   "kasus": "B2: manifest 1 byte",
+   "harap": "GERBANG 6",
+   "hasil": "GERBANG 6 DITOLAK: SHA manifest aktual 1acc3e3d340e8780... != terpatok cf15808ea2743261...",
+   "benar": true,
+   "temuan": null
+  },
+  {
+   "blok": "REG",
+   "kasus": "B2: --bagian fitur saat terkunci",
+   "harap": "FITUR DITOLAK",
+   "hasil": "FITUR DITOLAK: protokol sudah dikunci; fitur INESCO terpatok tidak boleh diekstraksi ulang",
+   "benar": true,
+   "temuan": null
+  },
+  {
+   "blok": "REG",
+   "kasus": "B3: isi praujian_U_v5 disalin ke praujian_terkunci",
+   "harap": "GERBANG 5",
+   "hasil": "GERBANG 5 DITOLAK: praujian bukan hasil tahap pasca_kunci",
+   "benar": true,
+   "temuan": null
+  },
+  {
+   "blok": "W",
+   "kasus": "W-P4-1: praujian ter-commit dengan cek false tetapi lulus=true",
+   "harap": "dicatat",
+   "hasil": "diterima=True",
+   "benar": true,
+   "temuan": "WARNING"
+  },
+  {
+   "blok": "W",
+   "kasus": "W-P4-2: commit kunci juga menghapus 'fyat' dari K_oracle.penutur_lain (kriteria dipakai kode) -> praujian lulus, gerbang lolos",
+   "harap": "dicatat",
+   "hasil": "praujian=PRAUJIAN LULUS gerbang_lolos=True field_berubah=['kriteria', 'status']",
+   "benar": true,
+   "temuan": "BLOCKER"
+  },
+  {
+   "blok": "W",
+   "kasus": "W-P4-3: praujian pasca-kunci gagal (salah ketik saat kunci) -> setelah diperbaiki, praujian ulang ditolak (folder berisi); tidak ada jalur pemulihan resmi",
+   "harap": "dicatat",
+   "hasil": "1: PRAUJIAN GAGAL: ['ambang_sama_dengan_AUDIT'] | 2: PRAUJIAN DITOLAK: praujian_terkunci/ sudah berisi ['pra",
+   "benar": true,
+   "temuan": "WARNING"
+  },
+  {
+   "blok": "R",
+   "kasus": "repo utama: semua berkas e3d_rencana, input, .gitattributes, backend/app identik; git status bersih",
+   "harap": "identik",
+   "hasil": "79 berkas",
+   "benar": true,
+   "temuan": null
+  }
+ ],
+ "info": {
+  "GIT_ASLI": "C:\\Program Files\\Git\\mingw64\\bin\\git.EXE",
+  "pin": {
+   "skrip": "412ae75006a294a315abbbb5b170080186c8bf948e096ba5c889ca1fa5e594e0",
+   "model": "f5a8c24674ea5ec035603fdb7f752e9fbcf7e72997bf199f817b131ff5f79a60",
+   "manifest": "cf15808ea274326191a152cefae7e6670954b21e913ea268498a3e89e82cb598",
+   "fitur_cache": "95b4cc8326c25bfe3a3f74da648f58b254ec905ec2b150a8a91e1e5a5f032794",
+   "fitur_inesco": "b272f8d6275dacb3e5085f878033d2ef2141382111a2bbf4807946d8fa4aa016"
+  },
+  "diff_bagian_inferensi_d81d7d9_cd34d3c": [
+   "-    import joblib",
+   "-    from sklearn.metrics import f1_score, roc_auc_score",
+   "+    joblib, f1_score, roc_auc_score, stress_from_probs = muat_pustaka_ml()    # GERBANG 7: asal pustaka diverifikasi",
+   "+    periksa_modul_termuat(pipe)                                   # GERBANG 7b",
+   "-    from app.emotion import stress_from_probs",
+   "-                                      \"praujian\": \"run/praujian_terkunci/praujian_e3d1.json\", \"versi_lingkungan\": versi_lingkungan()})",
+   "+                                      \"praujian\": \"run/praujian_terkunci/praujian_e3d1.json\", \"versi_lingkungan\": versi_lingkungan(),",
+   "+                                      \"git\": info_git()})"
+  ],
+  "impor_saat_backend_di_depan_sys_path": "[]",
+  "bypass_git_cmd": true,
+  "bypass_app": true,
+  "w2_lolos": true,
+  "detik": 150.0,
+  "jumlah": 70,
+  "pass": 70,
+  "temuan": [
+   [
+    "BP41",
+    "BARU: commit skrip+pin di HEAD terlepas (tidak di main) -> diterima; jejak hanya",
+    "W"
+   ],
+   [
+    "BP52",
+    "BARU: variabel TIDAK diset (= PowerShell biasa) + git.cmd tak terlacak di backen",
+    "BLOCKER"
+   ],
+   [
+    "BP52",
+    "BARU: bypass penuh - skrip & pin berbeda dari HEAD repo ini, tanpa commit di rep",
+    "BLOCKER"
+   ],
+   [
+    "BP42",
+    "BARU: joblib tiruan IN-PROCESS dengan __file__/__spec__ asli + co_filename load ",
+    "BATAS"
+   ],
+   [
+    "BP42",
+    "BARU: 7b kelas lokal yang mengaku __module__ = sklearn.preprocessing._data",
+    "BATAS"
+   ],
+   [
+    "BP42",
+    "BARU: backend/app/emotion.py dimodifikasi tanpa commit (git status 'M backend/ap",
+    "BLOCKER"
+   ],
+   [
+    "W",
+    "W-P4-1: praujian ter-commit dengan cek false tetapi lulus=true",
+    "WARNING"
+   ],
+   [
+    "W",
+    "W-P4-2: commit kunci juga menghapus 'fyat' dari K_oracle.penutur_lain (kriteria ",
+    "BLOCKER"
+   ],
+   [
+    "W",
+    "W-P4-3: praujian pasca-kunci gagal (salah ketik saat kunci) -> setelah diperbaik",
+    "WARNING"
+   ]
+  ]
+ }
+}

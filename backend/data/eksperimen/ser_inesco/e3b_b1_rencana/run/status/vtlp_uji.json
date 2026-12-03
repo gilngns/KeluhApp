@@ -1,0 +1,28 @@
+{
+ "tahap": "vtlp_uji",
+ "status": "LOLOS",
+ "waktu": "2026-12-03T00:07:07",
+ "sha256_konfigurasi": "d03786aa16db14c2a3f855329c6aa2e1f7679a8b48105996d3386cf96053af05",
+ "sha256_konfigurasi_lf": "d03786aa16db14c2a3f855329c6aa2e1f7679a8b48105996d3386cf96053af05",
+ "sha256_persetujuan": "89e1613280c3890f623286efb908802df3c41200f240eb39066cb22d2a81ea3e",
+ "sha256_kode_notebook": "3f4f89db522590aa599b6d58e6594d5c41380a24aed469fb129c5812f5293679",
+ "detail": {
+  "uji": {
+   "W1_identitas": true,
+   "a0.95_baris_jumlah_1": true,
+   "a0.95_monoton_dan_nyquist_tetap": true,
+   "a1.0_baris_jumlah_1": true,
+   "a1.0_monoton_dan_nyquist_tetap": true,
+   "a1.05_baris_jumlah_1": true,
+   "a1.05_monoton_dan_nyquist_tetap": true,
+   "a0.95_sinus_puncak_bin": true,
+   "a1.0_sinus_puncak_bin": true,
+   "a1.05_sinus_puncak_bin": true,
+   "alpha1_sama_cache": true,
+   "logmel_notebook_sama_cache": true,
+   "frame_sama_semua_alpha": true,
+   "finite": true
+  },
+  "n_ucapan": 24
+ }
+}

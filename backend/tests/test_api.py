@@ -175,6 +175,21 @@ def test_no_voice_message_on_crisis(client, monkeypatch):
     assert client.get(f"/api/sessions/{sid}/voice").json()["status"] == "off" and not called
 
 
+def test_crisis_reframe_has_no_reframing_cards(client, monkeypatch):
+    # Ungkapan tidak langsung (bukan "pengen mati") + Ollama mati: risiko tetap terdeteksi di /analyze dan /reframe,
+    # dan respons /reframe tidak membawa kartu reframing apa pun untuk ditampilkan atau dibacakan.
+    monkeypatch.setattr(main.transcriber, "transcribe", lambda y: {
+        "text": "Gue emang beban keluarga. Gue udah nggak kuat, mending gue ilang aja.", "language": "id", "segments": []})
+    sid = client.post("/api/sessions").json()["session_id"]
+    from test_core import voice_like, wav_bytes as _wav_bytes  # noqa: PLC0415
+    a = client.post(f"/api/sessions/{sid}/analyze", files={"audio": ("a.wav", _wav_bytes(voice_like(5)), "audio/wav")}).json()
+    assert a["crisis"] is True and a["support"]
+    out = client.post(f"/api/sessions/{sid}/reframe").json()
+    assert out["crisis"] is True and out["support"] and out["reframe"]["risk"] is True
+    assert out["reframe"]["findings"] == []
+    assert client.get(f"/api/sessions/{sid}/voice").json()["status"] == "off"
+
+
 def test_voice_message_survives_without_llm_and_tts(client):
     sid = _analyze(client)
     client.post(f"/api/sessions/{sid}/reframe")

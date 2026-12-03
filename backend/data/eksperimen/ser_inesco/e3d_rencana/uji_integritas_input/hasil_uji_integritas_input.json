@@ -1,0 +1,133 @@
+{
+ "T1_proses_repo": {
+  "-O inferensi": {
+   "kode": 1,
+   "pesan": "DITOLAK: e3d1.py tidak boleh dijalankan dengan python -O/-OO (sys.flags.optimize = 1); jalankan tanpa -O"
+  },
+  "-OO inferensi": {
+   "kode": 1,
+   "pesan": "DITOLAK: e3d1.py tidak boleh dijalankan dengan python -O/-OO (sys.flags.optimize = 2); jalankan tanpa -O"
+  },
+  "PYTHONOPTIMIZE=1 inferensi": {
+   "kode": 1,
+   "pesan": "DITOLAK: e3d1.py tidak boleh dijalankan dengan python -O/-OO (sys.flags.optimize = 1); jalankan tanpa -O"
+  },
+  "PYTHONOPTIMIZE=2 praujian": {
+   "kode": 1,
+   "pesan": "DITOLAK: e3d1.py tidak boleh dijalankan dengan python -O/-OO (sys.flags.optimize = 2); jalankan tanpa -O"
+  },
+  "-O praujian": {
+   "kode": 1,
+   "pesan": "DITOLAK: e3d1.py tidak boleh dijalankan dengan python -O/-OO (sys.flags.optimize = 1); jalankan tanpa -O"
+  },
+  "normal tanpa flag": {
+   "kode": 1,
+   "pesan": "GERBANG 1 DITOLAK: butuh --konfirmasi-inferensi (persetujuan terpisah pemilik proyek)"
+  },
+  "normal + flag (protokol repo belum dikunci)": {
+   "kode": 1,
+   "pesan": "GERBANG 2 DITOLAK: protokol belum berstatus 'dikunci'"
+  }
+ },
+ "T2_fungsi": {
+  "semua_cocok": "LOLOS",
+  "model: berkas diubah 1 byte": "GERBANG 6 DITOLAK: SHA model aktual 701b6590b03bd0ca... != terpatok f5a8c24674ea5ec0...",
+  "model: berkas tidak ada": "GERBANG 6 DITOLAK: berkas model tidak ada (C:\\Users\\NITRO5~1\\AppData\\Local\\Temp\\claude\\fdc2d9a972add9f9\\1b1621",
+  "model: SHA protokol salah": "GERBANG 6 DITOLAK: SHA model yang dicatat praujian berbeda dari protokol",
+  "model: SHA protokol kosong": "GERBANG 6 DITOLAK: SHA model di protokol tidak ada / bukan hex-64 huruf kecil",
+  "model: SHA protokol hilang": "GERBANG 6 DITOLAK: SHA model di protokol tidak ada / bukan hex-64 huruf kecil",
+  "model: SHA protokol HURUF BESAR": "GERBANG 6 DITOLAK: SHA model di protokol tidak ada / bukan hex-64 huruf kecil",
+  "model: SHA protokol bukan hex": "GERBANG 6 DITOLAK: SHA model di protokol tidak ada / bukan hex-64 huruf kecil",
+  "model: catatan praujian berbeda": "GERBANG 6 DITOLAK: SHA model yang dicatat praujian berbeda dari protokol",
+  "manifest: berkas diubah 1 byte": "GERBANG 6 DITOLAK: SHA manifest aktual fc9ce77205c0a2e7... != terpatok cf15808ea2743261...",
+  "manifest: berkas tidak ada": "GERBANG 6 DITOLAK: berkas manifest tidak ada (C:\\Users\\NITRO5~1\\AppData\\Local\\Temp\\claude\\fdc2d9a972add9f9\\1b1",
+  "manifest: SHA protokol salah": "GERBANG 6 DITOLAK: SHA manifest yang dicatat praujian berbeda dari protokol",
+  "manifest: SHA protokol kosong": "GERBANG 6 DITOLAK: SHA manifest di protokol tidak ada / bukan hex-64 huruf kecil",
+  "manifest: SHA protokol hilang": "GERBANG 6 DITOLAK: SHA manifest di protokol tidak ada / bukan hex-64 huruf kecil",
+  "manifest: SHA protokol HURUF BESAR": "GERBANG 6 DITOLAK: SHA manifest di protokol tidak ada / bukan hex-64 huruf kecil",
+  "manifest: SHA protokol bukan hex": "GERBANG 6 DITOLAK: SHA manifest di protokol tidak ada / bukan hex-64 huruf kecil",
+  "manifest: catatan praujian berbeda": "GERBANG 6 DITOLAK: SHA manifest yang dicatat praujian berbeda dari protokol",
+  "fitur_cache: berkas diubah 1 byte": "GERBANG 6 DITOLAK: SHA fitur_cache aktual d4c3b2161065f6ce... != terpatok 95b4cc8326c25bfe...",
+  "fitur_cache: berkas tidak ada": "GERBANG 6 DITOLAK: berkas fitur_cache tidak ada (C:\\Users\\NITRO5~1\\AppData\\Local\\Temp\\claude\\fdc2d9a972add9f9\\",
+  "fitur_cache: SHA protokol salah": "GERBANG 6 DITOLAK: SHA fitur_cache yang dicatat praujian berbeda dari protokol",
+  "fitur_cache: SHA protokol kosong": "GERBANG 6 DITOLAK: SHA fitur_cache di protokol tidak ada / bukan hex-64 huruf kecil",
+  "fitur_cache: SHA protokol hilang": "GERBANG 6 DITOLAK: SHA fitur_cache di protokol tidak ada / bukan hex-64 huruf kecil",
+  "fitur_cache: SHA protokol HURUF BESAR": "GERBANG 6 DITOLAK: SHA fitur_cache di protokol tidak ada / bukan hex-64 huruf kecil",
+  "fitur_cache: SHA protokol bukan hex": "GERBANG 6 DITOLAK: SHA fitur_cache di protokol tidak ada / bukan hex-64 huruf kecil",
+  "fitur_cache: catatan praujian berbeda": "GERBANG 6 DITOLAK: SHA fitur_cache yang dicatat praujian berbeda dari protokol",
+  "protokol tanpa input_terpatok": "GERBANG 6 DITOLAK: protokol tidak memuat input_terpatok",
+  "praujian tanpa sha256_input": "GERBANG 6 DITOLAK: praujian tidak mencatat sha256_input",
+  "praujian JSON rusak": "GERBANG 4 DITOLAK: berkas praujian rusak / bukan JSON valid (JSONDecodeError)",
+  "praujian JSON bukan objek": "GERBANG 4 DITOLAK: isi praujian bukan objek JSON",
+  "praujian bukan UTF-8": "GERBANG 4 DITOLAK: berkas praujian rusak / bukan JSON valid (UnicodeDecodeError)"
+ },
+ "T2_byte_terverifikasi": {
+  "sha_byte_sama_protokol": {
+   "model": true,
+   "manifest": true,
+   "fitur_cache": true
+  },
+  "manifest_dari_byte_tanpa_disk_sama": true,
+  "cache_dari_byte_tanpa_disk_sama": true
+ },
+ "T2_ml_diimpor": [],
+ "T3_praujian_sandbox": {
+  "kode": 0,
+  "pesan": "PRAUJIAN LULUS"
+ },
+ "T3_sandbox_proses_nyata": {
+  "P1 semua valid (jalur lolos sampai joblib.load stub)": {
+   "kode": 1,
+   "pesan": "STUB-LOAD: gerbang lolos; model ASLI tidak di-unpickle",
+   "stub_dipanggil": true
+  },
+  "P1 bukti byte": {
+   "tipe_argumen": "BytesIO",
+   "sha_byte_diterima": "f5a8c24674ea5ec035603fdb7f752e9fbcf7e72997bf199f817b131ff5f79a60",
+   "sha_disk_setelah_diubah": "b66f6ea9a1b91be8e2e1969faa0607d783746c0bdbc0c9b65e59ac009a55f2a6"
+  },
+  "P2 protokol diubah lokal (tidak di-commit)": {
+   "kode": 1,
+   "pesan": "GERBANG 3 DITOLAK: protokol harus terlacak git dan tanpa perubahan lokal terhadap HEAD",
+   "stub_dipanggil": false
+  },
+  "P3 praujian JSON rusak": {
+   "kode": 1,
+   "pesan": "GERBANG 4 DITOLAK: berkas praujian rusak / bukan JSON valid (JSONDecodeError)",
+   "stub_dipanggil": false
+  },
+  "P4 fitur INESCO diubah 1 byte": {
+   "kode": 1,
+   "pesan": "GERBANG 5 DITOLAK: SHA fitur aktual 605388b501f4a50c... != tervalidasi praujian b272f8d6275dacb3...",
+   "stub_dipanggil": false
+  },
+  "P5 model diubah 1 byte": {
+   "kode": 1,
+   "pesan": "GERBANG 6 DITOLAK: SHA model aktual 701b6590b03bd0ca... != terpatok f5a8c24674ea5ec0...",
+   "stub_dipanggil": false
+  },
+  "P6 manifest diubah 1 byte": {
+   "kode": 1,
+   "pesan": "GERBANG 6 DITOLAK: SHA manifest aktual c70aa7059e3ea2a6... != terpatok cf15808ea2743261...",
+   "stub_dipanggil": false
+  },
+  "P7 fitur_cache diubah 1 byte": {
+   "kode": 1,
+   "pesan": "GERBANG 6 DITOLAK: SHA fitur_cache aktual d4c3b2161065f6ce... != terpatok 95b4cc8326c25bfe...",
+   "stub_dipanggil": false
+  },
+  "P8 model tidak ada": {
+   "kode": 1,
+   "pesan": "GERBANG 6 DITOLAK: berkas model tidak ada (C:\\Users\\NITRO 5\\AppData\\Local\\Temp\\claude\\fdc2d9a972add9f9\\1b1621d7-6ee1-409f-aba8-eaf31d1049e6\\scratchpad",
+   "stub_dipanggil": false
+  },
+  "P9 manifest tidak ada": {
+   "kode": 1,
+   "pesan": "GERBANG 6 DITOLAK: berkas manifest tidak ada (C:\\Users\\NITRO 5\\AppData\\Local\\Temp\\claude\\fdc2d9a972add9f9\\1b1621d7-6ee1-409f-aba8-eaf31d1049e6\\scratch",
+   "stub_dipanggil": false
+  }
+ },
+ "T3_model_asli_sama_dengan_salinan_sandbox": true,
+ "repo_run_tidak_berubah": true,
+ "repo_model_sha_tetap": true
+}
