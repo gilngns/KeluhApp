@@ -1,6 +1,6 @@
 {
  "eksperimen": "E3-D1: normalisasi F0 per penutur saat inferensi pada model produksi yang dibekukan (INESCO, inferensi saja)",
- "status": "keputusan pemilik proyek diberikan 2026-12-03; BELUM DIKUNCI sampai pemeriksaan pra-inferensi selesai dan disetujui. Ambang GO/NO-GO sama dengan AUDIT_E3D_NORMALISASI_F0.md §7 dan TIDAK diubah.",
+ "status": "dikunci 2026-12-03 oleh pemilik proyek; protokol identik dengan versi yang divalidasi praujian_U_v7 (commit 214834f) kecuali field status ini; ambang GO/NO-GO sama dengan AUDIT_E3D_NORMALISASI_F0.md §7 dan TIDAK diubah; inferensi menunggu persetujuan terpisah pemilik proyek",
  "rujukan": ["AUDIT_E3D_NORMALISASI_F0.md", "REVIEW_PROTOKOL_E3D1.md", "AUDIT_PRAINFERENSI_E3D1.md", "AUDIT_INDEPENDEN_E3D1.md", "PERBAIKAN_GERBANG_E3D1.md", "AUDIT_INDEPENDEN_E3D1_PUTARAN_2.md", "PERBAIKAN_INTEGRITAS_INPUT_E3D1.md", "AUDIT_INDEPENDEN_E3D1_PUTARAN_3.md", "PERBAIKAN_BLOCKER_E3D1_PUTARAN_3.md", "AUDIT_INDEPENDEN_E3D1_PUTARAN_4.md", "PERBAIKAN_BLOCKER_E3D1_PUTARAN_4.md", "AUDIT_INDEPENDEN_E3D1_PUTARAN_5.md", "PERBAIKAN_BLOCKER_E3D1_PUTARAN_5.md", "AUDIT_INDEPENDEN_E3D1_PUTARAN_6.md", "PERBAIKAN_BLOCKER_P6_DAN_VERIFIKASI_TERARAH.md"],
  "keputusan_pemilik": {
   "tanggal": "2026-12-03",
