@@ -126,7 +126,7 @@ export default function Coba() {
       {/* HP: judul -> Nuvo + balon (balasan langsung kelihatan di atas kolom ketik) -> kalimat -> chip geser -> tombol.
           Desktop: judul & form di kiri, Nuvo di kolom kanan. */}
       <div className="layar-penuh mx-auto grid w-full max-w-[90rem] content-center gap-6 px-5 py-20 md:grid-cols-[1.35fr_1fr] md:items-center md:gap-x-14 md:gap-y-0 md:px-10 md:py-24">
-        <h2 className="max-w-lg font-display text-[clamp(1.8rem,3.2vw,2.6rem)] leading-tight text-ink md:col-start-1 md:row-start-1 md:self-end">
+        <h2 className="max-w-lg font-tebal text-[clamp(1.9rem,3.4vw,2.8rem)] font-bold leading-tight tracking-[-0.03em] text-ink md:col-start-1 md:row-start-1 md:self-end">
           Coba dulu. Satu kalimat cukup.
         </h2>
 

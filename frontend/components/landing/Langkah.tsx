@@ -32,7 +32,7 @@ export default function Langkah() {
       <div className="hidden md:block">
         <div className="sticky top-0 flex h-svh items-center justify-center">
           <div className="relative flex items-center justify-center">
-            <span key={`n${aktif}`} aria-hidden="true" className="rise-in absolute -top-24 left-1/2 -translate-x-1/2 font-display text-[13rem] leading-none text-ink/[0.07]">
+            <span key={`n${aktif}`} aria-hidden="true" className="rise-in absolute -top-24 left-1/2 -translate-x-1/2 font-tebal text-[13rem] font-extrabold leading-none text-ink/[0.06]">
               0{aktif + 1}
             </span>
             <img key={l.maskot} src={`/maskot/${l.maskot}.webp`} alt="" width={320} height={320} className="maskot-pop relative h-72 w-72 lg:h-80 lg:w-80" />
@@ -56,8 +56,8 @@ export default function Langkah() {
             className={`flex flex-col justify-center py-10 transition-opacity duration-500 md:min-h-[80svh] md:py-0 ${i === aktif ? "" : "md:opacity-30"}`}
           >
             <img src={`/maskot/${x.maskot}.webp`} alt="" width={160} height={160} className="mb-4 h-32 w-32 md:hidden" loading="lazy" />
-            <p className="font-display text-xl text-lagoon">0{i + 1}</p>
-            <h3 className="mt-2 font-display text-[clamp(2rem,4vw,3.4rem)] leading-[1.05] tracking-[-0.02em] text-ink">{x.judul}</h3>
+            <p className="font-tebal text-xl font-bold text-lagoon">0{i + 1}</p>
+            <h3 className="mt-2 font-tebal text-[clamp(2rem,4vw,3.4rem)] font-bold leading-[1.05] tracking-[-0.035em] text-ink">{x.judul}</h3>
             <p className="mt-4 max-w-md text-lg leading-relaxed text-ink-soft">{x.isi}</p>
           </li>
         ))}
