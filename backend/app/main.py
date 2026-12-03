@@ -50,7 +50,7 @@ def _warmup() -> None:
         log.warning("Warmup Whisper gagal: %s", exc)
     reframe.warmup()
     # Kalimat baku "Pesan untukmu" disuarakan sekali di layanan suara (tunggu layanannya siap, maks 10 menit)
-    if settings.tts_url:
+    if voice.tts_local() and settings.tts_url:
         log.info("Kalimat baku pesan suara siap: %d", voice.warm_fixed())
 
 
@@ -120,7 +120,8 @@ def about():
         "features": {"count": features.N_FEATURES, "version": features.FEATURE_VERSION},
         "whisper": {"model": settings.whisper_model, "compute": settings.whisper_compute_type},
         "llm": {"model": settings.ollama_model, "online": reframe.ollama_health()},
-        "tts": {"model": "F5-TTS Indonesia (Eempostor/F5-TTS-INDO-FINETUNE-V2)", "online": voice.tts_ready()},
+        "tts": {"model": (f"ElevenLabs ({settings.elevenlabs_model})" if settings.tts_provider == "elevenlabs"
+                         else "F5-TTS Indonesia (Eempostor/F5-TTS-INDO-FINETUNE-V2)"), "online": voice.tts_ready()},
         "session_ttl_minutes": settings.session_ttl_seconds // 60,
         "distortions": catalog(),
     }
@@ -254,7 +255,7 @@ async def _prepare_voice(s, v: dict, transcript: str, result: dict) -> None:
                 kalimat = await asyncio.to_thread(voice.compose, transcript, result, afek)
             else:
                 kalimat = await asyncio.to_thread(voice.compose, transcript, result)
-            if tts_ok:
+            if tts_ok and voice.tts_local():
                 # GPU laptop 4 GB tidak muat qwen (2,2 GB) + F5 sekaligus: diukur 1 Des, F5 butuh 303 dtk per
                 # kalimat bila model LLM masih di VRAM, 6 dtk bila dilepas. Curhatan berikutnya memuat ulang model.
                 await asyncio.to_thread(reframe.unload)

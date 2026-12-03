@@ -243,7 +243,7 @@ export default function TentangPage() {
               ))}
             </ol>
             <p className="mt-6 max-w-2xl leading-relaxed text-ink">
-              <strong>Skor stres akhir</strong> = 40% tekanan nada suara + 60% beban isi kata. Isi kata diberi bobot lebih besar
+              <strong>Skor stres akhir</strong> = 20% tekanan nada suara + 80% beban isi kata. Isi kata diberi bobot lebih besar
               karena lebih bisa diandalkan daripada model suara, terutama untuk suara berbahasa Indonesia. Bila skor akhir
               sedang atau tinggi, muncul <strong>rem jeda belanja</strong>: timer 5–10 menit, tiga pertanyaan sebelum checkout,
               dan satu cara menenangkan diri dari model bahasa. Tidak ada data keuangan yang diminta atau disimpan.
@@ -266,11 +266,16 @@ export default function TentangPage() {
               penutup yang tetap. Kalimat yang ikut membenarkan pikiran berat atau menyarankan belanja dibuang otomatis.
             </p>
             <p className="mt-4 leading-relaxed text-ink">
-              Pesan itu dibacakan oleh F5-TTS yang berjalan di server Keluh sendiri
+              Pesan itu dibacakan oleh {data.tts?.model ?? "layanan suara"}
               {data.tts ? ` (${data.tts.online ? "sedang aktif" : "sedang tidak aktif, pesan tampil sebagai teks"})` : ""}. Tiap
               kalimat diberi warna suara sesuai isinya: ikut lirih untuk cerita berat, biasa saat memberi saran, hangat saat
               menutup, dan senang hanya untuk kabar baik. Audionya hanya ada di memori dan ikut terhapus saat sesi diakhiri.
             </p>
+            {data.tts?.model.startsWith("ElevenLabs") ? (
+              <p className="mt-4 text-sm leading-relaxed text-ink-soft">
+                Yang dikirim ke ElevenLabs hanya teks pesan balasan ini, bukan rekaman, transkrip, atau hasil analisismu.
+              </p>
+            ) : (
             <ul className="mt-4 list-disc space-y-2 pl-5 text-sm leading-relaxed text-ink-soft">
               <li>
                 Model suara: F5-TTS (Chen dkk., 2024) dengan penyetelan Bahasa Indonesia{" "}
@@ -290,6 +295,7 @@ export default function TentangPage() {
               </li>
               <li>Pemeriksa ucapan: faster-whisper small mendengar ulang tiap kalimat dan membuat ulang kalimat yang salah ucap.</li>
             </ul>
+            )}
           </section>
 
           <section aria-labelledby="h-dist">

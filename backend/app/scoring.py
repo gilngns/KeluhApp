@@ -2,9 +2,10 @@
 menjadi Skor Stres Akhir, dan menyusun Stress-Spend Shield (rem jeda belanja impulsif)."""
 from __future__ import annotations
 
-# Rumus fusi di proposal: isi kata lebih berbobot karena model suara lebih lemah lintas bahasa.
-VOICE_WEIGHT = 0.40
-TEXT_WEIGHT = 0.60
+# Isi kata jauh lebih berbobot: pada suara Indonesia model emosi hanya sedikit di atas tebakan acak
+# (lihat docs/RISET.md). Proposal awal memakai 0,40/0,60.
+VOICE_WEIGHT = 0.20
+TEXT_WEIGHT = 0.80
 
 SHIELD_PAUSE_MINUTES = {"tinggi": 10, "sedang": 5, "rendah": 0}
 SHIELD_QUESTIONS = (

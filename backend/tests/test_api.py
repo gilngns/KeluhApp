@@ -55,7 +55,7 @@ def test_full_flow(client):
     assert out["reframe"]["source"] == "fallback" and out["reframe"]["findings"]
     assert out["mirror"]["kind"]
     m = out["mirror"]
-    assert abs(m["final"] - (0.4 * m["vocal"] + 0.6 * m["text"])) < 0.2
+    assert abs(m["final"] - (0.2 * m["vocal"] + 0.8 * m["text"])) < 0.2
     assert m["shield"]["alternative"] and len(m["shield"]["questions"]) == 3
 
     got = client.get(f"/api/sessions/{sid}")

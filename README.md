@@ -45,15 +45,16 @@ Ceritakan isi pikiranmu 30–45 detik ke Nuvo, lewat suara atau tulisan. Keluh l
 - **menahan keputusan impulsif** saat stres lewat jeda sebelum belanja dan latihan napas,
 - **mengarahkan ke bantuan profesional** (Healing119) saat ada tanda krisis.
 
-Semua AI berjalan di server sendiri, dan ceritamu bisa dihapus kapan saja.
+Analisis AI berjalan di server sendiri, dan ceritamu bisa dihapus kapan saja. Pesan balasan dibacakan lewat
+ElevenLabs: yang dikirim hanya teks balasan itu, bukan suara atau ceritamu.
 
 <p align="center">
   <img src="docs/images/keluh-carousel.svg" alt="Logo Keluh App berubah jadi carousel tujuh layar HP yang terus berputar" width="100%"/>
 </p>
 
 <p align="center">
-  <a href="docs/media/keluh-carousel.webm"><img src="https://img.shields.io/badge/Video%20transparan-WebM%201080p60-0f2d5c?style=flat-square" alt="Unduh video transparan WebM 1080p60"/></a>
-  <a href="docs/media/keluh-carousel.mp4"><img src="https://img.shields.io/badge/Video-MP4%201080p60-2b7a80?style=flat-square" alt="Unduh video MP4 1080p60"/></a>
+  <a href="https://github.com/gilngns/KeluhApp/releases/download/media/keluh-carousel.webm"><img src="https://img.shields.io/badge/Video%20transparan-WebM%201080p60-0f2d5c?style=flat-square" alt="Unduh video transparan WebM 1080p60"/></a>
+  <a href="https://github.com/gilngns/KeluhApp/releases/download/media/keluh-carousel.mp4"><img src="https://img.shields.io/badge/Video-MP4%201080p60-2b7a80?style=flat-square" alt="Unduh video MP4 1080p60"/></a>
 </p>
 
 ## Menjalankan
@@ -79,6 +80,7 @@ Buka **http://localhost:3000**. Butuh Python 3.10+, Node.js 20+, FFmpeg, dan Oll
 
 <p align="center">
   <a href="docs/LATAR-BELAKANG.md"><img src="https://img.shields.io/badge/Latar%20belakang-0b2149?style=flat-square" alt="Latar belakang"/></a>
+  <a href="docs/RISET.md"><img src="https://img.shields.io/badge/Riset-1d3d6e?style=flat-square" alt="Ringkasan riset"/></a>
   <a href="docs/TEKNIS.md"><img src="https://img.shields.io/badge/Detail%20teknis-0f2d5c?style=flat-square" alt="Detail teknis"/></a>
   <a href="docs/ATRIBUSI.md"><img src="https://img.shields.io/badge/Atribusi-2d508e?style=flat-square" alt="Atribusi"/></a>
   <a href="SECURITY.md"><img src="https://img.shields.io/badge/Keamanan-2b7a80?style=flat-square" alt="Keamanan"/></a>

@@ -42,7 +42,7 @@ Aplikasi berjalan di http://localhost:3000. Detail arsitektur ada di `docs/TEKNI
 
 ## Aturan proyek
 
-- Semua AI berjalan lokal. Jangan menambahkan API AI pihak ketiga.
+- Analisis AI berjalan lokal. Jangan mengirim suara atau transkrip pengguna ke API pihak ketiga (TTS ElevenLabs hanya menerima teks balasan).
 - Jangan menulis isi curhatan ke log, disk, atau layanan luar. Audio diproses di memori.
 - Keluaran LLM harus divalidasi: id distorsi ada di katalog, kutipan ada persis di transkrip.
 - Teks antarmuka memakai Bahasa Indonesia yang hangat dan tidak menghakimi, dengan huruf biasa (bukan huruf kapital semua).

@@ -23,7 +23,7 @@ export function toMarkdown(d: ExportData): string {
   if (d.mirror) {
     lines.push(
       `- Beban isi kata-kata: **${Math.round(d.mirror.text)}/100**`,
-      `- Skor stres akhir: **${Math.round(d.mirror.final)}/100** (${d.mirror.final_level}; 40% suara + 60% kata)`,
+      `- Skor stres akhir: **${Math.round(d.mirror.final)}/100** (${d.mirror.final_level}; 20% suara + 80% kata)`,
       ``,
       `> ${d.mirror.insight}`,
     );

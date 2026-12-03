@@ -235,10 +235,10 @@ def test_mirror_kinds():
 
 
 def test_final_score_follows_proposal_formula():
-    assert scoring.final_score(50, 80) == 0.4 * 50 + 0.6 * 80
+    assert scoring.final_score(50, 80) == 0.2 * 50 + 0.8 * 80
     m = scoring.mirror(30, 90)
-    assert m["final"] == 66.0 and m["final_level"] == "sedang"
-    assert m["weights"] == {"voice": 0.4, "text": 0.6}
+    assert m["final"] == 78.0 and m["final_level"] == "tinggi"
+    assert m["weights"] == {"voice": 0.2, "text": 0.8}
 
 
 def test_spend_shield_levels_and_llm_text():

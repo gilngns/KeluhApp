@@ -9,7 +9,7 @@ Sisanya diambil dari bagian yang sudah tervalidasi: sudut pandang lain dari refr
 pembuka/penutup tetap yang sudah dicoba suaranya. Kedua isian tetap dipagari (belanja, pengulangan pikiran berat,
 kata krisis). Bila LLM mati, isian diganti kalimat cadangan, jadi pesan tetap ada.
 
-Layanan suara lokal (tts/server.py, F5-TTS) membacakan kalimat satu per satu, jadi pesan sudah bisa diputar sebelum
+Layanan suara (ElevenLabs, atau F5-TTS lokal di tts/server.py) membacakan kalimat satu per satu, jadi pesan sudah bisa diputar sebelum
 semuanya selesai. Audio hanya ada di RAM sesi dan ikut terhapus saat sesi diakhiri. Bila layanan suara mati, pesan
 tampil sebagai teks. Saat ada sinyal krisis, pesan suara tidak dibuat (lihat main._start_voice).
 """
@@ -346,7 +346,20 @@ def _tts(path: str, payload: dict | None = None, timeout: float = 5.0) -> bytes:
         return resp.read()
 
 
+def _pakai_elevenlabs() -> bool:
+    return settings.tts_provider == "elevenlabs"
+
+
+def tts_local() -> bool:
+    """True bila suara dibuat layanan lokal (F5) yang berbagi GPU dengan LLM."""
+    return settings.tts_provider == "f5"
+
+
 def tts_ready() -> bool:
+    if settings.tts_provider == "off":
+        return False
+    if _pakai_elevenlabs():
+        return bool(settings.elevenlabs_api_key and settings.elevenlabs_voice_id)
     if not settings.tts_url:
         return False
     try:
@@ -357,12 +370,16 @@ def tts_ready() -> bool:
 
 def tts_speak(k: dict) -> bytes:
     """Satu kalimat -> WAV. tetap=True hanya untuk kalimat baku (boleh disimpan di cache layanan suara)."""
+    if _pakai_elevenlabs():
+        return _elevenlabs(k)
     return _tts("/speak", {"naskah": f"[{k['emosi']}] {k['teks']}", "tetap": bool(k.get("tetap"))},
                 timeout=settings.tts_timeout)
 
 
 def tts_speak_ekspresif(kalimat: list[dict], afek: dict | None) -> bytes:
     """Mode ekspresif: seluruh pesan sekaligus ke pengendali ekspresi (pengelompokan & jeda kontekstual)."""
+    if _pakai_elevenlabs():  # pengendali ekspresi hanya ada di layanan lokal: bacakan per kalimat
+        return join_wav([_elevenlabs(k) for k in kalimat])
     payload = {"kalimat": [{"emosi": k["emosi"], "teks": k["teks"], "tetap": bool(k.get("tetap"))} for k in kalimat],
                "afek": {"label": afek["label"], "pasti": afek["pasti"]} if afek else None}
     return _tts("/speak_ekspresif", payload, timeout=settings.tts_timeout * max(1, len(kalimat)))
@@ -372,6 +389,8 @@ def warm_fixed(wait_seconds: float = 600) -> int:
     """Suarakan semua kalimat baku sekali (dipanggil di latar saat server menyala). Kembalikan jumlahnya."""
     import time
 
+    if not tts_local():  # ElevenLabs: kalimat baku disuarakan saat pertama dipakai lalu disimpan (hemat kredit)
+        return 0
     t0 = time.time()
     while not tts_ready():
         if time.time() - t0 > wait_seconds:
@@ -401,3 +420,56 @@ def join_wav(parts: list[bytes]) -> bytes:
                     w.setparams(r.getparams())
                 w.writeframes(r.readframes(r.getnframes()))
     return out.getvalue()
+
+
+# --------------------------------------------------------------------------------------------- ElevenLabs
+ELEVENLABS_URL = "https://api.elevenlabs.io/v1/text-to-speech/{voice}?output_format=pcm_24000"
+# Tag emosi naskah -> pengaturan suara. stability rendah = lebih ekspresif; speed 0,7–1,2.
+GAYA_SUARA = {
+    "sedih": {"stability": 0.60, "similarity_boost": 0.75, "style": 0.15, "speed": 0.90},
+    "netral": {"stability": 0.50, "similarity_boost": 0.75, "style": 0.10, "speed": 1.00},
+    "hangat": {"stability": 0.45, "similarity_boost": 0.75, "style": 0.30, "speed": 0.95},
+    "senang": {"stability": 0.35, "similarity_boost": 0.75, "style": 0.45, "speed": 1.05},
+}
+_cache_tetap: dict[tuple[str, str], bytes] = {}  # hanya kalimat baku, bukan isi curhatan
+
+
+def _pcm_ke_wav(pcm: bytes, rate: int = 24_000) -> bytes:
+    import io
+    import wave
+
+    out = io.BytesIO()
+    with wave.open(out, "wb") as w:
+        w.setnchannels(1)
+        w.setsampwidth(2)
+        w.setframerate(rate)
+        w.writeframes(pcm)
+    return out.getvalue()
+
+
+def _elevenlabs(k: dict) -> bytes:
+    """Satu kalimat -> WAV mono 24 kHz 16-bit (format sama dengan layanan lokal, jadi join_wav tetap jalan).
+
+    Yang dikirim hanya teks balasan AI, bukan suara atau transkrip pengguna. Teks tidak dicatat di log."""
+    kunci = (k["emosi"], k["teks"])
+    if k.get("tetap") and kunci in _cache_tetap:
+        return _cache_tetap[kunci]
+    body = {
+        "text": display_text(k["teks"]),
+        "model_id": settings.elevenlabs_model,
+        "voice_settings": GAYA_SUARA.get(k["emosi"], GAYA_SUARA["netral"]),
+    }
+    if "flash" in settings.elevenlabs_model or "turbo" in settings.elevenlabs_model:
+        body["language_code"] = "id"  # hanya didukung model Flash/Turbo
+    req = urllib.request.Request(
+        ELEVENLABS_URL.format(voice=settings.elevenlabs_voice_id),
+        data=json.dumps(body).encode(),
+        headers={"xi-api-key": settings.elevenlabs_api_key, "Content-Type": "application/json",
+                 "Accept": "audio/pcm"},
+        method="POST",
+    )
+    with urllib.request.urlopen(req, timeout=min(settings.tts_timeout, 30)) as resp:  # noqa: S310 (URL tetap)
+        wav = _pcm_ke_wav(resp.read())
+    if k.get("tetap"):
+        _cache_tetap[kunci] = wav
+    return wav

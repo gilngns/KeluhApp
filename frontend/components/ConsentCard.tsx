@@ -5,6 +5,7 @@ import { useState } from "react";
 const POINTS = [
   "Rekaman suaramu (paling lama 1 menit) dikirim ke server Keluh untuk diubah jadi teks dan dibaca ketegangan nadanya.",
   "Teksnya diolah model AI di server Keluh sendiri, bukan layanan AI pihak ketiga.",
+  "Pesan balasan untukmu dibacakan lewat ElevenLabs. Yang dikirim hanya teks pesan itu, bukan rekaman atau ceritamu.",
   "Aplikasi Keluh tidak menyimpan rekamanmu: diproses di memori server, lalu dilepas.",
   "Teks dan hasilnya ada di memori server sampai kamu mengakhiri sesi atau membatalkan persetujuan. Kalau ditinggal begitu saja, terhapus otomatis sesudah 30 menit tanpa aktivitas.",
   "Di perangkat ini hanya disimpan catatan kecil (waktu, skor, dan jeda), bukan rekaman atau ceritamu.",

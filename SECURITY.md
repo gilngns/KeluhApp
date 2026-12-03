@@ -50,7 +50,8 @@ Kami paling ingin tahu kalau kamu menemukan salah satu hal berikut:
 
 ## Cara kami menjaga data
 
-Semua inferensi AI berjalan di server sendiri, tanpa API AI pihak ketiga. Audio diproses di memori lewat pipa
+Analisis AI (STT, emosi suara, LLM) berjalan di server sendiri. Suara balasan dibuat lewat ElevenLabs: yang dikirim
+hanya teks balasan AI, bukan audio atau transkrip pengguna. Audio diproses di memori lewat pipa
 ffmpeg; file sementara hanya dipakai sebagai cadangan dan langsung dihapus. Sesi hanya hidup di RAM, punya batas
 waktu, dan bisa dihapus permanen oleh pengguna.
 

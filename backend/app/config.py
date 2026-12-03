@@ -45,7 +45,13 @@ class Settings:
     ollama_num_ctx: int = int(_env("ECHO_OLLAMA_NUM_CTX", "4096"))
     ollama_keep_alive: str = _env("ECHO_OLLAMA_KEEP_ALIVE", "30m")
 
-    # Layanan suara "Pesan untukmu" (tts/server.py, F5-TTS). Kosongkan untuk mematikan (pesan tampil sebagai teks).
+    # Suara "Pesan untukmu". Penyedia: "f5" = layanan lokal tts/server.py (butuh GPU agar cepat),
+    # "elevenlabs" = API ElevenLabs (cocok untuk VPS tanpa GPU), "off" = pesan tampil sebagai teks saja.
+    tts_provider: str = _env("ECHO_TTS_PROVIDER", "f5").strip().lower()
+    elevenlabs_api_key: str = _env("ELEVENLABS_API_KEY", "")
+    elevenlabs_voice_id: str = _env("ELEVENLABS_VOICE_ID", "")
+    elevenlabs_model: str = _env("ELEVENLABS_MODEL", "eleven_flash_v2_5")
+    # Layanan suara lokal (penyedia "f5"). Kosongkan untuk mematikan.
     tts_url: str = _env("ECHO_TTS_URL", "http://127.0.0.1:8100")
     tts_timeout: float = float(_env("ECHO_TTS_TIMEOUT", "90"))  # per kalimat (termasuk percobaan ulang)
     # "d" = baseline yang disetujui (bawaan). "ekspresif" = eksperimen E: emosi pengguna (suara + kata) ikut

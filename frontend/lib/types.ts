@@ -74,7 +74,7 @@ export interface Mirror {
   vocal_level: Level;
   text_level: Level;
   insight: string;
-  /** Skor Stres Akhir = 0,40 × suara + 0,60 × kata */
+  /** Skor Stres Akhir = 0,20 × suara + 0,80 × kata */
   final: number;
   final_level: Level;
   weights: { voice: number; text: number };
@@ -101,7 +101,7 @@ export interface ReframeResponse {
   support: Support | null;
 }
 
-/** "Pesan untukmu": balasan singkat dari teman, dibacakan suara lokal (F5-TTS). Teks & suara tiba bersamaan. */
+/** "Pesan untukmu": balasan singkat dari teman, dibacakan ElevenLabs atau F5-TTS lokal. Teks & suara tiba bersamaan. */
 export type VoiceStatus = "none" | "writing" | "speaking" | "ready" | "text_only" | "failed" | "off";
 
 export interface VoiceState {

@@ -12,7 +12,7 @@ const body = Plus_Jakarta_Sans({ subsets: ["latin"], weight: ["400", "500", "600
 
 export const metadata: Metadata = {
   title: "Keluh — refleksi suara yang menjaga privasimu",
-  description: "Rekam curhatan 30–45 detik. Keluh membaca ketegangan nada suara dan membantu meninjau ulang pola pikir, sepenuhnya di server mandiri.",
+  description: "Rekam curhatan 30–45 detik. Keluh membaca ketegangan nada suara dan membantu meninjau ulang pola pikir, dianalisis di server mandiri.",
   applicationName: "Keluh",
   manifest: "/manifest.webmanifest",
   icons: {
@@ -106,7 +106,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
           <div className="border-t border-white/10">
             <div className="mx-auto flex w-full max-w-[90rem] flex-col gap-2 px-5 py-5 text-sm text-white/50 sm:flex-row sm:items-center sm:justify-between md:px-10">
               <span>© 2026 Keluh. Dibuat untuk Techcomfest 2027.</span>
-              <span>Diproses di server mandiri, tanpa AI pihak ketiga.</span>
+              <span>Ceritamu dianalisis di server mandiri.</span>
             </div>
           </div>
         </footer>
