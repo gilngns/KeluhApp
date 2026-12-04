@@ -26,6 +26,7 @@ frontend/.env.local
 # tidak terpengaruh; untuk menambah aset audio baru yang memang boleh publik, pakai `git add -f` dengan sadar.
 *.wav
 *.mp3
+!frontend/public/suara/*.mp3
 *.m4a
 *.aac
 *.ogg

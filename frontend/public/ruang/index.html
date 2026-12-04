@@ -64,24 +64,21 @@
     .dark #konfirmasi #konf-ya { background: #ffb4ab; color: #690005; }
     #konfirmasi .konf-aksi button:focus-visible { outline: 3px solid rgba(45, 80, 142, 0.45); outline-offset: 2px; }
     @media (prefers-reduced-motion: reduce) { #konfirmasi, #konfirmasi .konf-panel { transition: none; } }
-    /* Live caption: centred, both edges fade out; new words get a quick glow, shown words stay plain. */
-    #caption {
-      --glow: #2BBFAA;
-      -webkit-mask-image: linear-gradient(to right, transparent 0, #000 16%, #000 84%, transparent 100%);
-      mask-image: linear-gradient(to right, transparent 0, #000 16%, #000 84%, transparent 100%);
-    }
-    .dark #caption { --glow: #72F8E9; }
-    #caption .caption-track { transition: transform var(--dur, 220ms) cubic-bezier(0.2, 0, 0, 1); }
-    #caption .word { display: inline-block; margin: 0 0.14em; }
-    /* listening, no words yet */
-    #caption .caption-track:empty::after { content: '• • •'; letter-spacing: 2px; color: var(--glow); animation: listening 1.2s ease-in-out infinite; }
+    /* tampilan "mendengarkan" selagi merekam */
+    #caption::after { content: ' • • •'; letter-spacing: 2px; animation: listening 1.2s ease-in-out infinite; }
     @keyframes listening { 0%, 100% { opacity: 0.3; } 50% { opacity: 1; } }
-    #caption .word.new { animation: wordIn var(--dur, 220ms) ease-out backwards; }
-    @keyframes wordIn {
-      from { opacity: 0; text-shadow: 0 0 14px var(--glow), 0 0 4px var(--glow); }
-      40% { opacity: 1; }
-      to { text-shadow: 0 0 0 transparent; }
-    }
+    /* animasi menunggu balasan: Nuvo melayang dengan tiga titik */
+    .nuvo-tunggu { display: flex; flex-direction: column; align-items: center; gap: 0.35rem; width: max-content; }
+    .nuvo-tunggu img { width: 84px; height: 84px; animation: nuvoLayang 1.8s ease-in-out infinite; }
+    .nuvo-titik { display: flex; gap: 5px; }
+    .nuvo-titik i { width: 7px; height: 7px; border-radius: 999px; background: currentColor; animation: nuvoTitik 1.1s ease-in-out infinite; }
+    .nuvo-titik i:nth-child(2) { animation-delay: 0.16s; }
+    .nuvo-titik i:nth-child(3) { animation-delay: 0.32s; }
+    .nuvo-kecil { flex-direction: row; gap: 0.6rem; }
+    .nuvo-kecil img { width: 48px; height: 48px; }
+    @keyframes nuvoLayang { 0%, 100% { transform: translateY(0) rotate(-4deg); } 50% { transform: translateY(-9px) rotate(4deg) scale(1.04); } }
+    @keyframes nuvoTitik { 0%, 100% { opacity: 0.25; transform: translateY(0); } 50% { opacity: 0.9; transform: translateY(-4px); } }
+    @media (prefers-reduced-motion: reduce) { .nuvo-tunggu img, .nuvo-titik i { animation: none; } }
     #theme-switch[aria-checked="true"] span { transform: translateX(20px); }
     .material-symbols-outlined {
       display: inline-block;
@@ -288,7 +285,7 @@
     #splash .show { opacity: 1; transform: none; }
     @media (prefers-reduced-motion: reduce) {
       .stats::details-content, .stats .stats-isi { transition: none !important; }
-      .wave-bar, .smooth-stage, .voice-shift, #chat-thread, .msg-send-fly, .msg-ai-in, .btn-send-swoosh, #caption .word, #caption .caption-track, .mood-island, .mood-island-compact, .mood-island-expanded, .mood-island-bar { animation: none !important; transition: none !important; filter: none !important; }
+      .wave-bar, .smooth-stage, .voice-shift, #chat-thread, .msg-send-fly, .msg-ai-in, .btn-send-swoosh, #caption::after, .mood-island, .mood-island-compact, .mood-island-expanded, .mood-island-bar { animation: none !important; transition: none !important; filter: none !important; }
       #splash { display: none; }
     }
   </style>
@@ -563,10 +560,7 @@
             </div>
           </button>
 
-          <!-- Live caption of what is being said (decorative: the final text is posted to the chat) -->
-          <div id="caption" aria-hidden="true" class="smooth-stage opacity-0 w-[min(420px,90vw)] md:w-[min(560px,60vw)] h-10 overflow-hidden flex justify-center items-center">
-            <div class="caption-track shrink-0 flex whitespace-nowrap font-body font-semibold text-[20px] leading-10 tracking-[0.1px] text-light-on-surface dark:text-dark-on-surface"></div>
-          </div>
+          <p id="caption" aria-hidden="true" class="smooth-stage opacity-0 h-10 flex justify-center items-center font-body font-semibold text-[20px] text-light-on-surface dark:text-dark-on-surface">Nuvo lagi dengerin</p>
 
           <button id="btn-stop-send" type="button" class="smooth-stage opacity-0 scale-90 pointer-events-none px-gutter-lg py-gutter-sm rounded-full bg-light-secondary dark:bg-dark-secondary text-light-on-secondary dark:text-dark-on-secondary font-label text-label-lg" data-design-text-token="label-lg">
             Selesai
@@ -596,7 +590,6 @@
   </div>
   </div>
 
-  <script src="caption.js"></script>
   <script src="stt-local.js"></script>
   <script src="api.js"></script>
   <script src="hasil.js"></script>

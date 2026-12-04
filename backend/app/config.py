@@ -37,6 +37,11 @@ class Settings:
     whisper_vad_threshold: float = float(_env("ECHO_WHISPER_VAD_THRESHOLD", "0.5"))  # Silero bawaan
     whisper_prompt: str = _env("ECHO_WHISPER_PROMPT", "gaul")  # gaul | lisan (pertahankan filler "eee", "hmm")
 
+    # Sahutan kilat selagi bercerita (app/sahut.py): salin potongan pendek dengan model kecil, suara model cepat
+    whisper_quick_model: str = _env("ECHO_WHISPER_QUICK_MODEL", "small")
+    sahut_timeout: float = float(_env("ECHO_SAHUT_TIMEOUT", "4"))  # batas model bahasa mengenali jenis ucapan
+    whisper_quick_device: str = _env("ECHO_WHISPER_QUICK_DEVICE", "auto")  # auto (GPU bila bisa) | cpu | cuda
+
     # Ollama
     ollama_url: str = _env("ECHO_OLLAMA_URL", "http://127.0.0.1:11434")
     ollama_model: str = _env("ECHO_OLLAMA_MODEL", "qwen2.5:3b")

@@ -1,157 +1,183 @@
-// Perekam ruang curhat + speech-to-text di perangkat (Whisper di stt-worker.js).
-// Satu aliran mikrofon dipakai dua hal: berkas rekaman (dikirim ke server untuk nada suara) dan teks langsung.
-// Transkrip utama dibuat server (lebih akurat); teks di perangkat dipakai untuk tampilan langsung dan cadangan.
-// API: KeluhLocalSTT.start({ onText, onStatus, onTick, onLimit }) -> Promise (ditolak bila mikrofon tidak bisa)
-//      KeluhLocalSTT.stop() -> { seconds, audio: Promise<Blob>, text: string }  text = teks langsung terakhir (cadangan)
+// Perekam ruang curhat. Tidak ada pengenal suara di browser: rekaman dikirim ke server Keluh, yang menyalinnya
+// jadi teks. Lihat docs/TEKNIS.md, "Transkripsi".
+// Sahutan: jeda bicara dideteksi dari keras-pelannya suara. Tiap jeda, potongan ucapan sesudah jeda sebelumnya
+// diserahkan untuk disahut; balasan boleh minta ditunda (delay) sampai diamnya cukup lama. Rekaman tidak pernah dikirim sendiri: pengguna yang menekan Selesai.
+// API: KeluhLocalSTT.start({ onTick, onLimit, onSahut(potongan: Blob) -> Promise<{ putar() -> Promise } | null>,
+//      }) -> Promise (ditolak bila mikrofon tidak bisa)
+//      KeluhLocalSTT.stop() -> { seconds, audio: Promise<Blob> }
 //      KeluhLocalSTT.cancel()
 (function () {
   var MAX_SECONDS = 60;
-  var RATE = 16000;
-  var SEGMENT = RATE * 6;
-  var worker = null, ready = false, seq = 0, pending = {}, hooks = {};
-  var stream = null, ctx = null, node = null, rec = null, chunks = [], mulaiPada = 0, detak = null;
-  var buf = new Float32Array(RATE * 60), length = 0;      // seluruh rekaman, 16 kHz mono
-  var segStart = 0, committed = '', terakhir = '', lastSent = 0, busy = false;
+  // ms
+  var JEDA_SAHUT = 700;           // diam sesudah bicara: waktunya disahut
+  var BICARA_MIN = 200;           // "hai" pun harus terdengar
+  var SAHUT_MAKS = 25;            // batas per rekaman
+  var BATAS_TUNGGU = 12000;       // sahutan yang tidak datang dilupakan
 
-  function status(msg) { if (hooks.onStatus) hooks.onStatus(msg); }
-
-  function getWorker() {
-    if (!worker) {
-      try {
-        worker = new Worker('stt-worker.js', { type: 'module' });
-      } catch (e) { return null; } // browser lama: server yang menyalin
-      worker.onmessage = function (e) {
-        var m = e.data;
-        if (m.type === 'ready') ready = true; // tanpa persen unduhan: model dimuat diam-diam
-        else {
-          var cb = pending[m.id];
-          delete pending[m.id];
-          if (cb) cb(m);
-        }
-      };
-      worker.postMessage({ type: 'load' });
-    }
-    return worker;
-  }
-
-  function transcribe(audio) {
-    var w = getWorker();
-    if (!w) return Promise.reject(new Error('tanpa worker'));
-    var id = ++seq;
-    return new Promise(function (resolve, reject) {
-      pending[id] = function (m) { if (m.type === 'error') reject(new Error(m.message)); else resolve(m.text); };
-      w.postMessage({ type: 'transcribe', id: id, audio: audio }, [audio.buffer]);
-    });
-  }
-
-  function append(chunk) {
-    if (length + chunk.length > buf.length) {
-      var bigger = new Float32Array(buf.length * 2);
-      bigger.set(buf.subarray(0, length));
-      buf = bigger;
-    }
-    buf.set(chunk, length);
-    length += chunk.length;
-  }
-
-  // Lewati hening: Whisper mengarang kalimat ("Terima kasih") dari audio kosong.
-  function hasSpeech(a) {
-    var s = 0;
-    for (var i = 0; i < a.length; i++) s += a[i] * a[i];
-    return a.length > RATE * 0.3 && Math.sqrt(s / a.length) > 0.008;
-  }
-
-  // Rata-ratakan turun ke 16 kHz (mikrofon berjalan di 44,1/48 kHz).
-  function downsample(input, ratio) {
-    var n = Math.floor(input.length / ratio), out = new Float32Array(n);
-    for (var i = 0; i < n; i++) {
-      var a = Math.floor(i * ratio), b = Math.floor((i + 1) * ratio), sum = 0;
-      for (var j = a; j < b; j++) sum += input[j];
-      out[i] = sum / (b - a);
-    }
-    return out;
-  }
-
-  function liveTick() {
-    if (!stream || busy || !ready || length - lastSent < RATE * 0.5) return;
-    var from = segStart, to = length;
-    lastSent = to;
-    var audio = buf.slice(from, to);
-    if (!hasSpeech(audio)) return;
-    busy = true;
-    transcribe(audio).then(function (text) {
-      busy = false;
-      if (!stream || from !== segStart) return; // sudah berhenti, atau segmen sudah pindah
-      var shown = (committed + ' ' + text).trim();
-      if (to - from >= SEGMENT) { committed = shown; segStart = to; } // kunci segmen ini
-      if (shown) terakhir = shown;
-      if (shown && hooks.onText) hooks.onText(shown);
-    }, function () { busy = false; });
-  }
+  var stream = null, rec = null, chunks = [], mulaiPada = 0, dijeda = 0, jedaSejak = 0, detak = null, konteks = null;
 
   function release() {
     clearInterval(detak);
-    if (node) { node.onaudioprocess = null; node.disconnect(); }
-    if (ctx) ctx.close();
     if (stream) stream.getTracks().forEach(function (t) { t.stop(); });
-    node = ctx = stream = null;
+    stream = null;
+    if (konteks) konteks.close().catch(function () {});
+    konteks = null;
   }
-
-  function reset() { length = 0; segStart = 0; committed = ''; terakhir = ''; lastSent = 0; busy = false; }
 
   function pickMime() {
     return ['audio/webm;codecs=opus', 'audio/webm', 'audio/ogg;codecs=opus', 'audio/mp4']
       .filter(function (t) { return MediaRecorder.isTypeSupported(t); })[0];
   }
 
-  function start(h) {
-    hooks = h || {};
-    reset();
-    getWorker();
+  // lama rekaman tanpa waktu dijeda
+  function lamanya() {
+    return (Date.now() - mulaiPada - dijeda - (jedaSejak ? Date.now() - jedaSejak : 0)) / 1000;
+  }
+
+  // -> fungsi pengukur keras suara (RMS), atau null bila browser tidak mendukung (tombol kirim tetap bisa dipakai)
+  function pengukur(s) {
+    var AC = window.AudioContext || window.webkitAudioContext;
+    if (!AC) return null;
+    konteks = new AC();
+    if (konteks.state === 'suspended') konteks.resume().catch(function () {});
+    var a = konteks.createAnalyser();
+    a.fftSize = 4096; // ±85 ms per ukuran, agar kata pendek tidak lolos di antara dua ukuran
+    konteks.createMediaStreamSource(s).connect(a);
+    var data = new Float32Array(a.fftSize);
+    return function () {
+      a.getFloatTimeDomainData(data);
+      for (var i = 0, j = 0; i < data.length; i++) j += data[i] * data[i];
+      return Math.sqrt(j / data.length);
+    };
+  }
+
+  // Giliran bicara. dengar(keras, dt, menunggu) dipanggil berkala; -> 'sahut' | null
+  function giliran() {
+    var lantai = null, runtun = 0, hening = 0, baru = 0, jumlah = 0;
+    function dengar(keras, dt, menunggu) {
+      if (lantai === null) lantai = Math.min(keras, 0.004);
+      var suara = keras > Math.max(0.006, lantai * 2.8); // AGC mati: suara di mikrofon laptop bisa pelan
+      // lantai bising: cepat turun, lambat naik (hampir tidak naik selagi orang bicara)
+      lantai = Math.min(0.015, keras < lantai ? lantai * 0.7 + keras * 0.3 : lantai + (keras - lantai) * (suara ? 0.0005 : 0.02));
+      runtun = suara ? runtun + 1 : 0;
+      if (runtun >= 2) { // satu ketukan sesaat bukan bicara
+        var tambah = runtun === 2 ? dt * 2 : dt;
+        baru += tambah;
+        hening = 0;
+      } else if (!suara) hening += dt;
+      if (menunggu || jumlah >= SAHUT_MAKS || baru < BICARA_MIN || hening < JEDA_SAHUT) return null;
+      jumlah++;
+      baru = 0;
+      return 'sahut';
+    }
+    return {
+      dengar: dengar,
+      bicaraLagi: function () { return baru >= 500; },
+      lanjut: function () { hening = 0; runtun = 0; } // sesudah sahutan diputar: diam dihitung dari awal lagi
+    };
+  }
+
+  function start(hooks) {
+    var h = hooks || {};
     if (!window.MediaRecorder) return Promise.reject(new Error('tanpa perekam'));
-    // AGC & peredam bising dimatikan agar dinamika nada asli (fitur model emosi) tidak diratakan browser
+    // AGC & peredam bising dimatikan agar dinamika nada asli (fitur model emosi) tidak diratakan browser;
+    // peredam bising juga terukur memperburuk salinan teks (diuji 4 Des dengan peredam di server).
     return navigator.mediaDevices.getUserMedia({ audio: { channelCount: 1, echoCancellation: true, noiseSuppression: false, autoGainControl: false } })
       .then(function (s) {
         stream = s;
         var mime = pickMime();
-        rec = new MediaRecorder(s, mime ? { mimeType: mime } : undefined);
+        var ini = rec = new MediaRecorder(s, mime ? { mimeType: mime } : undefined);
         chunks = [];
         rec.ondataavailable = function (e) { if (e.data.size) chunks.push(e.data); };
         rec.start(250);
         mulaiPada = Date.now();
+        dijeda = jedaSejak = 0;
+        var keras = pengukur(s), obrolan = giliran(), terakhir = Date.now();
+        var menunggu = 0, nomor = 0, menyahut = false, potongan = null;
+
+        // perekam kedua untuk potongan sejak jeda sebelumnya (potongan WebM dari perekam utama tidak berdiri sendiri)
+        function potonganBaru() {
+          var isi = [], r = new MediaRecorder(s, mime ? { mimeType: mime } : undefined);
+          r.ondataavailable = function (e) { if (e.data.size) isi.push(e.data); };
+          r.start();
+          return {
+            rekam: r,
+            ambil: function () {
+              return new Promise(function (ok) {
+                r.onstop = function () { ok(new Blob(isi, { type: r.mimeType || 'audio/webm' })); };
+                r.stop();
+              });
+            }
+          };
+        }
+        if (keras && h.onSahut) potongan = potonganBaru();
+
+        // Nuvo menyahut: kedua perekam dijeda agar suaranya sendiri tidak ikut terekam.
+        function putar(balasan) {
+          menyahut = true;
+          rec.pause();
+          potongan.rekam.pause();
+          jedaSejak = Date.now();
+          var sudah = false;
+          function kembali() {
+            if (sudah) return;
+            sudah = true;
+            setTimeout(function () { // beri jeda sebentar agar gema habis
+              if (rec !== ini) return; // sudah dikirim atau dibatalkan
+              dijeda += Date.now() - jedaSejak;
+              jedaSejak = 0;
+              rec.resume();
+              potongan.rekam.resume();
+              obrolan.lanjut();
+              menyahut = false;
+            }, 200);
+          }
+          Promise.resolve(balasan.putar()).then(kembali, kembali);
+          setTimeout(kembali, 10000); // jaga-jaga bila pemutar tidak pernah selesai
+        }
+
+        function sahut() {
+          var ini_ = ++nomor, lama = potongan;
+          menunggu = Date.now();
+          potongan = potonganBaru();
+          lama.ambil().then(h.onSahut).then(function (balasan) {
+            function jawab() {
+              if (rec !== ini || ini_ !== nomor || !menunggu) return; // pengguna sudah bicara lagi: jangan dipotong
+              menunggu = 0;
+              if (balasan) putar(balasan); else obrolan.lanjut();
+            }
+            // delay = diam yang diminta sejak bicara terakhir; JEDA_SAHUT sudah berlalu saat potongan dikirim
+            var sisa = balasan && balasan.delay ? balasan.delay - JEDA_SAHUT - (Date.now() - menunggu) : 0;
+            if (sisa > 0) setTimeout(jawab, sisa); else jawab();
+          }, function () { if (ini_ === nomor) menunggu = 0; });
+        }
+
         detak = setInterval(function () {
-          var d = (Date.now() - mulaiPada) / 1000;
-          if (hooks.onTick) hooks.onTick(Math.floor(d));
-          if (d >= MAX_SECONDS && hooks.onLimit) hooks.onLimit();
-        }, 250);
-        ctx = new (window.AudioContext || window.webkitAudioContext)();
-        var ratio = ctx.sampleRate / RATE;
-        // jalan pintas: ScriptProcessorNode usang tapi jalan di mana-mana; pindah ke AudioWorklet bila dihapus browser
-        node = ctx.createScriptProcessor(4096, 1, 1);
-        node.onaudioprocess = function (e) {
-          append(downsample(e.inputBuffer.getChannelData(0), ratio));
-          liveTick();
-        };
-        ctx.createMediaStreamSource(s).connect(node);
-        node.connect(ctx.destination); // harus tersambung agar berjalan; keluarannya hening
-        return ctx.resume();
+          var kini = Date.now(), dt = Math.min(kini - terakhir, 500);
+          terakhir = kini;
+          if (menyahut || rec !== ini) return;
+          var d = lamanya();
+          if (h.onTick) h.onTick(Math.floor(d));
+          if (d >= MAX_SECONDS) { if (h.onLimit) h.onLimit(); return; }
+          if (!keras || !potongan) return;
+          if (menunggu && (obrolan.bicaraLagi() || kini - menunggu > BATAS_TUNGGU)) { menunggu = 0; obrolan.lanjut(); }
+          if (obrolan.dengar(keras(), dt, !!menunggu) === 'sahut') sahut();
+        }, 80);
       });
   }
 
   function stop() {
-    var r = rec, potongan = chunks, seconds = (Date.now() - mulaiPada) / 1000;
+    var r = rec, potongan = chunks, seconds = lamanya();
     var blob = new Promise(function (resolve) {
       function jadi() { resolve(new Blob(potongan, { type: (r && r.mimeType) || 'audio/webm' })); }
       if (!r || r.state === 'inactive') return jadi();
       r.onstop = jadi;
       r.stop();
     });
-    var teks = terakhir;
     rec = null;
+    clearInterval(detak);
     blob.then(release, release); // lepaskan mikrofon sesudah potongan terakhir diterima
-    reset();
-    status('');
-    return { seconds: seconds, audio: blob, text: teks };
+    return { seconds: seconds, audio: blob };
   }
 
   function cancel() {
@@ -159,12 +185,7 @@
     rec = null;
     chunks = [];
     release();
-    reset();
-    status('');
   }
 
-  // Unduh & panaskan model di latar agar mikrofon langsung siap nanti.
-  function preload() { getWorker(); }
-
-  window.KeluhLocalSTT = { start: start, stop: stop, cancel: cancel, preload: preload };
+  window.KeluhLocalSTT = { start: start, stop: stop, cancel: cancel };
 })();

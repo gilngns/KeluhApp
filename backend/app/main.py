@@ -3,8 +3,8 @@
 Alur:
   POST   /api/sessions                    -> buat sesi anonim (tanpa login)
   POST   /api/sessions/{id}/consent       -> catat persetujuan; wajib sebelum mengirim audio
-  POST   /api/sessions/{id}/analyze       -> upload audio; emosi suara + Whisper jalan paralel (teks dari
-                                             perangkat boleh disertakan sebagai cadangan bila Whisper gagal)
+  POST   /api/sessions/{id}/analyze       -> upload audio; emosi suara + Whisper jalan paralel
+  POST   /api/sessions/{id}/sahut         -> sahutan selagi merekam (sapaan atau curhat)
   POST   /api/sessions/{id}/text          -> curhat lewat tulisan (tanpa analisis suara)
   POST   /api/sessions/{id}/reframe       -> LLM lokal (Ollama) membedah distorsi kognitif
   GET    /api/sessions/{id}/voice         -> status "Pesan untukmu" (teks dikirim begitu suaranya siap)
@@ -19,13 +19,14 @@ import contextlib
 import gc
 import logging
 import threading
+import time
 
-from fastapi import FastAPI, File, Form, HTTPException, Response, UploadFile
+from fastapi import FastAPI, File, HTTPException, Response, UploadFile
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel, ConfigDict, Field, StrictBool
 
 from . import audio as audio_io
-from . import consent, distortions, reframe, scoring, voice
+from . import consent, distortions, reframe, sahut, scoring, voice
 from .config import settings
 from .emotion import emotion_model
 from .safety import SUPPORT, crisis_signal
@@ -37,11 +38,12 @@ keep_uploads_in_memory()  # sebelum permintaan pertama: unggahan audio tidak bol
 
 logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s: %(message)s")
 log = logging.getLogger("echomirror")
-MAX_TEXT_CHARS = 4000  # tulisan atau teks cadangan dari perangkat; curhat 60 detik jauh di bawah ini
+MAX_TEXT_CHARS = 4000  # curhat tulisan; curhat 60 detik jauh di bawah ini
 
 # VPS 2 core: satu analisis audio & satu panggilan LLM pada satu waktu, sisanya antre.
 _audio_gate = asyncio.Semaphore(1)
 _llm_gate = asyncio.Semaphore(1)
+_sahut_gate = asyncio.Semaphore(1)  # sahutan tidak mengantre di belakang analisis rekaman penuh
 _voice_tasks: set[asyncio.Task] = set()  # referensi kuat agar tugas latar tidak dibuang garbage collector
 
 
@@ -51,6 +53,10 @@ def _warmup() -> None:
         transcriber.warmup()
     except Exception as exc:  # pragma: no cover
         log.warning("Warmup Whisper gagal: %s", exc)
+    try:
+        sahut.penyalin.warmup()
+    except Exception as exc:  # pragma: no cover
+        log.warning("Warmup Whisper kecil gagal: %s", exc)
     reframe.warmup()
 
 
@@ -178,10 +184,7 @@ def _store_transcript(s, stt: dict) -> dict:
 
 
 @app.post("/api/sessions/{sid}/analyze")
-async def analyze(sid: str, audio: UploadFile = File(...),
-                  transcript: str | None = Form(None, max_length=MAX_TEXT_CHARS)):
-    """Server yang mentranskripsi (jalur utama). `transcript` = teks dari Whisper di perangkat, dipakai HANYA bila
-    Whisper server gagal (lihat docs/TEKNIS.md, "Transkripsi")."""
+async def analyze(sid: str, audio: UploadFile = File(...)):
     s = consent.require(sid)  # sudah dicegat UploadGuard sebelum audio dibaca; diperiksa lagi di sini
     data = await audio.read(settings.max_upload_bytes + 1)
     await audio.close()
@@ -209,19 +212,9 @@ async def analyze(sid: str, audio: UploadFile = File(...),
             raise HTTPException(422, f"Rekaman terlalu panjang ({dur:.0f} dtk bicara). Batasnya "
                                      f"{settings.max_seconds:.0f} detik, jadi rekam ulang yang lebih singkat, ya.")
 
-        cadangan = (transcript or "").strip()
-
-        def salin():
-            try:
-                return transcriber.transcribe(y), "server"
-            except Exception as exc:  # model gagal dimuat, kehabisan memori, dll.
-                if not any(c.isalnum() for c in cadangan):
-                    raise
-                log.warning("Whisper server gagal (%s), memakai teks dari perangkat", type(exc).__name__)
-                return {"text": cadangan, "segments": [], "language": settings.whisper_language}, "browser"
-
         # Dua analisis paralel: model emosi (CPU ringan) + Whisper
-        vocal, (stt, source) = await asyncio.gather(asyncio.to_thread(emotion_model.analyze, y), asyncio.to_thread(salin))
+        vocal, stt = await asyncio.gather(asyncio.to_thread(emotion_model.analyze, y),
+                                          asyncio.to_thread(transcriber.transcribe, y))
         del y
 
     if store.get(sid) is not s:  # diakhiri selagi diproses: hasilnya dibuang
@@ -234,7 +227,51 @@ async def analyze(sid: str, audio: UploadFile = File(...),
     for seg in stt["segments"]:
         seg["start"] = round(seg["start"] + offset, 2)
         seg["end"] = round(seg["end"] + offset, 2)
-    return {**_store_transcript(s, stt), "stt": source}
+    return _store_transcript(s, stt)
+
+
+@app.post("/api/sessions/{sid}/sahut")
+async def reply_while_talking(sid: str, audio: UploadFile = File(...)):
+    """Sahutan selagi merekam: disapa, dipanggil, atau dicurhati. Rekaman penuhnya tetap dianalisis lewat /analyze."""
+    s = consent.require(sid)
+    data = await audio.read(settings.max_upload_bytes + 1)
+    await audio.close()
+    if len(data) > settings.max_upload_bytes:
+        raise HTTPException(413, "Rekaman terlalu besar")
+    kosong = {"text": "", "clip": None, "delay": 0, "crisis": False, "support": None}
+    async with _sahut_gate:
+        consent.require(sid)
+        try:
+            y = await asyncio.to_thread(audio_io.decode_bytes, data)
+        except audio_io.AudioError as exc:
+            raise HTTPException(400, str(exc)) from exc
+        finally:
+            del data
+        if audio_io.duration(y) < 0.4:
+            return kosong
+        stt = await asyncio.to_thread(sahut.penyalin.transcribe, audio_io.peak_normalize(y), None, 1)
+        del y
+    ucapan = stt["text"]
+    if not any(c.isalnum() for c in ucapan):
+        return kosong
+    if crisis_signal(ucapan):  # tidak disahut: browser langsung mengirim ceritanya dan menampilkan bantuan
+        return {**kosong, "crisis": True, "support": SUPPORT}
+    if store.get(sid) is not s:
+        raise HTTPException(404, consent.NO_SESSION)
+    jenis = sahut.aturan(ucapan)
+    if jenis is None:
+        async with _llm_gate:
+            jenis = await asyncio.to_thread(sahut.kenali, ucapan)
+    curhat = jenis in sahut.CURHAT
+    if store.get(sid) is not s:
+        raise HTTPException(404, consent.NO_SESSION)
+    if jenis is None or (curhat and time.monotonic() - s.curhat_disahut < sahut.JARAK_CURHAT):
+        return kosong
+    klip, balasan = sahut.pilih(jenis, s.disahut.get(jenis, 0))
+    s.disahut[jenis] = s.disahut.get(jenis, 0) + 1
+    if curhat:
+        s.curhat_disahut = time.monotonic()
+    return {**kosong, "text": balasan, "clip": klip, "delay": sahut.TUNDA_CURHAT if curhat else 0}
 
 
 @app.post("/api/sessions/{sid}/reframe")
@@ -274,12 +311,11 @@ def _start_voice(s) -> None:
 
 
 async def _prepare_voice(s, v: dict, transcript: str, result: dict) -> None:
-    """Tulis pesan (LLM) lalu suarakan. Teks & suara diberikan ke browser BERSAMAAN, sebagai satu audio utuh.
+    """Susun pesan lalu suarakan. Teks & suara diberikan ke browser BERSAMAAN, sebagai satu audio utuh.
     Berhenti bila sesi dihapus/diulang (s.voice berganti)."""
     try:
         tts_ok = await asyncio.to_thread(voice.tts_ready)
-        async with _llm_gate:
-            kalimat = await asyncio.to_thread(voice.compose, transcript, result)
+        kalimat = voice.compose(transcript, result)  # tanpa model bahasa kedua: seketika
         if s.voice is not v:
             return
         if not kalimat:
@@ -314,11 +350,11 @@ async def _prepare_voice(s, v: dict, transcript: str, result: dict) -> None:
 
 @app.get("/api/sessions/{sid}/voice")
 def get_voice(sid: str):
-    """Teks pesan hanya dikirim saat suaranya siap (atau pasti tidak ada suara): tampil bersamaan."""
+    """Teks pesan dikirim begitu tersusun; suaranya menyusul (status "speaking" → "ready")."""
     v = _session(sid).voice
     if v is None:
         return {"status": "none", "sentences": [], "ready": 0, "total": 0}
-    show = v["status"] in ("ready", "text_only")
+    show = v["status"] in ("speaking", "ready", "text_only")
     return {"status": v["status"], "sentences": v["sentences"] if show else [], "ready": v.get("done", 0),
             "total": v["total"]}
 

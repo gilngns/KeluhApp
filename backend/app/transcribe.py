@@ -1,7 +1,9 @@
 """Speech-to-text lokal dengan faster-whisper (CTranslate2, int8 di CPU)."""
 from __future__ import annotations
 
+import glob
 import logging
+import os
 import threading
 
 import numpy as np
@@ -25,8 +27,19 @@ PROMPT_LISAN = (
 PROMPTS = {"gaul": None, "lisan": PROMPT_LISAN}  # None → PROMPT_GAUL (lihat di bawah)
 
 
+def _siapkan_cuda() -> None:
+    """Windows: faster-whisper butuh cublas64_12.dll. Ollama sudah membawanya, jadi tidak perlu memasang paket baru."""
+    if os.name != "nt":
+        return
+    for d in glob.glob(os.path.expandvars(r"%LOCALAPPDATA%\Programs\Ollama\lib\ollama\cuda_v1*")):
+        if glob.glob(os.path.join(d, "cublas64_12.dll")) and d not in os.environ["PATH"]:
+            os.environ["PATH"] = d + os.pathsep + os.environ["PATH"]
+
+
 class Transcriber:
-    def __init__(self):
+    def __init__(self, nama: str = settings.whisper_model, perangkat: str = "cpu"):
+        self.nama = nama
+        self.perangkat = perangkat  # "auto": coba GPU, bila gagal pakai CPU
         self._model = None
         self._lock = threading.Lock()
         # CTranslate2 di CPU 2-core: satu transkripsi pada satu waktu lebih cepat
@@ -37,9 +50,20 @@ class Transcriber:
             if self._model is None:
                 from faster_whisper import WhisperModel
 
-                log.info("Memuat Whisper %s (%s)…", settings.whisper_model, settings.whisper_compute_type)
+                if self.perangkat != "cpu":
+                    try:
+                        _siapkan_cuda()
+                        m = WhisperModel(self.nama, device="cuda", compute_type="int8_float16")
+                        list(m.transcribe(np.zeros(16_000, dtype=np.float32), language="id")[0])  # pastikan benar jalan
+                        log.info("Whisper %s berjalan di GPU", self.nama)
+                        self._model = m
+                        return m
+                    except Exception as exc:  # noqa: BLE001 - tanpa GPU / DLL / memori: pakai CPU
+                        log.info("Whisper %s tidak bisa di GPU (%s), pakai CPU", self.nama, type(exc).__name__)
+
+                log.info("Memuat Whisper %s (%s)…", self.nama, settings.whisper_compute_type)
                 self._model = WhisperModel(
-                    settings.whisper_model,
+                    self.nama,
                     device="cpu",
                     compute_type=settings.whisper_compute_type,
                     cpu_threads=settings.whisper_threads,

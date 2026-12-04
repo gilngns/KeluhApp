@@ -1,5 +1,6 @@
 """Uji alur API lengkap. Whisper & Ollama di-mock agar bisa jalan di CI tanpa model besar."""
 import urllib.error
+from pathlib import Path
 
 import pytest
 
@@ -140,7 +141,7 @@ def test_voice_message_text_and_audio_arrive_together_and_are_wiped(client, monk
     assert client.get(f"/api/sessions/{sid}/voice/audio").status_code == 404
 
 
-def test_voice_text_is_held_back_until_audio_is_ready(client, monkeypatch):
+def test_voice_text_comes_first_and_audio_follows(client, monkeypatch):
     import threading
 
     gate = threading.Event()
@@ -151,7 +152,7 @@ def test_voice_text_is_held_back_until_audio_is_ready(client, monkeypatch):
     sid = _analyze(client)
     client.post(f"/api/sessions/{sid}/reframe")
     v = _wait_voice(client, sid, until=("speaking",))
-    assert v["sentences"] == [] and client.get(f"/api/sessions/{sid}/voice/audio").status_code == 404
+    assert len(v["sentences"]) == 2 and client.get(f"/api/sessions/{sid}/voice/audio").status_code == 404
     gate.set()
     assert _wait_voice(client, sid)["status"] == "ready"
 
@@ -194,7 +195,7 @@ def test_voice_message_survives_without_llm_and_tts(client):
     sid = _analyze(client)
     client.post(f"/api/sessions/{sid}/reframe")
     v = _wait_voice(client, sid)
-    assert v["status"] == "text_only" and len(v["sentences"]) >= 3  # kalimat cadangan, tampil sebagai teks
+    assert v["status"] == "text_only" and len(v["sentences"]) >= 2  # kalimat cadangan, tampil sebagai teks
 
 
 def test_text_only_flow(client):
@@ -220,22 +221,64 @@ def test_text_crisis_gets_support(client):
     assert r["crisis"] is True and r["support"]
 
 
-def _kirim(client, sid, **data):
-    return client.post(f"/api/sessions/{sid}/analyze", data=data,
-                       files={"audio": ("a.wav", wav_bytes(voice_like(6)), "audio/wav")})
+def _sahut(client, sid):
+    return client.post(f"/api/sessions/{sid}/sahut", files={"audio": ("a.wav", wav_bytes(voice_like(3)), "audio/wav")})
 
 
-def test_server_whisper_wins_over_browser_text(client):
-    r = _kirim(client, new_session(client), transcript="teks dari perangkat").json()
-    assert r["stt"] == "server" and r["transcript"]["text"] != "teks dari perangkat"
+def _ucapan(monkeypatch, teks):
+    monkeypatch.setattr(main.sahut.penyalin, "transcribe", lambda y, *a: {"text": teks, "segments": []})
 
 
-def test_browser_text_is_the_backup_when_server_whisper_fails(client, monkeypatch):
-    def rusak(y):
-        raise RuntimeError("model gagal")
+def _model(monkeypatch, jenis):
+    monkeypatch.setattr(reframe, "_post", lambda *a, **k: {"message": {"content": '{"jenis": "%s"}' % jenis}})
 
-    monkeypatch.setattr(main.transcriber, "transcribe", rusak)
-    r = _kirim(client, new_session(client), transcript="Gue capek banget hari ini.")
-    assert r.status_code == 200, r.text
-    assert r.json()["stt"] == "browser" and r.json()["transcript"]["text"] == "Gue capek banget hari ini."
-    assert 0 <= r.json()["vocal"]["stress"] <= 100
+
+@pytest.mark.parametrize("ucapan, klip", [("Hai.", "hai"), ("Halo Nuvo", "hai"), ("Nuvo?", "panggil"),
+                                          ("Apa kabar?", "kabar"), ("Halo, apakah aku boleh cerita?", "boleh"),
+                                          ("Kamu dengerin aku nggak?", "dengerin")])
+def test_being_greeted_or_called_is_answered_at_once_without_the_model(client, monkeypatch, ucapan, klip):
+    _ucapan(monkeypatch, ucapan)
+    monkeypatch.setattr(reframe, "_post", lambda *a, **k: pytest.fail("model tidak perlu dipanggil"))
+    r = _sahut(client, new_session(client)).json()
+    assert r["clip"] == klip and r["text"] and r["delay"] == 0
+
+
+def test_story_is_recognised_and_not_answered_back_to_back(client, monkeypatch):
+    sid = new_session(client)
+    _ucapan(monkeypatch, "Halo, tadi motorku mogok di jalan.")
+    _model(monkeypatch, "marah")
+    r = _sahut(client, sid).json()
+    assert r["clip"] == "kesal" and r["delay"] == main.sahut.TUNDA_CURHAT
+    assert _sahut(client, sid).json()["text"] == ""  # terlalu cepat sesudah sahutan sebelumnya
+    _ucapan(monkeypatch, "Hai")
+    assert _sahut(client, sid).json()["clip"] == "hai"  # sapaan tetap selalu disahut
+    assert _sahut(client, sid).json()["clip"] == "hai-lagi"
+
+
+def test_story_with_model_down_gets_a_neutral_nudge_and_noise_gets_nothing(client, monkeypatch):
+    def mati(*a, **k):
+        raise OSError("mati")
+    monkeypatch.setattr(reframe, "_post", mati)
+    _ucapan(monkeypatch, "Jadi kemarin itu begini.")
+    assert _sahut(client, new_session(client)).json()["clip"] == "terus"
+    _ucapan(monkeypatch, "Hmm.")
+    assert _sahut(client, new_session(client)).json()["text"] == ""
+
+
+def test_refusing_to_talk_is_not_a_request_to_talk():
+    assert main.sahut.aturan("Aku nggak mau cerita.") is None
+    assert main.sahut.aturan("Terus dia cerita ke temennya.") is None
+
+
+def test_every_reply_has_its_recording():
+    suara = Path(__file__).resolve().parents[2] / "frontend" / "public" / "suara"
+    for pilihan in main.sahut.BALASAN.values():
+        for klip, _ in pilihan:
+            assert (suara / f"{klip}.mp3").is_file(), klip
+
+
+def test_quick_reply_needs_consent_and_stops_on_crisis(client, monkeypatch):
+    assert _sahut(client, client.post("/api/sessions").json()["session_id"]).status_code == 403
+    _ucapan(monkeypatch, "Rasanya pengen mati aja.")
+    r = _sahut(client, new_session(client)).json()
+    assert r["crisis"] is True and r["support"] and not r["text"]

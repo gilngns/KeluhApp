@@ -1,105 +1,33 @@
-"""Pesan untukmu: balasan singkat dari "teman" setelah curhat, dibacakan dengan suara.
+"""Pesan untukmu: balasan setelah curhat, dibacakan dengan suara.
 
-Kenapa LLM hanya mengisi DUA kalimat: diuji 1 Des 2026 dengan qwen2.5:3b, pesan 4–5 kalimat yang ditulis bebas
-sering ngawur: menyarankan "coba nge-checkout barang itu dulu", ikut membenarkan "dosennya pasti males", atau
-"kamu udah putus, itu sudah bagus". Jadi kerangkanya disusun di sini, dan LLM hanya menulis:
-  - empati: satu kalimat yang menyebut hal spesifik dari cerita,
-  - saran : satu langkah kecil yang bisa dilakukan hari ini.
-Inti ringkasan dari reframe ikut dibacakan (menggantikan empati bila ada dan aman).
-Sisanya diambil dari bagian yang sudah tervalidasi: sudut pandang lain dari reframe, rem belanja, dan kalimat
-pembuka/penutup tetap yang sudah dicoba suaranya. Kedua isian tetap dipagari (belanja, pengulangan pikiran berat,
-kata krisis). Bila LLM mati, isian diganti kalimat cadangan, jadi pesan tetap ada.
+Pesan TIDAK memakai panggilan model bahasa kedua: cepat, dan percobaan 4 Des 2026 menunjukkan model 3B belum bisa
+menulis balasan panjang yang layak. Isinya gabungan hasil reframe yang sudah tervalidasi (inti ringkasan, sudut pandang
+lain, satu langkah kecil) dengan kalimat tulisan tangan yang dipilih menurut perasaan dan topik cerita, agar pengguna
+merasa didengarkan. Pesannya untuk didengar: kartu hasil hanya menampilkan ringkasan. Tiap isian dari model tetap dipagari
+(dorongan belanja, pengulangan pikiran berat, kata krisis); yang tidak lolos diganti kalimat cadangan.
 
-Suara dibuat ElevenLabs per kalimat lalu digabung jadi satu audio. Audio hanya ada di RAM sesi dan ikut terhapus
-saat sesi diakhiri. Bila ElevenLabs tidak diatur, gagal, atau kuotanya habis, pesan tampil sebagai teks. Saat ada
-sinyal krisis, pesan suara tidak dibuat (lihat main._start_voice).
+Suara dibuat ElevenLabs. Audio hanya ada di RAM sesi dan ikut terhapus saat sesi diakhiri. Bila ElevenLabs tidak
+diatur, gagal, atau kuotanya habis, pesan tampil sebagai teks. Saat ada sinyal krisis, pesan suara tidak dibuat
+(lihat main._start_voice).
 """
 from __future__ import annotations
 
 import json
 import logging
 import re
-import urllib.error
 import urllib.request
-import zlib
 
 from . import distortions as dist
-from . import reframe
 from .config import settings
 from .safety import crisis_signal
 
 log = logging.getLogger("echomirror.voice")
 
-EMOSI = ("sedih", "netral", "hangat", "senang")
-JENIS = ("berat", "kabar_baik", "biasa")
-MAKS_KARAKTER = 120   # isian LLM (±15 kata); lebih panjang → diganti cadangan
-MAKS_RINGKASAN = 200  # inti ringkasan yang dibacakan; lebih panjang → dilewati
 NEGATIF_BERAT = 35    # beban kata ≥ ini, atau ada temuan distorsi → cerita berat (tidak ada suara ceria)
+MAKS_SARAN = 160      # langkah kecil yang dibacakan; lebih panjang → diganti cadangan
+MAKS_RINGKASAN = 200  # inti ringkasan yang dibacakan; lebih panjang → dilewati
+MAKS_SUDUT = 160      # sudut pandang lain; lebih panjang terdengar seperti ceramah
 
-SCHEMA = {
-    "type": "object",
-    "properties": {
-        "jenis": {"type": "string", "enum": list(JENIS)},
-        "empati": {"type": "string", "minLength": 8},
-        "saran": {"type": "string", "minLength": 8},
-    },
-    "required": ["jenis", "empati", "saran"],
-}
-
-SYSTEM_PROMPT = """Kamu teman perempuan yang tulus dan santai. Temanmu baru saja curhat lewat suara.
-Tulis bagian dari balasan pesan suaramu, dalam bahasa lisan sehari-hari ("aku–kamu"), JSON sesuai skema:
-
-- jenis: "berat" (sedih, kecewa, ribut, capek, cemas, marah), "kabar_baik" (berhasil, lega, senang), atau "biasa".
-- empati: SATU kalimat pendek (maks 15 kata) yang ikut merasakan hal SPESIFIK dari ceritanya.
-  Cerita berat: lembut ("Telat ngumpulin tugas lagi pasti bikin kesel banget"). Kabar baik: ikut senang
-  ("Wah, selamat! Akhirnya kamu lulus sidang!").
-- saran: SATU langkah kecil (maks 15 kata) yang bisa dilakukan hari ini, dari <langkah_kecil> bila ada.
-
-Aturan:
-- JANGAN mengulang atau menyetujui <pikiran_berat>; itu kesimpulan yang terlalu keras.
-- Bila <dorongan_belanja> ya, sarannya menunda belanja. JANGAN pernah menyarankan membeli atau checkout.
-- Bahasa lisan, bukan tulisan: "pasti capek banget", bukan "aku ikut merasakan perasaan kamu".
-- Jangan menebak hal yang tidak diceritakan. Jangan menggurui, jangan mendiagnosis, jangan istilah Inggris.
-- Tulis "perasaan kamu", bukan "perasaanmu". Jangan akhiri kalimat dengan "ya" atau "kan"."""
-
-# (curhatan, pikiran berat, langkah kecil, dorongan belanja, jawaban)
-FEWSHOT = [
-    (
-        "Aku telat ngumpulin tugas lagi. Dosennya pasti udah ilfeel sama aku. Aku emang bodoh, nggak bisa ngatur "
-        "waktu sama sekali.",
-        ["Dosennya pasti udah ilfeel sama aku.", "Aku emang bodoh, nggak bisa ngatur waktu sama sekali."],
-        "Kirim pesan singkat ke dosen untuk menjelaskan keterlambatanmu.",
-        False,
-        {"jenis": "berat", "empati": "Telat ngumpulin tugas lagi pasti bikin kesel banget sama diri sendiri.",
-         "saran": "Coba kirim pesan singkat ke dosennya, jelasin dengan jujur."},
-    ),
-    (
-        "Kerjaan numpuk banget, dari pagi nggak berhenti. Capek. Dari tadi buka aplikasi belanja terus, pengen "
-        "checkout semua biar seneng.",
-        [],
-        "Tunda belanja sampai besok dan istirahat sebentar.",
-        True,
-        {"jenis": "berat", "empati": "Kedengarannya kerjaan lagi numpuk banget, sampai kamu capek.",
-         "saran": "Tutup dulu aplikasinya, terus ambil napas pelan-pelan."},
-    ),
-    (
-        "Akhirnya aku lulus sidang tadi siang! Badan capek banget karena seminggu kurang tidur, tapi lega banget.",
-        [],
-        "Tidur lebih awal malam ini.",
-        False,
-        {"jenis": "kabar_baik", "empati": "Wah, selamat! Akhirnya kamu lulus sidang!",
-         "saran": "Malam ini tidur lebih awal, badan kamu butuh istirahat."},
-    ),
-]
-
-# Kalimat tetap (sudah dicoba suaranya). Dipilih bergantian berdasarkan isi curhatan agar tidak selalu sama.
-PEMBUKA_BERAT = ("Duh… aku ikut sedih dengernya.", "Makasih udah mau cerita.")
-PENUTUP = {
-    "berat": ("Pelan-pelan aja, aku di sini.", "Kamu nggak sendirian."),
-    "kabar_baik": ("Aku ikut seneng dengernya.", "Kamu pantas dapetin itu."),
-    "biasa": ("Makasih udah mau cerita.", "Aku di sini kalau kamu mau cerita lagi."),
-}
-REM_BELANJA = "Keranjangnya bisa nunggu sampai besok kok."
 CADANGAN = {
     "empati": {
         "berat": "Kedengarannya ini lagi berat banget buat kamu.",
@@ -110,47 +38,61 @@ CADANGAN = {
     "saran_belanja": "Tunggu sebentar sebelum belanja, ambil napas dulu.",
 }
 
+# Kalimat tulisan tangan: pembuka & penutup (dipilih bergantian menurut panjang cerita), perasaan, dan topik.
+BUKA = {
+    "berat": ("Makasih ya, udah mau cerita ini ke aku.", "Aku dengerin kok, makasih udah mau cerita."),
+    "biasa": ("Makasih ya, udah mampir dan cerita.", "Aku dengerin kok, makasih udah cerita."),
+}
+TUTUP = {
+    "berat": ("Nggak harus beres semuanya hari ini. Kalau masih ada yang ganjel, cerita lagi aja, aku dengerin.",
+              "Pelan-pelan aja, ya. Kalau masih pengen ngeluarin yang lain, aku di sini buat dengerin."),
+    "biasa": ("Kalau ada lagi yang pengen diceritain, aku dengerin.",
+              "Kapan pun pengen cerita lagi, aku di sini."),
+    "kabar_baik": ("Simpan rasa senangnya, ya. Kapan pun mau cerita lagi, aku dengerin.",),
+}
+IKUT_SENANG = ("Makasih udah bagi kabar ini ke aku.",
+               "Momen kayak gini layak kamu nikmati dulu, nggak usah buru-buru mikirin yang berikutnya.")
+PENGANTAR_SARAN = "Kalau kamu mau, ada satu hal kecil yang bisa dicoba."
+PERASAAN = (  # (pola di transkrip, kalimat); paling banyak dua yang dibacakan
+    (r"kesal|kesel|marah|jengkel|sebel|emosi",
+     "Kedengarannya kamu beneran kesal, dan wajar kalau rasa itu masih kebawa sampai sekarang."),
+    (r"capek|cape|lelah|ngantuk|begadang|kurang tidur",
+     "Kedengarannya badan dan pikiran kamu lagi capek, dan itu bukan hal sepele."),
+    (r"cemas|khawatir|takut|deg-?degan|panik|overthinking|kepikiran",
+     "Rasa cemas kayak gitu bisa bikin kepala muter terus, jadi wajar kalau susah tenang."),
+    (r"sedih|nangis|kecewa|nyesek|sakit hati",
+     "Pasti nggak enak banget nyimpen rasa kayak gitu, dan kamu boleh kok ngerasainnya."),
+    (r"bingung|pusing|nggak tahu harus|gak tau harus|ga tau harus",
+     "Wajar banget kalau jadi bingung, apalagi kalau semuanya terasa datang barengan."),
+    (r"sendirian|kesepian",
+     "Ngerasa sendirian itu berat, jadi aku senang kamu mau ngeluarin ini."),
+)
+TOPIK = (  # urutan = prioritas ("ibu dosen" adalah urusan kuliah, bukan keluarga)
+    (r"dosen|nilai|skripsi|tugas|kuliah|ujian|sekolah|guru|sidang",
+     "Urusan belajar kayak gini memang gampang nempel di kepala, apalagi kalau kamu peduli sama hasilnya."),
+    (r"kerja|kerjaan|kantor|bos|atasan|shift|klien",
+     "Urusan kerjaan yang kebawa sampai luar jam kerja itu bisa nguras tenaga banget."),
+    (r"orang tua|ortu|mama|papa|ibu|ayah|bapak|keluarga|kakak|adik",
+     "Urusan keluarga sering terasa lebih dalam, karena menyangkut orang yang dekat sama kamu."),
+    (r"teman|temen|sahabat|pacar|gebetan",
+     "Urusan sama orang yang dekat memang gampang bikin kepikiran, karena kamu peduli."),
+    (r"uang|duit|bayar|utang|tagihan",
+     "Urusan uang memang gampang bikin kepala penuh."),
+)
+TOPIK_LAIN = "Hal kayak gini wajar kalau butuh waktu buat dicerna."
+_SANGKAL = {"nggak", "ngga", "enggak", "gak", "ga", "tidak", "bukan"}
+
 _BELANJA = re.compile(r"\b(belanja|checkout|check out|keranjang|beli|shopee|tokopedia|lazada|diskon|flash ?sale|"
                       r"paylater|cart)\w*", re.IGNORECASE)
 
 
-# LLM 3B kadang menilai cerita kabar baik sebagai "biasa" (terukur: "presentasi aku lancar banget!")
+# Model 3B kadang tidak menandai kabar baik lewat angka saja (terukur: "presentasi aku lancar banget!")
 _KABAR_BAIK = re.compile(r"\b(lulus|berhasil|lancar|diterima|menang|juara|lega banget|seneng banget|senang banget|"
                          r"akhirnya (aku|gue|saya) (bisa|dapet|dapat|lulus|selesai))\b", re.IGNORECASE)
 
 
 def ada_dorongan_belanja(transcript: str) -> bool:
     return bool(_BELANJA.search(transcript))
-
-
-def _user_message(transcript: str, berat: list[str], langkah: str, belanja: bool) -> str:
-    # Ringkasan reframe sengaja TIDAK dikirim: isinya sering mengutip pikiran berat ("dosennya pasti males sama
-    # kamu") dan LLM lalu menyalinnya.
-    pikiran = "\n".join(f"- {q}" for q in berat) or "(tidak ada)"
-    return (f"<curhatan>\n{transcript.strip()}\n</curhatan>\n<pikiran_berat>\n{pikiran}\n</pikiran_berat>\n"
-            f"<langkah_kecil>{langkah.strip()}</langkah_kecil>\n"
-            f"<dorongan_belanja>{'ya' if belanja else 'tidak'}</dorongan_belanja>")
-
-
-def call_llm(transcript: str, berat: list[str], langkah: str, belanja: bool) -> dict:
-    payload = {
-        "model": settings.ollama_model,
-        "stream": False,
-        "format": SCHEMA,
-        "keep_alive": settings.ollama_keep_alive,
-        # num_ctx SAMA dengan panggilan reframe: nilai berbeda membuat Ollama memuat ulang model (beberapa detik)
-        "options": {"temperature": 0.2, "seed": 7, "num_predict": 160, "num_ctx": settings.ollama_num_ctx},
-        "messages": [
-            {"role": "system", "content": SYSTEM_PROMPT},
-            *(m for text, brt, lgk, blj, out in FEWSHOT for m in (
-                {"role": "user", "content": _user_message(text, brt, lgk, blj)},
-                {"role": "assistant", "content": json.dumps(out, ensure_ascii=False)},
-            )),
-            {"role": "user", "content": _user_message(transcript, berat, langkah, belanja)},
-        ],
-    }
-    data = reframe._post("/api/chat", payload, settings.ollama_timeout)
-    return reframe.parse_json(data.get("message", {}).get("content", ""))
 
 
 # --------------------------------------------------------------------------------------------- validasi
@@ -221,12 +163,12 @@ def _tafsiran(berat: list[str]) -> list[str]:
     return hasil
 
 
-def _isian(teks, berat: list[str]) -> str | None:
-    """Satu isian LLM yang aman dibacakan, atau None (lalu diganti kalimat cadangan)."""
+def _isian(teks, berat: list[str], maks: int = MAKS_SARAN) -> str | None:
+    """Satu kalimat dari model yang aman dibacakan, atau None (lalu diganti kalimat cadangan)."""
     if not isinstance(teks, str):
         return None
     teks = _rapikan(teks)
-    if not 8 <= len(teks) <= MAKS_KARAKTER or _dorong_belanja(teks) or _mengulang(teks, berat) \
+    if not 8 <= len(teks) <= maks or _dorong_belanja(teks) or _mengulang(teks, berat) \
             or crisis_signal(teks):
         return None
     return teks
@@ -243,7 +185,9 @@ def _sudut_lain(result: dict) -> str | None:
     s = _rapikan(ke_kamu(_kalimat_pertama(reframe_text))) if reframe_text else ""
     if not re.match(r"(tapi|namun|padahal)\b", s, re.IGNORECASE) and s:
         s = "Tapi " + s[0].lower() + s[1:]
-    return s if 8 <= len(s) <= 100 else None  # lebih panjang dari ini terdengar seperti ceramah
+    if s.lower().count("tapi") > 1:  # "Tapi hari ini capek, tapi itu normal" terdengar kacau
+        return None
+    return s if 8 <= len(s) <= MAKS_SUDUT else None
 
 
 def _inti_ringkasan(result: dict) -> str | None:
@@ -255,70 +199,65 @@ def _inti_ringkasan(result: dict) -> str | None:
     return s if len(s) <= MAKS_RINGKASAN and not _dorong_belanja(s) and not crisis_signal(s) else None
 
 
-def _pilih(pilihan: tuple[str, ...], kunci: str) -> str:
-    return pilihan[zlib.crc32(kunci.encode()) % len(pilihan)]  # tetap untuk curhatan yang sama (bisa diulang)
+def _disebut(pola: str, transcript: str) -> bool:
+    """Kata muncul di cerita dan tidak disangkal ("aku nggak marah" tidak dihitung)."""
+    for m in re.finditer(rf"\b(?:{pola})(?:nya|ku|mu)?\b", transcript, re.IGNORECASE):
+        sebelum = re.findall(r"\w+", transcript[:m.start()].lower())[-1:]
+        if not sebelum or sebelum[0] not in _SANGKAL:
+            return True
+    return False
 
 
-def susun(transcript: str, result: dict, llm: dict | None) -> list[dict]:
-    """Kerangka pesan + isian LLM (atau cadangan) -> [{"emosi", "teks"}]."""
+def susun(transcript: str, result: dict) -> list[dict]:
+    """Pesan dari hasil reframe -> [{"emosi", "teks", "tetap", "inti"}]. "inti" = berasal dari hasil reframe
+    (ringkasan, sudut pandang lain, langkah kecil) atau cadangannya; sisanya kalimat pendamping."""
     findings = result.get("findings") or []
     berat = list(dict.fromkeys([f["quote"] for f in findings if f.get("quote")]
                                + [h["quote"] for h in dist.detect(transcript)]))
     belanja = ada_dorongan_belanja(transcript)
-    llm = llm if isinstance(llm, dict) else {}
-    jenis = llm.get("jenis") if llm.get("jenis") in JENIS else "biasa"
-    if jenis == "biasa" and _KABAR_BAIK.search(transcript):
-        jenis = "kabar_baik"
+    jenis = "kabar_baik" if _KABAR_BAIK.search(transcript) else "biasa"
     if findings or result.get("risk") or float(result.get("text_negativity") or 0) >= NEGATIF_BERAT:
         jenis = "berat"  # ada distorsi/beban kata tinggi: jangan pernah terdengar ceria
-    empati = _isian(llm.get("empati"), berat) or CADANGAN["empati"][jenis]
-    saran = _isian(llm.get("saran"), berat)
+
+    ringkasan = _inti_ringkasan(result)
+    saran = _isian(_kalimat_pertama(str(result.get("small_step") or "")), berat)
     if belanja and (not saran or not _TAHAN.search(saran)):
-        saran = CADANGAN["saran_belanja"]
+        saran = CADANGAN["saran_belanja"]  # dorongan belanja: sarannya selalu menunda
     saran = saran or CADANGAN["saran"]
 
-    # Inti ringkasan dibacakan menggantikan kalimat empati dari LLM (isinya sama-sama menyebut cerita, dan ringkasan
-    # lebih setia). Kabar baik tetap dibuka dengan ucapan ikut senang.
-    ringkasan = _inti_ringkasan(result)
-    pesan: list[tuple[str, str]] = []
+    pilih = len(transcript)
+    tutup = TUTUP[jenis][pilih % len(TUTUP[jenis])]
     if jenis == "kabar_baik":
-        pesan += [("senang", empati)] + ([("netral", ringkasan)] if ringkasan else [])
-        pesan += [("netral", saran), ("hangat", _pilih(PENUTUP["kabar_baik"], transcript))]
-    elif jenis == "berat":
-        pembuka = "Makasih udah mau cerita." if belanja else _pilih(PEMBUKA_BERAT, transcript)
-        pesan += [("netral" if belanja else "sedih", pembuka), ("sedih", ringkasan or empati)]
-        if (sudut := _sudut_lain(result)) and not belanja:
-            pesan.append(("netral", sudut))
-        pesan.append(("netral", saran))
-        pesan.append(("hangat", REM_BELANJA if belanja else _pilih(PENUTUP["berat"], transcript)))
+        pesan = [("senang", CADANGAN["empati"]["kabar_baik"], True)]
+        pesan += [("netral", ringkasan, True)] if ringkasan else []
+        pesan += [("netral", t, False) for t in IKUT_SENANG]
     else:
-        pesan += [("netral", ringkasan or empati), ("netral", saran), ("hangat", _pilih(PENUTUP["biasa"], transcript))]
-    return [{"emosi": e, "teks": t, "tetap": (e, t) in KALIMAT_TETAP} for e, t in pesan]
+        nada = "sedih" if jenis == "berat" else "netral"
+        pesan = [(nada, BUKA[jenis][pilih % len(BUKA[jenis])], False),
+                 (nada, ringkasan or CADANGAN["empati"][jenis], True)]
+        pesan += [(nada, k, False) for p, k in PERASAAN if _disebut(p, transcript)][:2]
+        pesan.append(("netral", next((k for p, k in TOPIK if _disebut(p, transcript)), TOPIK_LAIN), False))
+        if jenis == "berat" and not belanja and (sudut := _sudut_lain(result)):
+            pesan.append(("netral", sudut, True))
+    pesan += [("netral", PENGANTAR_SARAN, False), ("hangat", saran, True), ("hangat", tutup, False)]
+    return [{"emosi": e, "teks": t, "tetap": (e, t) in KALIMAT_TETAP, "inti": i} for e, t, i in pesan]
 
 
-# Semua kalimat baku yang bisa muncul (dengan emosinya). Suaranya disimpan di memori setelah pertama dibuat
-# (hemat kredit ElevenLabs); kalimat yang ditulis dari curhatan tidak pernah disimpan.
+# Kalimat baku (dengan emosinya). Suaranya disimpan di memori setelah pertama dibuat (hemat kredit ElevenLabs);
+# kalimat yang berasal dari curhatan tidak pernah disimpan.
 KALIMAT_TETAP: frozenset[tuple[str, str]] = frozenset(
-    [("sedih", t) for t in PEMBUKA_BERAT] + [("netral", "Makasih udah mau cerita.")]
-    + [("sedih", CADANGAN["empati"]["berat"]), ("senang", CADANGAN["empati"]["kabar_baik"]),
-       ("netral", CADANGAN["empati"]["biasa"]), ("netral", CADANGAN["saran"]), ("netral", CADANGAN["saran_belanja"])]
-    + [("hangat", t) for p in PENUTUP.values() for t in p] + [("hangat", REM_BELANJA)]
+    [("sedih", CADANGAN["empati"]["berat"]), ("senang", CADANGAN["empati"]["kabar_baik"]),
+     ("netral", CADANGAN["empati"]["biasa"]), ("hangat", CADANGAN["saran"]), ("hangat", CADANGAN["saran_belanja"]),
+     ("netral", PENGANTAR_SARAN), ("netral", TOPIK_LAIN)]
+    + [(n, k) for j, n in (("berat", "sedih"), ("biasa", "netral")) for k in BUKA[j]]
+    + [(n, k) for n in ("sedih", "netral") for _, k in PERASAAN]
+    + [("netral", k) for _, k in TOPIK] + [("netral", k) for k in IKUT_SENANG]
+    + [("hangat", k) for v in TUTUP.values() for k in v]
 )
 
 
 def compose(transcript: str, result: dict) -> list[dict] | None:
-    """Pesan untukmu dari curhatan + hasil reframe. Bila LLM mati, isiannya kalimat cadangan."""
-    if not transcript.strip():
-        return None
-    findings = result.get("findings") or []
-    berat = list(dict.fromkeys([f["quote"] for f in findings if f.get("quote")]
-                               + [h["quote"] for h in dist.detect(transcript)]))
-    try:
-        llm = call_llm(transcript, berat, result.get("small_step") or "", ada_dorongan_belanja(transcript))
-    except (urllib.error.URLError, TimeoutError, json.JSONDecodeError, OSError, ValueError) as exc:
-        log.warning("Isian pesan untukmu memakai cadangan (LLM): %s", type(exc).__name__)
-        llm = None
-    return susun(transcript, result, llm)
+    return susun(transcript, result) if transcript.strip() else None
 
 
 def display_text(teks: str) -> str:
@@ -396,7 +335,7 @@ def _elevenlabs(k: dict) -> bytes:
     return wav
 
 
-def _minta_audio(body: dict, timeout: float) -> bytes:
+def _minta_audio(body: dict, timeout: float, ekor: float = 0.0) -> bytes:
     req = urllib.request.Request(
         ELEVENLABS_URL.format(voice=settings.elevenlabs_voice_id),
         data=json.dumps(body).encode(),
@@ -405,7 +344,7 @@ def _minta_audio(body: dict, timeout: float) -> bytes:
         method="POST",
     )
     with urllib.request.urlopen(req, timeout=timeout) as resp:  # noqa: S310 (URL tetap)
-        return _pcm_ke_wav(resp.read())
+        return _pcm_ke_wav(resp.read() + bytes(int(24_000 * ekor) * 2))  # ekor = detik hening di akhir
 
 
 # --------------------------------------------------------------------------------------------- Eleven v3: satu pesan utuh
@@ -421,17 +360,18 @@ def naskah_ekspresif(kalimat: list[dict]) -> str:
     emosi = [k["emosi"] for k in kalimat]
     teks = [display_text(k["teks"]) for k in kalimat]
     akhir = len(teks) - 1
-    if "sedih" in emosi:
-        tag = {0: "[sighs]", emosi.index("sedih") or 1: "[softly]", akhir: "[warmly]"}
+    if "sedih" in emosi:  # pembuka lembut, helaan napas saat menyebut perasaannya, penutup hangat
+        tag = {0: "[softly]", **({2: "[sighs]"} if emosi[2:3] == ["sedih"] else {}), akhir: "[warmly]"}
     elif "senang" in emosi:
         tag = {0: "[laughs]", 1: "[happily]", akhir: "[chuckles]"}
     else:
         tag = {0: "[warmly]", akhir: "[chuckles]"}
-    return " ".join(f"{tag[i]} {t}" if i in tag else t for i, t in enumerate(teks))
+    naskah = " ".join(f"{tag[i]} {t}" if i in tag else t for i, t in enumerate(teks))
+    return naskah + " [pause]"  # tanpa jeda penutup, v3 memotong ujung kata terakhir (terukur 4 Des 2026)
 
 
 def tts_pesan(kalimat: list[dict]) -> bytes:
     """Seluruh pesan -> satu WAV (model v3)."""
     body = {"text": naskah_ekspresif(kalimat), "model_id": settings.elevenlabs_model,
             "voice_settings": {"stability": 0.5}, "language_code": "id"}
-    return _minta_audio(body, settings.tts_timeout * 3)
+    return _minta_audio(body, settings.tts_timeout * 3, ekor=0.6)  # pemutar/earphone tidak memotong akhir

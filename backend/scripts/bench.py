@@ -38,7 +38,7 @@ def main(path: str) -> None:
     print(f"  -> {stt['text'][:120]}…")
     r = timed("ollama reframe", reframe.analyze, stt["text"])
     print(f"  -> sumber {r['source']}, {len(r['findings'])} temuan, negativitas {r['text_negativity']}")
-    pesan = timed("ollama pesan untukmu", voice.compose, stt["text"], r) or []
+    pesan = timed("susun pesan untukmu", voice.compose, stt["text"], r) or []
     if pesan and voice.tts_ready():
         try:
             timed(f"suara ({len(pesan)} kalimat)", lambda: [voice.tts_speak(k) for k in pesan])

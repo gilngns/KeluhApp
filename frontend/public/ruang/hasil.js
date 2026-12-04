@@ -34,6 +34,27 @@
     return b;
   }
 
+  // ---- animasi menunggu: Nuvo yang bergerak, tanpa tulisan. Keterangannya hanya untuk pembaca layar ----
+  function nuvoTunggu(gambar, label, kecil) {
+    var k = el('span', 'nuvo-tunggu' + (kecil ? ' nuvo-kecil' : ''));
+    k.setAttribute('role', 'status');
+    var img = el('img');
+    img.alt = '';
+    var titik = el('span', 'nuvo-titik');
+    titik.setAttribute('aria-hidden', 'true');
+    for (var i = 0; i < 3; i++) titik.appendChild(el('i'));
+    var suara = el('span', 'sr-only');
+    k.appendChild(img);
+    k.appendChild(titik);
+    k.appendChild(suara);
+    k.pose = function (g, l) {
+      img.src = '/maskot/' + g + '.webp';
+      suara.textContent = l;
+      return k;
+    };
+    return k.pose(gambar, label);
+  }
+
   // ---- catatan ringan di perangkat ----
   function momen() {
     try {
@@ -134,52 +155,135 @@
     return k;
   }
 
-  // ---- "Pesan untukmu": ditunggu SEBELUM kartu ditampilkan, jadi teks & suara hadir bersamaan dengan hasil ----
-  var BATAS_PESAN = 90000; // ms; lewat dari ini kartu tetap tampil tanpa pesan
+  // ---- sapaan selagi diproses: rekaman tetap (dibuat sekali dengan ElevenLabs) ----
+  // Satu sapaan langsung (dua variasi bergantian); bila balasan belum juga siap, satu lagi sesudah jeda.
+  var JEDA_SAPAAN = 7000; // ms sesudah sapaan pertama selesai
+  var sapaan = null, utama = null, giliran = 0, jeda = null;
+  function putarSapaan(nama) {
+    sapaan = new Audio('/suara/' + nama + '.mp3');
+    sapaan.play().catch(function () {}); // browser menahan suara: cukup animasi Nuvo
+    return sapaan;
+  }
+  // balasan sudah datang (atau tidak akan datang): jangan mulai sapaan susulan
+  function cukup() {
+    clearTimeout(jeda);
+    if (sapaan) sapaan.onended = null;
+  }
+  function diam() {
+    cukup();
+    if (sapaan) sapaan.pause();
+    sapaan = null;
+  }
+  function sapa() {
+    diam();
+    if (utama) utama.pause(); // pesan sebelumnya tidak menimpa sapaan
+    putarSapaan('dengar-' + (giliran++ % 2 + 1)).onended = function () {
+      jeda = setTimeout(function () { putarSapaan('tunggu'); }, JEDA_SAPAAN);
+    };
+    aktif.push(diam);
+  }
+  // jalankan sesudah sapaan yang sedang berbunyi selesai (atau langsung)
+  function sesudahSapaan(f) {
+    cukup();
+    if (!sapaan || sapaan.paused || sapaan.ended) return f();
+    sapaan.addEventListener('ended', f, { once: true });
+  }
 
-  // -> Promise<{ teks, blob } | null>. Tidak pernah ditolak: kegagalan suara tidak boleh menahan hasil.
-  function siapkanPesan(sid) {
-    var mulai = Date.now();
-    return new Promise(function (resolve) {
-      function lagi() {
-        if (Date.now() - mulai > BATAS_PESAN) return resolve(null);
-        setTimeout(cek, 1500); // cukup jarang untuk batas Nginx
-      }
-      function cek() {
-        KeluhAPI.suara(sid).then(function (v) {
-          if (v.status === 'writing' || v.status === 'speaking') return lagi();
-          var teks = (v.sentences || []).map(function (s) { return s.text; }).join(' ');
-          if (v.status === 'ready') {
-            return KeluhAPI.audioSuara(sid).then(function (blob) { resolve({ teks: teks, blob: blob }); },
-              function () { resolve({ teks: teks, blob: null }); });
-          }
-          resolve(v.status === 'text_only' ? { teks: teks, blob: null } : null);
-        }, function (e) { if (e.status === 404) resolve(null); else lagi(); });
-      }
-      setTimeout(cek, 300);
+  // ---- sahutan kilat selagi pengguna bercerita (mode ngobrol): dari server, atau rekaman baku bila gagal ----
+  var klip = {};
+  function siapkanSahut() {
+    ['hai', 'hai-lagi', 'panggil', 'kabar', 'boleh', 'dengerin', 'siapa', 'makasih', 'sedih', 'kesal', 'cemas', 'capek', 'senang',
+      'terus', 'lanjut'].forEach(function (n) {
+      if (klip[n]) return;
+      klip[n] = new Audio('/suara/' + n + '.mp3');
+      klip[n].preload = 'auto';
+    });
+  }
+  // r = { text, clip } -> Promise yang selesai sesudah sahutannya terdengar/terbaca
+  function sahut(r) {
+    siapkanSahut();
+    var a = r.clip && klip[r.clip];
+    var baca = Math.min(4000, 800 + r.text.length * 50); // tanpa suara, tulisannya tetap sempat terbaca
+    return new Promise(function (selesai) {
+      if (!a) return setTimeout(selesai, baca);
+      a.onended = a.onerror = a.onpause = function () { setTimeout(selesai, 0); };
+      a.currentTime = 0;
+      a.play().catch(function () { setTimeout(selesai, baca); });
+      aktif.push(function () { a.pause(); });
     });
   }
 
-  function kartuPesan(pesan) {
-    var k = el('div', KOTAK);
-    k.appendChild(el('h3', 'font-label text-label-lg', 'Pesan untukmu'));
-    k.appendChild(el('p', TEKS, pesan.teks));
-    if (!pesan.blob) {
-      k.appendChild(el('p', LEMAH, 'Suaranya sedang tidak tersedia, jadi pesannya dalam bentuk tulisan dulu.'));
-      return k;
-    }
-    var url = URL.createObjectURL(pesan.blob), audio = new Audio(url);
+  // ---- "Pesan untukmu": kartu hanya menampilkan ringkasan; balasan lengkapnya didengar, suaranya menyusul ----
+  var BATAS_PESAN = 90000; // ms; lewat dari ini suara dianggap tidak datang
+
+  // -> Promise<{ suara: Promise<Blob|null> } | null>, begitu pesannya tersusun. Tidak pernah ditolak: kegagalan suara tidak menahan hasil.
+  function siapkanPesan(sid) {
+    var mulai = Date.now(), berhenti = false;
+    aktif.push(function () { berhenti = true; });
+    return new Promise(function (kirimTeks) {
+      var kirimSuara, terkirim = false;
+      var suara = new Promise(function (r) { kirimSuara = r; });
+      function teks(v) {
+        if (terkirim || !v || !(v.sentences || []).length) return;
+        terkirim = true;
+        kirimTeks({ suara: suara });
+      }
+      function selesai(blob) {
+        kirimSuara(blob);
+        if (!terkirim) kirimTeks(null);
+      }
+      function lagi() {
+        if (berhenti || Date.now() - mulai > BATAS_PESAN) return selesai(null);
+        setTimeout(cek, 800); // ±75/menit, masih di bawah batas Nginx
+      }
+      function cek() {
+        KeluhAPI.suara(sid).then(function (v) {
+          teks(v);
+          if (v.status === 'writing' || v.status === 'speaking') return lagi();
+          if (v.status === 'ready') return KeluhAPI.audioSuara(sid).then(selesai, function () { selesai(null); });
+          selesai(null);
+        }, function (e) { if (e.status === 404) selesai(null); else lagi(); });
+      }
+      setTimeout(cek, 200);
+    });
+  }
+
+  // Pemutar pesan suara. Isi pesannya sengaja tidak ditulis di kartu.
+  function kartuSuara(pesan) {
+    var k = el('div', 'flex flex-col gap-gutter-sm');
+    var catatan = el('p', LEMAH);
+    catatan.setAttribute('aria-live', 'polite');
+    catatan.appendChild(nuvoTunggu('headphone', 'Suaranya menyusul sebentar lagi', true));
+    k.appendChild(catatan);
+    pesan.suara.then(function (blob) {
+      if (!blob) {
+        cukup();
+        catatan.textContent = 'Suaranya sedang tidak tersedia, jadi kali ini ringkasannya saja.';
+        return;
+      }
+      pasangPemutar(k, catatan, blob);
+    });
+    return k;
+  }
+
+  function pasangPemutar(k, catatan, blob) {
+    var url = URL.createObjectURL(blob), audio = new Audio(url);
     var b = tombol(TOMBOL, 'Dengarkan pesan', function () {
       if (!audio.paused) return audio.pause();
+      diam();
       audio.currentTime = 0;
       audio.play().catch(function () {});
     });
     audio.onplay = function () { b.textContent = 'Berhenti'; };
     audio.onpause = audio.onended = function () { b.textContent = 'Dengarkan lagi'; };
     aktif.push(function () { audio.pause(); URL.revokeObjectURL(url); });
-    k.appendChild(b);
-    audio.play().catch(function () {}); // bila browser menahan putar otomatis, tombolnya tetap ada
-    return k;
+    catatan.replaceWith(b);
+    // putar otomatis hanya bila kartunya masih di layar; bila browser menahan, tombolnya tetap ada
+    sesudahSapaan(function () {
+      if (!k.isConnected) return;
+      utama = audio;
+      audio.play().catch(function () {});
+    });
   }
 
   // Ringkasan yang disimpan di riwayat perangkat (tanpa audio, tanpa ID sesi).
@@ -189,6 +293,7 @@
     var utama = temuan.filter(function (f) { return f.reframe; })[0] || temuan[0];
     return {
       t: Date.now(),
+      belanja: /belanja|checkout|check out|keranjang|beli|shopee|tokopedia|lazada|diskon|paylater|jajan/i.test((analisis.transcript || {}).text || ''),
       krisis: krisis,
       dukungan: krisis ? rf.support || analisis.support : null,
       kutipan: krisis || !utama ? '' : utama.quote,
@@ -212,42 +317,42 @@
     img.src = '/maskot/' + nuvo + '.webp';
     img.alt = '';
     k.appendChild(img);
-    if (h.ringkasan) {
-      var ringkasan = el('div', KOTAK);
-      ringkasan.appendChild(el('h3', 'font-label text-label-lg', 'Ringkasan ceritamu'));
-      ringkasan.appendChild(el('p', TEKS, h.ringkasan));
-      k.appendChild(ringkasan);
-    }
-    if (h.kutipan) k.appendChild(el('p', LEMAH, 'Kamu bilang, “' + h.kutipan + '”'));
-    if (h.inti) k.appendChild(el('p', 'font-headline text-headline-md text-pretty', h.inti));
     if (h.krisis) {
+      if (h.inti) k.appendChild(el('p', 'font-headline text-headline-md text-pretty', h.inti));
       if (sid) k.appendChild(tombolHapus(sid));
       return k;
     }
-    if (h.langkah) k.appendChild(el('p', TEKS, 'Satu langkah kecil: ' + h.langkah));
-    if (h.tanya) k.appendChild(el('p', TEKS, h.tanya));
-    var baca = tombolBaca([h.ringkasan, h.inti, h.langkah, h.tanya].filter(Boolean).join(' '));
-    if (baca) k.appendChild(baca);
-    if (pesan && pesan.teks) k.appendChild(kartuPesan(pesan));
-    if (h.jeda) k.appendChild(kartuJeda(h.jeda, h.t));
+    // Yang tampil di depan hanya ringkasan (dan rem belanja bila ada soal belanja). Selebihnya di "Lihat selengkapnya".
+    k.appendChild(el('p', 'font-headline text-headline-md text-pretty', h.ringkasan || h.inti));
+    if (pesan) {
+      k.appendChild(kartuSuara(pesan));
+    } else {
+      if (sid) cukup(); // hasil baru tanpa pesan suara
+      var baca = tombolBaca(h.ringkasan || h.inti);
+      if (baca) k.appendChild(baca);
+    }
+    if (h.jeda && h.belanja) k.appendChild(kartuJeda(h.jeda, h.t));
 
     var d = el('details', KOTAK);
-    d.appendChild(el('summary', 'cursor-pointer font-label text-label-lg', 'Lihat rincian · skor stres ' + Math.round(h.skor) + ' dari 100 (' + h.tingkat + ')'));
-    d.appendChild(el('p', TEKS, h.suara === null || h.suara === undefined
-      ? 'Isi kata: ' + Math.round(h.kata) + ' dari 100.'
-      : 'Nada suara: ' + Math.round(h.suara) + ' · isi kata: ' + Math.round(h.kata) + ' (skor akhir 20% suara, 80% kata).'));
-    if (h.catatan) d.appendChild(el('p', TEKS, h.catatan));
+    d.appendChild(el('summary', 'cursor-pointer font-label text-label-lg', 'Lihat selengkapnya'));
+    if (h.kutipan) d.appendChild(el('p', LEMAH, 'Kamu bilang, “' + h.kutipan + '”'));
+    if (h.inti && h.temuan.length) d.appendChild(el('p', TEKS, 'Sudut lain: ' + h.inti));
+    if (h.langkah) d.appendChild(el('p', TEKS, 'Satu langkah kecil: ' + h.langkah));
+    if (h.tanya) d.appendChild(el('p', TEKS, h.tanya));
     h.temuan.forEach(function (f) {
       var b = el('div', 'border-t border-light-outline-variant dark:border-dark-outline-variant pt-gutter-sm flex flex-col gap-gutter-xs');
       b.appendChild(el('p', 'font-label text-label-lg', f.nama));
       b.appendChild(el('p', LEMAH, '“' + f.kutipan + '”'));
       if (f.penjelasan) b.appendChild(el('p', TEKS, f.penjelasan));
-      if (f.sudut) b.appendChild(el('p', TEKS, 'Sudut lain: ' + f.sudut));
       d.appendChild(b);
     });
+    d.appendChild(el('p', TEKS, 'Skor stres ' + Math.round(h.skor) + ' dari 100 (' + h.tingkat + ')' + (h.suara === null || h.suara === undefined
+      ? '.' : ': nada suara ' + Math.round(h.suara) + ', isi kata ' + Math.round(h.kata) + '.')));
+    if (h.catatan) d.appendChild(el('p', TEKS, h.catatan));
+    if (h.jeda && !h.belanja) d.appendChild(kartuJeda(h.jeda, h.t));
+    if (h.cadangan) d.appendChild(el('p', LEMAH, 'Model bahasa sedang tidak tersedia, jadi kali ini dibaca dengan pencocokan pola sederhana.'));
     d.appendChild(el('p', LEMAH, 'Skor suara hanya sinyal pendukung dan ini bukan diagnosis.'));
     k.appendChild(d);
-    if (h.cadangan) k.appendChild(el('p', LEMAH, 'Model bahasa sedang tidak tersedia, jadi kali ini dibaca dengan pencocokan pola sederhana.'));
     if (sid) k.appendChild(tombolHapus(sid));
     return k;
   }
@@ -270,6 +375,7 @@
 
   window.KeluhHasil = {
     kartu: kartu, siapkanPesan: siapkanPesan, kartuDukungan: kartuDukungan, ringkas: ringkas, henti: henti,
-    momen: momen, catatMomen: catatMomen, hapusMomen: hapusMomen
+    momen: momen, catatMomen: catatMomen, hapusMomen: hapusMomen, nuvoTunggu: nuvoTunggu, sapa: sapa, diam: diam,
+    siapkanSahut: siapkanSahut, sahut: sahut
   };
 })();

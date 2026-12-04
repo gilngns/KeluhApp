@@ -20,7 +20,7 @@ from .safety import crisis_signal
 
 log = logging.getLogger("echomirror.reframe")
 
-MAX_FINDINGS = 4
+MAX_FINDINGS = 2  # 2 temuan sudah cukup untuk satu curhat; keluaran lebih pendek = respons lebih cepat
 
 SCHEMA = {
     "type": "object",
@@ -64,7 +64,7 @@ SYSTEM_PROMPT = f"""Kamu adalah pendamping refleksi diri berbasis teknik CBT (Co
 Kamu BUKAN psikolog dan tidak memberi diagnosis. Gunakan bahasa Indonesia yang hangat, santai, dan tidak menghakimi (sapa dengan "kamu").
 
 Tugasmu membaca transkrip curhatan suara dan:
-1. summary: 1–2 kalimat empatik yang merangkum apa yang dirasakan pengguna.
+1. summary: SATU kalimat pendek (maksimal 14 kata) yang merangkum apa yang dirasakan pengguna.
 2. text_negativity: 0–100, seberapa berat beban emosi dalam ISI kata-kata (0 = sangat ringan/positif, 100 = sangat berat).
 3. findings: maksimal {MAX_FINDINGS} kalimat yang mengandung distorsi kognitif, satu temuan per kalimat. Untuk tiap temuan:
    - quote: salin PERSIS satu kalimat dari transkrip (jangan parafrase, jangan gabung dua kalimat).
@@ -77,6 +77,7 @@ Tugasmu membaca transkrip curhatan suara dan:
      di transkrip, jangan toxic positivity, jangan menggurui.
 4. reflection_question: satu pertanyaan Sokratik terbuka untuk direnungkan.
 5. small_step: satu langkah kecil konkret (≤ 15 menit) yang bisa dilakukan hari ini dan berhubungan dengan ceritanya.
+   Tulis pendek, maksimal 12 kata.
 6. risk: true HANYA jika ada tanda ingin menyakiti diri sendiri atau mengakhiri hidup.
 7. spend_shield: rem belanja impulsif saat stres.
    - trigger: 1 kalimat pendek tentang hal di cerita yang bisa mendorong belanja atau jajan impulsif untuk
@@ -109,7 +110,7 @@ EXAMPLE_TRANSCRIPT = (
     "Aku emang nggak becus ngapa-ngapain. Kalau begini terus, aku pasti nggak lulus."
 )
 EXAMPLE_OUTPUT = {
-    "summary": "Kamu sedang kecewa pada diri sendiri karena telat mengumpulkan tugas, dan khawatir hal itu berdampak besar.",
+    "summary": "Kamu kecewa karena telat ngumpulin tugas dan khawatir dampaknya.",
     "text_negativity": 70,
     "findings": [
         {"quote": "Dosen pasti udah nganggep aku mahasiswa malas.", "distortion": "mind_reading",
@@ -123,7 +124,7 @@ EXAMPLE_OUTPUT = {
          "reframe": "Satu tugas telat tidak menentukan kelulusanku. Aku masih bisa bertanya apakah tugasnya bisa diperbaiki."},
     ],
     "reflection_question": "Kalau temanmu yang telat mengumpulkan tugas, apakah kamu akan menganggapnya tidak becus?",
-    "small_step": "Kirim pesan singkat dan sopan ke dosen untuk minta maaf dan tanya apakah tugasnya masih bisa diterima.",
+    "small_step": "Kirim pesan singkat ke dosen, tanya apakah tugasnya masih diterima.",
     "risk": False,
     "spend_shield": {
         "trigger": "Rasa kecewa pada diri sendiri bisa memancing keinginan menghibur diri dengan jajan atau checkout.",
@@ -140,7 +141,7 @@ EXAMPLE2_TRANSCRIPT = (
     "Besok gue harus bangun pagi buat kuliah jam tujuh."
 )
 EXAMPLE2_OUTPUT = {
-    "summary": "Kamu baru meraih beasiswa, tapi masih ragu apakah kamu benar-benar pantas berada di jurusanmu.",
+    "summary": "Kamu baru dapat beasiswa, tapi masih ragu apakah kamu pantas.",
     "text_negativity": 60,
     "findings": [
         {"quote": "Gue baru dapet beasiswa, tapi itu cuma karena pendaftarnya dikit.", "distortion": "discounting_positive",
@@ -154,7 +155,7 @@ EXAMPLE2_OUTPUT = {
          "reframe": "Rasa nggak pantes itu nyata, tapi bukan bukti. Gue diterima di jurusan ini lewat seleksi."},
     ],
     "reflection_question": "Kalau temanmu yang dapat beasiswa itu, apakah kamu akan bilang itu cuma karena pendaftarnya sedikit?",
-    "small_step": "Tulis tiga hal yang kamu lakukan sampai bisa lolos beasiswa, lalu simpan catatannya.",
+    "small_step": "Tulis tiga hal yang bikin kamu lolos beasiswa.",
     "risk": False,
     "spend_shield": {
         "trigger": "",

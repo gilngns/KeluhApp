@@ -33,8 +33,8 @@ Semua analisis AI jalan di server sendiri. Pengecualian: suara "Pesan untukmu" m
 - `backend/ml/train_emotion.py`: cara model dilatih (bukti; TIDAK dilatih lagi, dataset sudah dihapus).
 - `backend/scripts/`: `doctor.py`, `eval_reframe.py`, `bench.py`.
 - `frontend/public/ruang/`: ruang curhat (produk utama, JS tanpa framework): `app.js` (alur chat, statistik),
-  `api.js` (API + persetujuan), `hasil.js` (kartu hasil, rem jeda, krisis, pesan suara), `stt-local.js` +
-  `stt-worker.js` (perekam + Whisper di browser). `ruang.css` dibangun `scripts/build_ruang_css.mjs`.
+  `api.js` (API + persetujuan), `hasil.js` (kartu hasil, rem jeda, krisis, pesan suara), `stt-local.js`
+  (perekam saja; transkripsi di server). `ruang.css` dibangun `scripts/build_ruang_css.mjs`.
 - `frontend/app/` + `components/`: landing, `/pasang/`, `/tentang/` (Next.js 15 static export).
 - `frontend/public/sw.js` + `manifest.webmanifest`: satu PWA, scope `/`.
 - `deploy/`: nginx, systemd, `setup_vps.sh` (Ubuntu 24.04; BELUM dijalankan di VPS).
@@ -67,9 +67,15 @@ Semua analisis AI jalan di server sendiri. Pengecualian: suara "Pesan untukmu" m
 ## Status (per 4 Des 2026, branch `rapikan`, belum di-push)
 - Ruang curhat tersambung ke backend (sebelumnya hanya balasan siap pakai). Teruji di browser lokal: tulisan,
   suara (mikrofon tiruan), krisis server mati, Ollama mati, suara gagal, coba lagi, PWA offline.
-- STT: faster-whisper `small` di server utama, Whisper browser untuk teks langsung + cadangan (docs/TEKNIS.md).
+- Sahutan selagi merekam (5 Des): Nuvo membedakan disapa/dipanggil dari curhat (`app/sahut.py`: aturan + Qwen sebagai
+  pemilih jenis), balasannya rekaman baku di `frontend/public/suara/`. Whisper small di GPU laptop
+  (`ECHO_WHISPER_QUICK_DEVICE=auto`). Rekaman dikirim saat tombol Selesai. Belum diuji dengan mikrofon asli; VPS tanpa GPU lebih lambat.
+- STT: faster-whisper di server saja, langsung dianalisis tanpa tombol koreksi; selagi menunggu diputar sapaan
+  tetap dari `frontend/public/suara/` (docs/TEKNIS.md).
 - Python 3.11+; `scikit-learn==1.9.1` dikunci agar `emotion.joblib` bisa dimuat.
-- Latensi simulasi VPS (2 thread, tanpa GPU): reframe 42–52 dtk, total ±60–75 dtk untuk klip 45 dtk.
+- Pesan suara disusun tanpa LLM kedua (model + kalimat tulisan tangan, sengaja panjang ±40 dtk audio);
+  di laptop (GPU) teks tampil ±3–9 dtk, suara menyusul ±12 dtk.
+- Latensi simulasi VPS lama (2 thread, tanpa GPU): reframe 42–52 dtk, total ±60–75 dtk untuk klip 45 dtk.
 - Model emosi: MLP, CV per pembicara acc 43,3% / macro-F1 42,1%; suara Indonesia 24,5% (acak 14,3%).
 - Belum diuji: mikrofon asli di HP, ElevenLabs sungguhan, VPS, konfigurasi Nginx.
 - Kelemahan LLM 3B: reframe/empati kadang mengulang pikiran berat memakai "aku" (mis. "Aku nggak bisa ngatur

@@ -20,7 +20,7 @@ MAX_BODY_BYTES = settings.max_upload_bytes + MULTIPART_OVERHEAD
 
 TOO_LARGE = "Rekaman terlalu besar"
 BUSY = "Server sedang ramai. Coba kirim lagi sebentar lagi."
-_ANALYZE = re.compile(r"/api/sessions/([^/]+)/analyze/?$")
+_ANALYZE = re.compile(r"/api/sessions/([^/]+)/(?:analyze|sahut)/?$")  # semua jalur yang menerima audio
 
 
 def keep_uploads_in_memory() -> None:

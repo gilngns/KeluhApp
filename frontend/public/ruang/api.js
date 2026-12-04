@@ -6,9 +6,9 @@
   var BASE = lokal ? location.protocol + '//' + location.hostname + ':8000' : '';
 
   // Samakan dengan CONSENT_VERSION di backend/app/consent.py (diperiksa tests/test_consent.py). Naikkan bila teks berubah.
-  var CONSENT_VERSION = "audio-4";
+  var CONSENT_VERSION = "audio-10";
   var POIN_PERSETUJUAN = [
-    'Rekaman suaramu (paling lama 1 menit) dikirim ke server Keluh untuk diubah jadi teks dan dibaca ketegangan nadanya. Teks yang tampil selagi kamu bicara dibuat di perangkatmu.',
+    'Rekaman suaramu (paling lama 1 menit) dikirim ke server Keluh untuk diubah jadi teks dan dibaca ketegangan nadanya. Selagi kamu bicara, potongan sesudah tiap jeda juga dikirim ke server Keluh agar Nuvo bisa langsung menyahut. Salinan teksnya tampil di obrolanmu.',
     'Tulisan yang kamu ketik juga dikirim ke server Keluh. Semua teks diolah model AI di server Keluh sendiri, bukan layanan AI pihak ketiga.',
     'Pesan balasan untukmu dibacakan lewat ElevenLabs. Yang dikirim hanya teks pesan balasan itu, termasuk ringkasan singkat ceritamu, bukan rekaman atau transkrip lengkapmu.',
     'Aplikasi Keluh tidak menyimpan rekamanmu: diproses di memori server, lalu dilepas.',
@@ -88,13 +88,19 @@
     });
   }
 
-  function analisis(id, audio, transkrip) {
+  function analisis(id, audio) {
     if (!setuju()) return Promise.reject(galat(403, BELUM)); // dibatalkan selagi menunggu
     var form = new FormData();
     var ext = audio.type.indexOf('mp4') >= 0 ? 'm4a' : audio.type.indexOf('ogg') >= 0 ? 'ogg' : 'webm';
     form.append('audio', audio, 'rekaman.' + ext);
-    if (transkrip) form.append('transcript', transkrip.slice(0, 4000));
     return json('/api/sessions/' + id + '/analyze', { method: 'POST', body: form }, 180);
+  }
+
+  function sahut(id, audio) {
+    if (!setuju()) return Promise.reject(galat(403, BELUM));
+    var form = new FormData();
+    form.append('audio', audio, 'potongan.' + (audio.type.indexOf('mp4') >= 0 ? 'm4a' : audio.type.indexOf('ogg') >= 0 ? 'ogg' : 'webm'));
+    return json('/api/sessions/' + id + '/sahut', { method: 'POST', body: form }, 12);
   }
 
   function akhiri(id) {
@@ -121,6 +127,7 @@
     batalkanPersetujuan: batalkanPersetujuan,
     sesiBaru: sesiBaru,
     analisis: analisis,
+    sahut: sahut,
     tulis: function (id, teks) { return kirimJson('/api/sessions/' + id + '/text', { text: teks.slice(0, 4000) }); },
     reframe: function (id) { return json('/api/sessions/' + id + '/reframe', { method: 'POST' }, 200); },
     suara: function (id) { return json('/api/sessions/' + id + '/voice', null, 15); },

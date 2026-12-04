@@ -28,6 +28,8 @@ class Session:
     # Pesan untukmu: {"status", "sentences": [{"emosi","teks"}], "total", "audio": [bytes WAV per kalimat]}.
     # Audio hanya di RAM, tidak pernah ditulis ke disk, ikut terhapus di wipe().
     voice: dict | None = None
+    disahut: dict = field(default_factory=dict)  # jenis ucapan -> sudah berapa kali disahut (tanpa isi ucapan)
+    curhat_disahut: float = float("-inf")  # waktu monotonic sahutan curhat terakhir
 
     def public(self) -> dict:
         return {

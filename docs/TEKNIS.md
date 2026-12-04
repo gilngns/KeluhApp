@@ -47,14 +47,16 @@ flowchart TB
    lewat tulisan, tanpa analisis suara. Keduanya mewajibkan persetujuan yang dicatat di server.
 2. **`/reframe`** menjalankan Qwen2.5 lewat Ollama. Hasilnya divalidasi dengan JSON Schema dan pemeriksaan kutipan
    terhadap transkrip asli. Bila LLM tidak tersedia, detektor pola Bahasa Indonesia dipakai sebagai cadangan.
-   Sesudahnya "Pesan untukmu" disiapkan di latar dan dibacakan ElevenLabs.
+   Sesudahnya pesan pendek disusun dari hasil itu (tanpa panggilan model kedua): kartu hasil menampilkan ringkasan
+   saja, suaranya dari ElevenLabs menyusul. Pesannya sengaja panjang (±40 dtk audio) agar pengguna merasa didengarkan: ringkasan,
+   sudut pandang lain, dan langkah dari model, ditambah kalimat tulisan tangan menurut perasaan dan topik.
 
 ### Saat ada yang gagal
 
 | Gangguan | Yang dialami pengguna |
 |---|---|
 | Mikrofon ditolak | Diminta mengetik; kotak tulis langsung aktif |
-| Whisper server gagal | Teks langsung dari perangkat dipakai sebagai cadangan |
+| Salinan suara salah dengar | Salinannya tampil di obrolan; pengguna bisa bercerita ulang atau mengetik |
 | Ollama mati | Pola pikir dibaca dengan pencocokan pola, diberi keterangan |
 | ElevenLabs gagal atau kuota habis | Pesan tampil sebagai tulisan |
 | Server tidak bisa dihubungi | Penjelasan dan tombol "Coba lagi"; kartu bantuan tetap muncul bila ada kata krisis |
@@ -78,7 +80,7 @@ polanya, alternatif yang lebih seimbang, dan satu langkah kecil.
 Muncul bila Skor Stres Akhir (`0,20 × suara + 0,80 × kata`; curhat tulisan: kata saja) ≥ 40: jeda 5 atau 10 menit, tiga pertanyaan reflektif
 sebelum checkout, dan saran menenangkan diri. Tidak meminta data keuangan apa pun.
 
-### Transkripsi: server utama, browser cadangan
+### Transkripsi: hanya di server
 
 Diputuskan 4 Desember 2026 dari pengukuran di laptop pengembang (CPU, tanpa GPU). Bahan: 4 klip ucapan akting
 Bahasa Indonesia, 30 detik, 72 kata (*Indonesian Emotional Speech*, lihat atribusi).
@@ -89,9 +91,19 @@ Bahasa Indonesia, 30 detik, 72 kata (*Indonesian Emotional Speech*, lihat atribu
 | faster-whisper `base` int8 di server, 2 thread | 30,6% | 3,5 dtk |
 | Whisper `base` q8 di browser (WASM, tanpa WebGPU) | 25,0% | ±15 dtk, lebih lama lagi di HP |
 
-- **Utama:** server dengan model `small`. Audio memang harus dikirim ke server untuk model emosi, jadi transkripsi di
-  server tidak menambah data yang keluar dari perangkat.
-- **Browser:** teks langsung selagi merekam, dan cadangan bila Whisper server gagal.
+- **Diputuskan:** transkripsi hanya di server. Whisper di browser (teks berjalan selagi merekam) dilepas pada
+  4 Desember: teksnya tersendat dan sering salah, serta mengharuskan unduhan ±80–100 MB di perangkat pengguna.
+- **Sahutan selagi merekam:** browser mendeteksi jeda bicara dari keras-pelannya suara (`ruang/stt-local.js`). Tiap jeda,
+  potongan ucapan dikirim ke `/sahut` dan disalin Whisper `small` (di GPU bila bisa: ±0,3 dtk, di CPU ±1,5 dtk).
+  Sapaan, panggilan "Nuvo", apa kabar, dan sejenisnya dikenali aturan dan disahut seketika. Selebihnya Qwen lokal hanya
+  memilih jenisnya (±0,15 dtk di GPU): perasaan dalam curhat. Balasannya kalimat tulisan tangan dengan rekaman baku
+  (`app/sahut.py`), diputar sesudah diam ±1,5 dtk dan paling sering tiap 7 dtk. Balasan bebas buatan Qwen dicoba lalu
+  dilepas karena sering janggal. Rekaman penuh baru dikirim saat pengguna menekan Selesai (atau mencapai 60 detik).
+  Pengenalan diuji pada 23 contoh kalimat; ambang jeda belum diuji dengan mikrofon asli, dan belum diukur di VPS.
+- **Tanpa tombol koreksi:** sesudah merekam, proses langsung jalan sampai hasil. Selagi menunggu diputar sapaan
+  pendek, ditambah satu lagi bila balasan belum siap (`frontend/public/suara/`, dibuat sekali; tidak ada panggilan ElevenLabs tambahan per curhat).
+- **Model:** `small` bawaan (disarankan di VPS). `large-v3-turbo` sedikit lebih akurat (8,3%; pada audio yang
+  sengaja diperburuk 22,2% vs 26,4%) tetapi 2–3 kali lebih lambat dan RAM ±1,9 GB.
 - **Batas pengukuran ini:** sampelnya kecil, bersih, dan diakting; bukan curhat spontan. VPS 2 vCPU kemungkinan lebih
   lambat daripada laptop. Ulangi `python -m scripts.bench` di VPS; bila terlalu lambat, turunkan ke `base`
   (`ECHO_WHISPER_MODEL=base`) dengan sadar bahwa salah katanya jauh lebih banyak.
@@ -102,7 +114,6 @@ Bahasa Indonesia, 30 detik, 72 kata (*Indonesian Emotional Speech*, lihat atribu
 |:---|:---|
 | Frontend | Next.js 15 (static export), React, Tailwind CSS 4 |
 | Ruang curhat (PWA) | HTML + JavaScript tanpa framework, Tailwind 4 terkompilasi |
-| Teks langsung & cadangan di perangkat | transformers.js + Whisper `base` (WebGPU, cadangan wasm) |
 | Animasi logo | Canvas 2D (splash) |
 | Backend | Python, FastAPI |
 | Audio processing | FFmpeg, NumPy, SciPy |
@@ -125,7 +136,7 @@ Bahasa Indonesia, 30 detik, 72 kata (*Indonesian Emotional Speech*, lihat atribu
 | Log akses | Dinonaktifkan |
 | Inferensi AI | Analisis di infrastruktur sendiri; hanya teks balasan dikirim ke ElevenLabs untuk dibacakan |
 | Riwayat ruang curhat | `localStorage` perangkat, bisa dihapus dari Pengaturan |
-| Permintaan ke pihak lain dari browser | Google Fonts, serta pustaka dan model Whisper dari jsdelivr/Hugging Face (unduhan saja, tanpa data cerita) |
+| Permintaan ke pihak lain dari browser | Google Fonts (tanpa data cerita) |
 
 Service worker hanya menyimpan cangkang aplikasi, tidak menyimpan hasil analisis maupun request API.
 
@@ -143,7 +154,7 @@ KeluhApp/
 │   ├── app/          # landing, /pasang, /tentang (Next.js)
 │   ├── components/   # landing/: hero langit, coba, cara kerja, napas
 │   └── public/
-│       ├── ruang/    # ruang curhat: app.js, api.js, hasil.js, perekam + Whisper di perangkat
+│       ├── ruang/    # ruang curhat: app.js, api.js, hasil.js, perekam
 │       ├── maskot/   # ekspresi Nuvo
 │       ├── nuvo/     # tepian nuvo untuk transisi
 │       └── sw.js     # satu service worker untuk seluruh situs
@@ -163,7 +174,7 @@ cd backend && python -m scripts.eval_reframe --show      # kualitas reframing (j
 
 ## Latensi (simulasi VPS di laptop)
 
-Diukur 4 Desember 2026 dengan klip 45 detik: proses API dibatasi 2 core fisik, Whisper `small` 2 thread, Ollama
+Diukur 4 Desember 2026 dengan klip 45 detik (sebelum jawaban model dipendekkan dan panggilan kedua dilepas): proses API dibatasi 2 core fisik, Whisper `small` 2 thread, Ollama
 `qwen2.5:3b` hanya CPU 2 thread. **Bukan angka VPS**; vCPU VPS kemungkinan lebih lambat.
 
 | Tahap | Waktu |
@@ -172,7 +183,6 @@ Diukur 4 Desember 2026 dengan klip 45 detik: proses API dibatasi 2 core fisik, W
 | Model emosi suara | 0,4–0,5 dtk |
 | Whisper `small` | 7–10 dtk |
 | Ollama reframe (model sudah dimuat) | 42–52 dtk |
-| Ollama pesan untukmu | 5–14 dtk |
 | Suara ElevenLabs | belum diukur |
 | Reframe pertama sesudah model dimuat ulang | sampai ±2 menit |
 

@@ -29,9 +29,9 @@ rekaman aktris dari *Indonesian Emotional Speech* dan hasil olahan INESCO; kedua
 
 - [faster-whisper](https://github.com/SYSTRAN/faster-whisper) (MIT, bobot Whisper dari OpenAI).
 - [Qwen2.5](https://huggingface.co/Qwen) via [Ollama](https://ollama.com).
-- Whisper di perangkat lewat [transformers.js](https://github.com/huggingface/transformers.js) (Apache-2.0).
 
 ## Suara "Pesan untukmu"
 
 - **ElevenLabs** (https://elevenlabs.io), model Eleven v3 (suara bawaan Jessica), dipakai di versi online. Hanya teks pesan balasan yang
-  dikirim. Paket gratis ElevenLabs mewajibkan atribusi dan tidak untuk penggunaan komersial.
+  dikirim. Rekaman sapaan di
+  `frontend/public/suara/` juga dibuat dengan layanan ini. Paket gratis ElevenLabs mewajibkan atribusi dan tidak untuk penggunaan komersial.

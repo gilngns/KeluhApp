@@ -56,7 +56,7 @@ INESCO berisi 4 penutur, ucapan akting studio, 3 kelas (marah, senang, sedih). A
 
 ## 3. Pengenalan ucapan (STT)
 
-- Produksi: faster-whisper `small` di server (utama); Whisper di perangkat untuk teks langsung dan cadangan.
+- Produksi: faster-whisper di server saja, dengan koreksi oleh pengguna.
   Pengukuran yang mendasarinya ada di `docs/TEKNIS.md`.
 - Evaluasi STT pada curhat Bahasa Indonesia spontan belum dilakukan, karena butuh rekaman peserta dengan
   persetujuan tertulis.
