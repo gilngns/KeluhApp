@@ -6,11 +6,11 @@
   var BASE = lokal ? location.protocol + '//' + location.hostname + ':8000' : '';
 
   // Samakan dengan CONSENT_VERSION di backend/app/consent.py (diperiksa tests/test_consent.py). Naikkan bila teks berubah.
-  var CONSENT_VERSION = "audio-3";
+  var CONSENT_VERSION = "audio-4";
   var POIN_PERSETUJUAN = [
     'Rekaman suaramu (paling lama 1 menit) dikirim ke server Keluh untuk diubah jadi teks dan dibaca ketegangan nadanya. Teks yang tampil selagi kamu bicara dibuat di perangkatmu.',
     'Tulisan yang kamu ketik juga dikirim ke server Keluh. Semua teks diolah model AI di server Keluh sendiri, bukan layanan AI pihak ketiga.',
-    'Pesan balasan untukmu dibacakan lewat ElevenLabs. Yang dikirim hanya teks pesan balasan itu (isinya bisa menyinggung ceritamu), bukan rekaman atau transkripmu.',
+    'Pesan balasan untukmu dibacakan lewat ElevenLabs. Yang dikirim hanya teks pesan balasan itu, termasuk ringkasan singkat ceritamu, bukan rekaman atau transkrip lengkapmu.',
     'Aplikasi Keluh tidak menyimpan rekamanmu: diproses di memori server, lalu dilepas.',
     'Teks dan hasilnya ada di memori server sampai kamu menghapusnya atau membatalkan persetujuan. Kalau ditinggal, terhapus otomatis sesudah 30 menit tanpa aktivitas.',
     'Riwayat obrolan (ceritamu dan balasannya) tersimpan di perangkat ini, bisa dihapus kapan saja.',

@@ -95,3 +95,18 @@ def test_fixed_sentences_are_marked_for_cache_and_llm_text_is_not():
     llm = {"jenis": "berat", "empati": "Telat lagi pasti bikin kesel banget.", "saran": "Coba kirim pesan ke dosennya."}
     pesan = voice.susun(TUGAS, BERAT, llm)
     assert [k["tetap"] for k in pesan] == [True, False, False, False, True]
+
+
+def test_core_of_summary_is_read_aloud():
+    hasil = {**BERAT, "summary": "Kamu merasa telat lagi dan aku jadi cemas. Kalimat kedua tidak dibacakan."}
+    pesan = voice.susun(TUGAS, hasil, None)
+    assert pesan[1]["teks"] == "Yang aku tangkap, kamu merasa telat lagi dan kamu jadi cemas." and not pesan[1]["tetap"]
+    baik = voice.susun("Aku lulus sidang!", {**BAIK, "summary": "Kamu lega karena lulus sidang."},
+                       {"jenis": "kabar_baik", "empati": "Wah, selamat ya kamu!", "saran": "Malam ini tidur cepat."})
+    assert [k["teks"] for k in baik][:2] == ["Wah, selamat ya kamu!", "Yang aku tangkap, kamu lega karena lulus sidang."]
+
+
+def test_unsafe_or_too_long_summary_is_skipped():
+    for buruk in ("Coba checkout aja barangnya.", "Kamu pengen mati saja.", "Kamu " + "capek sekali " * 30 + "."):
+        pesan = voice.susun(TUGAS, {**BERAT, "summary": buruk}, None)
+        assert pesan[1]["teks"] == voice.CADANGAN["empati"]["berat"]

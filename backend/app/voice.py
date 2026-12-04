@@ -5,6 +5,7 @@ sering ngawur: menyarankan "coba nge-checkout barang itu dulu", ikut membenarkan
 "kamu udah putus, itu sudah bagus". Jadi kerangkanya disusun di sini, dan LLM hanya menulis:
   - empati: satu kalimat yang menyebut hal spesifik dari cerita,
   - saran : satu langkah kecil yang bisa dilakukan hari ini.
+Inti ringkasan dari reframe ikut dibacakan (menggantikan empati bila ada dan aman).
 Sisanya diambil dari bagian yang sudah tervalidasi: sudut pandang lain dari reframe, rem belanja, dan kalimat
 pembuka/penutup tetap yang sudah dicoba suaranya. Kedua isian tetap dipagari (belanja, pengulangan pikiran berat,
 kata krisis). Bila LLM mati, isian diganti kalimat cadangan, jadi pesan tetap ada.
@@ -32,6 +33,7 @@ log = logging.getLogger("echomirror.voice")
 EMOSI = ("sedih", "netral", "hangat", "senang")
 JENIS = ("berat", "kabar_baik", "biasa")
 MAKS_KARAKTER = 120   # isian LLM (±15 kata); lebih panjang → diganti cadangan
+MAKS_RINGKASAN = 200  # inti ringkasan yang dibacakan; lebih panjang → dilewati
 NEGATIF_BERAT = 35    # beban kata ≥ ini, atau ada temuan distorsi → cerita berat (tidak ada suara ceria)
 
 SCHEMA = {
@@ -91,7 +93,7 @@ FEWSHOT = [
 ]
 
 # Kalimat tetap (sudah dicoba suaranya). Dipilih bergantian berdasarkan isi curhatan agar tidak selalu sama.
-PEMBUKA_BERAT = ("Aku ikut sedih dengernya.", "Makasih udah mau cerita.")
+PEMBUKA_BERAT = ("Duh… aku ikut sedih dengernya.", "Makasih udah mau cerita.")
 PENUTUP = {
     "berat": ("Pelan-pelan aja, aku di sini.", "Kamu nggak sendirian."),
     "kabar_baik": ("Aku ikut seneng dengernya.", "Kamu pantas dapetin itu."),
@@ -244,6 +246,15 @@ def _sudut_lain(result: dict) -> str | None:
     return s if 8 <= len(s) <= 100 else None  # lebih panjang dari ini terdengar seperti ceramah
 
 
+def _inti_ringkasan(result: dict) -> str | None:
+    """Kalimat pertama ringkasan reframe, untuk dibacakan: "Yang aku tangkap, kamu merasa …". None bila tidak aman."""
+    s = ke_kamu(_kalimat_pertama(str(result.get("summary") or "")))
+    if not s:
+        return None
+    s = _rapikan("Yang aku tangkap, " + s[0].lower() + s[1:])
+    return s if len(s) <= MAKS_RINGKASAN and not _dorong_belanja(s) and not crisis_signal(s) else None
+
+
 def _pilih(pilihan: tuple[str, ...], kunci: str) -> str:
     return pilihan[zlib.crc32(kunci.encode()) % len(pilihan)]  # tetap untuk curhatan yang sama (bisa diulang)
 
@@ -266,18 +277,22 @@ def susun(transcript: str, result: dict, llm: dict | None) -> list[dict]:
         saran = CADANGAN["saran_belanja"]
     saran = saran or CADANGAN["saran"]
 
+    # Inti ringkasan dibacakan menggantikan kalimat empati dari LLM (isinya sama-sama menyebut cerita, dan ringkasan
+    # lebih setia). Kabar baik tetap dibuka dengan ucapan ikut senang.
+    ringkasan = _inti_ringkasan(result)
     pesan: list[tuple[str, str]] = []
     if jenis == "kabar_baik":
-        pesan += [("senang", empati), ("netral", saran), ("hangat", _pilih(PENUTUP["kabar_baik"], transcript))]
+        pesan += [("senang", empati)] + ([("netral", ringkasan)] if ringkasan else [])
+        pesan += [("netral", saran), ("hangat", _pilih(PENUTUP["kabar_baik"], transcript))]
     elif jenis == "berat":
         pembuka = "Makasih udah mau cerita." if belanja else _pilih(PEMBUKA_BERAT, transcript)
-        pesan += [("netral" if belanja else "sedih", pembuka), ("sedih", empati)]
+        pesan += [("netral" if belanja else "sedih", pembuka), ("sedih", ringkasan or empati)]
         if (sudut := _sudut_lain(result)) and not belanja:
             pesan.append(("netral", sudut))
         pesan.append(("netral", saran))
         pesan.append(("hangat", REM_BELANJA if belanja else _pilih(PENUTUP["berat"], transcript)))
     else:
-        pesan += [("netral", empati), ("netral", saran), ("hangat", _pilih(PENUTUP["biasa"], transcript))]
+        pesan += [("netral", ringkasan or empati), ("netral", saran), ("hangat", _pilih(PENUTUP["biasa"], transcript))]
     return [{"emosi": e, "teks": t, "tetap": (e, t) in KALIMAT_TETAP} for e, t in pesan]
 
 
@@ -374,7 +389,14 @@ def _elevenlabs(k: dict) -> bytes:
         "voice_settings": GAYA_SUARA.get(k["emosi"], GAYA_SUARA["netral"]),
     }
     if "flash" in settings.elevenlabs_model or "turbo" in settings.elevenlabs_model:
-        body["language_code"] = "id"  # hanya didukung model Flash/Turbo
+        body["language_code"] = "id"  # model Multilingual v2 menolak parameter ini
+    wav = _minta_audio(body, settings.tts_timeout)
+    if k.get("tetap"):
+        _cache_tetap[kunci] = wav
+    return wav
+
+
+def _minta_audio(body: dict, timeout: float) -> bytes:
     req = urllib.request.Request(
         ELEVENLABS_URL.format(voice=settings.elevenlabs_voice_id),
         data=json.dumps(body).encode(),
@@ -382,8 +404,34 @@ def _elevenlabs(k: dict) -> bytes:
                  "Accept": "audio/pcm"},
         method="POST",
     )
-    with urllib.request.urlopen(req, timeout=settings.tts_timeout) as resp:  # noqa: S310 (URL tetap)
-        wav = _pcm_ke_wav(resp.read())
-    if k.get("tetap"):
-        _cache_tetap[kunci] = wav
-    return wav
+    with urllib.request.urlopen(req, timeout=timeout) as resp:  # noqa: S310 (URL tetap)
+        return _pcm_ke_wav(resp.read())
+
+
+# --------------------------------------------------------------------------------------------- Eleven v3: satu pesan utuh
+def satu_panggilan() -> bool:
+    """Model v3 paham tag ekspresi ([laughs], [sighs]) dan terdengar paling menyambung bila seluruh pesan
+    dibuat sekaligus."""
+    return "v3" in settings.elevenlabs_model
+
+
+def naskah_ekspresif(kalimat: list[dict]) -> str:
+    """Sisipkan tag ekspresi sesuai berat-ringannya pesan. Cerita berat TIDAK PERNAH diberi tawa: orang yang baru
+    bercerita sedih bisa merasa ditertawakan."""
+    emosi = [k["emosi"] for k in kalimat]
+    teks = [display_text(k["teks"]) for k in kalimat]
+    akhir = len(teks) - 1
+    if "sedih" in emosi:
+        tag = {0: "[sighs]", emosi.index("sedih") or 1: "[softly]", akhir: "[warmly]"}
+    elif "senang" in emosi:
+        tag = {0: "[laughs]", 1: "[happily]", akhir: "[chuckles]"}
+    else:
+        tag = {0: "[warmly]", akhir: "[chuckles]"}
+    return " ".join(f"{tag[i]} {t}" if i in tag else t for i, t in enumerate(teks))
+
+
+def tts_pesan(kalimat: list[dict]) -> bytes:
+    """Seluruh pesan -> satu WAV (model v3)."""
+    body = {"text": naskah_ekspresif(kalimat), "model_id": settings.elevenlabs_model,
+            "voice_settings": {"stability": 0.5}, "language_code": "id"}
+    return _minta_audio(body, settings.tts_timeout * 3)

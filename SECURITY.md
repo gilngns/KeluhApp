@@ -51,7 +51,7 @@ Kami paling ingin tahu kalau kamu menemukan salah satu hal berikut:
 ## Cara kami menjaga data
 
 Analisis AI (STT, emosi suara, LLM) berjalan di server sendiri. Suara balasan dibuat lewat ElevenLabs: yang dikirim
-hanya teks balasan (yang bisa menyinggung isi cerita), bukan audio atau transkrip pengguna. Audio diproses di memori lewat pipa
+hanya teks balasan (termasuk ringkasan singkat cerita), bukan audio atau transkrip pengguna. Audio diproses di memori lewat pipa
 ffmpeg; file sementara hanya dipakai sebagai cadangan dan langsung dihapus. Sesi hanya hidup di RAM, punya batas
 waktu, dan bisa dihapus permanen oleh pengguna.
 

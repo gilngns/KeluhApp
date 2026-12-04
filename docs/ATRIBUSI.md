@@ -33,5 +33,5 @@ rekaman aktris dari *Indonesian Emotional Speech* dan hasil olahan INESCO; kedua
 
 ## Suara "Pesan untukmu"
 
-- **ElevenLabs** (https://elevenlabs.io), model Flash v2.5, dipakai di versi online. Hanya teks pesan balasan yang
+- **ElevenLabs** (https://elevenlabs.io), model Eleven v3 (suara bawaan Jessica), dipakai di versi online. Hanya teks pesan balasan yang
   dikirim. Paket gratis ElevenLabs mewajibkan atribusi dan tidak untuk penggunaan komersial.

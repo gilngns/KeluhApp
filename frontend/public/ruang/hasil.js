@@ -134,57 +134,51 @@
     return k;
   }
 
-  // ---- "Pesan untukmu": teks & suara tampil bersamaan; tanpa suara tampil sebagai tulisan ----
-  function kartuPesan(sid) {
+  // ---- "Pesan untukmu": ditunggu SEBELUM kartu ditampilkan, jadi teks & suara hadir bersamaan dengan hasil ----
+  var BATAS_PESAN = 90000; // ms; lewat dari ini kartu tetap tampil tanpa pesan
+
+  // -> Promise<{ teks, blob } | null>. Tidak pernah ditolak: kegagalan suara tidak boleh menahan hasil.
+  function siapkanPesan(sid) {
+    var mulai = Date.now();
+    return new Promise(function (resolve) {
+      function lagi() {
+        if (Date.now() - mulai > BATAS_PESAN) return resolve(null);
+        setTimeout(cek, 1500); // cukup jarang untuk batas Nginx
+      }
+      function cek() {
+        KeluhAPI.suara(sid).then(function (v) {
+          if (v.status === 'writing' || v.status === 'speaking') return lagi();
+          var teks = (v.sentences || []).map(function (s) { return s.text; }).join(' ');
+          if (v.status === 'ready') {
+            return KeluhAPI.audioSuara(sid).then(function (blob) { resolve({ teks: teks, blob: blob }); },
+              function () { resolve({ teks: teks, blob: null }); });
+          }
+          resolve(v.status === 'text_only' ? { teks: teks, blob: null } : null);
+        }, function (e) { if (e.status === 404) resolve(null); else lagi(); });
+      }
+      setTimeout(cek, 300);
+    });
+  }
+
+  function kartuPesan(pesan) {
     var k = el('div', KOTAK);
     k.appendChild(el('h3', 'font-label text-label-lg', 'Pesan untukmu'));
-    var isi = el('p', TEKS, 'Aku lagi nyiapin pesan buat kamu…');
-    isi.setAttribute('aria-live', 'polite');
-    k.appendChild(isi);
-    var berhenti = false, audio = null, url = null, kali = 0;
-    aktif.push(function () {
-      berhenti = true;
-      if (audio) audio.pause();
-      if (url) URL.revokeObjectURL(url);
+    k.appendChild(el('p', TEKS, pesan.teks));
+    if (!pesan.blob) {
+      k.appendChild(el('p', LEMAH, 'Suaranya sedang tidak tersedia, jadi pesannya dalam bentuk tulisan dulu.'));
+      return k;
+    }
+    var url = URL.createObjectURL(pesan.blob), audio = new Audio(url);
+    var b = tombol(TOMBOL, 'Dengarkan pesan', function () {
+      if (!audio.paused) return audio.pause();
+      audio.currentTime = 0;
+      audio.play().catch(function () {});
     });
-    function tulisan(v, catatan) {
-      isi.textContent = v.sentences.map(function (s) { return s.text; }).join(' ');
-      if (catatan) k.appendChild(el('p', LEMAH, catatan));
-    }
-    function pemutar(v, blob) {
-      url = URL.createObjectURL(blob);
-      audio = new Audio(url);
-      var b = tombol(TOMBOL, 'Dengarkan pesan', function () {
-        if (!audio.paused) return audio.pause();
-        audio.currentTime = 0;
-        audio.play().catch(function () {});
-      });
-      audio.onplay = function () { b.textContent = 'Berhenti'; };
-      audio.onpause = audio.onended = function () { b.textContent = 'Dengarkan lagi'; };
-      tulisan(v);
-      k.appendChild(b);
-      audio.play().catch(function () {}); // bila browser menahan putar otomatis, tombolnya tetap ada
-    }
-    var TANPA_SUARA = 'Suaranya sedang tidak tersedia, jadi pesannya dalam bentuk tulisan dulu.';
-    function cek() {
-      if (berhenti) return;
-      KeluhAPI.suara(sid).then(function (v) {
-        if (berhenti) return;
-        if (v.status === 'ready') {
-          return KeluhAPI.audioSuara(sid).then(function (blob) { if (!berhenti) pemutar(v, blob); },
-            function () { tulisan(v, TANPA_SUARA); });
-        }
-        if (v.status === 'text_only') return tulisan(v, TANPA_SUARA);
-        if (v.status === 'writing' || v.status === 'speaking') return lagi();
-        k.remove(); // gagal, mati, atau tidak ada pesan: jangan tampilkan galat
-      }, function (e) {
-        if (e.status === 404) k.remove(); else lagi();
-      });
-    }
-    function lagi() {
-      if (++kali < 200) setTimeout(cek, 1500); else k.remove(); // ±5 menit; cukup jarang untuk batas Nginx
-    }
-    setTimeout(cek, 300);
+    audio.onplay = function () { b.textContent = 'Berhenti'; };
+    audio.onpause = audio.onended = function () { b.textContent = 'Dengarkan lagi'; };
+    aktif.push(function () { audio.pause(); URL.revokeObjectURL(url); });
+    k.appendChild(b);
+    audio.play().catch(function () {}); // bila browser menahan putar otomatis, tombolnya tetap ada
     return k;
   }
 
@@ -198,7 +192,8 @@
       krisis: krisis,
       dukungan: krisis ? rf.support || analisis.support : null,
       kutipan: krisis || !utama ? '' : utama.quote,
-      inti: utama ? utama.reframe || utama.explanation : r.summary || m.insight,
+      ringkasan: krisis ? '' : r.summary,
+      inti: krisis ? r.summary : utama ? utama.reframe || utama.explanation : m.insight,
       langkah: r.small_step,
       tanya: r.reflection_question,
       temuan: krisis ? [] : temuan.map(function (f) { return { nama: f.name, kutipan: f.quote, penjelasan: f.explanation, sudut: f.reframe }; }),
@@ -208,8 +203,8 @@
     };
   }
 
-  // sid diberikan hanya untuk hasil baru: pesan suara & tombol hapus dari server. Riwayat lama tampil tanpa itu.
-  function kartu(h, sid) {
+  // sid & pesan diberikan hanya untuk hasil baru: tombol hapus dari server & pesan suara. Riwayat lama tampil tanpa itu.
+  function kartu(h, sid, pesan) {
     var k = el('div', 'w-full flex flex-col gap-gutter-sm');
     if (h.krisis) k.appendChild(kartuDukungan(h.dukungan));
     var nuvo = h.krisis || h.skor >= 67 ? 'memeluk' : h.skor >= 40 ? 'menyemangati' : 'lega';
@@ -217,6 +212,12 @@
     img.src = '/maskot/' + nuvo + '.webp';
     img.alt = '';
     k.appendChild(img);
+    if (h.ringkasan) {
+      var ringkasan = el('div', KOTAK);
+      ringkasan.appendChild(el('h3', 'font-label text-label-lg', 'Ringkasan ceritamu'));
+      ringkasan.appendChild(el('p', TEKS, h.ringkasan));
+      k.appendChild(ringkasan);
+    }
     if (h.kutipan) k.appendChild(el('p', LEMAH, 'Kamu bilang, “' + h.kutipan + '”'));
     if (h.inti) k.appendChild(el('p', 'font-headline text-headline-md text-pretty', h.inti));
     if (h.krisis) {
@@ -225,9 +226,9 @@
     }
     if (h.langkah) k.appendChild(el('p', TEKS, 'Satu langkah kecil: ' + h.langkah));
     if (h.tanya) k.appendChild(el('p', TEKS, h.tanya));
-    var baca = tombolBaca([h.inti, h.langkah, h.tanya].filter(Boolean).join(' '));
+    var baca = tombolBaca([h.ringkasan, h.inti, h.langkah, h.tanya].filter(Boolean).join(' '));
     if (baca) k.appendChild(baca);
-    if (sid) k.appendChild(kartuPesan(sid));
+    if (pesan && pesan.teks) k.appendChild(kartuPesan(pesan));
     if (h.jeda) k.appendChild(kartuJeda(h.jeda, h.t));
 
     var d = el('details', KOTAK);
@@ -268,7 +269,7 @@
   }
 
   window.KeluhHasil = {
-    kartu: kartu, kartuDukungan: kartuDukungan, ringkas: ringkas, henti: henti,
+    kartu: kartu, siapkanPesan: siapkanPesan, kartuDukungan: kartuDukungan, ringkas: ringkas, henti: henti,
     momen: momen, catatMomen: catatMomen, hapusMomen: hapusMomen
   };
 })();

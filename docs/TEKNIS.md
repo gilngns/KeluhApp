@@ -109,7 +109,7 @@ Bahasa Indonesia, 30 detik, 72 kata (*Indonesian Emotional Speech*, lihat atribu
 | Klasifikasi emosi | Random Forest / MLP |
 | Transkripsi utama | faster-whisper `small` di server |
 | LLM lokal | Ollama, Qwen2.5 3B |
-| Suara | ElevenLabs Flash v2.5; `ECHO_TTS_PROVIDER=off` untuk teks saja |
+| Suara | ElevenLabs Eleven v3, suara Jessica; tawa hanya untuk kabar baik atau cerita ringan. `ECHO_TTS_PROVIDER=off` untuk teks saja |
 | PWA | Web App Manifest, service worker sendiri |
 | Server | Nginx, systemd, Let's Encrypt |
 | Pengujian | Pytest, TypeScript |

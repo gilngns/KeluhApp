@@ -272,7 +272,7 @@ export default function TentangPage() {
               menutup, dan senang hanya untuk kabar baik. Audionya hanya ada di memori dan ikut terhapus saat sesi diakhiri.
             </p>
             <p className="mt-4 text-sm leading-relaxed text-ink-soft">
-              Yang dikirim ke ElevenLabs hanya teks pesan balasan ini (isinya bisa menyinggung ceritamu), bukan rekaman atau transkripmu.
+              Yang dikirim ke ElevenLabs hanya teks pesan balasan ini, termasuk ringkasan singkat ceritamu, bukan rekaman atau transkrip lengkapmu.
             </p>
           </section>
 

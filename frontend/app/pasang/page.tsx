@@ -10,7 +10,7 @@ export const metadata: Metadata = {
 const POIN = [
   ["Satu ketukan", "Langsung ke tombol rekam saat kepala penuh atau mau checkout."],
   ["Rekaman tidak disimpan", "Rekaman dibuang setelah dianalisis. Di HP tersimpan tampilan aplikasi dan riwayat obrolanmu, yang bisa dihapus dari Pengaturan."],
-  ["Butuh internet saat analisis", "Analisis AI berjalan di server Keluh sendiri. Pesan balasan dibacakan lewat ElevenLabs (hanya teks balasannya yang dikirim)."],
+  ["Butuh internet saat analisis", "Analisis AI berjalan di server Keluh sendiri. Pesan balasan dibacakan lewat ElevenLabs (yang dikirim hanya teks balasan, termasuk ringkasan singkat ceritamu)."],
 ];
 
 export default function PasangPage() {

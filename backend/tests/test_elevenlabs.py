@@ -79,3 +79,30 @@ def test_multilingual_model_skips_language_code(eleven, monkeypatch):
     monkeypatch.setattr(voice, "settings", dataclasses.replace(voice.settings, elevenlabs_model="eleven_multilingual_v2"))
     voice.tts_speak({"emosi": "netral", "teks": "Halo."})
     assert "language_code" not in json.loads(eleven[0].data)
+
+
+def _pesan(*emosi):
+    return [{"emosi": e, "teks": f"Kalimat {i}~"} for i, e in enumerate(emosi)]
+
+
+def test_v3_never_laughs_at_a_heavy_story():
+    for berat in (_pesan("sedih", "sedih", "netral", "hangat"), _pesan("netral", "sedih", "netral", "hangat")):
+        naskah = voice.naskah_ekspresif(berat)
+        assert "laugh" not in naskah and "chuckle" not in naskah
+        assert naskah.startswith("[sighs] Kalimat 0 [softly] Kalimat 1")
+
+
+def test_v3_laughs_with_good_news_and_chuckles_when_light():
+    assert voice.naskah_ekspresif(_pesan("senang", "netral", "hangat")) == (
+        "[laughs] Kalimat 0 [happily] Kalimat 1 [chuckles] Kalimat 2")
+    assert voice.naskah_ekspresif(_pesan("netral", "netral", "hangat")) == (
+        "[warmly] Kalimat 0 Kalimat 1 [chuckles] Kalimat 2")
+
+
+def test_v3_sends_whole_message_once(eleven, monkeypatch):
+    monkeypatch.setattr(voice, "settings", dataclasses.replace(voice.settings, elevenlabs_model="eleven_v3"))
+    assert voice.satu_panggilan()
+    voice.tts_pesan(_pesan("senang", "netral", "hangat"))
+    body = json.loads(eleven[0].data)
+    assert len(eleven) == 1 and body["model_id"] == "eleven_v3" and body["language_code"] == "id"
+    assert body["text"].startswith("[laughs]")

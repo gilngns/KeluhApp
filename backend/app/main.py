@@ -291,6 +291,11 @@ async def _prepare_voice(s, v: dict, transcript: str, result: dict) -> None:
             v["status"] = "text_only"
             return
         v["status"] = "speaking"
+        if voice.satu_panggilan():
+            wav = await asyncio.to_thread(voice.tts_pesan, kalimat)
+            if s.voice is v:
+                v["audio"], v["done"], v["status"] = [wav], len(kalimat), "ready"
+            return
         parts = []
         for k in kalimat:
             wav = await asyncio.to_thread(voice.tts_speak, k)
@@ -302,7 +307,7 @@ async def _prepare_voice(s, v: dict, transcript: str, result: dict) -> None:
         parts.clear()
         v["status"] = "ready"
     except Exception as exc:  # layanan suara mati di tengah jalan, dll. Pesan tetap ada sebagai teks.
-        log.warning("Pesan suara berhenti: %s", type(exc).__name__)
+        log.warning("Pesan suara berhenti: %s %s", type(exc).__name__, getattr(exc, "code", ""))  # kode HTTP, tanpa isi
         if s.voice is v:
             v["status"] = "text_only" if v["sentences"] else "failed"
 

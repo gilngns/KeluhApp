@@ -49,7 +49,7 @@ class Settings:
     tts_provider: str = _env("ECHO_TTS_PROVIDER", "elevenlabs").strip().lower()
     elevenlabs_api_key: str = _env("ELEVENLABS_API_KEY", "")
     elevenlabs_voice_id: str = _env("ELEVENLABS_VOICE_ID", "")
-    elevenlabs_model: str = _env("ELEVENLABS_MODEL", "eleven_flash_v2_5")
+    elevenlabs_model: str = _env("ELEVENLABS_MODEL", "eleven_v3")
     tts_timeout: float = float(_env("ECHO_TTS_TIMEOUT", "20"))  # detik per kalimat
 
     # Sesi

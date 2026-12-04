@@ -705,8 +705,12 @@
         KeluhHasil.catatMomen(h.t, h.skor, cerita.rekaman && cerita.rekaman.seconds);
         record(sesi, 'ai', h.inti || h.catatan, h);
         if (!tampil()) return;
-        tunggu.bubble.parentElement.remove();
-        appendMessage('ai', '', true, KeluhHasil.kartu(h, sid));
+        if (!h.krisis) tunggu.teks.textContent = 'Hampir siap, Nuvo lagi nyiapin suaranya…';
+        return (h.krisis ? Promise.resolve(null) : KeluhHasil.siapkanPesan(sid)).then(function (pesan) {
+          if (!tampil()) return;
+          tunggu.bubble.parentElement.remove();
+          appendMessage('ai', '', true, KeluhHasil.kartu(h, sid, pesan));
+        });
       });
     }).catch(function (e) {
       var darurat = (analisis && analisis.crisis) || crisisWords.test(cerita.teks || (analisis && analisis.transcript.text) || '');
