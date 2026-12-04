@@ -17,8 +17,10 @@ if ($Mode -eq "setup") {
 
 if (-not (Test-Path backend\.venv\Scripts\uvicorn.exe)) { Write-Host "Jalankan dulu: .\dev.ps1 setup"; exit 1 }
 
+# Tanpa --reload: di Windows, muat ulang otomatis ikut mematikan seluruh skrip ini (frontend & backend) karena
+# keduanya berbagi konsol. Setelah mengubah kode backend atau .env: Ctrl+C, lalu jalankan lagi.
 $api = Start-Process -PassThru -NoNewWindow -WorkingDirectory "$PSScriptRoot\backend" `
-    -FilePath "$PSScriptRoot\backend\.venv\Scripts\uvicorn.exe" -ArgumentList "app.main:app", "--reload", "--port", "8000", "--env-file", ".env", "--no-access-log"
+    -FilePath "$PSScriptRoot\backend\.venv\Scripts\uvicorn.exe" -ArgumentList "app.main:app", "--port", "8000", "--env-file", ".env", "--no-access-log"
 
 try {
     Push-Location frontend
@@ -34,6 +36,6 @@ try {
     }
 } finally {
     Pop-Location
-    # /T: ikut matikan proses anak uvicorn --reload agar port 8000 benar-benar bebas
+    # /T: ikut matikan proses anak uvicorn agar port 8000 benar-benar bebas
     taskkill /PID $api.Id /T /F 2>$null | Out-Null
 }
