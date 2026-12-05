@@ -440,8 +440,12 @@
       var img = document.getElementById(id);
       if (img) img.src = '/maskot/' + (contoh ? tingkat(contoh.final).maskot : 'menyapa') + '.webp';
     });
-    isi('island-pola', rawan);
+    // Baterai mental: pola topik x perasaan (14 hari). Pulau tingginya tetap, jadi di sana versi pendeknya
+    // menggantikan pola jam; Pengaturan punya bloknya sendiri dengan kalimat lengkap.
+    var pl = KeluhHasil.pola()[0];
+    isi('island-pola', pl ? pl.perasaan.charAt(0).toUpperCase() + pl.perasaan.slice(1) + ' tiap cerita soal ' + pl.topik + ' (' + pl.kali + ' dari ' + pl.dari + ')' : rawan);
     isi('settings-pola', rawan);
+    isi('settings-baterai', pl ? KeluhHasil.kalimatPola(pl) : 'Belum kelihatan. Pola muncul kalau kamu cerita soal hal yang sama minimal 3 kali dalam 2 minggu.');
     var sumber = momen.length ? 'Dari ceritamu di perangkat ini' : 'Belum ada cerita 7 hari ini';
     isi('island-source', sumber);
     isi('settings-stat-source', 'Makin tinggi = makin lega · ' + sumber);
@@ -730,7 +734,7 @@
         var h = KeluhHasil.ringkas(a, rf);
         if (h.krisis) KeluhHasil.diam();
         h.obrolan = !!cerita.obrolan;
-        KeluhHasil.catatMomen(h.t, h.skor, h.obrolan && a.vocal && a.vocal.recorded);
+        KeluhHasil.catatMomen(h.t, h.skor, h.obrolan && a.vocal && a.vocal.recorded, h.perasaan, h.topik);
         // obrolan suara: yang disimpan di perangkat hanya kartunya, bukan salinan obrolan
         var dilihat = current, terlihat = tampil();
         var tersimpan = record(sesi, 'ai', (h.obrolan && h.ringkasan) || h.inti || h.catatan, h);

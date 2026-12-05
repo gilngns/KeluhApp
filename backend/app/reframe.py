@@ -23,6 +23,7 @@ log = logging.getLogger("echomirror.reframe")
 # Kata perasaan yang boleh dipakai kartu hasil ("kedengarannya kamu lagi capek dan cemas")
 PERASAAN = ("capek", "cemas", "sedih", "kesal", "kecewa", "bingung", "ragu", "kesepian", "takut", "malu", "bersalah",
             "tertekan", "lega", "senang", "bangga")
+MAX_TOPIK = 2  # label topik per cerita; pola dihitung di perangkat pengguna dari label ini, bukan oleh model
 MAX_FINDINGS = 2  # 2 temuan sudah cukup untuk satu curhat; keluaran lebih pendek = respons lebih cepat
 
 SCHEMA = {
@@ -50,8 +51,9 @@ SCHEMA = {
         "small_step": {"type": "string"},
         "risk": {"type": "boolean"},
         "feelings": {"type": "array", "minItems": 1, "maxItems": 2, "items": {"type": "string", "enum": list(PERASAAN)}},
+        "topics": {"type": "array", "maxItems": MAX_TOPIK, "items": {"type": "string", "maxLength": 30}},
     },
-    "required": ["summary", "feelings", "text_negativity", "findings", "reflection_question", "small_step", "risk"],
+    "required": ["summary", "feelings", "topics", "text_negativity", "findings", "reflection_question", "small_step", "risk"],
 }
 
 _CATALOG_TEXT = "\n".join(f"   - {d.id} ({d.name}): {d.short} Ciri: {d.cue}" for d in dist.CATALOG)
@@ -77,6 +79,10 @@ Tugasmu membaca transkrip curhatan suara dan:
    Tulis pendek, maksimal 12 kata.
 6. risk: true HANYA jika ada tanda ingin menyakiti diri sendiri atau mengakhiri hidup.
 7. feelings: 1–2 kata perasaan yang paling terdengar dari ceritanya, dari daftar: {', '.join(PERASAAN)}.
+8. topics: 0–{MAX_TOPIK} orang atau hal (kata benda) yang jadi sumber cerita, masing-masing 1–3 kata yang disalin
+   PERSIS dari transkrip (contoh: "dosen", "temen kos", "kerja kelompok", "mama", "sahabat"). Utamakan orangnya.
+   Bukan kata sifat atau kata kerja ("berisik", "putus"), bukan perasaan, bukan kata waktu, bukan "aku"/"gue".
+   Kosongkan kalau tidak jelas.
 
 Cara memilih kalimat:
 - Distorsi adalah TAFSIRAN pengguna: kesimpulan, ramalan, cap, atau tuntutan. Kalimat yang hanya menceritakan
@@ -105,6 +111,7 @@ EXAMPLE_TRANSCRIPT = (
 EXAMPLE_OUTPUT = {
     "summary": "Kamu kecewa karena telat ngumpulin tugas dan khawatir dampaknya.",
     "feelings": ["kecewa", "cemas"],
+    "topics": ["tugas", "dosen"],
     "text_negativity": 70,
     "findings": [
         {"quote": "Dosen pasti udah nganggep aku mahasiswa malas.", "distortion": "mind_reading",
@@ -133,6 +140,7 @@ EXAMPLE2_TRANSCRIPT = (
 EXAMPLE2_OUTPUT = {
     "summary": "Kamu baru dapat beasiswa, tapi masih ragu apakah kamu pantas.",
     "feelings": ["senang", "ragu"],
+    "topics": ["beasiswa", "presentasi"],
     "text_negativity": 60,
     "findings": [
         {"quote": "Gue baru dapet beasiswa, tapi itu cuma karena pendaftarnya dikit.", "distortion": "discounting_positive",
@@ -331,6 +339,56 @@ def _blend(llm_neg: float, lex_neg: float) -> float:
     return 0.65 * llm_neg + 0.35 * lex_neg
 
 
+# Bukan topik: kata ganti, kata waktu, dan kata yang terlalu umum untuk membentuk pola
+_BUKAN_TOPIK = frozenset("""aku gue gua gw saya kamu lo lu dia mereka kita kami diri sendiri hidup hari ini tadi kemarin
+besok minggu bulan tahun pagi siang sore malam semua orang sesuatu hal apa apa-apa nggak gak tidak""".split())
+_SAMAKAN = {"teman": "temen", "kawan": "temen", "sekos": "kos", "kost": "kos", "kosan": "kos", "mamah": "mama",
+            "ibuku": "ibu", "papah": "papa", "ortu": "orang tua"}
+
+
+# Orang yang sering jadi sumber cerita anak muda. Dicari tanpa model: model 3B kadang memberi kata sifat
+# ("berisik") alih-alih orangnya, padahal pola "tiap cerita soal X" paling berguna bila X konsisten.
+_ORANG = re.compile(
+    r"\b(?:(temen|teman|kawan)(?:\s+(kos|kost|kosan|sekos|kantor|kerja|kelas|sekelas|kampus|sekamar|kelompok|dekat))?"
+    r"|(dosen)(?:\s+(pembimbing|wali))?"
+    r"|(sahabat|pacar|mantan|mama|mamah|papa|papah|ibu|ayah|bapak|ortu|nyokap|bokap|kakak|adik|abang|bos|atasan"
+    r"|guru|senior|pasangan|suami|istri|tetangga|rekan kerja))(?:ku|mu|nya)?\b", re.IGNORECASE)
+
+
+def _orang(transcript: str) -> str | None:
+    """Orang pertama yang disebut di cerita, dalam bentuk yang disamakan ("Temen kosanku" -> "temen kos")."""
+    m = _ORANG.search(_norm(transcript))
+    if not m:
+        return None
+    kata = [k for k in m.groups() if k]
+    return " ".join(_SAMAKAN.get(k, k) for k in kata)
+
+
+def topics(mentah, transcript: str) -> list[str]:
+    """Label topik yang aman disimpan: harus tertulis di transkrip (model tidak boleh mengarang), 1–3 kata,
+    lalu disamakan bentuknya ("temen kosku" -> "temen kos") supaya cerita hari lain bisa dicocokkan.
+    Orang yang disebut (lihat _ORANG) selalu didahulukan."""
+    if not isinstance(mentah, list):
+        mentah = []
+    isi = f" {_norm(transcript)} "
+    orang = _orang(transcript)
+    hasil = [orang] if orang else []
+    for t in mentah[: MAX_TOPIK * 2]:
+        kata = _norm(str(t)).split()
+        if not 1 <= len(kata) <= 3 or not re.search(rf" {re.escape(' '.join(kata))}(?:ku|mu|nya)? ", isi):
+            continue  # "skripsi" boleh untuk "skripsiku"; selain itu harus tertulis persis
+        kata = [_SAMAKAN.get(k, k) for k in kata]
+        akhir = re.sub(r"(?<=\w{3})(ku|mu|nya)$", "", kata[-1])  # "kosku" -> "kos"; "buku", "tanya" tetap
+        kata[-1] = _SAMAKAN.get(akhir, akhir)
+        label = " ".join(kata)
+        if all(k in _BUKAN_TOPIK or k in PERASAAN for k in kata) or len(label) < 3:
+            continue
+        if any(f" {label} " in f" {h} " or f" {h} " in f" {label} " for h in hasil):
+            continue  # "dosen" sudah tercakup "dosen pembimbing"
+        hasil.append(label)
+    return hasil[:MAX_TOPIK]
+
+
 def build_result(transcript: str, llm: dict | None) -> dict:
     """Gabungkan hasil LLM (jika ada) + detektor pola menjadi output final yang tervalidasi."""
     patterns = dist.detect(transcript)
@@ -389,6 +447,7 @@ def build_result(transcript: str, llm: dict | None) -> dict:
         risk = bool(llm.get("risk")) or crisis_signal(transcript)
         mentah = llm.get("feelings") if isinstance(llm.get("feelings"), list) else []
         feelings = list(dict.fromkeys(f for f in mentah if f in PERASAAN))[:2]  # hanya kata dari daftar
+        topik = topics(llm.get("topics"), transcript)
     else:
         negativity = lex_neg
         summary = ""
@@ -396,13 +455,13 @@ def build_result(transcript: str, llm: dict | None) -> dict:
                     else "Apa satu hal yang paling ingin kamu dengar dari dirimu sendiri saat ini?")
         step = "Tarik napas 4 detik, tahan 4 detik, hembuskan 6 detik — ulangi 5 kali, lalu tulis satu hal kecil yang berjalan baik hari ini."
         risk = crisis_signal(transcript)
-        feelings = []
+        feelings, topik = [], topics([], transcript)  # tanpa model: hanya orang yang disebut
 
     if risk:
         # Sinyal krisis: JANGAN beri kartu reframing (menafsirkan kalimat paling berat sebagai "pikiran menjebak"
         # bisa terasa meremehkan), dan teks yang bisa ditampilkan/dibacakan UI diganti dukungan yang tenang yang
         # mendorong menghubungi manusia. Kontrak API tetap sama (field & tipe tidak berubah).
-        findings, feelings = [], []
+        findings, feelings, topik = [], [], []
         summary, question, step = safety.CRISIS_SUMMARY, safety.CRISIS_QUESTION, safety.CRISIS_STEP
 
     return {
@@ -414,6 +473,7 @@ def build_result(transcript: str, llm: dict | None) -> dict:
         "small_step": step,
         "risk": risk,
         "feelings": feelings,
+        "topics": topik,
     }
 
 

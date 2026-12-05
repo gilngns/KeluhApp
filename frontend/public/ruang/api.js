@@ -6,7 +6,7 @@
   var BASE = lokal ? location.protocol + '//' + location.hostname + ':8000' : '';
 
   // Samakan dengan CONSENT_VERSION di backend/app/consent.py (diperiksa tests/test_consent.py). Naikkan bila teks berubah.
-  var CONSENT_VERSION = "audio-16";
+  var CONSENT_VERSION = "audio-17";
   var POIN_PERSETUJUAN = [
     'Obrolan suara: selagi kamu bicara, ucapanmu dikirim bertahap ke server Keluh untuk disalin, lalu dibalas Nuvo. Satu giliran paling lama 1 menit. Ceritanya ditahan di memori server sampai kamu menekan "Aku udah lega", lalu dibaca ketegangan nadanya dan dirangkum.',
     'Tulisan yang kamu ketik juga dikirim ke server Keluh. Semua teks diolah model AI di server Keluh sendiri, bukan layanan AI pihak ketiga.',
@@ -14,7 +14,7 @@
     'Kalau di perangkat ini ada ceritamu dari 3 hari terakhir, ringkasan satu kalimatnya ikut dikirim saat obrolan dimulai, supaya Nuvo bisa nanya kabarnya. Bisa dimatikan di Pengaturan.',
     'Aplikasi Keluh tidak menyimpan rekamanmu: diproses di memori server, lalu dilepas.',
     'Teks dan hasilnya ada di memori server sampai kamu menghapusnya atau membatalkan persetujuan. Kalau ditinggal, terhapus otomatis sesudah 30 menit tanpa aktivitas.',
-    'Riwayat di perangkat ini berisi kartu hasilmu (bisa memuat kutipan ucapanmu) dan teks yang kamu ketik. Bisa dihapus kapan saja.',
+    'Riwayat di perangkat ini berisi kartu hasilmu (bisa memuat kutipan ucapanmu), teks yang kamu ketik, serta label perasaan dan topik tiap cerita (misalnya "temen kos") untuk menunjukkan pola ceritamu. Label itu tidak dikirim ke mana pun. Bisa dihapus kapan saja.',
     'Keluh bukan layanan darurat atau pengganti psikolog. Sebaiknya jangan sebut nama lengkap atau alamat siapa pun.'
   ];
 

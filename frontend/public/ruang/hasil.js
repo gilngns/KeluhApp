@@ -2,7 +2,7 @@
 // Semua teks dari pengguna/AI dipasang lewat textContent (tidak pernah innerHTML).
 // API: window.KeluhHasil
 (function () {
-  var MOMEN = 'keluh-app.momen.v1'; // hanya waktu, skor, dan durasi: dipakai statistik di perangkat ini
+  var MOMEN = 'keluh-app.momen.v1'; // waktu, skor, durasi, label perasaan & topik: statistik di perangkat ini
   var TEKS = 'font-body text-body-md text-light-on-surface dark:text-dark-on-surface';
   var LEMAH = 'font-label text-label-sm font-normal text-light-on-surface-variant dark:text-dark-on-surface-variant';
   var TOMBOL = 'self-start rounded-full px-gutter-md py-gutter-sm font-label text-label-lg bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary';
@@ -69,10 +69,46 @@
   function simpanMomen(a) {
     try { localStorage.setItem(MOMEN, JSON.stringify(a.slice(-200))); } catch (e) { /* mode privat: catatan memang opsional */ }
   }
-  function catatMomen(t, final, durasi) {
+  function catatMomen(t, final, durasi, perasaan, topik) {
     var m = { t: t, final: Math.round(final) };
     if (durasi) m.d = Math.round(durasi);
+    if (perasaan && perasaan.length) m.p = perasaan.slice(0, 2);
+    if (topik && topik.length) m.k = topik.slice(0, 2);
     simpanMomen(momen().concat(m));
+  }
+
+  // ---- "Baterai mental": pola topik x perasaan dari catatan di perangkat ini ----
+  // Model hanya memberi label per cerita; pola dihitung di sini dengan aturan tetap, jadi tidak bisa mengarang.
+  // Syarat: topik yang sama muncul >= 3 kali dalam 14 hari, dan satu perasaan ikut di >= 60% cerita itu.
+  var POLA_HARI = 14, POLA_MIN = 3;
+  var PENGISI = ['lega', 'senang', 'bangga'];
+  function pola() {
+    var batas = Date.now() - POLA_HARI * 864e5, per = {};
+    momen().forEach(function (m) {
+      if (m.t < batas || !Array.isArray(m.k)) return;
+      m.k.forEach(function (k) {
+        if (typeof k !== 'string') return;
+        var x = per[k] || (per[k] = { n: 0, p: {} });
+        x.n++;
+        (Array.isArray(m.p) ? m.p : []).forEach(function (p) { x.p[p] = (x.p[p] || 0) + 1; });
+      });
+    });
+    var hasil = [];
+    Object.keys(per).forEach(function (k) {
+      var x = per[k], terbaik = null;
+      if (x.n < POLA_MIN) return;
+      Object.keys(x.p).forEach(function (p) {
+        var c = x.p[p];
+        if (c >= 2 && c * 5 >= x.n * 3 && (!terbaik || c > terbaik.kali)) terbaik = { topik: k, perasaan: p, kali: c, dari: x.n };
+      });
+      if (terbaik) { terbaik.pengisi = PENGISI.indexOf(terbaik.perasaan) >= 0; hasil.push(terbaik); }
+    });
+    return hasil.sort(function (a, b) { return b.kali - a.kali || b.kali / b.dari - a.kali / a.dari; });
+  }
+  function kalimatPola(x) {
+    var dasar = x.kali + ' dari ' + x.dari + ' kali kamu cerita soal ' + x.topik + ', kamu ngerasa ' + x.perasaan + '.';
+    return x.pengisi ? dasar + ' Kayaknya itu salah satu pengisi energimu.'
+      : 'Kamu sadar nggak, ' + dasar + ' Mungkin energimu sering kesedot di situ?';
   }
   function hapusMomen() {
     try { localStorage.removeItem(MOMEN); } catch (e) { /* tidak ada */ }
@@ -362,6 +398,7 @@
       temuan: krisis ? [] : temuan.map(function (f) { return { nama: f.name, kutipan: f.quote, penjelasan: f.explanation, sudut: f.reframe }; }),
       skor: m.final, tingkat: m.final_level, suara: m.vocal, kata: m.text, catatan: m.insight,
       perasaan: krisis ? [] : (r.feelings || []).slice(0, 2),
+      topik: krisis ? [] : (r.topics || []).slice(0, 2),
       cadangan: r.source === 'fallback'
     };
   }
@@ -399,6 +436,13 @@
     }
     // Di depan hanya tiga hal: yang ditangkap, sudut pandang lain, satu langkah kecil. Selebihnya dibuka kalau mau.
     k.appendChild(bagian('Yang aku tangkap', [namaPerasaan(h.perasaan), h.ringkasan || h.inti]));
+    // pola hanya di hasil baru, dan hanya bila cerita ini ikut membentuknya (riwayat lama bisa sudah usang)
+    var p = sid && pola().filter(function (x) { return (h.topik || []).indexOf(x.topik) >= 0 && (h.perasaan || []).indexOf(x.perasaan) >= 0; })[0];
+    if (p) {
+      var bp = bagian('Pola yang mulai kelihatan', [kalimatPola(p)]);
+      bp.appendChild(el('p', LEMAH, 'Dihitung dari ceritamu 2 minggu terakhir, hanya di perangkat ini.'));
+      k.appendChild(bp);
+    }
     var sudut = h.temuan.filter(function (f) { return f.sudut; })[0];
     if (sudut) k.appendChild(bagian('Coba lihat dari sisi lain', [sudut.sudut]));
     if (h.langkah) k.appendChild(bagian('Satu langkah kecil, kalau kamu mau', [h.langkah], KOTAK_LANGKAH));
@@ -450,7 +494,7 @@
 
   window.KeluhHasil = {
     kartu: kartu, siapkanPesan: siapkanPesan, kartuDukungan: kartuDukungan, ringkas: ringkas, henti: henti,
-    momen: momen, catatMomen: catatMomen, hapusMomen: hapusMomen, nuvoTunggu: nuvoTunggu, sapa: sapa, diam: diam,
+    momen: momen, catatMomen: catatMomen, hapusMomen: hapusMomen, pola: pola, kalimatPola: kalimatPola, nuvoTunggu: nuvoTunggu, sapa: sapa, diam: diam,
     siapkanSahut: siapkanSahut, sahut: sahut
   };
 })();

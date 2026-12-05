@@ -82,7 +82,7 @@ polanya, alternatif yang lebih seimbang, dan satu langkah kecil.
 - Ingat cerita terakhir: browser mengambil ringkasan kartu terbaru (maks. 3 hari, bukan krisis) dari riwayat di
   perangkat, mengirimnya ke `/ingat` saat obrolan dimulai, dan bila sapaan pertama berupa "hai", Nuvo menjawab
   "Hai, ketemu lagi! Kemarin kamu ... Sekarang gimana rasanya?". Kalimatnya disusun tetap (`sahut.sapa_ingat`):
-  gemma 4B sering merusaknya. Bisa dimatikan di Pengaturan; ada di teks persetujuan (audio-16).
+  gemma 4B sering merusaknya. Bisa dimatikan di Pengaturan; ada di teks persetujuan (sejak audio-16).
 - Tanpa streak, poin, atau pengingat yang membuat bersalah. Langkah kecil di kartu sesekali berupa menghubungi satu
   orang yang dipercaya. Bila skor ≥ 67, kartu menyebut Healing119 dengan tenang.
 
@@ -93,6 +93,22 @@ membuka dengan "Kedengarannya kamu lagi capek dan cemas." Menamai perasaan (affe
 Skor suara vs kata tetap ada, di "Lihat selengkapnya". Rem jeda belanja dibuang 5 Desember 2026: hanya muncul bila
 pengguna kebetulan menyebut belanja, dan datang sesudah cerita, bukan saat checkout. Pengaman di `voice.py` yang
 membuang kalimat AI yang mendorong belanja tetap ada.
+
+### Baterai mental: pola topik x perasaan, dihitung di perangkat (6 Des 2026)
+
+Contoh: "Kamu sadar nggak, 3 dari 4 kali kamu cerita soal temen kos, kamu ngerasa capek. Mungkin energimu sering
+kesedot di situ?" Model TIDAK diminta membandingkan cerita lama (model 3B akan mengarang orang dan angka). Pembagiannya:
+- Per cerita, qwen memberi 0–2 label `topics`. `reframe.topics()` membuang label yang tidak tertulis di transkrip
+  (boleh berakhiran -ku/-mu/-nya), kata waktu, kata ganti, dan kata perasaan, lalu menyamakan bentuk ("temen kosku",
+  "teman kosan" -> "temen kos"). Orang yang disebut dicari dulu dengan regex `_ORANG` tanpa model, karena qwen kadang
+  memberi kata sifat ("berisik") alih-alih orangnya; tanpa Ollama pun label orang tetap ada. Krisis: tanpa label.
+- Browser menyimpan label + perasaan di catatan statistik `keluh-app.momen.v1` (tidak pernah dikirim ke server).
+- `KeluhHasil.pola()` menghitung dengan aturan tetap: topik yang sama ≥ 3 kali dalam 14 hari, dan satu perasaan
+  muncul di ≥ 60% cerita itu (minimal 2). Kalimatnya template; perasaan lega/senang/bangga jadi "pengisi energimu".
+- Tampil di kartu hasil baru hanya bila cerita itu ikut membentuk polanya, di pulau statistik (menggantikan pola jam),
+  dan di Pengaturan ("Baterai mental"). Label yang meleset membuat pola tidak muncul, bukan pola yang salah.
+- Butuh ≥ 3 cerita, jadi juri yang mencoba sekali tidak melihatnya: video demo perlu riwayat contoh.
+- Teks persetujuan menyebut label ini (audio-17).
 
 ### Transkripsi: hanya di server
 

@@ -251,7 +251,7 @@ export default function TentangPage() {
             <p className="mt-4 max-w-2xl text-sm leading-relaxed text-ink-soft">
               Audio dibuang setelah dianalisis. Transkrip dan skor di server hanya ada di memori dan terhapus saat kamu
               menghapusnya atau setelah {data.session_ttl_minutes} menit tidak aktif. Tidak ada database. Di browser-mu sendiri
-              tersimpan riwayat obrolan serta catatan waktu dan skor untuk statistik; keduanya bisa dihapus dari
+              tersimpan riwayat obrolan serta catatan waktu, skor, serta label perasaan dan topik untuk statistik dan pola ceritamu; keduanya bisa dihapus dari
               Pengaturan.
             </p>
           </section>

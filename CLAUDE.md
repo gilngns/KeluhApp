@@ -73,6 +73,8 @@ Semua analisis AI jalan di server sendiri. Pengecualian: suara jawaban Nuvo dan 
   (`python -m scripts.buat_suara` bila ada kalimat baru). Belum diuji dengan mikrofon asli; VPS tanpa GPU lebih lambat.
 - Teman cerita (5 Des): rem belanja dibuang; kartu menamai perasaan (`reframe.PERASAAN`); Nuvo menyimak, saran hanya
   bila diminta; ingat cerita terakhir dari perangkat (`/ingat`, `sahut.sapa_ingat`, bisa dimatikan).
+- Baterai mental (6 Des): qwen memberi label topik per cerita (`reframe.topics`, divalidasi + regex orang), pola
+  "3 dari 4 kali cerita soal X kamu capek" dihitung di browser (`KeluhHasil.pola`), bukan oleh model. Persetujuan audio-17.
 - STT: faster-whisper di server saja, langsung dianalisis tanpa tombol koreksi; selagi menunggu diputar sapaan
   tetap dari `frontend/public/suara/` (docs/TEKNIS.md).
 - Python 3.11+; `scikit-learn==1.9.1` dikunci agar `emotion.joblib` bisa dimuat.

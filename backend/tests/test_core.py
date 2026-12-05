@@ -248,6 +248,23 @@ def test_feelings_only_come_from_the_list():
     assert "feelings" in reframe.SCHEMA["required"] and "spend_shield" not in reframe.SCHEMA["properties"]
 
 
+def test_topics_must_be_written_in_the_story_and_are_normalised():
+    teks = "Temen kosku berisik lagi tadi malam. Aku jadi telat ngerjain tugas kelompok. Dosennya juga galak."
+    t = reframe.topics(["temen kosku", "tugas kelompok", "pacar", "dosennya", "aku"], teks)
+    assert t == ["temen kos", "tugas kelompok"]  # "pacar" tidak disebut: karangan model dibuang; maksimal dua
+    teks2 = "Tadi malam aku capek. Dosennya galak."
+    assert reframe.topics(["malam", "capek", "Dosennya"], teks2) == ["dosen"]  # kata waktu & perasaan bukan topik
+    assert reframe.topics(["berisik"], "Teman kosanku berisik.") == ["temen kos", "berisik"]  # orang didahulukan
+    assert reframe.topics(["dosen", "skripsi"], "Dosen pembimbingku nolak skripsiku.") == ["dosen pembimbing", "skripsi"]
+    assert reframe.topics(["kerja kelompok yang bikin pusing"], teks2) == ["dosen"] and reframe.topics("x", "Aku bosen.") == []
+    assert reframe.topics(["teman kos"], "Kosanku bocor.") == []  # harus tertulis persis, bukan mirip
+    llm = {**reframe.EXAMPLE_OUTPUT}
+    assert reframe.build_result(reframe.EXAMPLE_TRANSCRIPT, llm)["topics"] == ["dosen", "tugas"]
+    assert reframe.build_result(reframe.EXAMPLE_TRANSCRIPT, None)["topics"] == ["dosen"]  # Ollama mati: orangnya saja
+    krisis = reframe.build_result("Aku pengen mati aja gara-gara dosen.", {**llm, "topics": ["dosen"], "risk": True})
+    assert krisis["topics"] == []
+
+
 def test_session_store_ttl_and_wipe(monkeypatch):
     import app.sessions as S
     st = SessionStore(ttl=10, max_sessions=2)
