@@ -465,13 +465,11 @@
       if (f !== sudut && f.sudut) b.appendChild(el('p', BACA, 'Sisi lainnya: ' + f.sudut));
       isi.appendChild(b);
     });
-    var angka = bagian('Seberapa berat terbacanya', ['Skor stres ' + Math.round(h.skor) + ' dari 100 (' + h.tingkat + ')' + (h.suara === null || h.suara === undefined
-      ? '.' : ': nada suara ' + Math.round(h.suara) + ', isi kata ' + Math.round(h.kata) + '.'), h.catatan]);
-    angka.appendChild(el('p', LEMAH, 'Skor suara hanya sinyal pendukung dan ini bukan diagnosis.'));
-    isi.appendChild(angka);
+    // Angka skor sengaja tidak ditampilkan: terasa seperti vonis dan model suaranya lemah untuk suara Indonesia.
+    // Skornya tetap dipakai diam-diam: maskot Nuvo, saran Healing119 (>= 67), dan statistik suasana hati.
     if (h.cadangan) isi.appendChild(el('p', LEMAH, 'Model bahasa sedang tidak tersedia, jadi kali ini dibaca dengan pencocokan pola sederhana.'));
     d.appendChild(isi);
-    k.appendChild(d);
+    if (isi.childNodes.length) k.appendChild(d); // tanpa isi tambahan, tidak perlu "Lihat selengkapnya"
     if (sid) k.appendChild(tombolHapus(sid));
     return k;
   }

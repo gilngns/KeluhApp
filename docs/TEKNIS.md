@@ -90,7 +90,8 @@ polanya, alternatif yang lebih seimbang, dan satu langkah kecil.
 
 Qwen memilih 1–2 kata perasaan dari daftar tetap (`reframe.PERASAAN`; kata di luar daftar dibuang), lalu kartu
 membuka dengan "Kedengarannya kamu lagi capek dan cemas." Menamai perasaan (affect labeling) membantu meredakannya.
-Skor suara vs kata tetap ada, di "Lihat selengkapnya". Rem jeda belanja dibuang 5 Desember 2026: hanya muncul bila
+Skor suara vs kata tetap dihitung, tapi angkanya tidak ditampilkan sejak 6 Desember 2026 (terasa seperti vonis, dan
+model suara lemah untuk suara Indonesia); dipakai untuk maskot, saran Healing119 (≥ 67), dan statistik. Rem jeda belanja dibuang 5 Desember 2026: hanya muncul bila
 pengguna kebetulan menyebut belanja, dan datang sesudah cerita, bukan saat checkout. Pengaman di `voice.py` yang
 membuang kalimat AI yang mendorong belanja tetap ada.
 

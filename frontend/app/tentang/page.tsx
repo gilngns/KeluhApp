@@ -244,9 +244,10 @@ export default function TentangPage() {
             </ol>
             <p className="mt-6 max-w-2xl leading-relaxed text-ink">
               <strong>Skor stres akhir</strong> = 20% tekanan nada suara + 80% beban isi kata. Isi kata diberi bobot lebih besar
-              karena lebih bisa diandalkan daripada model suara, terutama untuk suara berbahasa Indonesia. Skor ini hanya
-              rincian di bagian bawah kartu; yang tampil di depan adalah perasaan yang terdengar, satu sudut pandang lain,
-              dan satu langkah kecil.
+              karena lebih bisa diandalkan daripada model suara, terutama untuk suara berbahasa Indonesia. Angkanya tidak
+              ditampilkan ke pengguna, karena bisa terasa seperti vonis. Skor ini hanya dipakai di balik layar, misalnya
+              untuk menyarankan Healing119 bila ceritanya terbaca berat. Yang tampil di kartu adalah perasaan yang terdengar,
+              satu sudut pandang lain, dan satu langkah kecil.
             </p>
             <p className="mt-4 max-w-2xl text-sm leading-relaxed text-ink-soft">
               Audio dibuang setelah dianalisis. Transkrip dan skor di server hanya ada di memori dan terhapus saat kamu
