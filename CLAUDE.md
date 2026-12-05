@@ -12,16 +12,17 @@ Dokumen lain: `docs/TEKNIS.md` (arsitektur, keputusan STT, latensi, deploy), `do
 Web app refleksi diri berbasis suara. Pengguna bercerita 30–45 detik, lalu aplikasi:
 1. membaca ketegangan nada suara (model emosi yang dilatih sendiri),
 2. mentranskripsi (faster-whisper lokal),
-3. mendeteksi distorsi kognitif CBT dan membuat kartu reframing (LLM lokal Ollama qwen2.5:3b),
+3. mendeteksi distorsi kognitif CBT dan membuat kartu reframing (LLM lokal Ollama qwen2.5:3b; jawaban di obrolan
+   suara dari gemma3:4b lokal),
 4. membandingkan "tekanan suara" vs "beban kata-kata" di kartu hasil ruang curhat.
 
-Semua analisis AI jalan di server sendiri. Pengecualian: suara "Pesan untukmu" memakai ElevenLabs
+Semua analisis AI jalan di server sendiri. Pengecualian: suara jawaban Nuvo dan "Pesan untukmu" memakai ElevenLabs
 (`ECHO_TTS_PROVIDER=elevenlabs`, atau `off`), hanya teks balasan yang dikirim. Data di server hanya di RAM.
 
 ## Lingkungan
 - Windows (PowerShell), path ada spasi: `C:\Users\NITRO 5\...` (selalu beri tanda kutip).
 - Python 3.14, venv di `backend\.venv` (pakai `backend\.venv\Scripts\python.exe`).
-- Node 22, ffmpeg terpasang, Ollama jalan dengan qwen2.5:3b.
+- Node 22, ffmpeg terpasang, Ollama jalan dengan qwen2.5:3b dan gemma3:4b.
 - `python -m scripts.doctor --full` (dari `backend\`): 0 masalah. Whisper OK, LLM ~10 dtk/curhatan.
 - Jalankan app: `.\dev.ps1` (backend :8000 + frontend :3000). `dev.sh` hanya untuk Linux/macOS.
 
@@ -67,9 +68,11 @@ Semua analisis AI jalan di server sendiri. Pengecualian: suara "Pesan untukmu" m
 ## Status (per 4 Des 2026, branch `rapikan`, belum di-push)
 - Ruang curhat tersambung ke backend (sebelumnya hanya balasan siap pakai). Teruji di browser lokal: tulisan,
   suara (mikrofon tiruan), krisis server mati, Ollama mati, suara gagal, coba lagi, PWA offline.
-- Sahutan selagi merekam (5 Des): Nuvo membedakan disapa/dipanggil dari curhat (`app/sahut.py`: aturan + Qwen sebagai
-  pemilih jenis), balasannya rekaman baku di `frontend/public/suara/`. Whisper small di GPU laptop
-  (`ECHO_WHISPER_QUICK_DEVICE=auto`). Rekaman dikirim saat tombol Selesai. Belum diuji dengan mikrofon asli; VPS tanpa GPU lebih lambat.
+- Obrolan bergiliran (5 Des): bicara → diam 1–1,7 dtk → Nuvo membalas (ucapan disalin selagi bicara lewat `/sahut/cicil`, jawaban disiapkan sejak jeda 0,35 dtk, suaranya dialirkan lewat `/sahut/suara`), tanpa tombol giliran; jawabannya bebas dari gemma3:4b, bukan template (`app/sahut.py`, `/sahut`) → "Aku udah lega"
+  (`/selesai`) → ringkasan tanpa pesan suara. Pesan suara panjang hanya untuk curhat lewat tulisan. Rekaman balasan sudah lengkap
+  (`python -m scripts.buat_suara` bila ada kalimat baru). Belum diuji dengan mikrofon asli; VPS tanpa GPU lebih lambat.
+- Teman cerita (5 Des): rem belanja dibuang; kartu menamai perasaan (`reframe.PERASAAN`); Nuvo menyimak, saran hanya
+  bila diminta; ingat cerita terakhir dari perangkat (`/ingat`, `sahut.sapa_ingat`, bisa dimatikan).
 - STT: faster-whisper di server saja, langsung dianalisis tanpa tombol koreksi; selagi menunggu diputar sapaan
   tetap dari `frontend/public/suara/` (docs/TEKNIS.md).
 - Python 3.11+; `scikit-learn==1.9.1` dikunci agar `emotion.joblib` bisa dimuat.

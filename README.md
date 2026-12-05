@@ -42,7 +42,6 @@ Ceritakan isi pikiranmu 30–45 detik ke Nuvo, lewat suara atau tulisan. Keluh l
 
 - **mendengarkan** ketegangan di nada suaramu dan pola pikir di kata-katamu (pendekatan CBT),
 - **memberi sudut pandang baru** dan satu langkah kecil yang bisa dilakukan sekarang,
-- **menahan keputusan impulsif** saat stres lewat jeda sebelum belanja dan latihan napas,
 - **mengarahkan ke bantuan profesional** (Healing119) saat ada tanda krisis.
 
 Analisis AI berjalan di server sendiri, dan ceritamu bisa dihapus kapan saja. Pesan balasan dibacakan lewat
@@ -62,6 +61,7 @@ ElevenLabs: yang dikirim hanya teks balasan itu, termasuk ringkasan singkat ceri
 ```bash
 git clone https://github.com/gilngns/KeluhApp.git && cd KeluhApp
 ollama pull qwen2.5:3b
+ollama pull gemma3:4b
 ./dev.sh setup && ./dev.sh      # Windows: .\dev.ps1 setup  lalu  .\dev.ps1
 ```
 

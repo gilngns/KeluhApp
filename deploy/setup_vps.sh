@@ -7,6 +7,7 @@ set -euo pipefail
 DOMAIN="${DOMAIN:?Set DOMAIN, contoh: DOMAIN=echomirror.duckdns.org}"
 EMAIL="${EMAIL:?Set EMAIL untuk sertifikat SSL}"
 LLM_MODEL="${LLM_MODEL:-qwen2.5:3b}"
+CHAT_MODEL="${CHAT_MODEL:-gemma3:4b}"
 WHISPER_MODEL="${WHISPER_MODEL:-small}"
 SWAP_GB="${SWAP_GB:-4}"
 REPO_DIR="$(cd "$(dirname "$0")/.." && pwd)"
@@ -41,6 +42,7 @@ systemctl daemon-reload
 systemctl enable --now ollama
 sleep 3
 ollama pull "$LLM_MODEL"
+ollama pull "$CHAT_MODEL"
 
 log "User & kode aplikasi di ${APP_DIR}"
 id echomirror >/dev/null 2>&1 || useradd --system --create-home --home-dir "$APP_DIR" --shell /usr/sbin/nologin echomirror
@@ -54,7 +56,7 @@ rsync -a "$REPO_DIR/backend/models/" "$APP_DIR/backend/models/" 2>/dev/null || t
 ENV_FILE="$APP_DIR/backend/.env"
 if [ ! -f "$ENV_FILE" ]; then
   cp "$APP_DIR/backend/.env.example" "$ENV_FILE"
-  sed -i "s|^ECHO_OLLAMA_MODEL=.*|ECHO_OLLAMA_MODEL=${LLM_MODEL}|; s|^ECHO_WHISPER_MODEL=.*|ECHO_WHISPER_MODEL=${WHISPER_MODEL}|; s|^ECHO_CORS_ORIGINS=.*|ECHO_CORS_ORIGINS=https://${DOMAIN}|" "$ENV_FILE"
+  sed -i "s|^ECHO_OLLAMA_MODEL=.*|ECHO_OLLAMA_MODEL=${LLM_MODEL}|; s|^ECHO_CHAT_MODEL=.*|ECHO_CHAT_MODEL=${CHAT_MODEL}|; s|^ECHO_WHISPER_MODEL=.*|ECHO_WHISPER_MODEL=${WHISPER_MODEL}|; s|^ECHO_CORS_ORIGINS=.*|ECHO_CORS_ORIGINS=https://${DOMAIN}|" "$ENV_FILE"
 fi
 chmod 600 "$ENV_FILE"
 WHISPER_MODEL="$(sed -n 's/^ECHO_WHISPER_MODEL=//p' "$ENV_FILE" | tr -d '[:space:]')"

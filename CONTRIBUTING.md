@@ -19,6 +19,7 @@ Kamu butuh Python 3.11+, Node.js 20+, FFmpeg, dan Ollama.
 ```bash
 git clone https://github.com/gilngns/KeluhApp.git && cd KeluhApp
 ollama pull qwen2.5:3b
+ollama pull gemma3:4b
 ./dev.sh setup && ./dev.sh      # Windows: .\dev.ps1 setup  lalu  .\dev.ps1
 ```
 

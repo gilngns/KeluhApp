@@ -20,6 +20,9 @@ from .safety import crisis_signal
 
 log = logging.getLogger("echomirror.reframe")
 
+# Kata perasaan yang boleh dipakai kartu hasil ("kedengarannya kamu lagi capek dan cemas")
+PERASAAN = ("capek", "cemas", "sedih", "kesal", "kecewa", "bingung", "ragu", "kesepian", "takut", "malu", "bersalah",
+            "tertekan", "lega", "senang", "bangga")
 MAX_FINDINGS = 2  # 2 temuan sudah cukup untuk satu curhat; keluaran lebih pendek = respons lebih cepat
 
 SCHEMA = {
@@ -46,16 +49,9 @@ SCHEMA = {
         "reflection_question": {"type": "string"},
         "small_step": {"type": "string"},
         "risk": {"type": "boolean"},
-        "spend_shield": {
-            "type": "object",
-            "properties": {
-                "trigger": {"type": "string"},
-                "alternative": {"type": "string", "minLength": 10},
-            },
-            "required": ["trigger", "alternative"],
-        },
+        "feelings": {"type": "array", "minItems": 1, "maxItems": 2, "items": {"type": "string", "enum": list(PERASAAN)}},
     },
-    "required": ["summary", "text_negativity", "findings", "reflection_question", "small_step", "risk", "spend_shield"],
+    "required": ["summary", "feelings", "text_negativity", "findings", "reflection_question", "small_step", "risk"],
 }
 
 _CATALOG_TEXT = "\n".join(f"   - {d.id} ({d.name}): {d.short} Ciri: {d.cue}" for d in dist.CATALOG)
@@ -76,14 +72,11 @@ Tugasmu membaca transkrip curhatan suara dan:
      jangan "saya" dan jangan "kamu". Jangan membenarkan pikiran negatifnya, jangan mengarang fakta yang tidak ada
      di transkrip, jangan toxic positivity, jangan menggurui.
 4. reflection_question: satu pertanyaan Sokratik terbuka untuk direnungkan.
-5. small_step: satu langkah kecil konkret (≤ 15 menit) yang bisa dilakukan hari ini dan berhubungan dengan ceritanya.
+5. small_step: satu langkah kecil konkret (≤ 15 menit) yang realistis untuk hari ini dan berhubungan dengan ceritanya,
+   bukan target besar. Kalau cocok, ajak terhubung dengan satu orang yang dia percaya (kirim pesan, telepon sebentar).
    Tulis pendek, maksimal 12 kata.
 6. risk: true HANYA jika ada tanda ingin menyakiti diri sendiri atau mengakhiri hidup.
-7. spend_shield: rem belanja impulsif saat stres.
-   - trigger: 1 kalimat pendek tentang hal di cerita yang bisa mendorong belanja atau jajan impulsif untuk
-     meredakan stres (capek, kesal, ingin menghibur diri). Isi "" jika tidak ada tandanya.
-   - alternative: 1 cara menenangkan diri yang gratis atau murah (≤ 15 menit) dan berhubungan dengan ceritanya.
-     Bukan membeli barang dan bukan saran keuangan.
+7. feelings: 1–2 kata perasaan yang paling terdengar dari ceritanya, dari daftar: {', '.join(PERASAAN)}.
 
 Cara memilih kalimat:
 - Distorsi adalah TAFSIRAN pengguna: kesimpulan, ramalan, cap, atau tuntutan. Kalimat yang hanya menceritakan
@@ -111,6 +104,7 @@ EXAMPLE_TRANSCRIPT = (
 )
 EXAMPLE_OUTPUT = {
     "summary": "Kamu kecewa karena telat ngumpulin tugas dan khawatir dampaknya.",
+    "feelings": ["kecewa", "cemas"],
     "text_negativity": 70,
     "findings": [
         {"quote": "Dosen pasti udah nganggep aku mahasiswa malas.", "distortion": "mind_reading",
@@ -126,10 +120,6 @@ EXAMPLE_OUTPUT = {
     "reflection_question": "Kalau temanmu yang telat mengumpulkan tugas, apakah kamu akan menganggapnya tidak becus?",
     "small_step": "Kirim pesan singkat ke dosen, tanya apakah tugasnya masih diterima.",
     "risk": False,
-    "spend_shield": {
-        "trigger": "Rasa kecewa pada diri sendiri bisa memancing keinginan menghibur diri dengan jajan atau checkout.",
-        "alternative": "Setelah pesan ke dosen terkirim, jalan kaki 10 menit di sekitar kos sambil minum air putih.",
-    },
 }
 
 # Contoh kedua: register "gue", jenis distorsi yang sering tertukar, dan kalimat rencana
@@ -142,6 +132,7 @@ EXAMPLE2_TRANSCRIPT = (
 )
 EXAMPLE2_OUTPUT = {
     "summary": "Kamu baru dapat beasiswa, tapi masih ragu apakah kamu pantas.",
+    "feelings": ["senang", "ragu"],
     "text_negativity": 60,
     "findings": [
         {"quote": "Gue baru dapet beasiswa, tapi itu cuma karena pendaftarnya dikit.", "distortion": "discounting_positive",
@@ -155,12 +146,8 @@ EXAMPLE2_OUTPUT = {
          "reframe": "Rasa nggak pantes itu nyata, tapi bukan bukti. Gue diterima di jurusan ini lewat seleksi."},
     ],
     "reflection_question": "Kalau temanmu yang dapat beasiswa itu, apakah kamu akan bilang itu cuma karena pendaftarnya sedikit?",
-    "small_step": "Tulis tiga hal yang bikin kamu lolos beasiswa.",
+    "small_step": "Kabari satu teman dekat soal beasiswamu lewat pesan suara.",
     "risk": False,
-    "spend_shield": {
-        "trigger": "",
-        "alternative": "Ceritakan kabar beasiswamu ke satu teman dekat atau keluarga lewat pesan suara.",
-    },
 }
 
 FEWSHOT = ((EXAMPLE_TRANSCRIPT, EXAMPLE_OUTPUT), (EXAMPLE2_TRANSCRIPT, EXAMPLE2_OUTPUT))
@@ -400,8 +387,8 @@ def build_result(transcript: str, llm: dict | None) -> dict:
         question = _clip(llm.get("reflection_question"), 300)
         step = _clip(llm.get("small_step"), 300)
         risk = bool(llm.get("risk")) or crisis_signal(transcript)
-        raw_shield = llm.get("spend_shield") if isinstance(llm.get("spend_shield"), dict) else {}
-        shield = {"trigger": _clip(raw_shield.get("trigger"), 240), "alternative": _clip(raw_shield.get("alternative"), 300)}
+        mentah = llm.get("feelings") if isinstance(llm.get("feelings"), list) else []
+        feelings = list(dict.fromkeys(f for f in mentah if f in PERASAAN))[:2]  # hanya kata dari daftar
     else:
         negativity = lex_neg
         summary = ""
@@ -409,13 +396,13 @@ def build_result(transcript: str, llm: dict | None) -> dict:
                     else "Apa satu hal yang paling ingin kamu dengar dari dirimu sendiri saat ini?")
         step = "Tarik napas 4 detik, tahan 4 detik, hembuskan 6 detik — ulangi 5 kali, lalu tulis satu hal kecil yang berjalan baik hari ini."
         risk = crisis_signal(transcript)
-        shield = None  # scoring.spend_shield memakai saran bawaan
+        feelings = []
 
     if risk:
         # Sinyal krisis: JANGAN beri kartu reframing (menafsirkan kalimat paling berat sebagai "pikiran menjebak"
         # bisa terasa meremehkan), dan teks yang bisa ditampilkan/dibacakan UI diganti dukungan yang tenang yang
         # mendorong menghubungi manusia. Kontrak API tetap sama (field & tipe tidak berubah).
-        findings = []
+        findings, feelings = [], []
         summary, question, step = safety.CRISIS_SUMMARY, safety.CRISIS_QUESTION, safety.CRISIS_STEP
 
     return {
@@ -426,7 +413,7 @@ def build_result(transcript: str, llm: dict | None) -> dict:
         "reflection_question": question,
         "small_step": step,
         "risk": risk,
-        "spend_shield": shield,
+        "feelings": feelings,
     }
 
 

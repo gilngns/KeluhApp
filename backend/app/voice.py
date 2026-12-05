@@ -347,6 +347,20 @@ def _minta_audio(body: dict, timeout: float, ekor: float = 0.0) -> bytes:
         return _pcm_ke_wav(resp.read() + bytes(int(24_000 * ekor) * 2))  # ekor = detik hening di akhir
 
 
+def alirkan_audio(body: dict, timeout: float):
+    """Seperti _minta_audio, tetapi potongan PCM 16-bit (24 kHz mono) diberikan selagi ElevenLabs masih membuatnya."""
+    req = urllib.request.Request(
+        ELEVENLABS_URL.format(voice=settings.elevenlabs_voice_id).replace("?", "/stream?"),
+        data=json.dumps(body).encode(),
+        headers={"xi-api-key": settings.elevenlabs_api_key, "Content-Type": "application/json",
+                 "Accept": "audio/pcm"},
+        method="POST",
+    )
+    with urllib.request.urlopen(req, timeout=timeout) as resp:  # noqa: S310 (URL tetap)
+        while potongan := resp.read1(16384):
+            yield potongan
+
+
 # --------------------------------------------------------------------------------------------- Eleven v3: satu pesan utuh
 def satu_panggilan() -> bool:
     """Model v3 paham tag ekspresi ([laughs], [sighs]) dan terdengar paling menyambung bila seluruh pesan

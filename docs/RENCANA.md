@@ -20,7 +20,7 @@ Kode inti sudah ada di repo ini. Training sudah selesai dan tidak diulang. Sisa 
 1. **Masalah (20 dtk):** burnout anak muda, curhat ke chatbot publik = risiko privasi.
 2. **Demo rekam (40 dtk):** buka situs di HP, tekan mikrofon, bercerita (siapkan naskah yang memuat
    "selalu gagal", "pasti dosen mikir aku bodoh", "seharusnya aku…").
-3. **Kartu hasil (60 dtk):** sudut pandang lain, langkah kecil, "Pesan untukmu" bersuara, rem jeda belanja,
+3. **Kartu hasil (60 dtk):** sudut pandang lain, langkah kecil, "Pesan untukmu" bersuara, perasaan yang terdengar,
    rincian skor suara vs kata. Hasil butuh ±1 menit di server tanpa GPU: potong di video, katakan apa adanya.
 4. **Privasi (30 dtk):** tunjukkan dialog persetujuan, tombol "Hapus cerita ini dari server", dan buktikan `GET`
    sesi mengembalikan 404. Tunjukkan Nginx `access_log off`.

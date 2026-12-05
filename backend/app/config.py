@@ -38,8 +38,12 @@ class Settings:
     whisper_prompt: str = _env("ECHO_WHISPER_PROMPT", "gaul")  # gaul | lisan (pertahankan filler "eee", "hmm")
 
     # Sahutan kilat selagi bercerita (app/sahut.py): salin potongan pendek dengan model kecil, suara model cepat
-    whisper_quick_model: str = _env("ECHO_WHISPER_QUICK_MODEL", "small")
-    sahut_timeout: float = float(_env("ECHO_SAHUT_TIMEOUT", "4"))  # batas model bahasa mengenali jenis ucapan
+    whisper_quick_model: str = _env("ECHO_WHISPER_QUICK_MODEL", "large-v3-turbo")  # di GPU ±0,45 dtk per giliran
+    whisper_quick_cpu_model: str = _env("ECHO_WHISPER_QUICK_CPU_MODEL", "small")  # tanpa GPU: turbo terlalu lambat (±8 dtk)
+    chat_model: str = _env("ECHO_CHAT_MODEL", "gemma3:4b")  # model Ollama yang menjawab di obrolan
+    sahut_timeout: float = float(_env("ECHO_SAHUT_TIMEOUT", "25"))  # batas jawaban model obrolan (termasuk memuatnya)
+    # eleven_v3 = ekspresif; eleven_flash_v2_5 = lebih cepat (±0,5 dtk, bukan ±3) dan setengah kredit, tetapi datar
+    sahut_tts_model: str = _env("ECHO_SAHUT_TTS_MODEL", "eleven_v3")
     whisper_quick_device: str = _env("ECHO_WHISPER_QUICK_DEVICE", "auto")  # auto (GPU bila bisa) | cpu | cuda
 
     # Ollama

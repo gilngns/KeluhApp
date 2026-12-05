@@ -47,7 +47,7 @@ Keluh bekerja di titik paling awal, sebelum beban menumpuk: saat seseorang hanya
 | Sungkan bercerita ke orang lain | Bercerita ke Nuvo lewat suara atau tulisan, tanpa akun dan tanpa dihakimi |
 | Sulit memahami apa yang sedang dirasakan | Membaca ketegangan di nada suara dan pola pikir di kata-kata (pendekatan CBT) |
 | Terjebak satu cara pandang | Memberi satu sudut pandang yang lebih seimbang dan satu langkah kecil |
-| Keputusan impulsif saat stres | Stress-Spend Shield: jeda 5–10 menit sebelum belanja dadakan |
+| Tidak ada yang menanyakan kabar | Nuvo ingat cerita terakhir (disimpan di perangkat) dan menanyakan kelanjutannya |
 | Panik dan napas memburu | Latihan napas 4-4-6 bareng Nuvo |
 | Tanda krisis | Hasil AI disembunyikan, kontak Healing119 ditampilkan paling atas |
 | Takut ceritanya tersebar | AI berjalan di server sendiri, sesi hanya di RAM, bisa dihapus kapan saja |

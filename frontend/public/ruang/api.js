@@ -6,14 +6,15 @@
   var BASE = lokal ? location.protocol + '//' + location.hostname + ':8000' : '';
 
   // Samakan dengan CONSENT_VERSION di backend/app/consent.py (diperiksa tests/test_consent.py). Naikkan bila teks berubah.
-  var CONSENT_VERSION = "audio-10";
+  var CONSENT_VERSION = "audio-16";
   var POIN_PERSETUJUAN = [
-    'Rekaman suaramu (paling lama 1 menit) dikirim ke server Keluh untuk diubah jadi teks dan dibaca ketegangan nadanya. Selagi kamu bicara, potongan sesudah tiap jeda juga dikirim ke server Keluh agar Nuvo bisa langsung menyahut. Salinan teksnya tampil di obrolanmu.',
+    'Obrolan suara: selagi kamu bicara, ucapanmu dikirim bertahap ke server Keluh untuk disalin, lalu dibalas Nuvo. Satu giliran paling lama 1 menit. Ceritanya ditahan di memori server sampai kamu menekan "Aku udah lega", lalu dibaca ketegangan nadanya dan dirangkum.',
     'Tulisan yang kamu ketik juga dikirim ke server Keluh. Semua teks diolah model AI di server Keluh sendiri, bukan layanan AI pihak ketiga.',
-    'Pesan balasan untukmu dibacakan lewat ElevenLabs. Yang dikirim hanya teks pesan balasan itu, termasuk ringkasan singkat ceritamu, bukan rekaman atau transkrip lengkapmu.',
+    'Jawaban Nuvo di obrolan dan pesan balasan untuk curhat tulisan dibacakan lewat ElevenLabs. Yang dikirim hanya teks pesan balasan itu, yang bisa menyinggung isi ceritamu, bukan rekaman atau transkripmu.',
+    'Kalau di perangkat ini ada ceritamu dari 3 hari terakhir, ringkasan satu kalimatnya ikut dikirim saat obrolan dimulai, supaya Nuvo bisa nanya kabarnya. Bisa dimatikan di Pengaturan.',
     'Aplikasi Keluh tidak menyimpan rekamanmu: diproses di memori server, lalu dilepas.',
     'Teks dan hasilnya ada di memori server sampai kamu menghapusnya atau membatalkan persetujuan. Kalau ditinggal, terhapus otomatis sesudah 30 menit tanpa aktivitas.',
-    'Riwayat obrolan (ceritamu dan balasannya) tersimpan di perangkat ini, bisa dihapus kapan saja.',
+    'Riwayat di perangkat ini berisi kartu hasilmu (bisa memuat kutipan ucapanmu) dan teks yang kamu ketik. Bisa dihapus kapan saja.',
     'Keluh bukan layanan darurat atau pengganti psikolog. Sebaiknya jangan sebut nama lengkap atau alamat siapa pun.'
   ];
 
@@ -99,8 +100,49 @@
   function sahut(id, audio) {
     if (!setuju()) return Promise.reject(galat(403, BELUM));
     var form = new FormData();
-    form.append('audio', audio, 'potongan.' + (audio.type.indexOf('mp4') >= 0 ? 'm4a' : audio.type.indexOf('ogg') >= 0 ? 'ogg' : 'webm'));
-    return json('/api/sessions/' + id + '/sahut', { method: 'POST', body: form }, 12);
+    form.append('audio', audio, namaBerkas('potongan', audio));
+    return json('/api/sessions/' + id + '/sahut', { method: 'POST', body: form }, 40).then(function (r) {
+      r.sesi = id;
+      return r;
+    });
+  }
+
+  // ucapan sejauh ini, selagi pengguna masih dalam gilirannya -> { user, draf }
+  function cicil(id, audio, balas) {
+    if (!setuju()) return Promise.reject(galat(403, BELUM));
+    var form = new FormData();
+    form.append('audio', audio, namaBerkas('potongan', audio));
+    return json('/api/sessions/' + id + '/sahut/cicil' + (balas ? '?balas=true' : ''), { method: 'POST', body: form }, 20);
+  }
+
+  // pakai jawaban yang sudah disiapkan sejak jeda tadi; hasilnya sama dengan sahut()
+  function pakai(id, draf) {
+    if (!setuju()) return Promise.reject(galat(403, BELUM));
+    return json('/api/sessions/' + id + '/sahut/pakai?draf=' + draf, { method: 'POST' }, 40).then(function (r) {
+      r.sesi = id;
+      return r;
+    });
+  }
+
+  // suara jawaban terakhir: Response yang badannya mengalir (PCM 16-bit 24 kHz mono)
+  function suaraSahut(id, sinyal) {
+    if (!setuju()) return Promise.reject(galat(403, BELUM));
+    return fetch(BASE + '/api/sessions/' + id + '/sahut/suara', { cache: 'no-store', signal: sinyal }).then(function (res) {
+      if (!res.ok || !res.body) throw galat(res.status, pesanGalat(res.status));
+      return res;
+    });
+  }
+
+  function namaBerkas(nama, audio) {
+    return nama + '.' + (audio.type.indexOf('mp4') >= 0 ? 'm4a' : audio.type.indexOf('ogg') >= 0 ? 'ogg' : 'webm');
+  }
+
+  // akhiri obrolan; potongan = ucapan terakhir yang belum terkirim, atau null
+  function selesai(id, potongan) {
+    if (!setuju()) return Promise.reject(galat(403, BELUM));
+    var form = new FormData();
+    if (potongan) form.append('audio', potongan, namaBerkas('potongan', potongan));
+    return json('/api/sessions/' + id + '/selesai', { method: 'POST', body: potongan ? form : undefined }, 180);
   }
 
   function akhiri(id) {
@@ -128,6 +170,11 @@
     sesiBaru: sesiBaru,
     analisis: analisis,
     sahut: sahut,
+    suaraSahut: suaraSahut,
+    cicil: cicil,
+    pakai: pakai,
+    selesai: selesai,
+    ingat: function (id, teks, kapan) { return kirimJson('/api/sessions/' + id + '/ingat', { text: teks.slice(0, 240), kapan: kapan }); },
     tulis: function (id, teks) { return kirimJson('/api/sessions/' + id + '/text', { text: teks.slice(0, 4000) }); },
     reframe: function (id) { return json('/api/sessions/' + id + '/reframe', { method: 'POST' }, 200); },
     suara: function (id) { return json('/api/sessions/' + id + '/voice', null, 15); },

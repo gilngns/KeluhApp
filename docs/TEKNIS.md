@@ -75,10 +75,24 @@ Jumping to Conclusions · Catastrophizing · Emotional Reasoning · Should State
 Kalimat yang terdeteksi ditandai langsung di transkrip. Kartu reframing berisi pikiran yang ditemukan, penjelasan
 polanya, alternatif yang lebih seimbang, dan satu langkah kecil.
 
-### Stress-Spend Shield
+### Teman cerita, bukan penasihat
 
-Muncul bila Skor Stres Akhir (`0,20 × suara + 0,80 × kata`; curhat tulisan: kata saja) ≥ 40: jeda 5 atau 10 menit, tiga pertanyaan reflektif
-sebelum checkout, dan saran menenangkan diri. Tidak meminta data keuangan apa pun.
+- Nuvo lebih banyak menyimak: perintah gemma melarang saran kecuali diminta, dan bila pengguna bilang tidak punya
+  siapa-siapa, Nuvo mengajak memikirkan satu orang yang dipercaya (bukan "cukup ke aku aja").
+- Ingat cerita terakhir: browser mengambil ringkasan kartu terbaru (maks. 3 hari, bukan krisis) dari riwayat di
+  perangkat, mengirimnya ke `/ingat` saat obrolan dimulai, dan bila sapaan pertama berupa "hai", Nuvo menjawab
+  "Hai, ketemu lagi! Kemarin kamu ... Sekarang gimana rasanya?". Kalimatnya disusun tetap (`sahut.sapa_ingat`):
+  gemma 4B sering merusaknya. Bisa dimatikan di Pengaturan; ada di teks persetujuan (audio-16).
+- Tanpa streak, poin, atau pengingat yang membuat bersalah. Langkah kecil di kartu sesekali berupa menghubungi satu
+  orang yang dipercaya. Bila skor ≥ 67, kartu menyebut Healing119 dengan tenang.
+
+### Kartu hasil: perasaan dulu, bukan skor
+
+Qwen memilih 1–2 kata perasaan dari daftar tetap (`reframe.PERASAAN`; kata di luar daftar dibuang), lalu kartu
+membuka dengan "Kedengarannya kamu lagi capek dan cemas." Menamai perasaan (affect labeling) membantu meredakannya.
+Skor suara vs kata tetap ada, di "Lihat selengkapnya". Rem jeda belanja dibuang 5 Desember 2026: hanya muncul bila
+pengguna kebetulan menyebut belanja, dan datang sesudah cerita, bukan saat checkout. Pengaman di `voice.py` yang
+membuang kalimat AI yang mendorong belanja tetap ada.
 
 ### Transkripsi: hanya di server
 
@@ -93,13 +107,29 @@ Bahasa Indonesia, 30 detik, 72 kata (*Indonesian Emotional Speech*, lihat atribu
 
 - **Diputuskan:** transkripsi hanya di server. Whisper di browser (teks berjalan selagi merekam) dilepas pada
   4 Desember: teksnya tersendat dan sering salah, serta mengharuskan unduhan ±80–100 MB di perangkat pengguna.
-- **Sahutan selagi merekam:** browser mendeteksi jeda bicara dari keras-pelannya suara (`ruang/stt-local.js`). Tiap jeda,
-  potongan ucapan dikirim ke `/sahut` dan disalin Whisper `small` (di GPU bila bisa: ±0,3 dtk, di CPU ±1,5 dtk).
-  Sapaan, panggilan "Nuvo", apa kabar, dan sejenisnya dikenali aturan dan disahut seketika. Selebihnya Qwen lokal hanya
-  memilih jenisnya (±0,15 dtk di GPU): perasaan dalam curhat. Balasannya kalimat tulisan tangan dengan rekaman baku
-  (`app/sahut.py`), diputar sesudah diam ±1,5 dtk dan paling sering tiap 7 dtk. Balasan bebas buatan Qwen dicoba lalu
-  dilepas karena sering janggal. Rekaman penuh baru dikirim saat pengguna menekan Selesai (atau mencapai 60 detik).
-  Pengenalan diuji pada 23 contoh kalimat; ambang jeda belum diuji dengan mikrofon asli, dan belum diukur di VPS.
+- **Obrolan bergiliran (5 Desember):** browser merekam sampai pengguna diam sebentar (1 detik sesudah ucapan pendek, 1,7 detik sesudah cerita; tanpa tombol),
+  mengirim ucapan itu ke `/sahut`, lalu berhenti merekam selagi balasan Nuvo diputar, jadi tidak saling potong. Server
+  Selagi pengguna masih bicara, potongan sejauh ini dikirim ke `/sahut/cicil` (salinannya tidak ditampilkan; tulisan balasan muncul bersamaan dengan suaranya); pada jeda
+  0,35 detik server sudah menyiapkan jawaban, yang baru dipakai lewat `/sahut/pakai` bila diamnya berlanjut. Pendeteksi bicara Silero di server ikut mengakhiri giliran,
+  supaya ruangan bising tidak menahannya. Server
+  menyalinnya dengan Whisper `large-v3-turbo` di GPU (tanpa GPU: `small` di CPU) dan menyimpan teks + audio giliran cerita di RAM, lalu dijawab
+  bebas oleh `gemma3:4b` lokal dengan ingatan 8 giliran. Suara jawaban dibuat ElevenLabs `eleven_v3` dengan penanda rasa, dialirkan lewat `/sahut/suara` dan diputar selagi dibuat (yang
+  dikirim hanya teks jawaban); Flash dicoba dan terdengar datar (`ECHO_SAHUT_TTS_MODEL` untuk kembali). Sapaan, izin bercerita, penutup obrolan, dan cadangan bila model mati memakai kalimat baku yang sudah direkam
+  (hemat kredit); jawaban lain dibatasi sekitar 12 kata. Rekamannya
+  (`frontend/public/suara/`, `backend/scripts/buat_suara.py`). Qwen 3B ditolak untuk jawaban bebas: diuji berdampingan,
+  sering mengulang dan salah tangkap. Tombol "Aku udah lega" memanggil `/selesai`: seluruh giliran dianalisis nada
+  suaranya, transkripnya masuk `/reframe`, dan ringkasan tampil tanpa pesan suara. Total suara per obrolan dibatasi 6 menit.
+  Terukur di laptop (RTX 3050 Ti 4 GB): jawaban teks ±2 dtk sesudah ucapan terkirim, suara v3 mulai berbunyi ±0,9 dtk sesudahnya (alirkan, bukan tunggu utuh). GPU hanya memuat satu
+  model, jadi sesudah ringkasan (Qwen) gemma3 dimuat ulang di latar ±10 dtk; balasan pertama sesudah server baru jalan
+  atau menganggur 30 menit bisa ±15 dtk. Belum diuji dengan mikrofon asli. Di VPS tanpa GPU belum diukur dan
+  kemungkinan terlalu lambat untuk mengobrol.
+- **Kartu hasil (5 Desember):** sesudah ngobrol hanya kartu yang tampil; salinan obrolan tidak ditampilkan maupun
+  disimpan di riwayat. Di depan hanya tiga hal (yang ditangkap, sisi lain, satu langkah kecil), selebihnya di "Lihat
+  selengkapnya", skor tidak dipajang di depan. Teks 17 px, renggang 1,7, rata kiri, baris pendek. Rujukan:
+  [WCAG 1.4.8](https://www.w3.org/WAI/WCAG22/Understanding/visual-presentation),
+  [NHS: cara menulis](https://service-manual.nhs.uk/content/how-we-write) (kalimat dan paragraf pendek, subjudul),
+  [Smashing: merancang untuk pengguna yang tertekan](https://smashingmagazine.com/2026/07/designing-distressed-users-mental-health-apps-ui/)
+  (kurangi beban pikiran, tanpa dasbor padat atau efek mencolok). Belum diuji dengan pengguna.
 - **Tanpa tombol koreksi:** sesudah merekam, proses langsung jalan sampai hasil. Selagi menunggu diputar sapaan
   pendek, ditambah satu lagi bila balasan belum siap (`frontend/public/suara/`, dibuat sekali; tidak ada panggilan ElevenLabs tambahan per curhat).
 - **Model:** `small` bawaan (disarankan di VPS). `large-v3-turbo` sedikit lebih akurat (8,3%; pada audio yang
@@ -119,7 +149,7 @@ Bahasa Indonesia, 30 detik, 72 kata (*Indonesian Emotional Speech*, lihat atribu
 | Audio processing | FFmpeg, NumPy, SciPy |
 | Klasifikasi emosi | Random Forest / MLP |
 | Transkripsi utama | faster-whisper `small` di server |
-| LLM lokal | Ollama, Qwen2.5 3B |
+| LLM lokal | Ollama: Gemma 3 4B (obrolan), Qwen2.5 3B (ringkasan & reframe) |
 | Suara | ElevenLabs Eleven v3, suara Jessica; tawa hanya untuk kabar baik atau cerita ringan. `ECHO_TTS_PROVIDER=off` untuk teks saja |
 | PWA | Web App Manifest, service worker sendiri |
 | Server | Nginx, systemd, Let's Encrypt |

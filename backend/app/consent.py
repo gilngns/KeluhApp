@@ -13,7 +13,7 @@ from .sessions import Session, store
 
 # Samakan dengan CONSENT_VERSION di frontend/public/ruang/api.js (diperiksa tests/test_consent.py).
 # Naikkan setiap isi persetujuan berubah.
-CONSENT_VERSION = "audio-10"
+CONSENT_VERSION = "audio-16"
 
 NO_SESSION = "Sesi tidak ditemukan atau sudah berakhir"
 NOT_AGREED = "Setujui dulu pengiriman suara sebelum mengirim rekaman."

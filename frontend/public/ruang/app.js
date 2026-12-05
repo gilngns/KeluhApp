@@ -35,6 +35,18 @@
   }
   try { var saved = localStorage.getItem('keluh-theme'); setTheme(saved === 'blue' || saved === 'dark'); } catch (e) { setTheme(false); }
 
+  // Nuvo ingat cerita terakhir: bawaan nyala, bisa dimatikan di Pengaturan
+  var KUNCI_INGAT = 'keluh-app.ingat';
+  var ingatSwitch = document.getElementById('ingat-switch');
+  function bolehIngat() { try { return localStorage.getItem(KUNCI_INGAT) !== '0'; } catch (e) { return false; } }
+  function setIngat(nyala) { ingatSwitch.setAttribute('aria-checked', nyala ? 'true' : 'false'); }
+  setIngat(bolehIngat());
+  ingatSwitch.addEventListener('click', function () {
+    var nyala = ingatSwitch.getAttribute('aria-checked') !== 'true';
+    setIngat(nyala);
+    try { localStorage.setItem(KUNCI_INGAT, nyala ? '1' : '0'); } catch (e) {}
+  });
+
   themeSwitch.addEventListener('click', function () {
     var blue = themeSwitch.getAttribute('aria-checked') !== 'true';
     setTheme(blue);
@@ -82,7 +94,7 @@
     else if (!isDesktop() && !drawer.inert) setDrawer(false);
   });
 
-  // ---- Dynamic Island Statistik Mood & Rem Doomspending (hover smooth + histeresis anti-kedip) ----
+  // ---- Dynamic Island Statistik Mood (hover smooth + histeresis anti-kedip) ----
   if (moodIsland) {
     moodIsland.addEventListener('mouseenter', function () {
       if (hoverTimer) { clearTimeout(hoverTimer); hoverTimer = null; }
@@ -278,7 +290,7 @@
     sessionList.appendChild(frag);
   }
 
-  // ---- Statistik mood interaktif (hari, jam sekian, & rem doomspending) ----
+  // ---- Statistik mood interaktif (hari & jam sekian) ----
   var HARI_SINGKAT = ['Min', 'Sen', 'Sel', 'Rab', 'Kam', 'Jum', 'Sab'];
   var BULAN_SINGKAT = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'];
   var TONE_CLASS = {
@@ -310,15 +322,13 @@
       var isi = momen.filter(function (m) { return dayKey(new Date(m.t)) === dayKey(d); });
       var label = (i === 0 ? 'Hari ini, ' : '') + HARI_SINGKAT[d.getDay()] + ' ' + d.getDate() + ' ' + BULAN_SINGKAT[d.getMonth()];
       if (!isi.length) {
-        days.push({ day: HARI_SINGKAT[d.getDay()], dateLabel: label, time: '–', detail: 'Belum ada cerita', height: 6, tone: 'kosong', doom: 'Tidak ada catatan di hari ini' });
+        days.push({ day: HARI_SINGKAT[d.getDay()], dateLabel: label, time: '–', detail: 'Belum ada cerita', height: 6, tone: 'kosong' });
         continue;
       }
       var skor = rata(isi.map(function (m) { return m.final; })), t = tingkat(skor);
-      var jeda = isi.filter(function (m) { return m.paused; }).length;
       days.push({
         day: HARI_SINGKAT[d.getDay()], dateLabel: label, time: jam(isi[isi.length - 1].t) + ' WIB',
-        detail: isi.length + ' cerita · ' + t.nama, height: Math.round(12 + (100 - skor) * 0.38), tone: t.tone,
-        doom: jeda ? jeda + 'x jeda diselesaikan' : skor >= 40 ? 'Belum ada jeda yang diselesaikan' : 'Tidak perlu rem belanja'
+        detail: isi.length + ' cerita · ' + t.nama, height: Math.round(12 + (100 - skor) * 0.38), tone: t.tone
       });
     }
     return days;
@@ -365,20 +375,16 @@
     var islandPill = document.getElementById('island-time-pill');
     var islandWhen = document.getElementById('island-detail-when');
     var islandMood = document.getElementById('island-detail-mood');
-    var islandDoom = document.getElementById('island-detail-doom');
     if (islandPill) islandPill.textContent = d.day + ' · ' + d.time;
     if (islandWhen) islandWhen.textContent = whenText;
     if (islandMood) islandMood.textContent = moodText;
-    if (islandDoom) islandDoom.textContent = 'Rem doomspending: ' + d.doom;
 
     var setBadge = document.getElementById('settings-day-badge');
     var setWhen = document.getElementById('settings-detail-when');
     var setMood = document.getElementById('settings-detail-mood');
-    var setDoom = document.getElementById('settings-detail-doom');
     if (setBadge) setBadge.textContent = d.time;
     if (setWhen) setWhen.textContent = whenText;
     if (setMood) setMood.textContent = moodText;
-    if (setDoom) setDoom.textContent = 'Rem belanja: ' + d.doom;
   }
 
   function selectMoodDay(idx) {
@@ -424,7 +430,6 @@
     momen.forEach(function (m) { var n = tingkat(m.final).nama; hitung[n] = (hitung[n] || 0) + 1; });
     var sering = Object.keys(hitung).sort(function (a, b) { return hitung[b] - hitung[a]; })[0];
     var contoh = momen.filter(function (m) { return tingkat(m.final).nama === sering; })[0];
-    var jeda = momen.filter(function (m) { return m.paused; }).length;
     var tegang = momen.filter(function (m) { return m.final >= 40; });
     var malam = tegang.filter(function (m) { var h = new Date(m.t).getHours(); return h >= 18; }).length;
     var rawan = tegang.length >= 2 && malam * 2 > tegang.length ? 'Tegang paling sering malam hari' : 'Pola jam belum terlihat';
@@ -435,9 +440,8 @@
       var img = document.getElementById(id);
       if (img) img.src = '/maskot/' + (contoh ? tingkat(contoh.final).maskot : 'menyapa') + '.webp';
     });
-    isi('island-doom-main', jeda + 'x jeda diselesaikan');
-    isi('island-doom-peak', rawan);
-    isi('settings-doom-summary', jeda + 'x jeda diselesaikan · ' + rawan.toLowerCase());
+    isi('island-pola', rawan);
+    isi('settings-pola', rawan);
     var sumber = momen.length ? 'Dari ceritamu di perangkat ini' : 'Belum ada cerita 7 hari ini';
     isi('island-source', sumber);
     isi('settings-stat-source', 'Makin tinggi = makin lega · ' + sumber);
@@ -467,7 +471,7 @@
   else if (desktopMQ.addListener) desktopMQ.addListener(syncLayout);
 
   function resetChat() {
-    if (isRecording) stopVoice(false);
+    if (obrolan) batalObrolan();
     KeluhHasil.henti();
     chatThread.innerHTML = '';
     chatThread.style.opacity = '';
@@ -490,7 +494,11 @@
     var tampilkan = function () {
       resetChat();
       chatThread.style.opacity = '0';
-      s.messages.forEach(function (m) { appendMessage(m.role, m.text, false, m.hasil && KeluhHasil.kartu(m.hasil)); });
+      s.messages.forEach(function (m, i) {
+        var sesudah = s.messages[i + 1];
+        if (m.role === 'user' && sesudah && sesudah.hasil && sesudah.hasil.obrolan) return; // salinan obrolan lama
+        appendMessage(m.role, m.text, false, m.hasil && KeluhHasil.kartu(m.hasil));
+      });
       requestAnimationFrame(function () { chatThread.style.opacity = ''; }); // fade masuk (transisi opacity #chat-thread)
     };
     // obrolan lama memudar dulu, baru isi obrolan yang dipilih
@@ -572,7 +580,7 @@
     var p = document.createElement('p');
     p.textContent = text;
     if (isiKartu) {
-      bubble.classList.add('w-full');
+      bubble.className = 'w-full rounded-lg px-gutter-md py-gutter-lg bg-light-surface-container-lowest dark:bg-dark-surface-container border border-light-outline-variant dark:border-dark-outline-variant text-light-on-surface dark:text-dark-on-surface'; // kartu hasil: selebar layar, bukan gelembung
       bubble.appendChild(isiKartu);
     } else {
       bubble.appendChild(p);
@@ -580,13 +588,14 @@
 
     wrapper.appendChild(bubble);
     chatThread.appendChild(wrapper);
+    var posisi = isiKartu ? 'start' : 'end'; // kartu dibaca dari atas, bukan langsung digulung ke ujungnya
 
     if (hiddenThread) {
       if (shouldAnimate && role === 'user') {
         bubble.style.opacity = '0';
         showChatStage(function () { launchSendFly(bubble, wrapper); });
       } else {
-        showChatStage(function () { wrapper.scrollIntoView({ behavior: 'auto', block: 'end' }); });
+        showChatStage(function () { wrapper.scrollIntoView({ behavior: 'auto', block: posisi }); });
       }
       return { bubble: bubble, teks: p };
     }
@@ -594,11 +603,11 @@
     if (shouldAnimate && role === 'user') {
       launchSendFly(bubble, wrapper);
     } else if (shouldAnimate && role === 'ai') {
-      wrapper.scrollIntoView({ behavior: 'smooth', block: 'end' });
+      wrapper.scrollIntoView({ behavior: 'smooth', block: posisi });
       bubble.classList.add('msg-ai-in');
       bubble.addEventListener('animationend', function () { bubble.classList.remove('msg-ai-in'); }, { once: true });
     } else {
-      wrapper.scrollIntoView({ behavior: animate === false ? 'auto' : 'smooth', block: 'end' });
+      wrapper.scrollIntoView({ behavior: animate === false ? 'auto' : 'smooth', block: posisi });
     }
     return { bubble: bubble, teks: p };
   }
@@ -667,34 +676,30 @@
     return k;
   }
 
-  // cerita: { teks } untuk tulisan, atau { rekaman } dari KeluhLocalSTT.stop()
+  // cerita: { teks } untuk tulisan, atau { obrolan, potongan } sesudah ngobrol dengan Nuvo
   function curhat(cerita, gelembung, sesi) {
     sibuk = true;
     var tunggu = appendMessage('ai', '', true);
-    var nuvo = cerita.rekaman
-      ? KeluhHasil.nuvoTunggu('mendengarkan', 'Nuvo lagi menyalin rekamanmu jadi teks')
+    var nuvo = cerita.obrolan
+      ? KeluhHasil.nuvoTunggu('berpikir', 'Nuvo lagi merangkum obrolan kalian')
       : KeluhHasil.nuvoTunggu('berpikir', 'Nuvo lagi membaca ceritamu');
     tunggu.teks.appendChild(nuvo);
     tunggu.bubble.parentElement.setAttribute('data-balasan', '');
     // sapaan "aku dengerin dulu" selagi diproses; dipanggil langsung agar browser masih mengizinkan suara
-    if (!crisisWords.test(cerita.teks || '')) KeluhHasil.sapa();
+    if (!cerita.obrolan && !crisisWords.test(cerita.teks || '')) KeluhHasil.sapa();
     // pengguna bisa pindah obrolan selagi menunggu
     var tampil = function () { return current === sesi && tunggu.bubble.isConnected; };
     var sid, analisis;
-    var siap = cerita.rekaman ? cerita.rekaman.audio : Promise.resolve();
-    siap.then(function (blob) {
-      return KeluhAPI.sesiBaru().then(function (id) {
-        sid = id;
-        return cerita.rekaman ? KeluhAPI.analisis(id, blob) : KeluhAPI.tulis(id, cerita.teks);
-      });
-    }).then(function (a) {
+    var kirimCerita = cerita.obrolan
+      ? cerita.obrolan.sesi.then(function (id) { sid = id; return KeluhAPI.selesai(id, cerita.potongan); })
+      : KeluhAPI.sesiBaru().then(function (id) { sid = id; return KeluhAPI.tulis(id, cerita.teks); });
+    kirimCerita.then(function (a) {
       if (cerita.krisis) { a.crisis = true; a.support = a.support || cerita.krisis; } // terdengar saat mengobrol
       analisis = a;
       var teks = a.transcript.text.trim();
       if (!teks) {
         KeluhAPI.akhiri(sid).catch(function () {});
         KeluhHasil.diam();
-        gelembung.teks.textContent = 'Rekaman tanpa kata yang tertangkap';
         tunggu.teks.textContent = 'Aku belum dengar apa-apa. Coba lagi ya, sedikit lebih dekat ke mikrofon.';
         return;
       }
@@ -718,27 +723,22 @@
 
     function lanjutkan(a) {
       analisis = a;
-      var teks = a.transcript.text;
       if (a.crisis) KeluhHasil.diam(); // bantuan darurat tampil tanpa suara sapaan
-      if (cerita.rekaman) {
-        gelembung.teks.textContent = teks;
-        if (!cerita.sesi) { // saat dicoba ulang jangan dicatat dua kali
-          var dilihat = current;
-          cerita.sesi = record(sesi, 'user', teks);
-          if (dilihat !== sesi || !tunggu.bubble.isConnected) current = dilihat; // pengguna sudah pindah obrolan: jangan ditarik kembali
-        }
-        sesi = cerita.sesi;
-      }
       tunggu.teks.appendChild(nuvo.pose('berpikir', 'Sebentar ya, Nuvo lagi mikir'));
       if (a.crisis && tampil()) tunggu.bubble.insertBefore(KeluhHasil.kartuDukungan(a.support), tunggu.teks);
       return KeluhAPI.reframe(sid).then(function (rf) {
         var h = KeluhHasil.ringkas(a, rf);
         if (h.krisis) KeluhHasil.diam();
-        KeluhHasil.catatMomen(h.t, h.skor, cerita.rekaman && cerita.rekaman.seconds);
-        record(sesi, 'ai', h.inti || h.catatan, h);
+        h.obrolan = !!cerita.obrolan;
+        KeluhHasil.catatMomen(h.t, h.skor, h.obrolan && a.vocal && a.vocal.recorded);
+        // obrolan suara: yang disimpan di perangkat hanya kartunya, bukan salinan obrolan
+        var dilihat = current, terlihat = tampil();
+        var tersimpan = record(sesi, 'ai', (h.obrolan && h.ringkasan) || h.inti || h.catatan, h);
+        if (terlihat) sesi = tersimpan;
+        else current = dilihat; // pengguna sudah pindah obrolan: jangan ditarik kembali
         if (!tampil()) return;
         if (!h.krisis) nuvo.pose('menyemangati', 'Hampir siap');
-        return (h.krisis ? Promise.resolve(null) : KeluhHasil.siapkanPesan(sid)).then(function (pesan) {
+        return (h.krisis || h.obrolan ? Promise.resolve(null) : KeluhHasil.siapkanPesan(sid)).then(function (pesan) {
           if (!tampil()) return;
           tunggu.bubble.parentElement.remove();
           appendMessage('ai', '', true, KeluhHasil.kartu(h, sid, pesan));
@@ -777,10 +777,13 @@
 
   // Rekam saja (stt-local.js); server yang menyalin. Layanan suara bawaan browser sengaja tidak dipakai:
   // ia mengirim suara ke pihak ketiga dan menyaring kata kasar.
-  var MIN_SECONDS = 5;
-  var obrolan = null, krisisTerdengar = null;
+  var obrolan = null; // obrolan suara yang sedang berjalan
   var DENGAR = caption.textContent.trim();
   var voiceStatus = document.getElementById('voice-status');
+  function keterangan(teks) {
+    caption.textContent = teks;
+    caption.classList.toggle('berisi', teks !== DENGAR); // titik "mendengarkan" tidak menempel pada kalimat
+  }
   function setVoiceStatus(msg) { voiceStatus.textContent = msg || ''; }
 
   function voiceFallback(msg) {
@@ -791,67 +794,131 @@
     setTimeout(function () { welcomeHeading.textContent = defaultHeading; }, 4000);
   }
 
+  var PETUNJUK = {
+    dengar: 'Ngomong aja. Kalau kamu diam sebentar, gantian Nuvo.',
+    pikir: '',
+    bicara: 'Nuvo lagi ngomong'
+  };
+
+  // Cerita terakhir (3 hari) dari riwayat di perangkat ini -> { teks, kapan } atau null
+  var KAPAN = ['tadi', 'kemarin', 'dua hari lalu', 'tiga hari lalu'];
+  function ceritaTerakhir() {
+    if (!bolehIngat()) return null;
+    var hari = function (t) { var d = new Date(t); return new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime(); };
+    for (var i = 0; i < sessions.length; i++) {
+      var pesan = sessions[i].messages || [];
+      for (var j = pesan.length - 1; j >= 0; j--) {
+        var h = pesan[j].hasil;
+        if (!h || typeof h.t !== 'number') continue;
+        var selisih = Math.round((hari(Date.now()) - hari(h.t)) / 864e5);
+        if (selisih < 0 || selisih > 3) return null; // riwayat urut terbaru: yang lebih lama tidak perlu dicek
+        if (h.krisis || !h.ringkasan) return null; // cerita yang sangat berat tidak diungkit otomatis
+        return { teks: h.ringkasan, kapan: KAPAN[selisih] };
+      }
+    }
+    return null;
+  }
+
+  // satu giliran: kirim ucapan, lalu putar balasan Nuvo
+  function giliran(ruang, ucapan, draf) {
+    var jalan = ruang.sesi.then(function (id) {
+      var biasa = function () { return KeluhAPI.sahut(id, ucapan); };
+      if (!draf) return biasa();
+      return draf.then(function (h) { return h && h.draf ? KeluhAPI.pakai(id, h.draf).catch(biasa) : biasa(); });
+    }).then(function (r) {
+      var nomor = ++ruang.nomor; // sudah ada balasan: salinan ucapan yang datang terlambat tidak menimpanya
+      if (obrolan !== ruang) return null; // dibatalkan
+      if (r.user) ruang.pesan.push(r);
+      if (r.crisis) { ruang.krisis = r.support; setTimeout(akhiriObrolan, 0); return null; } // langsung ke bantuan
+      if (ruang.tutup || !r.text) return null; // tidak terdengar apa-apa
+      return {
+        putar: function () {
+          // tulisannya muncul bersamaan dengan suaranya, bukan sebagai tahap tersendiri
+          return KeluhHasil.sahut(r, function () { if (obrolan === ruang) keterangan(r.text); }).then(function () {
+            if (r.done) akhiriObrolan(); else if (ruang.nomor === nomor) keterangan(DENGAR);
+          });
+        }
+      };
+    }, function (e) {
+      if (obrolan === ruang && !ruang.tutup) keterangan(e.message);
+      return null;
+    });
+    ruang.jalan = jalan;
+    return jalan;
+  }
+
+  // selagi pengguna bicara: server menyalin dan menyiapkan jawaban di belakang layar
+  function tangkap(ruang, potongan, balas) {
+    return ruang.sesi.then(function (id) { return KeluhAPI.cicil(id, potongan, balas); })
+      .catch(function () { return null; }); // gagal: giliran tetap dikirim utuh seperti biasa
+  }
+
   function startVoice() {
-    if (sibuk) return;
+    if (sibuk || obrolan) return;
     if (!window.KeluhLocalSTT || !navigator.mediaDevices || !window.MediaRecorder) {
       return voiceFallback('Browser ini belum dukung suara. Ketik aja curhatanmu ya.');
     }
     denganPersetujuan(function () {
       KeluhHasil.henti();
-      KeluhHasil.siapkanSahut(); // dimuat selagi masih dalam klik pengguna, agar sahutannya seketika
+      KeluhHasil.siapkanSahut(); // selagi masih dalam klik pengguna, agar balasannya boleh diputar
+      var terakhir = ceritaTerakhir();
+      var sesi = KeluhAPI.sesiBaru().then(function (id) {
+        if (!terakhir) return id;
+        return KeluhAPI.ingat(id, terakhir.teks, terakhir.kapan).then(function () { return id; }, function () { return id; });
+      });
+      var ruang = obrolan = { sesi: sesi, pesan: [], nomor: 0, jalan: Promise.resolve() };
+      ruang.sesi.catch(function () {});
       setRecordingUI(true);
-      caption.textContent = DENGAR;
-      var kirim = function () { if (isRecording) stopVoice(true); };
-      krisisTerdengar = null;
+      keterangan(DENGAR);
       KeluhLocalSTT.start({
-        onTick: function (d) { setVoiceStatus(d + ' dtk · tekan Selesai kalau ceritamu sudah (paling lama 60)'); },
-        onSahut: function (potongan) {
-          var ruang = obrolan || (obrolan = { sesi: KeluhAPI.sesiBaru() }), jawab;
-          return ruang.sesi.then(function (id) { return KeluhAPI.sahut(id, potongan); }).then(function (r) { jawab = r; },
-            function () { jawab = {}; }).then(function () {
-            if (obrolan !== ruang || !isRecording) return null;
-            if (jawab.crisis) { krisisTerdengar = jawab.support; kirim(); return null; } // langsung ke bantuan
-            if (!jawab.text) return null;
-            return {
-              delay: jawab.delay,
-              putar: function () {
-                caption.textContent = jawab.text;
-                return KeluhHasil.sahut(jawab).then(function () { caption.textContent = DENGAR; });
-              }
-            };
-          });
-        },
-        onLimit: kirim
+        onGiliran: function (ucapan, draf) { return giliran(ruang, ucapan, draf); },
+        onCicil: function (potongan, balas) { return tangkap(ruang, potongan, balas); },
+        onKeadaan: function (k) { if (obrolan === ruang) setVoiceStatus(PETUNJUK[k]); }
       }).catch(function (err) {
-        KeluhLocalSTT.cancel();
+        batalObrolan();
         voiceFallback(err && err.name === 'NotAllowedError' ? 'Izin mikrofon ditolak. Ketik aja curhatanmu ya.' : 'Mikrofon nggak bisa dipakai. Ketik aja ya.');
       });
     });
   }
 
-  // sesi sementara untuk sahutan: dihapus dari server begitu rekamannya selesai
-  function tutupObrolan() {
+  function batalObrolan() {
     var ruang = obrolan;
     obrolan = null;
+    KeluhLocalSTT.cancel();
+    KeluhHasil.henti();
+    setRecordingUI(false);
+    setVoiceStatus('');
+    keterangan(DENGAR);
     if (ruang) ruang.sesi.then(KeluhAPI.akhiri).catch(function () {});
   }
 
-  function stopVoice(sendIt) {
-    tutupObrolan();
+  // "Aku udah lega": langsung ke kartu ringkasan; obrolannya tidak ditampilkan lagi
+  function akhiriObrolan() {
+    var ruang = obrolan;
+    if (!ruang || ruang.tutup) return;
+    ruang.tutup = true;
+    var potongan = KeluhLocalSTT.stop();
+    KeluhHasil.henti();
     setRecordingUI(false);
-    setVoiceStatus('');
-    if (!sendIt) return KeluhLocalSTT.cancel();
-    var rekaman = KeluhLocalSTT.stop();
-    if (rekaman.seconds < MIN_SECONDS && !krisisTerdengar) return voiceFallback('Terlalu singkat. Cerita minimal 5 detik, ya.');
-    var gelembung = appendMessage('user', 'Rekaman ' + Math.round(rekaman.seconds) + ' detik', true);
-    curhat({ rekaman: rekaman, krisis: krisisTerdengar }, gelembung, current);
+    setVoiceStatus('Sebentar ya…');
+    Promise.all([potongan, ruang.jalan]).then(function (h) {
+      if (obrolan !== ruang) return;
+      obrolan = null;
+      setVoiceStatus('');
+      keterangan(DENGAR);
+      if (!ruang.pesan.length && !h[0]) {
+        ruang.sesi.then(KeluhAPI.akhiri).catch(function () {});
+        return voiceFallback('Belum ada cerita yang kedengaran. Coba ngobrol lagi, ya.');
+      }
+      curhat({ obrolan: ruang, potongan: h[0], krisis: ruang.krisis }, null, current);
+    });
   }
 
   btnVoiceToggle.addEventListener('click', function () {
-    if (isRecording) stopVoice(false); else startVoice();
+    if (obrolan) batalObrolan(); else startVoice();
   });
   btnMiniMic.addEventListener('click', function () { if (!sibuk) showVoiceStage(true); });
-  btnStopSend.addEventListener('click', function () { stopVoice(true); });
+  btnStopSend.addEventListener('click', akhiriObrolan);
 
   textInput.addEventListener('focus', function () {
     if (!voiceStage.classList.contains('hidden') && !isRecording) {

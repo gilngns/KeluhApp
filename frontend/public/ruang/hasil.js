@@ -1,13 +1,17 @@
-// Kartu hasil di ruang curhat: sudut pandang lain, rem jeda belanja, dukungan krisis, dan "Pesan untukmu".
+// Kartu hasil di ruang curhat: perasaan yang terdengar, sudut pandang lain, dukungan krisis, dan "Pesan untukmu".
 // Semua teks dari pengguna/AI dipasang lewat textContent (tidak pernah innerHTML).
 // API: window.KeluhHasil
 (function () {
-  var MOMEN = 'keluh-app.momen.v1'; // hanya waktu, skor, durasi, dan jeda: dipakai statistik di perangkat ini
+  var MOMEN = 'keluh-app.momen.v1'; // hanya waktu, skor, dan durasi: dipakai statistik di perangkat ini
   var TEKS = 'font-body text-body-md text-light-on-surface dark:text-dark-on-surface';
   var LEMAH = 'font-label text-label-sm font-normal text-light-on-surface-variant dark:text-dark-on-surface-variant';
-  var KOTAK = 'rounded-md bg-light-surface-container-low dark:bg-dark-surface-container-low px-gutter-md py-gutter-sm flex flex-col gap-gutter-xs';
   var TOMBOL = 'self-start rounded-full px-gutter-md py-gutter-sm font-label text-label-lg bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary';
   var TAUTAN = 'self-start inline-flex items-center gap-gutter-xs font-label text-label-sm text-light-secondary dark:text-dark-secondary hover:opacity-80';
+  // Teks kartu hasil: besar, renggang, rata kiri, baris pendek (WCAG 1.4.8) agar enak dibaca saat pikiran penuh
+  var BACA = 'font-body text-[17px] leading-[1.7] max-w-[62ch] text-pretty text-light-on-surface dark:text-dark-on-surface';
+  var JUDUL = 'font-label text-label-lg text-light-on-surface-variant dark:text-dark-on-surface-variant';
+
+  var KOTAK_LANGKAH = 'rounded-lg bg-light-surface-container-low dark:bg-dark-surface-container-low px-gutter-md py-gutter-md';
 
   var DUKUNGAN = {
     title: 'Kamu tidak harus menghadapinya sendirian',
@@ -70,10 +74,6 @@
     if (durasi) m.d = Math.round(durasi);
     simpanMomen(momen().concat(m));
   }
-  function tandaiJeda(t) {
-    simpanMomen(momen().map(function (m) { if (m.t === t) m.paused = true; return m; }));
-    document.dispatchEvent(new CustomEvent('keluh-momen'));
-  }
   function hapusMomen() {
     try { localStorage.removeItem(MOMEN); } catch (e) { /* tidak ada */ }
   }
@@ -119,42 +119,6 @@
     return k;
   }
 
-  // ---- rem jeda belanja: timer hanya ada di layar, tidak ada data keuangan ----
-  function kartuJeda(rem, t) {
-    var k = el('div', 'rounded-md border-2 border-light-secondary dark:border-dark-secondary px-gutter-md py-gutter-sm flex flex-col gap-gutter-sm');
-    k.appendChild(el('h3', 'font-headline text-headline-md', 'Rem jeda belanja'));
-    if (rem.trigger) k.appendChild(el('p', TEKS, 'Yang mungkin memicu: ' + rem.trigger));
-    k.appendChild(el('p', TEKS, 'Coba ini dulu: ' + rem.alternative));
-    var status = el('p', 'font-headline text-headline-lg tabular-nums hidden');
-    var tanya = el('p', TEKS + ' hidden');
-    tanya.setAttribute('aria-live', 'polite');
-    var mulai = tombol(TOMBOL, 'Mulai jeda ' + rem.pause_minutes + ' menit', function () {
-      var total = rem.pause_minutes * 60000, akhir = Date.now() + total;
-      mulai.classList.add('hidden');
-      status.classList.remove('hidden');
-      tanya.classList.remove('hidden');
-      function detak() {
-        var sisa = Math.max(0, akhir - Date.now()), d = Math.ceil(sisa / 1000);
-        status.textContent = Math.floor(d / 60) + ':' + String(d % 60).padStart(2, '0');
-        var q = rem.questions[Math.floor((total - sisa) / 60000) % rem.questions.length];
-        if (tanya.textContent !== q) tanya.textContent = q;
-        if (!sisa) {
-          clearInterval(id);
-          status.textContent = 'Jeda selesai';
-          tanya.textContent = 'Kalau kamu masih ingin membelinya, tidak apa-apa. Yang penting keputusan itu datang darimu.';
-          tandaiJeda(t);
-        }
-      }
-      var id = setInterval(detak, 500);
-      aktif.push(function () { clearInterval(id); });
-      detak();
-    });
-    k.appendChild(status);
-    k.appendChild(tanya);
-    k.appendChild(mulai);
-    return k;
-  }
-
   // ---- sapaan selagi diproses: rekaman tetap (dibuat sekali dengan ElevenLabs) ----
   // Satu sapaan langsung (dua variasi bergantian); bila balasan belum juga siap, satu lagi sesudah jeda.
   var JEDA_SAPAAN = 7000; // ms sesudah sapaan pertama selesai
@@ -191,25 +155,120 @@
 
   // ---- sahutan kilat selagi pengguna bercerita (mode ngobrol): dari server, atau rekaman baku bila gagal ----
   var klip = {};
+  var rekaman = {}, pemutar = null, konteks = null;
+  // -> Promise<URL | null>; null bila rekaman balasan itu belum dibuat (backend/scripts/buat_suara.py)
+  function muat(nama) {
+    return rekaman[nama] || (rekaman[nama] = fetch('/suara/' + nama + '.mp3').then(function (r) {
+      return r.ok ? r.blob().then(function (b) { return URL.createObjectURL(b); }) : null;
+    }).catch(function () { delete rekaman[nama]; return null; }));
+  }
+  // dipanggil selagi masih dalam klik pengguna: pemutarnya dibuat dan sapaan yang paling sering dimuat lebih dulu
   function siapkanSahut() {
-    ['hai', 'hai-lagi', 'panggil', 'kabar', 'boleh', 'dengerin', 'siapa', 'makasih', 'sedih', 'kesal', 'cemas', 'capek', 'senang',
-      'terus', 'lanjut'].forEach(function (n) {
-      if (klip[n]) return;
-      klip[n] = new Audio('/suara/' + n + '.mp3');
-      klip[n].preload = 'auto';
+    pemutar = pemutar || new Audio();
+    var K = window.AudioContext || window.webkitAudioContext;
+    if (K && !konteks) konteks = new K();
+    if (konteks && konteks.state === 'suspended') konteks.resume().catch(function () {});
+    ['hai', 'boleh', 'panggil'].forEach(muat);
+  }
+
+  // tanpa rekaman: dibacakan suara bawaan perangkat bila ada yang lokal, selain itu cukup waktu untuk membaca
+  function bacaSendiri(teks) {
+    return new Promise(function (selesai) {
+      var v = suaraLokal();
+      if (!v) return setTimeout(selesai, Math.min(5000, 900 + teks.length * 50));
+      var u = new SpeechSynthesisUtterance(teks);
+      u.voice = v;
+      u.lang = v.lang;
+      u.onend = u.onerror = function () { selesai(); };
+      window.speechSynthesis.speak(u);
     });
   }
-  // r = { text, clip } -> Promise yang selesai sesudah sahutannya terdengar/terbaca
-  function sahut(r) {
+
+  function putarUrut(urls) {
+    return urls.reduce(function (antre, url) {
+      return antre.then(function (lanjut) {
+        if (!lanjut) return false;
+        return new Promise(function (ok) {
+          pemutar.onended = function () { ok(true); };
+          pemutar.onerror = function () { ok(false); };
+          pemutar.onpause = function () { if (!pemutar.ended) ok(false); };
+          pemutar.src = url;
+          pemutar.play().catch(function () { ok(false); });
+        });
+      });
+    }, Promise.resolve(true));
+  }
+
+  // Suara jawaban diputar selagi masih diunduh -> Promise<boolean>; false bila tidak ada bunyi yang sempat diputar.
+  var LAJU = 24000, PENYANGGA = 0.15; // detik ditahan sebelum bunyi pertama, agar tidak tersendat
+  function putarAlir(sid, hentikan, mulai) {
+    if (!konteks || !window.AbortController) return Promise.resolve(false);
+    var kendali = new AbortController(), sumber = [], sisa = null, kapan = 0, usai = false;
+    var batasUnduh = setTimeout(function () { kendali.abort(); }, 30000);
+    hentikan.push(function () {
+      usai = true;
+      kendali.abort();
+      sumber.forEach(function (s) { try { s.stop(); } catch (e) { /* sudah berhenti */ } });
+    });
+    function jadwalkan(bytes) {
+      if (sisa) { // potongan jaringan bisa memotong satu sampel di tengah
+        var gabung = new Uint8Array(sisa.length + bytes.length);
+        gabung.set(sisa);
+        gabung.set(bytes, sisa.length);
+        bytes = gabung;
+      }
+      var n = bytes.length >> 1;
+      sisa = bytes.length % 2 ? bytes.slice(n * 2) : null;
+      if (!n) return;
+      var buf = konteks.createBuffer(1, n, LAJU), data = buf.getChannelData(0);
+      var lihat = new DataView(bytes.buffer, bytes.byteOffset, n * 2);
+      for (var i = 0; i < n; i++) data[i] = lihat.getInt16(i * 2, true) / 32768;
+      var s = konteks.createBufferSource();
+      s.buffer = buf;
+      s.connect(konteks.destination);
+      kapan = Math.max(kapan, konteks.currentTime + (sumber.length ? 0.02 : PENYANGGA));
+      s.start(kapan);
+      if (!sumber.length) mulai();
+      kapan += buf.duration;
+      sumber.push(s);
+    }
+    function tuntas() {
+      clearTimeout(batasUnduh);
+      if (usai || !sumber.length) return sumber.length > 0;
+      return new Promise(function (ok) {
+        setTimeout(function () { ok(true); }, Math.max(0, kapan - konteks.currentTime) * 1000 + 80);
+      });
+    }
+    return konteks.resume().then(function () { return KeluhAPI.suaraSahut(sid, kendali.signal); }).then(function (res) {
+      var pembaca = res.body.getReader();
+      return (function baca() {
+        return pembaca.read().then(function (p) {
+          if (p.done || usai) return null;
+          jadwalkan(p.value);
+          return baca();
+        });
+      })();
+    }).then(tuntas, tuntas); // putus di tengah: yang sudah terjadwal tetap selesai diputar
+  }
+
+  // r = { text, voice: ada suara yang dialirkan, sesi, clips: [nama rekaman] } -> Promise yang selesai sesudah balasannya terdengar/terbaca
+  // mulai() dipanggil sekali, tepat saat balasannya mulai terdengar (atau terbaca, bila tanpa suara)
+  function sahut(r, mulai) {
     siapkanSahut();
-    var a = r.clip && klip[r.clip];
-    var baca = Math.min(4000, 800 + r.text.length * 50); // tanpa suara, tulisannya tetap sempat terbaca
-    return new Promise(function (selesai) {
-      if (!a) return setTimeout(selesai, baca);
-      a.onended = a.onerror = a.onpause = function () { setTimeout(selesai, 0); };
-      a.currentTime = 0;
-      a.play().catch(function () { setTimeout(selesai, baca); });
-      aktif.push(function () { a.pause(); });
+    var batal = false, hentikan = [], sudah = false;
+    var tandai = function () { if (!sudah && mulai) mulai(); sudah = true; };
+    aktif.push(function () { batal = true; pemutar.pause(); hentikan.forEach(function (f) { f(); }); });
+    if (r.voice) {
+      return putarAlir(r.sesi, hentikan, tandai).then(function (terdengar) {
+        if (terdengar || batal) return null;
+        tandai();
+        return bacaSendiri(r.text);
+      });
+    }
+    return Promise.all((r.clips || []).map(muat)).then(function (urls) {
+      if (batal) return null;
+      tandai();
+      return urls.length && urls.every(Boolean) ? putarUrut(urls) : bacaSendiri(r.text);
     });
   }
 
@@ -293,7 +352,6 @@
     var utama = temuan.filter(function (f) { return f.reframe; })[0] || temuan[0];
     return {
       t: Date.now(),
-      belanja: /belanja|checkout|check out|keranjang|beli|shopee|tokopedia|lazada|diskon|paylater|jajan/i.test((analisis.transcript || {}).text || ''),
       krisis: krisis,
       dukungan: krisis ? rf.support || analisis.support : null,
       kutipan: krisis || !utama ? '' : utama.quote,
@@ -303,55 +361,72 @@
       tanya: r.reflection_question,
       temuan: krisis ? [] : temuan.map(function (f) { return { nama: f.name, kutipan: f.quote, penjelasan: f.explanation, sudut: f.reframe }; }),
       skor: m.final, tingkat: m.final_level, suara: m.vocal, kata: m.text, catatan: m.insight,
-      jeda: !krisis && m.shield.active ? m.shield : null,
+      perasaan: krisis ? [] : (r.feelings || []).slice(0, 2),
       cadangan: r.source === 'fallback'
     };
   }
 
+  // "Kedengarannya kamu lagi capek dan cemas." Menamai perasaan membantu meredakannya.
+  function namaPerasaan(p) {
+    if (!p || !p.length) return '';
+    return 'Kedengarannya kamu lagi ' + p.join(' dan ') + '.';
+  }
+
+  // satu bagian = satu subjudul + paling banyak beberapa kalimat pendek
+  function bagian(judul, isi, cls) {
+    var b = el('section', 'flex flex-col gap-gutter-xs' + (cls ? ' ' + cls : ''));
+    b.appendChild(el('h3', JUDUL, judul));
+    isi.forEach(function (t) { if (t) b.appendChild(el('p', BACA, t)); });
+    return b;
+  }
+
   // sid & pesan diberikan hanya untuk hasil baru: tombol hapus dari server & pesan suara. Riwayat lama tampil tanpa itu.
   function kartu(h, sid, pesan) {
-    var k = el('div', 'w-full flex flex-col gap-gutter-sm');
+    var k = el('article', 'kartu-hasil w-full flex flex-col gap-gutter-lg text-left');
     if (h.krisis) k.appendChild(kartuDukungan(h.dukungan));
     var nuvo = h.krisis || h.skor >= 67 ? 'memeluk' : h.skor >= 40 ? 'menyemangati' : 'lega';
-    var img = el('img', 'w-16 h-16 self-start');
+    var kepala = el('header', 'flex items-center gap-gutter-sm');
+    var img = el('img', 'w-14 h-14 shrink-0');
     img.src = '/maskot/' + nuvo + '.webp';
     img.alt = '';
-    k.appendChild(img);
+    kepala.appendChild(img);
+    if (!h.krisis) kepala.appendChild(el('h2', 'font-headline text-headline-md text-pretty', 'Makasih udah cerita.'));
+    k.appendChild(kepala);
     if (h.krisis) {
-      if (h.inti) k.appendChild(el('p', 'font-headline text-headline-md text-pretty', h.inti));
+      if (h.inti) k.appendChild(el('p', BACA, h.inti));
       if (sid) k.appendChild(tombolHapus(sid));
       return k;
     }
-    // Yang tampil di depan hanya ringkasan (dan rem belanja bila ada soal belanja). Selebihnya di "Lihat selengkapnya".
-    k.appendChild(el('p', 'font-headline text-headline-md text-pretty', h.ringkasan || h.inti));
+    // Di depan hanya tiga hal: yang ditangkap, sudut pandang lain, satu langkah kecil. Selebihnya dibuka kalau mau.
+    k.appendChild(bagian('Yang aku tangkap', [namaPerasaan(h.perasaan), h.ringkasan || h.inti]));
+    var sudut = h.temuan.filter(function (f) { return f.sudut; })[0];
+    if (sudut) k.appendChild(bagian('Coba lihat dari sisi lain', [sudut.sudut]));
+    if (h.langkah) k.appendChild(bagian('Satu langkah kecil, kalau kamu mau', [h.langkah], KOTAK_LANGKAH));
+    // Keluh teman dengar, bukan pengganti psikolog: bila terbaca berat, tunjukkan jalannya tanpa menakut-nakuti
+    if (h.skor >= 67) k.appendChild(bagian('Kalau beratnya nggak kunjung reda', ['Ngobrol sama psikolog atau konselor bisa bantu banget. Healing119 gratis: telepon 119 ext 8 atau chat di healing119.id.']));
     if (pesan) {
       k.appendChild(kartuSuara(pesan));
     } else {
       if (sid) cukup(); // hasil baru tanpa pesan suara
-      var baca = tombolBaca(h.ringkasan || h.inti);
+      var baca = !h.obrolan && tombolBaca(h.ringkasan || h.inti); // ringkasan obrolan dibaca sendiri
       if (baca) k.appendChild(baca);
     }
-    if (h.jeda && h.belanja) k.appendChild(kartuJeda(h.jeda, h.t));
 
-    var d = el('details', KOTAK);
-    d.appendChild(el('summary', 'cursor-pointer font-label text-label-lg', 'Lihat selengkapnya'));
-    if (h.kutipan) d.appendChild(el('p', LEMAH, 'Kamu bilang, “' + h.kutipan + '”'));
-    if (h.inti && h.temuan.length) d.appendChild(el('p', TEKS, 'Sudut lain: ' + h.inti));
-    if (h.langkah) d.appendChild(el('p', TEKS, 'Satu langkah kecil: ' + h.langkah));
-    if (h.tanya) d.appendChild(el('p', TEKS, h.tanya));
+    var d = el('details', 'border-t border-light-outline-variant dark:border-dark-outline-variant pt-gutter-sm');
+    d.appendChild(el('summary', 'cursor-pointer font-label text-label-lg py-gutter-xs', 'Lihat selengkapnya'));
+    var isi = el('div', 'flex flex-col gap-gutter-lg pt-gutter-md pb-gutter-sm');
+    if (h.tanya) isi.appendChild(bagian('Buat direnungkan pelan-pelan', [h.tanya]));
     h.temuan.forEach(function (f) {
-      var b = el('div', 'border-t border-light-outline-variant dark:border-dark-outline-variant pt-gutter-sm flex flex-col gap-gutter-xs');
-      b.appendChild(el('p', 'font-label text-label-lg', f.nama));
-      b.appendChild(el('p', LEMAH, '“' + f.kutipan + '”'));
-      if (f.penjelasan) b.appendChild(el('p', TEKS, f.penjelasan));
-      d.appendChild(b);
+      var b = bagian('Pola pikir yang mungkin muncul: ' + f.nama, ['Kamu bilang, “' + f.kutipan + '”', f.penjelasan]);
+      if (f !== sudut && f.sudut) b.appendChild(el('p', BACA, 'Sisi lainnya: ' + f.sudut));
+      isi.appendChild(b);
     });
-    d.appendChild(el('p', TEKS, 'Skor stres ' + Math.round(h.skor) + ' dari 100 (' + h.tingkat + ')' + (h.suara === null || h.suara === undefined
-      ? '.' : ': nada suara ' + Math.round(h.suara) + ', isi kata ' + Math.round(h.kata) + '.')));
-    if (h.catatan) d.appendChild(el('p', TEKS, h.catatan));
-    if (h.jeda && !h.belanja) d.appendChild(kartuJeda(h.jeda, h.t));
-    if (h.cadangan) d.appendChild(el('p', LEMAH, 'Model bahasa sedang tidak tersedia, jadi kali ini dibaca dengan pencocokan pola sederhana.'));
-    d.appendChild(el('p', LEMAH, 'Skor suara hanya sinyal pendukung dan ini bukan diagnosis.'));
+    var angka = bagian('Seberapa berat terbacanya', ['Skor stres ' + Math.round(h.skor) + ' dari 100 (' + h.tingkat + ')' + (h.suara === null || h.suara === undefined
+      ? '.' : ': nada suara ' + Math.round(h.suara) + ', isi kata ' + Math.round(h.kata) + '.'), h.catatan]);
+    angka.appendChild(el('p', LEMAH, 'Skor suara hanya sinyal pendukung dan ini bukan diagnosis.'));
+    isi.appendChild(angka);
+    if (h.cadangan) isi.appendChild(el('p', LEMAH, 'Model bahasa sedang tidak tersedia, jadi kali ini dibaca dengan pencocokan pola sederhana.'));
+    d.appendChild(isi);
     k.appendChild(d);
     if (sid) k.appendChild(tombolHapus(sid));
     return k;

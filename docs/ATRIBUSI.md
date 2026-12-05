@@ -29,6 +29,8 @@ rekaman aktris dari *Indonesian Emotional Speech* dan hasil olahan INESCO; kedua
 
 - [faster-whisper](https://github.com/SYSTRAN/faster-whisper) (MIT, bobot Whisper dari OpenAI).
 - [Qwen2.5](https://huggingface.co/Qwen) via [Ollama](https://ollama.com).
+- [Gemma 3 4B](https://ollama.com/library/gemma3) untuk jawaban obrolan, tunduk pada
+  [Gemma Terms of Use](https://ai.google.dev/gemma/terms).
 
 ## Suara "Pesan untukmu"
 

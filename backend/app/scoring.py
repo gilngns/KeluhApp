@@ -1,5 +1,5 @@
 """Membandingkan tekanan nada suara vs beban isi kata-kata ("cermin"), menggabungkan keduanya
-menjadi Skor Stres Akhir, dan menyusun Stress-Spend Shield (rem jeda belanja impulsif)."""
+menjadi Skor Stres Akhir."""
 from __future__ import annotations
 
 # Isi kata jauh lebih berbobot: pada suara Indonesia model emosi hanya sedikit di atas tebakan acak
@@ -7,36 +7,8 @@ from __future__ import annotations
 VOICE_WEIGHT = 0.20
 TEXT_WEIGHT = 0.80
 
-SHIELD_PAUSE_MINUTES = {"tinggi": 10, "sedang": 5, "rendah": 0}
-SHIELD_QUESTIONS = (
-    "Ini kebutuhan, atau cara cepat supaya perasaanku membaik?",
-    "Kalau kutunda sampai besok, apakah aku masih mau membelinya?",
-    "Uang ini sebenarnya sudah kurencanakan untuk apa?",
-)
-SHIELD_DEFAULT_ALTERNATIVE = (
-    "Sebelum membuka aplikasi belanja, minum segelas air dan jalan kaki sebentar 10 menit. "
-    "Kalau keinginannya masih ada setelah itu, catat dulu dan putuskan besok."
-)
-
-
 def final_score(vocal_stress: float, text_negativity: float) -> float:
     return VOICE_WEIGHT * vocal_stress + TEXT_WEIGHT * text_negativity
-
-
-def spend_shield(final: float, llm_part: dict | None = None) -> dict:
-    """Rem jeda belanja. Aktif bila Skor Stres Akhir sedang/tinggi. Tidak meminta data keuangan apa pun."""
-    lvl = level(final)
-    part = llm_part if isinstance(llm_part, dict) else {}
-    trigger = str(part.get("trigger") or "").strip()[:240]
-    alternative = str(part.get("alternative") or "").strip()[:300] or SHIELD_DEFAULT_ALTERNATIVE
-    return {
-        "level": lvl,
-        "active": lvl != "rendah",
-        "pause_minutes": SHIELD_PAUSE_MINUTES[lvl],
-        "trigger": trigger,
-        "alternative": alternative,
-        "questions": list(SHIELD_QUESTIONS),
-    }
 
 
 def level(score: float) -> str:
@@ -47,7 +19,7 @@ def level(score: float) -> str:
     return "rendah"
 
 
-def text_mirror(text_negativity: float, spend: dict | None = None) -> dict:
+def text_mirror(text_negativity: float) -> dict:
     """Curhat lewat tulisan: tidak ada suara untuk dibandingkan, skor akhir = beban kata."""
     lvl = level(text_negativity)
     return {
@@ -55,11 +27,10 @@ def text_mirror(text_negativity: float, spend: dict | None = None) -> dict:
         "vocal_level": None, "text_level": lvl,
         "insight": "Kali ini kamu bercerita lewat tulisan, jadi skornya hanya dari isi kata-katamu.",
         "final": round(text_negativity, 1), "final_level": lvl, "weights": {"voice": 0.0, "text": 1.0},
-        "shield": spend_shield(text_negativity, spend),
     }
 
 
-def mirror(vocal_stress: float, text_negativity: float, spend: dict | None = None) -> dict:
+def mirror(vocal_stress: float, text_negativity: float) -> dict:
     gap = vocal_stress - text_negativity
     final = final_score(vocal_stress, text_negativity)
     if gap >= 20:
@@ -91,5 +62,4 @@ def mirror(vocal_stress: float, text_negativity: float, spend: dict | None = Non
         "final": round(final, 1),
         "final_level": level(final),
         "weights": {"voice": VOICE_WEIGHT, "text": TEXT_WEIGHT},
-        "shield": spend_shield(final, spend),
     }

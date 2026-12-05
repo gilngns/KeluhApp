@@ -4,10 +4,15 @@ Alur:
   POST   /api/sessions                    -> buat sesi anonim (tanpa login)
   POST   /api/sessions/{id}/consent       -> catat persetujuan; wajib sebelum mengirim audio
   POST   /api/sessions/{id}/analyze       -> upload audio; emosi suara + Whisper jalan paralel
-  POST   /api/sessions/{id}/sahut         -> sahutan selagi merekam (sapaan atau curhat)
+  POST   /api/sessions/{id}/sahut         -> satu giliran obrolan: disalin lalu dibalas Nuvo
+  POST   /api/sessions/{id}/selesai       -> akhiri obrolan: analisis seluruh ceritanya
   POST   /api/sessions/{id}/text          -> curhat lewat tulisan (tanpa analisis suara)
   POST   /api/sessions/{id}/reframe       -> LLM lokal (Ollama) membedah distorsi kognitif
   GET    /api/sessions/{id}/voice         -> status "Pesan untukmu" (teks dikirim begitu suaranya siap)
+  POST   /api/sessions/{id}/ingat         -> ringkasan cerita terakhir dari perangkat, ditanyakan kabarnya sekali
+  POST   /api/sessions/{id}/sahut/cicil   -> salin ucapan selagi pengguna bicara; siapkan jawaban saat jeda
+  POST   /api/sessions/{id}/sahut/pakai   -> pakai jawaban yang sudah disiapkan
+  GET    /api/sessions/{id}/sahut/suara   -> suara jawaban Nuvo, dialirkan selagi dibuat
   GET    /api/sessions/{id}/voice/audio   -> audio WAV pesan utuh (dari ElevenLabs, disimpan di RAM)
   GET    /api/sessions/{id}               -> ambil hasil lengkap (untuk ekspor)
   DELETE /api/sessions/{id}               -> Akhiri Sesi: hapus semua data dari RAM
@@ -17,12 +22,16 @@ from __future__ import annotations
 import asyncio
 import contextlib
 import gc
+import itertools
 import logging
 import threading
-import time
 
+import numpy as np
 from fastapi import FastAPI, File, HTTPException, Response, UploadFile
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import StreamingResponse
+from typing import Literal
+
 from pydantic import BaseModel, ConfigDict, Field, StrictBool
 
 from . import audio as audio_io
@@ -58,6 +67,7 @@ def _warmup() -> None:
     except Exception as exc:  # pragma: no cover
         log.warning("Warmup Whisper kecil gagal: %s", exc)
     reframe.warmup()
+    sahut.panaskan()  # terakhir: obrolan suara yang paling sering dipakai pertama
 
 
 async def _janitor() -> None:
@@ -159,6 +169,21 @@ def give_consent(sid: str, body: ConsentIn):
     return consent.record(_session(sid), body.version, body.agree)
 
 
+class IngatIn(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    text: str = Field(min_length=1, max_length=240)
+    kapan: Literal["tadi", "kemarin", "dua hari lalu", "tiga hari lalu"]
+
+
+@app.post("/api/sessions/{sid}/ingat")
+def remember(sid: str, body: IngatIn):
+    """Ringkasan satu kalimat cerita terakhir, dari riwayat di perangkat pengguna: Nuvo menanyakan kabarnya sekali."""
+    s = consent.require(sid)
+    teks = " ".join(body.text.split())
+    s.ingatan, s.ingatan_dipakai = ((teks, body.kapan), False) if any(c.isalpha() for c in teks) else (None, False)
+    return {"ok": s.ingatan is not None}
+
+
 class TextIn(BaseModel):
     model_config = ConfigDict(extra="forbid")
     text: str = Field(max_length=MAX_TEXT_CHARS)
@@ -230,48 +255,188 @@ async def analyze(sid: str, audio: UploadFile = File(...)):
     return _store_transcript(s, stt)
 
 
-@app.post("/api/sessions/{sid}/sahut")
-async def reply_while_talking(sid: str, audio: UploadFile = File(...)):
-    """Sahutan selagi merekam: disapa, dipanggil, atau dicurhati. Rekaman penuhnya tetap dianalisis lewat /analyze."""
-    s = consent.require(sid)
+async def _salin_giliran(sid: str, audio: UploadFile, ukur_diam: bool = False) -> tuple[dict, np.ndarray | None]:
+    """Satu potongan obrolan -> (hasil salinan, audionya yang sudah dipotong hening). Audio None bila tak ada ucapan."""
     data = await audio.read(settings.max_upload_bytes + 1)
     await audio.close()
     if len(data) > settings.max_upload_bytes:
         raise HTTPException(413, "Rekaman terlalu besar")
-    kosong = {"text": "", "clip": None, "delay": 0, "crisis": False, "support": None}
     async with _sahut_gate:
         consent.require(sid)
         try:
             y = await asyncio.to_thread(audio_io.decode_bytes, data)
+        except audio_io.AudioTooLong as exc:
+            raise HTTPException(422, str(exc)) from exc
         except audio_io.AudioError as exc:
             raise HTTPException(400, str(exc)) from exc
         finally:
             del data
         if audio_io.duration(y) < 0.4:
-            return kosong
-        stt = await asyncio.to_thread(sahut.penyalin.transcribe, audio_io.peak_normalize(y), None, 1)
-        del y
-    ucapan = stt["text"]
-    if not any(c.isalnum() for c in ucapan):
-        return kosong
-    if crisis_signal(ucapan):  # tidak disahut: browser langsung mengirim ceritanya dan menampilkan bantuan
-        return {**kosong, "crisis": True, "support": SUPPORT}
-    if store.get(sid) is not s:
-        raise HTTPException(404, consent.NO_SESSION)
+            return {"text": "", "segments": []}, None
+        diam = await asyncio.to_thread(sahut.detik_diam, audio_io.peak_normalize(y)) if ukur_diam else 0.0
+        start, end = audio_io.voiced_bounds(y)
+        y = y[start:end]
+        stt = await asyncio.to_thread(sahut.penyalin.transcribe, audio_io.peak_normalize(y))
+    stt = {**stt, "diam": diam}
+    if not any(c.isalnum() for c in stt["text"]):
+        return {"text": "", "segments": []}, None
+    return stt, y
+
+
+def _giliran(stt: dict, y: np.ndarray) -> tuple[str, list, np.ndarray]:
+    # int16: setengah RAM dibanding float32
+    return stt["text"].strip(), stt["segments"], (np.clip(y, -1, 1) * 32767).astype(np.int16)
+
+
+def _kosong() -> dict:
+    return {"user": "", "text": "", "clips": [], "voice": False, "done": False, "crisis": False, "support": None}
+
+
+async def _rencanakan(s, stt: dict, y: np.ndarray, masih_perlu=None) -> dict:
+    """Putuskan balasan untuk satu ucapan TANPA mengubah sesi, agar bisa disiapkan sebelum giliran benar-benar selesai."""
+    ucapan = stt["text"].strip()
+    r = {"ucapan": ucapan, "krisis": crisis_signal(ucapan), "jenis": None, "cerita": True, "penuh": False, "teks": None}
+    if r["krisis"]:  # tidak dibalas: browser mengakhiri obrolan dan menampilkan bantuan
+        return r
     jenis = sahut.aturan(ucapan)
-    if jenis is None:
+    if jenis == "izin" and s.giliran:
+        jenis = None  # di tengah cerita, "aku mau cerita soal ..." adalah bagian ceritanya
+    r["jenis"], r["cerita"] = jenis, jenis not in sahut.LANGSUNG  # sapaan dan sejenisnya bukan cerita: tidak ikut dianalisis
+    if r["cerita"]:
+        r["penuh"] = sum(len(g[2]) for g in s.giliran) + len(y) >= sahut.MAKS_DETIK_OBROLAN * settings.sample_rate
+    # sapaan pertama biasanya rekaman; bila ada cerita kemarin, Nuvo menanyakan kabarnya (sekali, hanya bila disapa)
+    if s.ingatan and not s.ingatan_dipakai and not s.obrolan and jenis in ("sapa", "panggil"):
+        r["teks"], r["ingat"] = sahut.sapa_ingat(*s.ingatan), True
+        return r
+    if not (r["penuh"] or jenis == "selesai" or jenis in sahut.DIREKAM):
         async with _llm_gate:
-            jenis = await asyncio.to_thread(sahut.kenali, ucapan)
-    curhat = jenis in sahut.CURHAT
+            if store.get(s.id) is not s:
+                raise HTTPException(404, consent.NO_SESSION)
+            if masih_perlu is None or masih_perlu():
+                r["teks"] = await asyncio.to_thread(sahut.jawab, ucapan, list(s.obrolan))
+    return r
+
+
+def _terapkan(s, stt: dict, y: np.ndarray, r: dict) -> dict:
+    """Giliran ini sah: simpan ceritanya di RAM dan kembalikan balasan Nuvo."""
+    if store.get(s.id) is not s:
+        raise HTTPException(404, consent.NO_SESSION)
+    s.draf = None
+    ucapan = r["ucapan"]
+    if r["krisis"]:
+        s.giliran.append(_giliran(stt, y))
+        return {**_kosong(), "user": ucapan, "done": True, "crisis": True, "support": SUPPORT}
+    if r["cerita"]:
+        s.giliran.append(_giliran(stt, y))
+    teks = r["teks"]
+    s.ingatan_dipakai = True  # hanya giliran pertama yang boleh menanyakan cerita terakhir
+    if teks:
+        s.obrolan.append((ucapan, teks))
+        # teksnya dikirim sekarang juga; suaranya diambil browser lewat /sahut/suara dan diputar selagi dibuat
+        s.belum_disuarakan = (teks, ucapan) if voice.tts_ready() else None
+        return {**_kosong(), "user": ucapan, "text": teks, "voice": s.belum_disuarakan is not None}
+    clips, teks = sahut.baku("selesai" if r["penuh"] else r["jenis"], s.terpakai)
+    s.obrolan.append((ucapan, teks))
+    return {**_kosong(), "user": ucapan, "text": teks, "clips": clips, "done": r["penuh"] or r["jenis"] == "selesai"}
+
+
+@app.post("/api/sessions/{sid}/sahut")
+async def converse(sid: str, audio: UploadFile = File(...)):
+    """Satu giliran obrolan: salin, simpan ceritanya di RAM, lalu jawaban Nuvo."""
+    s = consent.require(sid)
+    stt, y = await _salin_giliran(sid, audio)
     if store.get(sid) is not s:
         raise HTTPException(404, consent.NO_SESSION)
-    if jenis is None or (curhat and time.monotonic() - s.curhat_disahut < sahut.JARAK_CURHAT):
-        return kosong
-    klip, balasan = sahut.pilih(jenis, s.disahut.get(jenis, 0))
-    s.disahut[jenis] = s.disahut.get(jenis, 0) + 1
-    if curhat:
-        s.curhat_disahut = time.monotonic()
-    return {**kosong, "text": balasan, "clip": klip, "delay": sahut.TUNDA_CURHAT if curhat else 0}
+    if y is None:
+        return _kosong()
+    return _terapkan(s, stt, y, await _rencanakan(s, stt, y))
+
+
+@app.post("/api/sessions/{sid}/sahut/cicil")
+async def converse_early(sid: str, audio: UploadFile = File(...), balas: bool = False):
+    """Ucapan sejauh ini, dikirim selagi pengguna masih dalam gilirannya: salinannya langsung dikembalikan, beserta
+    lamanya sudah diam. Bila sedang jeda (kata browser lewat balas=true, atau kata pendeteksi bicara server), jawabannya
+    mulai disiapkan, dan baru berlaku bila diambil lewat /sahut/pakai."""
+    s = consent.require(sid)
+    stt, y = await _salin_giliran(sid, audio, ukur_diam=True)
+    if store.get(sid) is not s:
+        raise HTTPException(404, consent.NO_SESSION)
+    if y is None:
+        return {"user": "", "draf": None, "diam": 0.0}
+    ucapan, diam = stt["text"].strip(), stt["diam"]
+    if not (balas or diam >= sahut.DIAM_DRAF):
+        return {"user": ucapan, "draf": None, "diam": diam}
+    lama = s.draf
+    if lama and lama[1]["text"].strip() == ucapan and not (lama[3].done() and lama[3].exception()):
+        s.draf = (lama[0], stt, y, lama[3])  # kata-katanya sama: jawaban yang sedang disiapkan tetap dipakai
+        return {"user": ucapan, "draf": lama[0], "diam": diam}
+    s.nomor_draf += 1
+    n = s.nomor_draf
+    tugas = asyncio.create_task(_rencanakan(s, stt, y, lambda: s.nomor_draf == n))  # draf lama tidak memakai model
+    tugas.add_done_callback(lambda t: t.cancelled() or t.exception())  # draf yang tidak diambil tidak perlu dilaporkan
+    s.draf = (n, stt, y, tugas)
+    return {"user": ucapan, "draf": n, "diam": diam}
+
+
+@app.post("/api/sessions/{sid}/sahut/pakai")
+async def converse_commit(sid: str, draf: int):
+    """Pengguna ternyata sudah selesai: jawaban yang disiapkan sejak jeda tadi dipakai."""
+    s = consent.require(sid)
+    siap = s.draf
+    if siap is None or siap[0] != draf:
+        raise HTTPException(409, "Draf sudah tidak berlaku")
+    s.draf = None  # sekali pakai
+    _, stt, y, tugas = siap
+    return _terapkan(s, stt, y, await tugas)
+
+
+@app.get("/api/sessions/{sid}/sahut/suara")
+async def reply_voice(sid: str):
+    """Suara jawaban terakhir sebagai aliran PCM 16-bit 24 kHz mono. Sekali ambil, agar kredit suara tidak terpakai ulang."""
+    s = consent.require(sid)
+    antre, s.belum_disuarakan = s.belum_disuarakan, None
+    if antre is None:
+        raise HTTPException(404, "Tidak ada suara yang menunggu")
+    aliran = sahut.suara(*antre)
+    awal = await asyncio.to_thread(next, aliran, None)  # gagal sebelum bunyi pertama: browser memakai cadangannya
+    if awal is None:
+        raise HTTPException(502, "Suara jawaban sedang tidak tersedia")
+    return StreamingResponse(itertools.chain([awal], aliran), media_type="application/octet-stream",
+                             headers={"X-Accel-Buffering": "no"})  # Nginx meneruskan tiap potongan, tanpa menampung
+
+
+@app.post("/api/sessions/{sid}/selesai")
+async def finish_conversation(sid: str, audio: UploadFile | None = File(None)):
+    """Akhiri obrolan: seluruh giliran cerita (plus potongan terakhir yang belum terkirim) dianalisis sekaligus.
+    Bisa diulang: daftar giliran di sesi tidak diubah di sini."""
+    s = consent.require(sid)
+    giliran = list(s.giliran)
+    if audio is not None:
+        stt, y = await _salin_giliran(sid, audio)
+        if y is not None and sahut.aturan(stt["text"]) not in sahut.LANGSUNG:
+            giliran.append(_giliran(stt, y))
+    if not giliran:
+        raise HTTPException(422, "Belum ada cerita yang bisa dirangkum. Ngobrol dulu sedikit, ya.")
+
+    async with _audio_gate:
+        consent.require(sid)
+        y = audio_io.peak_normalize(np.concatenate([g[2] for g in giliran]).astype(np.float32) / 32767)
+        dur = audio_io.duration(y)
+        if dur < settings.min_seconds:
+            raise HTTPException(422, "Ceritanya masih terlalu singkat untuk dirangkum. Ngobrol sedikit lagi, ya.")
+        vocal = await asyncio.to_thread(emotion_model.analyze, y)
+        del y
+    if store.get(sid) is not s:
+        raise HTTPException(404, consent.NO_SESSION)
+
+    teks, segmen, mulai = [], [], 0.0
+    for ucapan, segs, pcm in giliran:
+        teks.append(ucapan)
+        segmen += [{**g, "start": round(g["start"] + mulai, 2), "end": round(g["end"] + mulai, 2)} for g in segs]
+        mulai += len(pcm) / settings.sample_rate
+    s.vocal = {**vocal.to_dict(), "offset": 0.0, "recorded": round(dur, 2), "window": settings.segment_seconds}
+    s.tanpa_suara = True  # ringkasan obrolan dibaca sendiri: tidak ada pesan suara
+    return _store_transcript(s, {"text": " ".join(teks), "segments": segmen, "language": settings.whisper_language})
 
 
 @app.post("/api/sessions/{sid}/reframe")
@@ -286,10 +451,11 @@ async def run_reframe(sid: str):
     if store.get(sid) is not s:  # diakhiri selagi diproses: hasilnya dibuang, pesan suara tidak dibuat
         raise HTTPException(404, consent.NO_SESSION)
     s.reframe = result
+    threading.Thread(target=sahut.panaskan, daemon=True).start()  # siap untuk obrolan berikutnya
     if s.vocal:
-        s.mirror = scoring.mirror(s.vocal["stress"], result["text_negativity"], result.get("spend_shield"))
+        s.mirror = scoring.mirror(s.vocal["stress"], result["text_negativity"])
     else:
-        s.mirror = scoring.text_mirror(result["text_negativity"], result.get("spend_shield"))
+        s.mirror = scoring.text_mirror(result["text_negativity"])
     s.crisis = s.crisis or result["risk"]
     _start_voice(s)
     return {"reframe": s.reframe, "mirror": s.mirror, "crisis": s.crisis,
@@ -300,8 +466,8 @@ async def run_reframe(sid: str):
 def _start_voice(s) -> None:
     if s.voice:
         s.voice.get("audio", []).clear()
-    if s.crisis:
-        # Saat ada sinyal krisis, yang tampil hanya kartu dukungan profesional (tanpa pesan suara)
+    if s.crisis or s.tanpa_suara:
+        # Saat ada sinyal krisis (atau sesudah obrolan), yang tampil hanya kartu dukungan profesional (tanpa pesan suara)
         s.voice = {"status": "off", "sentences": [], "total": 0, "audio": []}
         return
     s.voice = {"status": "writing", "sentences": [], "total": 0, "audio": []}

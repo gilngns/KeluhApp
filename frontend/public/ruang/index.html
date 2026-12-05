@@ -30,7 +30,7 @@
       --d-surface: #0B1C30; --d-surface-container: #152D4F; --d-surface-container-low: #102440;
       --d-outline-variant: #274570; --d-primary-container: #1E4478; --d-on-surface-variant: #B9CBE6;
     }
-    #theme-switch span { transition: transform 180ms ease-out; }
+    #theme-switch span, #ingat-switch span { transition: transform 180ms ease-out; }
     .stats summary::-webkit-details-marker { display: none; }
     /* Pengaturan: muncul & hilang dengan fade (opacity + geser kecil; hanya properti compositor) */
     #settings { visibility: hidden; opacity: 0; transition: opacity 300ms ease, visibility 0s linear 300ms; }
@@ -44,7 +44,6 @@
     #settings .settings-panel { opacity: 0; transform: translate3d(0, 18px, 0) scale(0.985); transition: opacity 300ms ease, transform 380ms cubic-bezier(0.22, 1, 0.36, 1); will-change: opacity, transform; }
     #settings.is-open .settings-panel { opacity: 1; transform: none; }
     /* detail hari di statistik: tinggi tetap 2 baris, supaya kartu pengaturan tidak membesar-mengecil saat ganti hari */
-    #settings-detail-doom { min-height: 2.7em; line-height: 1.35; }
     /* Konfirmasi hapus milik app sendiri (confirm() bawaan browser menampilkan "localhost says") */
     /* Persetujuan sebelum apa pun dikirim ke server */
     #persetujuan { position: fixed; inset: 0; z-index: 55; display: grid; place-items: center; padding: 1rem; visibility: hidden; opacity: 0; transition: opacity 220ms ease, visibility 0s linear 220ms; }
@@ -66,6 +65,7 @@
     @media (prefers-reduced-motion: reduce) { #konfirmasi, #konfirmasi .konf-panel { transition: none; } }
     /* tampilan "mendengarkan" selagi merekam */
     #caption::after { content: ' • • •'; letter-spacing: 2px; animation: listening 1.2s ease-in-out infinite; }
+    #caption.berisi::after { content: none; }
     @keyframes listening { 0%, 100% { opacity: 0.3; } 50% { opacity: 1; } }
     /* animasi menunggu balasan: Nuvo melayang dengan tiga titik */
     .nuvo-tunggu { display: flex; flex-direction: column; align-items: center; gap: 0.35rem; width: max-content; }
@@ -79,7 +79,9 @@
     @keyframes nuvoLayang { 0%, 100% { transform: translateY(0) rotate(-4deg); } 50% { transform: translateY(-9px) rotate(4deg) scale(1.04); } }
     @keyframes nuvoTitik { 0%, 100% { opacity: 0.25; transform: translateY(0); } 50% { opacity: 0.9; transform: translateY(-4px); } }
     @media (prefers-reduced-motion: reduce) { .nuvo-tunggu img, .nuvo-titik i { animation: none; } }
-    #theme-switch[aria-checked="true"] span { transform: translateX(20px); }
+    #theme-switch[aria-checked="true"] span, #ingat-switch[aria-checked="true"] span { transform: translateX(20px); }
+    #ingat-switch[aria-checked="true"] { background: var(--color-light-secondary, #006A62); }
+    .dark #ingat-switch[aria-checked="true"] { background: var(--color-dark-secondary, #51DBCD); }
     .material-symbols-outlined {
       display: inline-block;
       width: 1em;
@@ -356,11 +358,21 @@
             <span class="absolute top-0.5 left-0.5 w-5 h-5 rounded-full bg-white shadow"></span>
           </button>
         </div>
-        <!-- Statistik mood & doomspending: interaktif per hari & jam -->
+        <div class="flex items-center gap-3 rounded-2xl bg-light-surface-container-lowest dark:bg-dark-surface-container px-4 py-3">
+          <span class="material-symbols-outlined text-[22px] text-light-primary dark:text-dark-primary">history</span>
+          <span class="flex-1">
+            <span id="ingat-switch-label" class="block font-body text-body-md">Nuvo ingat cerita terakhirku</span>
+            <span class="block font-label text-[12px] text-light-on-surface-variant dark:text-dark-on-surface-variant">Biar Nuvo bisa nanya kabarnya. Disimpan di perangkat ini.</span>
+          </span>
+          <button id="ingat-switch" type="button" role="switch" aria-checked="true" aria-labelledby="ingat-switch-label" class="relative w-11 h-6 shrink-0 rounded-full bg-light-outline-variant transition-colors">
+            <span class="absolute top-0.5 left-0.5 w-5 h-5 rounded-full bg-white shadow"></span>
+          </button>
+        </div>
+        <!-- Statistik mood: interaktif per hari & jam -->
         <details class="stats group rounded-2xl bg-light-surface-container-lowest dark:bg-dark-surface-container">
           <summary class="flex cursor-pointer list-none items-center gap-3 px-4 py-3">
             <span class="material-symbols-outlined text-[22px] text-light-secondary dark:text-dark-secondary">insights</span>
-            <span class="flex-1 font-body text-body-md">Statistik mood &amp; rem belanja</span>
+            <span class="flex-1 font-body text-body-md">Statistik mood</span>
             <span class="material-symbols-outlined text-[22px] text-light-on-surface-variant dark:text-dark-on-surface-variant transition-transform duration-300 group-open:rotate-180">expand_more</span>
           </summary>
           <div class="stats-isi flex flex-col gap-3 px-4 pb-4">
@@ -370,12 +382,12 @@
               <div class="rounded-xl bg-light-surface-container-low dark:bg-dark-surface-container-low px-3 py-2.5"><p class="font-label text-[11px] text-light-on-surface-variant dark:text-dark-on-surface-variant">Rata-rata</p><p class="mt-0.5 font-headline text-[22px] leading-7"><span id="settings-stat-avg">–</span><span class="ml-0.5 font-body text-[11px] text-light-on-surface-variant dark:text-dark-on-surface-variant">dtk</span></p></div>
               <div class="rounded-xl bg-light-surface-container-low dark:bg-dark-surface-container-low px-3 py-2.5"><p class="font-label text-[11px] text-light-on-surface-variant dark:text-dark-on-surface-variant">Paling sering</p><p class="mt-0.5 flex items-center gap-1 font-body text-[13px] font-semibold leading-7"><img id="settings-stat-img" src="/maskot/menyapa.webp" alt="" class="h-6 w-6"><span id="settings-stat-top">Belum ada</span></p></div>
             </div>
-            <!-- rem belanja -->
+            <!-- pola jam -->
             <div class="flex items-start gap-2.5 rounded-xl bg-light-surface-container-low dark:bg-dark-surface-container-low px-3 py-2.5">
-              <span class="material-symbols-outlined mt-0.5 text-[20px] text-light-secondary dark:text-dark-secondary shrink-0">shield</span>
+              <span class="material-symbols-outlined mt-0.5 text-[20px] text-light-secondary dark:text-dark-secondary shrink-0">schedule</span>
               <div class="min-w-0">
-                <p class="font-label text-[13px] font-bold">Rem belanja</p>
-                <p id="settings-doom-summary" class="font-body text-[12px] text-light-on-surface-variant dark:text-dark-on-surface-variant">0x jeda diselesaikan</p>
+                <p class="font-label text-[13px] font-bold">Pola minggu ini</p>
+                <p id="settings-pola" class="font-body text-[12px] text-light-on-surface-variant dark:text-dark-on-surface-variant">Pola jam belum terlihat</p>
               </div>
             </div>
             <!-- grafik 7 hari + rincian hari terpilih -->
@@ -384,13 +396,12 @@
                 <p class="font-label text-[13px] font-bold">Mood 7 hari terakhir</p>
                 <span id="settings-day-badge" class="rounded-full bg-light-surface-container-lowest dark:bg-dark-surface-container px-2 py-0.5 font-mono text-[11px] text-light-primary dark:text-dark-primary"></span>
               </div>
-              <div id="settings-bars" class="mt-3 flex h-20 items-end justify-between gap-1.5" role="group" aria-label="Pilih hari untuk melihat jam dan kondisi rem belanja"></div>
+              <div id="settings-bars" class="mt-3 flex h-20 items-end justify-between gap-1.5" role="group" aria-label="Pilih hari untuk melihat jam dan mood"></div>
               <div class="mt-3 border-t border-light-outline-variant dark:border-dark-outline-variant pt-2.5">
                 <div class="flex items-center justify-between gap-2 font-label text-[12px]">
                   <span id="settings-detail-when" class="truncate text-light-on-surface dark:text-dark-on-surface"></span>
                   <span id="settings-detail-mood" class="shrink-0 font-semibold text-light-secondary dark:text-dark-secondary"></span>
                 </div>
-                <p id="settings-detail-doom" class="mt-0.5 font-body text-[12px] text-light-on-surface-variant dark:text-dark-on-surface-variant"></p>
               </div>
             </div>
             <p id="settings-stat-source" class="px-1 font-label text-[11px] text-light-on-surface-variant dark:text-dark-on-surface-variant">Makin tinggi = makin lega · Belum ada cerita 7 hari ini</p>
@@ -451,10 +462,10 @@
         <span class="font-headline text-headline-md md:text-[24px] lg:text-[26px] md:leading-none md:font-semibold text-light-on-surface dark:text-dark-on-surface" data-design-text-token="headline-md">Keluh</span>
       </div>
 
-      <!-- Dynamic Island: Statistik mood & rem doomspending interaktif (hover smooth, selaras tema terang & navy) -->
+      <!-- Dynamic Island: Statistik mood interaktif (hover smooth, selaras tema terang & navy) -->
       <div class="hidden md:flex md:justify-self-center items-center justify-center">
         <div class="mood-island-anchor">
-          <div id="mood-island" class="mood-island" tabindex="0" role="region" aria-label="Statistik mood dan rem doomspending">
+          <div id="mood-island" class="mood-island" tabindex="0" role="region" aria-label="Statistik mood">
             <div class="mood-island-compact">
               <span class="w-2 h-2 rounded-full bg-light-secondary dark:bg-dark-secondary shadow-[0_0_8px_rgba(0,106,98,0.45)] dark:shadow-[0_0_8px_#51DBCD]"></span>
               <span class="material-symbols-outlined text-[16px] text-light-secondary dark:text-dark-secondary">insights</span>
@@ -472,7 +483,7 @@
                   <span class="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-light-relief-container text-light-secondary dark:bg-dark-secondary-container dark:text-dark-secondary">
                     <span class="material-symbols-outlined text-[14px]">insights</span>
                   </span>
-                  Statistik mood &amp; rem belanja
+                  Statistik mood
                 </span>
                 <span id="island-time-pill" class="shrink-0 rounded-full px-2.5 py-0.5 font-mono text-[11px] bg-light-surface-container-low text-light-primary dark:bg-dark-surface-container dark:text-dark-primary"></span>
               </div>
@@ -492,11 +503,10 @@
                   </div>
                   <div class="mt-2 pt-2 border-t border-[#C8D9F6] dark:border-[#274570]">
                     <p class="inline-flex items-center gap-1 font-label text-[10.5px] font-bold text-light-primary dark:text-dark-primary">
-                      <span class="material-symbols-outlined text-[13px] text-light-secondary dark:text-dark-secondary">shield</span>
-                      Rem doomspending
+                      <span class="material-symbols-outlined text-[13px] text-light-secondary dark:text-dark-secondary">schedule</span>
+                      Pola minggu ini
                     </p>
-                    <p id="island-doom-main" class="mt-0.5 font-body text-[10.5px] leading-snug text-light-on-surface dark:text-dark-on-surface truncate">0x jeda diselesaikan</p>
-                    <p id="island-doom-peak" class="mt-0.5 font-body text-[10px] leading-snug text-light-on-surface-variant dark:text-dark-on-surface-variant truncate">Pola jam belum terlihat</p>
+                    <p id="island-pola" class="mt-0.5 font-body text-[10.5px] leading-snug text-light-on-surface dark:text-dark-on-surface">Pola jam belum terlihat</p>
                   </div>
                 </div>
 
@@ -505,13 +515,12 @@
                     <p class="font-label text-[11px] font-semibold text-light-on-surface dark:text-dark-on-surface truncate">Mood &amp; jam cerita</p>
                     <span class="font-label text-[10px] text-light-on-surface-variant dark:text-dark-on-surface-variant shrink-0">Arahkan ke bar</span>
                   </div>
-                  <div id="island-bars" class="mt-1 flex h-[76px] items-end justify-between gap-1" role="group" aria-label="Arahkan ke batang hari untuk melihat jam dan kondisi doomspending"></div>
+                  <div id="island-bars" class="mt-1 flex h-[76px] items-end justify-between gap-1" role="group" aria-label="Arahkan ke batang hari untuk melihat jam dan mood"></div>
                   <div class="mt-1.5 min-w-0 rounded-xl px-2.5 py-1.5 bg-light-surface-container-low dark:bg-dark-surface-container-low border border-[#D3E4FE] dark:border-[#274570]">
                     <div class="flex items-center justify-between gap-1.5 font-label text-[10.5px] min-w-0">
                       <span id="island-detail-when" class="text-light-on-surface dark:text-dark-on-surface truncate"></span>
                       <span id="island-detail-mood" class="text-light-secondary dark:text-dark-secondary shrink-0"></span>
                     </div>
-                    <p id="island-detail-doom" class="mt-0.5 font-body text-[10.5px] leading-snug text-light-on-surface-variant dark:text-dark-on-surface-variant truncate"></p>
                   </div>
                 </div>
               </div>
@@ -560,10 +569,10 @@
             </div>
           </button>
 
-          <p id="caption" aria-hidden="true" class="smooth-stage opacity-0 h-10 flex justify-center items-center font-body font-semibold text-[20px] text-light-on-surface dark:text-dark-on-surface">Nuvo lagi dengerin</p>
+          <p id="caption" aria-hidden="true" class="smooth-stage opacity-0 min-h-10 max-w-md px-4 text-balance flex justify-center items-center font-body font-semibold text-[20px] text-light-on-surface dark:text-dark-on-surface">Nuvo lagi dengerin</p>
 
           <button id="btn-stop-send" type="button" class="smooth-stage opacity-0 scale-90 pointer-events-none px-gutter-lg py-gutter-sm rounded-full bg-light-secondary dark:bg-dark-secondary text-light-on-secondary dark:text-dark-on-secondary font-label text-label-lg" data-design-text-token="label-lg">
-            Selesai
+            Aku udah lega
           </button>
           <!-- e.g. on-device voice model download progress -->
           <p id="voice-status" role="status" class="min-h-[16px] font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant"></p>

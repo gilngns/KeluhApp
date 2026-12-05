@@ -28,8 +28,16 @@ class Session:
     # Pesan untukmu: {"status", "sentences": [{"emosi","teks"}], "total", "audio": [bytes WAV per kalimat]}.
     # Audio hanya di RAM, tidak pernah ditulis ke disk, ikut terhapus di wipe().
     voice: dict | None = None
-    disahut: dict = field(default_factory=dict)  # jenis ucapan -> sudah berapa kali disahut (tanpa isi ucapan)
-    curhat_disahut: float = float("-inf")  # waktu monotonic sahutan curhat terakhir
+    # obrolan dengan Nuvo: (teks, segmen, PCM int16) tiap giliran cerita; hanya di RAM
+    giliran: list = field(default_factory=list)
+    obrolan: list = field(default_factory=list)  # (ucapan, jawaban Nuvo): ingatan obrolan, hanya di RAM
+    terpakai: dict = field(default_factory=dict)  # rekaman balasan -> sudah berapa kali diputar
+    belum_disuarakan: tuple | None = None  # (jawaban, ucapan) yang suaranya belum diambil browser
+    draf: tuple | None = None  # (nomor, salinan, audio, tugas jawaban) yang disiapkan sebelum giliran selesai
+    nomor_draf: int = 0
+    ingatan: tuple | None = None  # (ringkasan cerita terakhir, kapan) dari riwayat di perangkat pengguna
+    ingatan_dipakai: bool = False
+    tanpa_suara: bool = False  # hasil obrolan tidak dibuatkan pesan suara
 
     def public(self) -> dict:
         return {
@@ -44,6 +52,9 @@ class Session:
         }
 
     def wipe(self) -> None:
+        self.giliran.clear()
+        self.obrolan.clear()
+        self.belum_disuarakan = self.draf = self.ingatan = None
         if self.voice:
             self.voice.get("audio", []).clear()
         self.consent = self.transcript = self.vocal = self.reframe = self.mirror = self.voice = None

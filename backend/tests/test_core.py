@@ -241,22 +241,11 @@ def test_final_score_follows_proposal_formula():
     assert m["weights"] == {"voice": 0.2, "text": 0.8}
 
 
-def test_spend_shield_levels_and_llm_text():
-    hi = scoring.mirror(80, 80, {"trigger": "Capek kerja bikin pengen checkout.", "alternative": "Mandi air hangat 10 menit."})
-    assert hi["shield"]["active"] and hi["shield"]["pause_minutes"] == 10 and hi["shield"]["level"] == "tinggi"
-    assert hi["shield"]["alternative"].startswith("Mandi") and len(hi["shield"]["questions"]) == 3
-    mid = scoring.mirror(50, 50)  # tanpa bagian LLM -> saran bawaan
-    assert mid["shield"]["pause_minutes"] == 5 and mid["shield"]["alternative"] == scoring.SHIELD_DEFAULT_ALTERNATIVE
-    low = scoring.mirror(10, 20)
-    assert not low["shield"]["active"] and low["shield"]["pause_minutes"] == 0
-
-
-def test_build_result_passes_spend_shield():
-    llm = {**reframe.EXAMPLE_OUTPUT}
-    r = reframe.build_result(reframe.EXAMPLE_TRANSCRIPT, llm)
-    assert r["spend_shield"]["alternative"] == llm["spend_shield"]["alternative"]
-    assert reframe.build_result(reframe.EXAMPLE_TRANSCRIPT, None)["spend_shield"] is None
-    assert "spend_shield" in reframe.SCHEMA["required"]
+def test_feelings_only_come_from_the_list():
+    llm = {**reframe.EXAMPLE_OUTPUT, "feelings": ["kecewa", "galau", "kecewa", "cemas"]}
+    assert reframe.build_result(reframe.EXAMPLE_TRANSCRIPT, llm)["feelings"] == ["kecewa", "cemas"]
+    assert reframe.build_result(reframe.EXAMPLE_TRANSCRIPT, None)["feelings"] == []
+    assert "feelings" in reframe.SCHEMA["required"] and "spend_shield" not in reframe.SCHEMA["properties"]
 
 
 def test_session_store_ttl_and_wipe(monkeypatch):

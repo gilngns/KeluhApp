@@ -107,7 +107,7 @@ def _llm(findings_text="Gue emang beban keluarga.", risk=False):
         "reflection_question": "Pertanyaan Sokratik dari LLM?",
         "small_step": "Langkah kecil dari LLM.",
         "risk": risk,
-        "spend_shield": {"trigger": "", "alternative": "Jalan kaki sebentar sambil minum air."},
+        "feelings": ["sedih"],
     }
 
 

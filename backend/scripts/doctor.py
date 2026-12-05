@@ -106,12 +106,14 @@ def check_ollama() -> bool:
                "Pasang dari ollama.com lalu jalankan aplikasinya (atau: ollama serve)")
         return False
     names = {m.get("name", "") for m in tags.get("models", [])}
-    want = settings.ollama_model
-    if want in names or f"{want}:latest" in names:
-        report(OK, f"Ollama jalan, model {want} tersedia")
-        return True
-    report(FAIL, f"Ollama jalan, tapi model {want} belum diunduh", f"ollama pull {want}")
-    return False
+    lengkap = True
+    for want in dict.fromkeys((settings.ollama_model, settings.chat_model)):
+        if want in names or f"{want}:latest" in names:
+            report(OK, f"Ollama jalan, model {want} tersedia")
+        else:
+            report(FAIL, f"Ollama jalan, tapi model {want} belum diunduh", f"ollama pull {want}")
+            lengkap = False
+    return lengkap
 
 
 def check_frontend() -> None:

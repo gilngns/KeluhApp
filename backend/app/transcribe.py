@@ -37,8 +37,9 @@ def _siapkan_cuda() -> None:
 
 
 class Transcriber:
-    def __init__(self, nama: str = settings.whisper_model, perangkat: str = "cpu"):
+    def __init__(self, nama: str = settings.whisper_model, perangkat: str = "cpu", nama_cpu: str | None = None):
         self.nama = nama
+        self.nama_cpu = nama_cpu  # model pengganti bila GPU tidak bisa dipakai
         self.perangkat = perangkat  # "auto": coba GPU, bila gagal pakai CPU
         self._model = None
         self._lock = threading.Lock()
@@ -61,6 +62,8 @@ class Transcriber:
                     except Exception as exc:  # noqa: BLE001 - tanpa GPU / DLL / memori: pakai CPU
                         log.info("Whisper %s tidak bisa di GPU (%s), pakai CPU", self.nama, type(exc).__name__)
 
+                if self.perangkat != "cpu" and self.nama_cpu:
+                    self.nama = self.nama_cpu
                 log.info("Memuat Whisper %s (%s)…", self.nama, settings.whisper_compute_type)
                 self._model = WhisperModel(
                     self.nama,
