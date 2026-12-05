@@ -25,17 +25,28 @@
   var finalImg = s.querySelector('.logo-new');
   var word = s.querySelector('.wordmark');
 
-  var W = innerWidth, H = innerHeight;
-  var dpr = Math.min(devicePixelRatio || 1, 1.5);
-  canvas.width = W * dpr; canvas.height = H * dpr;
-  canvas.style.width = W + 'px'; canvas.style.height = H + 'px';
-  ctx.scale(dpr, dpr);
+  var W = innerWidth, H = innerHeight; // ukuran saat mulai; semua koordinat partikel dihitung dari sini
 
   var S = Math.round(Math.min(W * 0.62, 260));        // logo box size
   var cx = W / 2, cy = H / 2 - 30;
   var ox = cx - S / 2, oy = cy - S / 2;
-  finalImg.style.cssText = oldImg.style.cssText = 'left:' + ox + 'px;top:' + oy + 'px;width:' + S + 'px;height:' + S + 'px';
-  word.style.top = (oy + S + 18) + 'px';
+  finalImg.style.width = finalImg.style.height = oldImg.style.width = oldImg.style.height = S + 'px';
+
+  // Ukuran layar bisa berubah sesudah skrip jalan (zoom browser baru diterapkan, jendela dimaksimalkan,
+  // HP diputar), jadi dicek tiap bingkai; kalau berubah, seluruh animasi digeser agar tetap di tengah.
+  var dpr, vw, vh, dx, dy;
+  function fit() {
+    var d = Math.min(devicePixelRatio || 1, 1.5);
+    if (innerWidth === vw && innerHeight === vh && d === dpr) return;
+    vw = innerWidth; vh = innerHeight; dpr = d;
+    dx = (vw - W) / 2; dy = (vh - H) / 2;
+    canvas.width = vw * dpr; canvas.height = vh * dpr;
+    canvas.style.width = vw + 'px'; canvas.style.height = vh + 'px';
+    finalImg.style.left = oldImg.style.left = (ox + dx) + 'px';
+    finalImg.style.top = oldImg.style.top = (oy + dy) + 'px';
+    word.style.top = (oy + dy + S + 18) + 'px';
+  }
+  fit();
 
   // Timeline (ms): particles gather -> detailed logo shown solid -> breaks into particles -> simple logo.
   var ASSEMBLE = 900, ASSEMBLE_JITTER = 350;
@@ -77,7 +88,7 @@
     var moving = vx * vx + vy * vy > 0.02;
     var ang = moving ? Math.atan2(vy, vx) + Math.sin(phase) * 0.25 : rest;
     var cos = Math.cos(ang) * r * dpr, sin = Math.sin(ang) * r * dpr;
-    c.setTransform(cos, sin, -sin, cos, x * dpr, y * dpr);
+    c.setTransform(cos, sin, -sin, cos, (x + dx) * dpr, (y + dy) * dpr);
     c.fillStyle = 'rgb(' + (cr | 0) + ',' + (cg | 0) + ',' + (cb | 0) + ')';
     c.fill(BODY);
   }
@@ -143,8 +154,9 @@
       if (done) return;
       if (!t0) t0 = now;
       var t = now - t0;
+      fit();
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-      ctx.clearRect(0, 0, W, H);
+      ctx.clearRect(0, 0, vw, vh);
       // Particles hide while the solid detailed logo is on screen, then take over again to transform.
       var vis = t < MORPH_AT
         ? 1 - clamp01((t - OLD_SOLID_AT) / SWAP)
