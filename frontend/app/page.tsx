@@ -11,7 +11,7 @@ const FAQ = [
   ["Suaraku disimpan di mana?", "Rekaman dikirim lewat koneksi terenkripsi ke server Keluh, dianalisis, lalu dibuang. Teks dan hasilnya di server hilang saat kamu menghapusnya, atau otomatis setelah 30 menit tidak aktif. Riwayat obrolan tersimpan di perangkatmu sendiri dan bisa kamu hapus. Pesan balasan dibacakan lewat ElevenLabs: hanya teks balasan itu, termasuk ringkasan singkat ceritamu, yang dikirim ke sana."],
   ["Harus bikin akun?", "Nggak. Buka, tekan rekam, cerita. Keluh nggak minta nama, email, atau nomor HP."],
   ["Berapa lama aku harus cerita?", "Idealnya 30–45 detik, minimal 5 detik, paling lama 60 detik. Cukup buat satu hal yang lagi bikin penuh."],
-  ["Kenapa kadang muncul tombol jeda?", "Kalau skor stresmu tinggi, Keluh menawarkan jeda 5–10 menit sebelum kamu memutuskan sesuatu, misalnya checkout belanja. Boleh diabaikan."],
+  ["Nuvo bakal ingat ceritaku?", "Kalau kamu mau. Ringkasan satu kalimat dari cerita terakhirmu disimpan di perangkatmu sendiri, jadi Nuvo bisa nanya kabarnya besok. Bisa dimatikan di Pengaturan."],
   ["Bisa dipakai tanpa internet?", "Tampilan aplikasi bisa terbuka offline kalau sudah dipasang. Analisis ceritanya tetap butuh internet karena berjalan di server Keluh."],
 ];
 

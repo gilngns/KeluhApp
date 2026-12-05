@@ -244,14 +244,14 @@ export default function TentangPage() {
             </ol>
             <p className="mt-6 max-w-2xl leading-relaxed text-ink">
               <strong>Skor stres akhir</strong> = 20% tekanan nada suara + 80% beban isi kata. Isi kata diberi bobot lebih besar
-              karena lebih bisa diandalkan daripada model suara, terutama untuk suara berbahasa Indonesia. Bila skor akhir
-              sedang atau tinggi, muncul <strong>rem jeda belanja</strong>: timer 5–10 menit, tiga pertanyaan sebelum checkout,
-              dan satu cara menenangkan diri dari model bahasa. Tidak ada data keuangan yang diminta atau disimpan.
+              karena lebih bisa diandalkan daripada model suara, terutama untuk suara berbahasa Indonesia. Skor ini hanya
+              rincian di bagian bawah kartu; yang tampil di depan adalah perasaan yang terdengar, satu sudut pandang lain,
+              dan satu langkah kecil.
             </p>
             <p className="mt-4 max-w-2xl text-sm leading-relaxed text-ink-soft">
               Audio dibuang setelah dianalisis. Transkrip dan skor di server hanya ada di memori dan terhapus saat kamu
               menghapusnya atau setelah {data.session_ttl_minutes} menit tidak aktif. Tidak ada database. Di browser-mu sendiri
-              tersimpan riwayat obrolan serta catatan waktu, skor, dan jeda untuk statistik; keduanya bisa dihapus dari
+              tersimpan riwayat obrolan serta catatan waktu dan skor untuk statistik; keduanya bisa dihapus dari
               Pengaturan.
             </p>
           </section>
@@ -262,7 +262,7 @@ export default function TentangPage() {
             </h2>
             <p className="mt-4 leading-relaxed text-ink">
               Setelah ceritamu dibaca, model bahasa menulis satu kalimat empati dan satu saran kecil. Sisanya disusun dari
-              bagian yang sudah diperiksa: sudut pandang lain dari kartu reframing, rem belanja bila perlu, serta pembuka dan
+              bagian yang sudah diperiksa: sudut pandang lain dari kartu reframing, saran menunda bila ceritanya menyinggung belanja, serta pembuka dan
               penutup yang tetap. Kalimat yang ikut membenarkan pikiran berat atau menyarankan belanja dibuang otomatis.
             </p>
             <p className="mt-4 leading-relaxed text-ink">
