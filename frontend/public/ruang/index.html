@@ -4,6 +4,9 @@
     // Ruang curhat hanya untuk HP. Di laptop/PC kembali ke landing, yang mengajak membukanya di HP.
     // Kecuali dijalankan lokal (localhost): juri dan pengembang bisa mencobanya dari laptop.
     (function () {
+      // HP lemah (RAM <= 2 GB, <= 4 inti, atau mode hemat data): kelas `hemat` mematikan hiasan yang berat
+      if ((navigator.deviceMemory || 8) <= 2 || (navigator.hardwareConcurrency || 8) <= 4 ||
+        (navigator.connection && navigator.connection.saveData)) document.documentElement.classList.add('hemat');
       if (/^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname)) return;
       var ua = navigator.userAgent;
       var hp = matchMedia('(hover: none) and (pointer: coarse)').matches || /android|iphone|ipad|ipod/i.test(ua) ||
@@ -39,10 +42,10 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="">
   <link href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,500;6..72,600&amp;family=Plus+Jakarta+Sans:wght@400;600;700&amp;family=Source+Code+Pro:wght@500&amp;display=swap" rel="stylesheet">
-  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@300..600,0..1&amp;display=block" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@300..600,0..1&amp;icon_names=arrow_upward,battery_charging_full,bedtime,close,dark_mode,delete,delete_forever,delete_sweep,edit_square,expand_more,gpp_bad,graphic_eq,history,home,light_mode,menu,nights_stay,record_voice_over,settings,wb_twilight&amp;display=block" rel="stylesheet">
   <noscript>
     <link href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,500;6..72,600&amp;family=Plus+Jakarta+Sans:wght@400;600;700&amp;family=Source+Code+Pro:wght@500&amp;display=swap" rel="stylesheet">
-    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@300..600,0..1&amp;display=block" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@300..600,0..1&amp;icon_names=arrow_upward,battery_charging_full,bedtime,close,dark_mode,delete,delete_forever,delete_sweep,edit_square,expand_more,gpp_bad,graphic_eq,history,home,light_mode,menu,nights_stay,record_voice_over,settings,wb_twilight&amp;display=block" rel="stylesheet">
   </noscript>
   <style>
     /* Scrollbar disembunyikan di semua perangkat; konten tetap bisa di-scroll */
@@ -347,6 +350,11 @@
       .wave-bar, .smooth-stage, .voice-shift, #chat-thread, .msg-send-fly, .msg-ai-in, .btn-send-swoosh, #caption::after, .mood-island, .mood-island-compact, .mood-island-expanded, .mood-island-bar { animation: none !important; transition: none !important; filter: none !important; }
       #splash { display: none; }
     }
+    /* HP lemah (kelas `hemat`): tanpa logo pembuka, gelombang diam, dan bayangan berfilter yang dihitung ulang tiap frame.
+       Gerak yang memberi tanda (sedang mendengar, Nuvo mengetik) tetap ada. */
+    .hemat #splash { display: none; }
+    .hemat .wave-idle .wave-bar { animation: none !important; }
+    .hemat .mood-island-anchor, .hemat.dark .mood-island-anchor { filter: none; }
   </style>
 </head>
 <body class="bg-light-surface dark:bg-dark-surface text-light-on-surface dark:text-dark-on-surface font-body antialiased selection:bg-light-secondary-container selection:text-light-on-secondary-container">

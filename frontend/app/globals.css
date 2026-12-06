@@ -82,6 +82,9 @@ body:has(main.langit) main .huruf-awan { font-family: var(--font-dynapuff), "Dyn
 @media (prefers-reduced-motion: no-preference) { .huruf-desak { animation: desak 2s ease-in-out infinite alternate; } }
 @keyframes desak { to { transform: translateY(calc(var(--y) * -1.3)) rotate(calc(var(--r) * -0.7)) scale(calc(var(--s, 1) * 0.96)); } }
 .hemat .huruf-desak { animation: none !important; }
+.hemat-saja { display: none; }
+.hemat .hemat-saja { display: block; }
+.hemat .hemat-sembunyi { display: none; }
 /* pengecualian di dalam bagian Bricolage (mis. "Kepala penuh?" di hero) */
 body:has(main.langit) :is(main, footer) .huruf-syne { font-family: var(--font-syne), "Syne", ui-sans-serif, system-ui, sans-serif; }
 

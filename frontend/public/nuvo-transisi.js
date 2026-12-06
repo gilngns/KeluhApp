@@ -11,9 +11,10 @@ window.addEventListener('beforeinstallprompt', function (e) { e.preventDefault()
 (function () {
   var KEY = 'keluh-nuvo';
   var CLOSE_MS = 800, OPEN_MS = 1000;
-  // HP lemah (RAM <= 2 GB atau <= 4 inti; HP 4 GB tetap dapat animasi): kelas `hemat` di <html> menghentikan hiasan yang bergerak terus
+  // HP lemah (RAM <= 2 GB, <= 4 inti, atau mode hemat data; HP 4 GB tetap dapat animasi): kelas `hemat` di <html> menghentikan hiasan yang bergerak terus
   // (app/globals.css, ruang/index.html), dan transisi + splash diperlakukan seperti "kurangi animasi".
-  var hemat = (navigator.deviceMemory || 8) <= 2 || (navigator.hardwareConcurrency || 8) <= 4;
+  var hemat = (navigator.deviceMemory || 8) <= 2 || (navigator.hardwareConcurrency || 8) <= 4 ||
+    !!(navigator.connection && navigator.connection.saveData);
   if (hemat) document.documentElement.classList.add('hemat');
   var reduce = hemat || matchMedia('(prefers-reduced-motion: reduce)').matches;
 

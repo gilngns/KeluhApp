@@ -1,4 +1,4 @@
-import { writeFileSync } from "node:fs";
+import { readFileSync, readdirSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { compile, optimize } from "@tailwindcss/node";
@@ -235,6 +235,8 @@ html { background: #F8F9FF; } html.dark { background: #0B1C30; }
 html.tunggu-aset:not(.halaman-siap) :is(body > header, body > main, #workspace) { opacity: 0; }
 html.pindah-keluar :is(body > header, body > main, #workspace) { opacity: 0 !important; transition: opacity 180ms cubic-bezier(0.4, 0, 0.2, 1) !important; pointer-events: none !important; }
 @media (prefers-reduced-motion: reduce) { :is(body > header, body > main, #workspace) { transition: none !important; } }
+/* HP lemah (kelas hemat): kaca buram mahal saat menggulir, ganti latar padat */
+.hemat .backdrop-blur { -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
 `;
 
 const scanner = new Scanner({
@@ -252,3 +254,23 @@ const optimized = optimize(raw, { minify: true });
 const outPath = path.join(ruangDir, "ruang.css");
 writeFileSync(outPath, optimized.code, "utf8");
 console.log(`Built ${outPath} (${Buffer.byteLength(optimized.code)} bytes, ${candidates.length} candidates)`);
+
+// Font ikon: unduh hanya ikon yang dipakai (±10 KB, bukan ±1,1 MB), penting untuk HP lemah & internet lambat.
+// Daftar dibaca ulang dari html/js tiap build, jadi ikon baru otomatis ikut.
+const berkas = readdirSync(ruangDir).filter((f) => /\.(html|js)$/.test(f));
+const ikon = new Set(["home"]); // dipakai nav.js untuk mengecek font sudah siap
+for (const f of berkas) {
+  const isi = readFileSync(path.join(ruangDir, f), "utf8");
+  for (const m of isi.matchAll(/material-symbols-outlined[^>]*>([a-z0-9_]+)</g)) ikon.add(m[1]);
+  for (const m of isi.matchAll(/material-symbols-outlined[^']*',\s*'([a-z0-9_]+)'/g)) ikon.add(m[1]);
+  for (const m of isi.matchAll(/\bikon:\s*'([a-z0-9_]+)'/g)) ikon.add(m[1]);
+}
+const namaIkon = [...ikon].sort().join(",");
+const tautanIkon = /(family=Material\+Symbols\+Outlined:[^"&]*)(?:&amp;icon_names=[a-z0-9_,]*)?/g;
+for (const f of berkas.filter((f) => f.endsWith(".html"))) {
+  const p = path.join(ruangDir, f);
+  const isi = readFileSync(p, "utf8");
+  const baru = isi.replace(tautanIkon, `$1&amp;icon_names=${namaIkon}`);
+  if (baru !== isi) writeFileSync(p, baru, "utf8");
+}
+console.log(`Font ikon: ${ikon.size} ikon (${namaIkon})`);

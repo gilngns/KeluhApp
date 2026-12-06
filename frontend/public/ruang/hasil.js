@@ -51,7 +51,8 @@
     var img = el('img');
     img.alt = '';
     img.width = img.height = 112;
-    img.src = '/media/nuvo-loading.webp';
+    // HP lemah: versi diam (±3 KB) alih-alih webp beranimasi (±360 KB) yang berat diurai
+    img.src = document.documentElement.classList.contains('hemat') ? '/media/nuvo-loading-diam.webp' : '/media/nuvo-loading.webp';
     pic.appendChild(diam);
     pic.appendChild(img);
     var suara = el('span', 'sr-only');

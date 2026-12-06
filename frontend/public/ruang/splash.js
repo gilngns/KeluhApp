@@ -7,8 +7,10 @@
   } catch (e) {}
   // Muat gambar Nuvo + font ikon selagi splash/awan tampil, supaya setelahnya tidak ada yang muncul belakangan.
   // Tetap jalan walau splash dilewati (datang lewat transisi nuvo). Paling lama 6 dtk, internet lambat tidak menahan app.
+  var hemat = document.documentElement.classList.contains('hemat'); // HP lemah, lihat nuvo-transisi.js
   var GAMBAR = ['bahagia', 'berpikir', 'berselimut', 'headphone', 'lega', 'memeluk', 'mengantuk', 'mengintip', 'menyapa',
-    'menyemangati', 'sedih'].map(function (n) { return '/maskot/' + n + '.webp'; }).concat('/media/nuvo-loading.webp');
+    'menyemangati', 'sedih'].map(function (n) { return '/maskot/' + n + '.webp'; })
+    .concat(hemat ? '/media/nuvo-loading-diam.webp' : '/media/nuvo-loading.webp');
   var siap = Promise.race([
     Promise.all(GAMBAR.map(function (u) {
       return new Promise(function (ok) { var i = new Image(); i.onload = i.onerror = ok; i.src = u; });
@@ -30,7 +32,7 @@
   } catch (e) { /* mode privat: tampilkan saja */ }
   // datang lewat transisi nuvo: animasi logo sudah diputar di tengah nuvo
   if (window.__keluhNuvoDatang || document.documentElement.classList.contains('nuvo-datang')) return s.remove();
-  if (matchMedia('(prefers-reduced-motion: reduce)').matches) return s.remove();
+  if (hemat || matchMedia('(prefers-reduced-motion: reduce)').matches) return s.remove(); // animasi partikel berat di HP lemah
 
   var done = false;
   function close() {

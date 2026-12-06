@@ -189,7 +189,17 @@ export default function Landing() {
             loading="lazy"
             decoding="async"
             // HP: diperbesar 165% dan dipotong tepinya (HP terluar memang pudar) supaya HP tengah tetap terbaca
-            className="relative left-1/2 mt-4 w-[165%] max-w-none -translate-x-1/2 sm:w-full sm:max-w-6xl"
+            className="hemat-sembunyi relative left-1/2 mt-4 w-[165%] max-w-none -translate-x-1/2 sm:w-full sm:max-w-6xl"
+          />
+          {/* HP lemah (kelas hemat): satu layar diam ±50 KB, bukan carousel beranimasi yang berat dilukis terus-menerus */}
+          <img
+            src="/media/layar-beranda.webp"
+            alt="Layar beranda Keluh di HP."
+            width={582}
+            height={1200}
+            loading="lazy"
+            decoding="async"
+            className="hemat-saja mx-auto mt-8 w-56"
           />
           <div className="reveal mx-auto mt-2 max-w-md rounded-[1.75rem] bg-white p-6 text-ink md:p-7">
             <InstallTabs />
