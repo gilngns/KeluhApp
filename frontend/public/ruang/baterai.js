@@ -175,6 +175,41 @@
     return 'Selamat malam';
   }
 
+  function kapital(s) { return s ? s.charAt(0).toUpperCase() + s.slice(1) : '–'; }
+  function hariAktif(n) {
+    var ada = {};
+    n.forEach(function (m) { ada[awalHari(m.t)] = true; });
+    return Object.keys(ada).length;
+  }
+  function setupNapas() {
+    var btn = document.getElementById('btn-napas'), teksEl = document.getElementById('napas-teks'), lingkar = document.getElementById('napas-lingkar');
+    if (!btn || !teksEl || !lingkar) return;
+    var timer = null, FASE = [['tarik', 'Tarik napas', 4], ['tahan', 'Tahan sebentar', 4], ['hembus', 'Hembuskan pelan', 6]];
+    var putaran = 0, step = 0, sisa = 0;
+    function stop(pesan) {
+      if (timer) { clearInterval(timer); timer = null; }
+      lingkar.setAttribute('data-fase', 'diam');
+      teksEl.textContent = pesan || 'Siap mulai? 3 putaran pelan.';
+      btn.textContent = 'Mulai napas';
+    }
+    function tick() {
+      var f = FASE[step];
+      lingkar.setAttribute('data-fase', f[0]);
+      teksEl.textContent = f[1] + ' · ' + sisa + ' dtk (putaran ' + (putaran + 1) + '/3)';
+      if (--sisa > 0) return;
+      if (++step >= FASE.length) { step = 0; putaran++; }
+      if (putaran >= 3) return stop('Selesai. Semoga napasmu agak lebih lega.');
+      sisa = FASE[step][2];
+    }
+    btn.addEventListener('click', function () {
+      if (timer) return stop();
+      putaran = 0; step = 0; sisa = FASE[0][2];
+      btn.textContent = 'Berhenti';
+      tick();
+      timer = setInterval(tick, 1000);
+    });
+  }
+
   // Beranda (beranda.html)
   function tampilkanHalaman() {
     var kini = Date.now(), b = hitung(null, kini);
@@ -182,10 +217,26 @@
     document.getElementById('tengah-malam').hidden = !begadang(kini);
     teks('penyemangat', penyemangat(kini));
     teks('saran', saran(b));
+    teks('beranda-jml', b ? String(b.cerita.length) : '0');
+    teks('beranda-hari', (b ? hariAktif(b.cerita) : 0) + '/7');
+    var topRasa = b ? hitungRasa(b.cerita)[0] : null;
+    teks('beranda-rasa', topRasa ? kapital(topRasa.rasa) : '–');
+    setupNapas();
     if (!b) return;
     var isi = document.getElementById('batre-isi');
-    isi.className = 'batre-isi isi-' + b.tingkat.warna;
-    requestAnimationFrame(function () { isi.style.width = b.persen + '%'; });
+    if (isi) {
+      isi.className = 'batre-isi isi-' + b.tingkat.warna;
+      requestAnimationFrame(function () { isi.style.width = b.persen + '%'; });
+    }
+    var sel = document.querySelectorAll('#batre .batre-sel > i');
+    requestAnimationFrame(function () {
+      sel.forEach(function (el, i) {
+        el.className = 'isi-' + b.tingkat.warna;
+        el.style.width = Math.max(0, Math.min(100, (b.persen - i * 20) * 5)) + '%';
+      });
+    });
+    var pil = document.getElementById('batre-pil');
+    if (pil) pil.className = pil.className.replace(/\bpil-[\w-]+\b/, 'pil-' + b.tingkat.warna);
     document.getElementById('batre').setAttribute('aria-label', 'Baterai ' + b.persen + ' persen, ' + b.tingkat.nama.toLowerCase());
     teks('batre-persen', b.persen + '%');
     teks('batre-nama', b.tingkat.nama);
@@ -211,6 +262,12 @@
     [].forEach.call(document.querySelectorAll('[data-ada-cerita]'), function (e) { e.hidden = false; });
     var n = b.cerita;
 
+    var avgBeban = bulat(rata(n.map(function (m) { return m.final; })));
+    teks('stat-total', String(n.length));
+    teks('stat-beban', String(avgBeban));
+    teks('stat-beban-label', avgBeban >= 67 ? 'Berat' : avgBeban >= 40 ? 'Cukup tegang' : 'Ringan');
+    teks('stat-hari', hariAktif(n) + '/7');
+
     var k = document.getElementById('keadaan');
     keadaan(b, kini).forEach(function (t) { k.appendChild(li(t)); });
 
@@ -223,17 +280,25 @@
       hari.push({ awal: awal, isi: isi });
     }
     hari.forEach(function (h, idx) {
-      var d = new Date(h.awal), kol = el('div', 'flex flex-col items-center justify-end gap-1 h-full');
+      var d = new Date(h.awal), kol = el('div', 'flex flex-col items-center gap-1.5 h-full');
       kol.setAttribute('role', 'listitem');
       var malam = h.isi.some(function (m) { return begadang(m.t); });
       var label = (idx === 6 ? 'Hari ini' : NAMA_HARI[d.getDay()]) + ': ' +
         (h.isi.length ? h.isi.length + ' cerita' + (malam ? ', ada yang lewat tengah malam' : '') : 'belum ada cerita');
       kol.setAttribute('aria-label', label);
-      kol.appendChild(el('span', 'material-symbols-outlined text-[14px] text-light-on-surface-variant dark:text-dark-on-surface-variant' + (malam ? '' : ' invisible'), 'bedtime'));
-      var batang = el('span', 'w-full max-w-7 rounded-lg ' + (h.isi.length ? warnaBeban(rata(h.isi.map(function (m) { return m.final; }))) : 'bg-light-outline-variant dark:bg-dark-outline-variant'));
+      var slotMalam = el('span', 'h-4 flex items-center justify-center shrink-0');
+      if (malam) {
+        var ikonMalam = el('span', 'material-symbols-outlined text-light-on-surface-variant dark:text-dark-on-surface-variant', 'bedtime');
+        ikonMalam.style.fontSize = '14px';
+        slotMalam.appendChild(ikonMalam);
+      }
+      kol.appendChild(slotMalam);
+      var relBatang = el('span', 'flex-1 w-full flex items-end justify-center min-h-0');
+      var batang = el('span', 'w-3/5 max-w-6 rounded-full ' + (h.isi.length ? warnaBeban(rata(h.isi.map(function (m) { return m.final; }))) : 'bg-light-outline-variant dark:bg-dark-outline-variant'));
       batang.style.height = h.isi.length ? Math.round(18 + 82 * h.isi.length / maks) + '%' : '6px';
-      kol.appendChild(batang);
-      kol.appendChild(el('span', 'font-label text-[11px] font-semibold ' + (idx === 6 ? 'text-light-primary dark:text-dark-primary' : 'text-light-on-surface-variant dark:text-dark-on-surface-variant'), HARI_SINGKAT[d.getDay()]));
+      relBatang.appendChild(batang);
+      kol.appendChild(relBatang);
+      kol.appendChild(el('span', 'shrink-0 font-label text-[11px] font-semibold ' + (idx === 6 ? 'text-light-primary dark:text-dark-primary' : 'text-light-on-surface-variant dark:text-dark-on-surface-variant'), HARI_SINGKAT[d.getDay()]));
       grafik.appendChild(kol);
     });
 
@@ -248,13 +313,74 @@
       ulRasa.appendChild(e);
     });
 
+    // Komposisi beban cerita (ringan < 40, cukup tegang 40–66, berat >= 67)
+    var ringanN = 0, sedangN = 0, beratN = 0;
+    n.forEach(function (m) {
+      if (m.final >= 67) beratN++;
+      else if (m.final >= 40) sedangN++;
+      else ringanN++;
+    });
+    var kBar = document.getElementById('komposisi-bar'), kKet = document.getElementById('komposisi-ket');
+    if (kBar && kKet) {
+      [['Ringan', ringanN, 'isi-penuh'], ['Cukup tegang', sedangN, 'isi-lowbat'], ['Berat', beratN, 'isi-kosong']].forEach(function (g) {
+        if (!g[1]) return;
+        var seg = el('span', 'h-full ' + g[2]);
+        seg.style.width = (100 * g[1] / n.length) + '%';
+        kBar.appendChild(seg);
+        var item = el('span', 'inline-flex items-center gap-1.5');
+        item.appendChild(el('span', 'w-2.5 h-2.5 rounded-full ' + g[2]));
+        item.appendChild(document.createTextNode(g[0] + ': ' + g[1] + ' (' + Math.round(100 * g[1] / n.length) + '%)'));
+        kKet.appendChild(item);
+      });
+    }
+
+    // Rincian pengaruh ke baterai mental (7 hari)
+    var ulRincian = document.getElementById('rincian-batre');
+    if (ulRincian) {
+      [
+        ['Mau bercerita', b.rincian.cerita],
+        ['Momen lega / senang', b.rincian.ngisi],
+        ['Beban cerita berat', b.rincian.berat],
+        ['Perasaan menguras', b.rincian.kuras],
+        ['Cerita lewat tengah malam', b.rincian.malam]
+      ].forEach(function (f) {
+        var v = bulat(f[1]);
+        if (!v) return;
+        var row = el('li', 'flex items-center justify-between gap-3 rounded-xl bg-light-surface-container-low dark:bg-dark-surface-container px-3.5 py-2 font-body text-[14px]');
+        row.appendChild(el('span', '', f[0]));
+        row.appendChild(el('span', 'rounded-full px-2.5 py-0.5 font-label text-[12.5px] font-bold tabular-nums ' + (v > 0
+          ? 'bg-light-secondary-container text-light-on-secondary-container dark:bg-[#00504A] dark:text-[#72F8E9]'
+          : 'bg-light-error-container/70 text-light-on-error-container dark:bg-[#511F1D] dark:text-[#FFB4AB]'),
+          (v > 0 ? '+' : '−') + Math.abs(v) + '%'));
+        ulRincian.appendChild(row);
+      });
+    }
+
+    // Topik yang sering dibahas (14 hari, dari tag topik di keluh-app.momen.v1)
+    var tBatas = kini - 14 * 864e5, tHitung = {}, ulTopik = document.getElementById('topik');
+    momen().forEach(function (m) {
+      if (m.t < tBatas || !Array.isArray(m.k)) return;
+      m.k.forEach(function (k) { if (typeof k === 'string' && k) tHitung[k] = (tHitung[k] || 0) + 1; });
+    });
+    var topikList = Object.keys(tHitung).map(function (k) { return { topik: k, kali: tHitung[k] }; })
+      .sort(function (a, b) { return b.kali - a.kali; }).slice(0, 6);
+    var topikWadah = document.getElementById('topik-wadah');
+    if (topikWadah && ulTopik) {
+      topikWadah.hidden = !topikList.length;
+      topikList.forEach(function (t) {
+        ulTopik.appendChild(el('li', 'rounded-full px-3.5 py-1.5 font-label text-[14px] font-semibold bg-light-surface-container dark:bg-dark-surface-container', t.topik + ' · ' + t.kali + '×'));
+      });
+    }
+
     // Jam cerita
     var ulJam = document.getElementById('jam');
     WAKTU.forEach(function (w) {
       var c = n.filter(function (m) { var h = new Date(m.t).getHours(); return h >= w.dari && h < w.sampai; }).length;
-      var baris = el('li', 'grid grid-cols-[1.5rem_9.5rem_1fr_1.5rem] items-center gap-2 font-body text-[14px] whitespace-nowrap');
-      baris.appendChild(el('span', 'material-symbols-outlined text-[18px] text-light-on-surface-variant dark:text-dark-on-surface-variant', w.ikon));
-      baris.appendChild(el('span', '', w.nama));
+      var baris = el('li', 'grid grid-cols-[1.25rem_10.25rem_1fr_1.75rem] items-center gap-2.5 font-body text-[13.5px] sm:text-[14px]');
+      var ikonJam = el('span', 'material-symbols-outlined text-light-on-surface-variant dark:text-dark-on-surface-variant', w.ikon);
+      ikonJam.style.fontSize = '18px';
+      baris.appendChild(ikonJam);
+      baris.appendChild(el('span', 'whitespace-nowrap truncate', w.nama));
       var rel = el('span', 'h-2.5 rounded-full bg-light-surface-container dark:bg-dark-surface-container overflow-hidden');
       var bar = el('span', 'block h-full rounded-full ' + (w.dari === 0 ? 'isi-lowbat' : 'isi-cukup'));
       bar.style.width = Math.round(100 * c / n.length) + '%';

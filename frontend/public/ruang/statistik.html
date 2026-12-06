@@ -9,9 +9,11 @@
   <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
   <script>
     // Tema sebelum halaman tampil, supaya tidak berkedip putih di mode navy
+    var h = document.documentElement; h.classList.add('tunggu-aset'); setTimeout(function () { h.classList.add('halaman-siap'); }, 800);
     try { var tema = localStorage.getItem('keluh-theme'); if (tema === 'blue' || tema === 'dark') document.documentElement.classList.add('dark'); } catch (e) {}
   </script>
   <link rel="stylesheet" href="ruang.css">
+  <link href="https://fonts.googleapis.com/css2?family=Caprasimo&amp;family=DynaPuff:wght@600&amp;family=Gluten:wght@700&amp;family=Shrikhand&amp;display=swap" rel="stylesheet">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="">
   <link href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,500;6..72,600&amp;family=Plus+Jakarta+Sans:wght@400;600;700&amp;display=swap" rel="stylesheet">
@@ -33,8 +35,8 @@
 </head>
 <body class="bg-light-surface dark:bg-dark-surface text-light-on-surface dark:text-dark-on-surface font-body antialiased">
   <header class="sticky top-0 z-10 flex items-center gap-2 px-4 md:px-8 py-3 bg-light-surface/95 dark:bg-dark-surface/95 backdrop-blur">
-    <img src="icons/logo-a.svg" alt="" class="w-8 h-8">
-    <h1 class="font-headline text-headline-md">Statistik</h1>
+    <img src="icons/logo-a.svg" alt="" class="w-10 h-10">
+    <h1 data-judul-hias class="text-[26px] leading-tight">Statistik</h1>
   </header>
 
   <main class="mx-auto w-full max-w-2xl px-4 md:px-6 pb-36 flex flex-col gap-4">
@@ -42,6 +44,24 @@
       <img src="/maskot/mengintip.webp" alt="" width="120" height="120" class="w-28 h-28">
       <p class="font-headline text-headline-md">Belum ada cerita minggu ini</p>
       <p class="font-body text-[15px] text-light-on-surface-variant dark:text-dark-on-surface-variant max-w-xs">Statistiknya muncul setelah kamu cerita ke Nuvo. Ketuk tombol Curhat di bawah.</p>
+    </section>
+
+    <section data-ada-cerita hidden class="kartu" aria-labelledby="judul-ringkas-stat">
+      <h2 id="judul-ringkas-stat" class="font-label text-label-lg text-light-on-surface-variant dark:text-dark-on-surface-variant">Ringkasan 7 hari</h2>
+      <div class="mt-3 grid grid-cols-3 gap-2.5">
+        <div class="rounded-2xl bg-light-surface-container-low dark:bg-dark-surface-container px-3 py-2.5">
+          <p id="stat-total" class="font-label text-[22px] font-extrabold leading-tight tabular-nums">0</p>
+          <p class="mt-0.5 font-label text-[11.5px] text-light-on-surface-variant dark:text-dark-on-surface-variant">Total cerita</p>
+        </div>
+        <div class="rounded-2xl bg-light-surface-container-low dark:bg-dark-surface-container px-3 py-2.5 min-w-0">
+          <p id="stat-beban" class="font-label text-[22px] font-extrabold leading-tight tabular-nums">–</p>
+          <p id="stat-beban-label" class="mt-0.5 font-label text-[11.5px] text-light-on-surface-variant dark:text-dark-on-surface-variant truncate">Rata beban</p>
+        </div>
+        <div class="rounded-2xl bg-light-surface-container-low dark:bg-dark-surface-container px-3 py-2.5">
+          <p id="stat-hari" class="font-label text-[22px] font-extrabold leading-tight tabular-nums">0/7</p>
+          <p class="mt-0.5 font-label text-[11.5px] text-light-on-surface-variant dark:text-dark-on-surface-variant">Hari aktif</p>
+        </div>
+      </div>
     </section>
 
     <section data-ada-cerita hidden class="kartu" aria-labelledby="judul-keadaan">
@@ -56,13 +76,30 @@
         <span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full isi-penuh"></span>ringan</span>
         <span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full isi-lowbat"></span>cukup tegang</span>
         <span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full isi-kosong"></span>berat</span>
-        <span class="inline-flex items-center gap-1"><span class="material-symbols-outlined text-[14px]">bedtime</span>ada cerita lewat tengah malam</span>
+        <span class="inline-flex items-center gap-1"><span class="material-symbols-outlined text-[14px]" style="font-size:14px">bedtime</span>ada cerita lewat tengah malam</span>
       </div>
+    </section>
+
+    <section data-ada-cerita hidden class="kartu" aria-labelledby="judul-komposisi">
+      <h2 id="judul-komposisi" class="font-label text-label-lg text-light-on-surface-variant dark:text-dark-on-surface-variant">Komposisi beban cerita</h2>
+      <div id="komposisi-bar" class="mt-3 flex h-3 w-full overflow-hidden rounded-full bg-light-surface-container dark:bg-dark-surface-container" role="img" aria-label="Perbandingan beban cerita"></div>
+      <div id="komposisi-ket" class="mt-3 flex flex-wrap gap-x-4 gap-y-1 font-label text-[12.5px] text-light-on-surface-variant dark:text-dark-on-surface-variant"></div>
+    </section>
+
+    <section data-ada-cerita hidden class="kartu" aria-labelledby="judul-rincian">
+      <h2 id="judul-rincian" class="font-label text-label-lg text-light-on-surface-variant dark:text-dark-on-surface-variant">Pengaruh ke baterai mental</h2>
+      <p class="mt-1 font-body text-[13px] text-light-on-surface-variant dark:text-dark-on-surface-variant">Dihitung dari dasar 70% berdasarkan 7 hari terakhir.</p>
+      <ul id="rincian-batre" class="mt-3 flex flex-col gap-2"></ul>
     </section>
 
     <section id="rasa-wadah" hidden class="kartu" aria-labelledby="judul-rasa">
       <h2 id="judul-rasa" class="font-label text-label-lg text-light-on-surface-variant dark:text-dark-on-surface-variant">Perasaan yang sering terdengar</h2>
       <ul id="rasa" class="mt-3 flex flex-wrap gap-2"></ul>
+    </section>
+
+    <section id="topik-wadah" hidden class="kartu" aria-labelledby="judul-topik">
+      <h2 id="judul-topik" class="font-label text-label-lg text-light-on-surface-variant dark:text-dark-on-surface-variant">Topik yang sering dibahas</h2>
+      <ul id="topik" class="mt-3 flex flex-wrap gap-2"></ul>
     </section>
 
     <section data-ada-cerita hidden class="kartu" aria-labelledby="judul-jam">
@@ -75,12 +112,24 @@
       <ul id="pola" class="mt-3 flex flex-col gap-2.5 font-body text-[16px] leading-relaxed text-pretty"></ul>
     </section>
 
+    <details class="kartu group">
+      <summary class="flex cursor-pointer list-none items-center justify-between gap-3 font-label text-label-lg text-light-on-surface dark:text-dark-on-surface">
+        <span>Cara membaca statistik &amp; privasi</span>
+        <span class="material-symbols-outlined text-[20px] text-light-on-surface-variant dark:text-dark-on-surface-variant transition-transform duration-200 group-open:rotate-180" style="font-size:20px">expand_more</span>
+      </summary>
+      <div class="mt-3 space-y-2 font-body text-[14px] leading-relaxed text-light-on-surface-variant dark:text-dark-on-surface-variant">
+        <p><strong class="text-light-on-surface dark:text-dark-on-surface">Ringan / Cukup tegang / Berat</strong> adalah perkiraan beban dari kombinasi nada suara dan isi ceritamu di hari itu.</p>
+        <p><strong class="text-light-on-surface dark:text-dark-on-surface">Ikon bulan</strong> menandai cerita antara jam 00.00–04.59, karena kurang tidur sering bikin beban terasa lebih berat keesokan harinya.</p>
+        <p><strong class="text-light-on-surface dark:text-dark-on-surface">Privasi:</strong> seluruh grafik &amp; baterai dihitung langsung di perangkat ini dari riwayat lokal, tanpa dikirim ke mana pun.</p>
+      </div>
+    </details>
+
     <p class="px-1 font-body text-[13px] leading-relaxed text-light-on-surface-variant dark:text-dark-on-surface-variant text-pretty">
       Ini cuma gambaran dari ceritamu, bukan hasil pemeriksaan kesehatan.
     </p>
   </main>
 
-  <div id="nav-bawah" data-aktif="statistik" class="fixed inset-x-0 bottom-0 z-20 px-4 pt-1 pb-[max(0.5rem,env(safe-area-inset-bottom))] bg-light-surface/95 dark:bg-dark-surface/95 backdrop-blur border-t border-light-outline-variant/60 dark:border-dark-outline-variant/60"></div>
+  <div id="nav-bawah" data-aktif="statistik"></div>
 
   <script src="hasil.js"></script>
   <script src="baterai.js"></script>

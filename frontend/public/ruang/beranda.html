@@ -9,9 +9,11 @@
   <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
   <script>
     // Tema sebelum halaman tampil, supaya tidak berkedip putih di mode navy
+    var h = document.documentElement; h.classList.add('tunggu-aset'); setTimeout(function () { h.classList.add('halaman-siap'); }, 800);
     try { var tema = localStorage.getItem('keluh-theme'); if (tema === 'blue' || tema === 'dark') document.documentElement.classList.add('dark'); } catch (e) {}
   </script>
   <link rel="stylesheet" href="ruang.css">
+  <link href="https://fonts.googleapis.com/css2?family=Caprasimo&amp;family=DynaPuff:wght@600&amp;family=Gluten:wght@700&amp;family=Shrikhand&amp;display=swap" rel="stylesheet">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="">
   <link href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,500;6..72,600&amp;family=Plus+Jakarta+Sans:wght@400;600;700&amp;display=swap" rel="stylesheet">
@@ -20,19 +22,38 @@
     :root { --d-surface: #0B1C30; --d-surface-container: #152D4F; --d-surface-container-low: #102440; }
     .kartu { border-radius: 1.5rem; padding: 1.25rem 1.25rem 1.35rem; background: #FFFFFF; box-shadow: 0 1px 0 rgba(11, 28, 48, 0.04), 0 12px 32px -24px rgba(11, 33, 73, 0.35); }
     .dark .kartu { background: var(--d-surface-container-low); box-shadow: none; }
-    /* Baterai: badan + kutub, isinya melebar sesuai persen */
-    .batre { position: relative; width: min(100%, 15rem); height: 6.5rem; border-radius: 1.1rem; border: 4px solid currentColor; padding: 6px; }
-    .batre::after { content: ""; position: absolute; right: -14px; top: 50%; width: 9px; height: 2.2rem; border-radius: 0 6px 6px 0; background: currentColor; transform: translateY(-50%); }
-    .batre-isi { height: 100%; border-radius: 0.6rem; width: 0; transition: width 900ms cubic-bezier(0.22, 1, 0.36, 1), background-color 300ms ease; }
-    .isi-penuh { background: #2B9A8F; } .isi-cukup { background: #3E73C4; } .isi-lowbat { background: #E8B04B; } .isi-kosong { background: #D0605A; }
+    /* Baterai 5 segmen: badan + kutub kanan, tiap sel terisi sesuai persen */
+    .batre { position: relative; flex: 1 1 0; min-width: 5.5rem; max-width: 15.5rem; height: 3.5rem; border-radius: 0.9rem; border: 2.5px solid #0F2D5C; padding: 4px; margin-right: 6px; display: grid; grid-template-columns: repeat(5, 1fr); gap: 3.5px; }
+    @media (min-width: 480px) { .batre { height: 4.5rem; border-radius: 1.05rem; border-width: 3px; padding: 5px; gap: 5px; margin-right: 8px; } }
+    .dark .batre { border-color: #9CC0FF; }
+    .batre::after { content: ""; position: absolute; right: -7px; top: 50%; width: 5px; height: 1.5rem; border-radius: 0 4px 4px 0; background: #0F2D5C; transform: translateY(-50%); }
+    @media (min-width: 480px) { .batre::after { right: -9px; width: 6px; height: 1.85rem; } }
+    .dark .batre::after { background: #9CC0FF; }
+    .batre-sel { height: 100%; border-radius: 5px; background: #E9EFF9; overflow: hidden; }
+    .dark .batre-sel { background: #1B365D; }
+    .batre-sel > i { display: block; height: 100%; width: 0; border-radius: 5px; transition: width 700ms cubic-bezier(0.22, 1, 0.36, 1), background-color 250ms ease; }
+    .isi-penuh { background: #52C4B4; } .isi-cukup { background: #4A83D6; } .isi-lowbat { background: #E8B04B; } .isi-kosong { background: #D0605A; }
+    .napas-lingkar { transition: transform 4s ease-in-out, background-color 400ms ease; transform: scale(0.78); }
+    .napas-lingkar[data-fase="tarik"], .napas-lingkar[data-fase="tahan"] { transform: scale(1.12); }
+    .napas-lingkar[data-fase="hembus"] { transition-duration: 6s; transform: scale(0.76); }
     .dark .isi-cukup { background: #5B8EE6; } .dark .isi-penuh { background: #4FD1C3; }
-    @media (prefers-reduced-motion: reduce) { .batre-isi { transition: none; } }
+    .pil-kosong-data { background: #E8EEF8; color: #3D4B63; }
+    .dark .pil-kosong-data { background: #1B365D; color: #B9CBE6; }
+    .pil-penuh { background: #DAF5E8; color: #0B6B5B; }
+    .dark .pil-penuh { background: #0B473E; color: #72F8E9; }
+    .pil-cukup { background: #DCE9FF; color: #194A94; }
+    .dark .pil-cukup { background: #1A3A6D; color: #ADC6FF; }
+    .pil-lowbat { background: #FBF0D6; color: #875B0C; }
+    .dark .pil-lowbat { background: #4B3611; color: #F9D17A; }
+    .pil-kosong { background: #FCE3E1; color: #962621; }
+    .dark .pil-kosong { background: #511F1D; color: #FFB4AB; }
+    @media (prefers-reduced-motion: reduce) { .batre-sel > i, .napas-lingkar { transition: none; transform: none; } }
   </style>
 </head>
 <body class="bg-light-surface dark:bg-dark-surface text-light-on-surface dark:text-dark-on-surface font-body antialiased">
   <header class="sticky top-0 z-10 flex items-center gap-2 px-4 md:px-8 py-3 bg-light-surface/95 dark:bg-dark-surface/95 backdrop-blur">
-    <img src="icons/logo-a.svg" alt="" class="w-8 h-8">
-    <h1 id="sapaan" class="font-headline text-headline-md">Hai, apa kabar?</h1>
+    <img src="icons/logo-a.svg" alt="" class="w-10 h-10">
+    <h1 id="sapaan" data-judul-hias class="text-[26px] leading-tight">Hai, apa kabar?</h1>
   </header>
 
   <main class="mx-auto w-full max-w-2xl px-4 md:px-6 pb-36 flex flex-col gap-4">
@@ -43,7 +64,7 @@
     </section>
 
     <section class="kartu flex items-center gap-4" aria-labelledby="judul-semangat">
-      <img src="/maskot/menyemangati.webp" alt="" width="80" height="80" class="w-20 h-20 shrink-0">
+      <img src="/maskot/menyemangati.webp" alt="" width="80" height="80" class="w-16 h-16 md:w-20 md:h-20 shrink-0">
       <div class="min-w-0">
         <h2 id="judul-semangat" class="font-label text-label-lg text-light-on-surface-variant dark:text-dark-on-surface-variant">Buat kamu hari ini</h2>
         <p id="penyemangat" class="mt-1 font-headline text-[18px] md:text-[21px] leading-snug text-pretty"></p>
@@ -51,20 +72,47 @@
     </section>
 
     <section class="kartu" aria-labelledby="judul-batre">
-      <h2 id="judul-batre" class="font-label text-label-lg text-light-on-surface-variant dark:text-dark-on-surface-variant">Baterai mentalmu minggu ini</h2>
-      <div class="mt-4 flex items-center gap-6 flex-wrap">
-        <div class="batre text-light-on-surface dark:text-dark-on-surface" role="img" id="batre" aria-label="Baterai belum terisi">
-          <div id="batre-isi" class="batre-isi"></div>
+      <h2 id="judul-batre" class="font-label text-[15px] font-bold text-light-on-surface dark:text-dark-on-surface">Baterai mentalmu minggu ini</h2>
+      <div class="mt-4 flex items-center gap-3 sm:gap-6">
+        <div class="batre" role="img" id="batre" aria-label="Baterai belum terisi">
+          <span class="batre-sel"><i></i></span>
+          <span class="batre-sel"><i></i></span>
+          <span class="batre-sel"><i></i></span>
+          <span class="batre-sel"><i></i></span>
+          <span class="batre-sel"><i></i></span>
         </div>
-        <div class="flex items-center gap-3">
-          <img id="batre-maskot" src="/maskot/mengintip.webp" alt="" width="72" height="72" class="w-[72px] h-[72px]">
-          <div>
-            <p id="batre-persen" class="font-headline text-[40px] leading-none">–</p>
-            <p id="batre-nama" class="mt-1 font-label text-label-lg">Belum terisi</p>
-          </div>
+        <span class="h-14 sm:h-16 w-px shrink-0 bg-light-outline-variant/60 dark:bg-dark-outline-variant/70" aria-hidden="true"></span>
+        <div class="flex shrink-0 flex-col items-start">
+          <p id="batre-persen" class="font-label text-[34px] sm:text-[46px] font-extrabold leading-none tracking-[-0.025em] tabular-nums text-light-on-surface dark:text-dark-on-surface">–</p>
+          <span id="batre-pil" class="pil-kosong-data mt-2 inline-flex items-center gap-1 rounded-full px-3 py-1 font-label text-[12.5px] sm:text-[14px] font-bold whitespace-nowrap">
+            <svg viewBox="0 0 24 24" fill="currentColor" class="h-3.5 w-3.5 shrink-0" aria-hidden="true"><path d="M13 2 4.5 13.5H11L10 22l8.5-11.5H12L13 2Z"/></svg>
+            <span id="batre-nama">Belum terisi</span>
+          </span>
+        </div>
+        <img id="batre-maskot" src="/maskot/mengintip.webp" alt="" width="96" height="96" class="ml-auto h-[72px] w-[72px] sm:h-24 sm:w-24 shrink-0 object-contain">
+      </div>
+      <p id="batre-kosong" class="mt-4 font-body text-[14px] text-light-on-surface-variant dark:text-dark-on-surface-variant">Baterainya mulai kebaca setelah kamu cerita ke Nuvo. Ketuk tombol Curhat di bawah.</p>
+    </section>
+
+    <section class="kartu" aria-labelledby="judul-ringkas">
+      <div class="flex items-center justify-between gap-2">
+        <h2 id="judul-ringkas" class="font-label text-label-lg text-light-on-surface-variant dark:text-dark-on-surface-variant">Minggu ini dalam angka</h2>
+        <a href="statistik.html" class="font-label text-[12.5px] font-bold text-light-secondary dark:text-dark-secondary hover:underline">Lihat statistik →</a>
+      </div>
+      <div class="mt-3 grid grid-cols-3 gap-2.5">
+        <div class="rounded-2xl bg-light-surface-container-low dark:bg-dark-surface-container px-3 py-2.5">
+          <p id="beranda-jml" class="font-label text-[22px] font-extrabold leading-tight tabular-nums">0</p>
+          <p class="mt-0.5 font-label text-[11.5px] text-light-on-surface-variant dark:text-dark-on-surface-variant">Cerita 7 hari</p>
+        </div>
+        <div class="rounded-2xl bg-light-surface-container-low dark:bg-dark-surface-container px-3 py-2.5">
+          <p id="beranda-hari" class="font-label text-[22px] font-extrabold leading-tight tabular-nums">0/7</p>
+          <p class="mt-0.5 font-label text-[11.5px] text-light-on-surface-variant dark:text-dark-on-surface-variant">Hari aktif</p>
+        </div>
+        <div class="rounded-2xl bg-light-surface-container-low dark:bg-dark-surface-container px-3 py-2.5 min-w-0">
+          <p id="beranda-rasa" class="font-label text-[18px] sm:text-[20px] font-extrabold leading-tight truncate">–</p>
+          <p class="mt-0.5 font-label text-[11.5px] text-light-on-surface-variant dark:text-dark-on-surface-variant">Sering terasa</p>
         </div>
       </div>
-      <p id="batre-kosong" class="mt-4 font-body text-[15px] text-light-on-surface-variant dark:text-dark-on-surface-variant">Baterainya mulai kebaca setelah kamu cerita ke Nuvo. Ketuk tombol Curhat di bawah.</p>
     </section>
 
     <section class="kartu !bg-light-secondary-container/50 dark:!bg-dark-surface-container" aria-labelledby="judul-saran">
@@ -72,12 +120,39 @@
       <p id="saran" class="mt-2 font-body text-[16px] leading-relaxed text-pretty"></p>
     </section>
 
+    <section class="kartu flex items-center gap-3.5 sm:gap-4" aria-labelledby="judul-napas">
+      <div class="relative flex h-14 w-14 sm:h-16 sm:w-16 shrink-0 items-center justify-center" aria-hidden="true">
+        <span class="absolute inset-0 rounded-full bg-light-secondary-container/45 dark:bg-dark-secondary-container/50"></span>
+        <span id="napas-lingkar" data-fase="diam" class="napas-lingkar h-10 w-10 sm:h-12 sm:w-12 rounded-full bg-light-secondary/85 dark:bg-dark-secondary/85"></span>
+      </div>
+      <div class="min-w-0 flex-1">
+        <h2 id="judul-napas" class="font-label text-label-lg text-light-on-surface-variant dark:text-dark-on-surface-variant">Jeda singkat · Napas 4-4-6</h2>
+        <p id="napas-teks" class="mt-0.5 font-body text-[15px] font-semibold text-light-on-surface dark:text-dark-on-surface" aria-live="polite">Siap mulai? 3 putaran pelan.</p>
+      </div>
+      <button id="btn-napas" type="button" class="shrink-0 rounded-full bg-light-primary dark:bg-dark-primary px-3.5 sm:px-4 py-2 font-label text-[13px] font-bold text-light-on-primary dark:text-dark-on-primary transition-opacity hover:opacity-90">
+        Mulai napas
+      </button>
+    </section>
+
+    <section class="kartu" aria-labelledby="judul-aman">
+      <h2 id="judul-aman" class="font-label text-label-lg text-light-on-surface-variant dark:text-dark-on-surface-variant">Ruang aman &amp; bantuan cepat</h2>
+      <p class="mt-1.5 font-body text-[14px] leading-relaxed text-light-on-surface-variant dark:text-dark-on-surface-variant">Cerita &amp; baterai mental cuma disimpan di perangkat ini, tanpa akun.</p>
+      <div class="mt-3 flex flex-wrap gap-2">
+        <a href="tel:119" class="inline-flex items-center rounded-full bg-light-surface-container dark:bg-dark-surface-container px-3.5 py-1.5 font-label text-[12.5px] font-bold text-light-primary dark:text-dark-primary hover:opacity-85">
+          Healing119 · 119 ext 8 (24 jam, gratis)
+        </a>
+        <a href="https://www.healing119.id/" target="_blank" rel="noreferrer" class="inline-flex items-center rounded-full border border-light-outline-variant dark:border-dark-outline-variant px-3.5 py-1.5 font-label text-[12.5px] font-semibold text-light-on-surface dark:text-dark-on-surface hover:opacity-85">
+          healing119.id
+        </a>
+      </div>
+    </section>
+
     <p class="px-1 font-body text-[13px] leading-relaxed text-light-on-surface-variant dark:text-dark-on-surface-variant text-pretty">
       Ini cuma perkiraan dari ceritamu, bukan hasil pemeriksaan kesehatan.
     </p>
   </main>
 
-  <div id="nav-bawah" data-aktif="beranda" class="fixed inset-x-0 bottom-0 z-20 px-4 pt-1 pb-[max(0.5rem,env(safe-area-inset-bottom))] bg-light-surface/95 dark:bg-dark-surface/95 backdrop-blur border-t border-light-outline-variant/60 dark:border-dark-outline-variant/60"></div>
+  <div id="nav-bawah" data-aktif="beranda"></div>
 
   <script src="hasil.js"></script>
   <script src="baterai.js"></script>
