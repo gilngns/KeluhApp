@@ -30,7 +30,8 @@ export default function Splash() {
       if (sessionStorage.getItem("keluh-splash")) return setGone(true);
       sessionStorage.setItem("keluh-splash", "1");
     } catch {}
-    if (matchMedia("(prefers-reduced-motion: reduce)").matches) return setGone(true);
+    // `hemat` = HP lemah, ditandai public/nuvo-transisi.js
+    if (document.documentElement.classList.contains("hemat") || matchMedia("(prefers-reduced-motion: reduce)").matches) return setGone(true);
 
     const el = root.current!, cv = canvas.current!, ctx = cv.getContext("2d")!;
     el.addEventListener("click", close);

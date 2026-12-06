@@ -5,16 +5,30 @@
 // Nuvo: gambar WebP transparan (public/nuvo/) yang dirender sekali dari gumpalan bergradasi + filter noise SVG.
 // Animasinya hanya menggeser gambar (transform), jadi ringan dan mulus di HP maupun desktop.
 // Tautan yang memicu: href="/ruang/index.html" atau atribut data-nuvo.
+// Tangkap ajakan pasang PWA sedini mungkin. Chrome bisa mengirimnya sebelum React selesai hidrasi; kalau baru
+// didengarkan dari lib/install.ts, event-nya terlewat dan tombol Pasang jatuh ke panduan titik tiga.
+window.addEventListener('beforeinstallprompt', function (e) { e.preventDefault(); window.__keluhPasang = e; });
 (function () {
   var KEY = 'keluh-nuvo';
   var CLOSE_MS = 800, OPEN_MS = 1000;
-  var reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  // HP lemah (RAM <= 2 GB atau <= 4 inti; HP 4 GB tetap dapat animasi): kelas `hemat` di <html> menghentikan hiasan yang bergerak terus
+  // (app/globals.css, ruang/index.html), dan transisi + splash diperlakukan seperti "kurangi animasi".
+  var hemat = (navigator.deviceMemory || 8) <= 2 || (navigator.hardwareConcurrency || 8) <= 4;
+  if (hemat) document.documentElement.classList.add('hemat');
+  var reduce = hemat || matchMedia('(prefers-reduced-motion: reduce)').matches;
 
   // Tiba lewat transisi? Tirai nuvo halaman tujuan dibuat dari CSS saja (pseudo-elemen <html>/<body>), jadi sudah
   // ikut terlukis di frame PERTAMA, sebelum <body> selesai di-parse. Dulu tirai dibuat lewat JS saat DOMContentLoaded,
   // sehingga ada jeda layar kosong 150-400 ms di antara dua halaman.
-  var datang = false;
-  try { datang = sessionStorage.getItem(KEY) === '1'; sessionStorage.removeItem(KEY); } catch (e) {}
+  var datang = false, pembuka = false;
+  try {
+    datang = sessionStorage.getItem(KEY) === '1'; sessionStorage.removeItem(KEY);
+    // Masuk pertama ke situs (sekali per tab, bukan ruang curhat): tirai nuvo yang sama, tanpa logo, langsung membuka.
+    if (!datang && location.pathname.indexOf('/ruang/') !== 0 && !sessionStorage.getItem('keluh-pembuka')) {
+      sessionStorage.setItem('keluh-pembuka', '1');
+      pembuka = datang = true;
+    }
+  } catch (e) {}
   if (datang && !reduce) {
     window.__keluhNuvoDatang = true;
     document.documentElement.classList.add('nuvo-datang', 'no-splash');
@@ -32,7 +46,7 @@
       'html.nuvo-datang::after{bottom:0;background-image:url(/nuvo/bawah.webp);background-position:50% 0}' +
       // latar abu di tengah + logo akhir (sama dengan akhir animasi logo di halaman asal)
       'html.nuvo-datang body::before{content:"";position:fixed;inset:0;z-index:9998;background:' + G + ';pointer-events:none;transition:opacity ' + OPEN_MS * 0.6 + 'ms ease}' +
-      'html.nuvo-datang body::after{content:"";position:fixed;z-index:10000;left:50%;top:calc(50% - 24px);width:min(55vw,240px);height:min(55vw,240px);' +
+      'html.nuvo-datang body::after{content:' + (pembuka ? 'none' : '""') + ';position:fixed;z-index:10000;left:50%;top:calc(50% - 24px);width:min(55vw,240px);height:min(55vw,240px);' +
       'transform:translate(-50%,-50%);background:url(/logo-b.svg) no-repeat center/contain;pointer-events:none;transition:opacity ' + OPEN_MS * 0.7 + 'ms ease}' +
       'html.nuvo-buka::before{transform:translate3d(0,-104%,0)}html.nuvo-buka::after{transform:translate3d(0,104%,0)}' +
       'html.nuvo-buka body::before,html.nuvo-buka body::after{opacity:0}';
@@ -216,8 +230,8 @@
     if (!datang || reduce) return;
     var root = document.documentElement;
     var logo = new Image();
-    logo.src = '/logo-b.svg';
-    var logoSiap = logo.decode ? logo.decode().catch(function () {}) : Promise.resolve();
+    if (!pembuka) logo.src = '/logo-b.svg'; // tirai pembuka tanpa logo
+    var logoSiap = pembuka || !logo.decode ? Promise.resolve() : logo.decode().catch(function () {});
     var pageReady = new Promise(function (ok) {
       if (document.readyState === 'complete') return ok();
       window.addEventListener('load', ok, { once: true });

@@ -5,7 +5,29 @@
     var mode = localStorage.getItem('keluh-theme');
     if (mode === 'blue' || mode === 'dark') document.documentElement.classList.add('dark'); // old 'dark' value -> blue
   } catch (e) {}
+  // Muat gambar Nuvo + font ikon selagi splash/awan tampil, supaya setelahnya tidak ada yang muncul belakangan.
+  // Tetap jalan walau splash dilewati (datang lewat transisi nuvo). Paling lama 6 dtk, internet lambat tidak menahan app.
+  var GAMBAR = ['bahagia', 'berpikir', 'berselimut', 'headphone', 'lega', 'memeluk', 'mengantuk', 'mengintip', 'menyapa',
+    'menyemangati', 'sedih'].map(function (n) { return '/maskot/' + n + '.webp'; }).concat('/media/nuvo-loading.webp');
+  var siap = Promise.race([
+    Promise.all(GAMBAR.map(function (u) {
+      return new Promise(function (ok) { var i = new Image(); i.onload = i.onerror = ok; i.src = u; });
+    }).concat(new Promise(function (ok) {
+      if (!document.fonts || !document.fonts.load) return ok();
+      // stylesheet ikon di index.html dimuat tertunda, jadi cek lagi tiap ada font selesai dimuat
+      function cek() { document.fonts.load('24px "Material Symbols Outlined"', 'home').then(function (f) { if (f.length) ok(); }); }
+      cek();
+      document.fonts.addEventListener('loadingdone', cek);
+    }))),
+    new Promise(function (ok) { setTimeout(ok, 6000); })
+  ]);
+
   if (!s) return;
+  // Logo pembuka cukup sekali per sesi aplikasi; pindah dari Beranda/Statistik ke Curhat tidak mengulangnya
+  try {
+    if (sessionStorage.getItem('keluh-ruang-splash')) return s.remove();
+    sessionStorage.setItem('keluh-ruang-splash', '1');
+  } catch (e) { /* mode privat: tampilkan saja */ }
   // datang lewat transisi nuvo: animasi logo sudah diputar di tengah nuvo
   if (window.__keluhNuvoDatang || document.documentElement.classList.contains('nuvo-datang')) return s.remove();
   if (matchMedia('(prefers-reduced-motion: reduce)').matches) return s.remove();
@@ -176,7 +198,7 @@
         finalImg.classList.add('show');
         setTimeout(function () { word.classList.add('show'); }, 150);
       }
-      if (t >= END_AT) return close();
+      if (t >= END_AT) return siap.then(close); // tunggu gambar & ikon siap (maks 6 dtk sejak dibuka)
       requestAnimationFrame(frame);
     }
     requestAnimationFrame(frame);
