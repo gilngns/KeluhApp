@@ -32,7 +32,14 @@ jobs:
           node-version: 22
       - run: npm install
       - run: npm run typecheck
-      - run: npm run build
+      # next/font mengunduh font dari Google saat build dan sesekali gagal sesaat: coba sampai 3 kali
+      - run: |
+          for i in 1 2 3; do
+            npm run build && exit 0
+            echo "Build gagal (percobaan $i), coba lagi..."
+            sleep 10
+          done
+          exit 1
       # Hasil build ini juga yang dikirim ke VPS (job deploy): yang dipasang = yang sudah lolos typecheck
       - uses: actions/upload-artifact@v4
         if: github.event_name == 'push' && github.ref == 'refs/heads/main'
