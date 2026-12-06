@@ -12,11 +12,23 @@
   <meta name="apple-mobile-web-app-title" content="Keluh">
   <link rel="preload" as="image" href="/logo-b.svg">
   <script src="/nuvo-transisi.js"></script>
+  <script>
+    try {
+      var h = document.documentElement;
+      var tema = localStorage.getItem('keluh-theme');
+      if (tema === 'blue' || tema === 'dark') h.classList.add('dark');
+      if (sessionStorage.getItem('keluh-ruang-splash') || sessionStorage.getItem('keluh-nav-tiba') !== null || sessionStorage.getItem('keluh-nav-dari') !== null) {
+        h.classList.add('no-splash', 'tunggu-aset');
+        setTimeout(function () { h.classList.add('halaman-siap'); }, 800);
+      }
+    } catch (e) {}
+  </script>
+  <link href="https://fonts.googleapis.com/css2?family=Caprasimo&amp;family=DynaPuff:wght@600&amp;family=Gluten:wght@700&amp;family=Shrikhand&amp;text=KeluhAp&amp;display=block" rel="stylesheet">
   <link rel="stylesheet" href="ruang.css">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="">
-  <link href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,500;6..72,600&amp;family=Plus+Jakarta+Sans:wght@400;600;700&amp;family=Source+Code+Pro:wght@500&amp;display=swap" rel="stylesheet" media="print" onload="this.media='all'">
-  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@300..600,0..1&amp;display=block" rel="stylesheet" media="print" onload="this.media='all'">
+  <link href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,500;6..72,600&amp;family=Plus+Jakarta+Sans:wght@400;600;700&amp;family=Source+Code+Pro:wght@500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@300..600,0..1&amp;display=block" rel="stylesheet">
   <noscript>
     <link href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,500;6..72,600&amp;family=Plus+Jakarta+Sans:wght@400;600;700&amp;family=Source+Code+Pro:wght@500&amp;display=swap" rel="stylesheet">
     <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@300..600,0..1&amp;display=block" rel="stylesheet">
@@ -72,13 +84,13 @@
     @keyframes listening { 0%, 100% { opacity: 0.3; } 50% { opacity: 1; } }
     /* animasi menunggu balasan: Nuvo melayang dengan tiga titik */
     .nuvo-tunggu { display: flex; flex-direction: column; align-items: center; gap: 0.35rem; width: max-content; }
-    .nuvo-tunggu img { width: 84px; height: 84px; animation: nuvoLayang 1.8s ease-in-out infinite; }
+    .nuvo-tunggu img { display: block; width: 44px; height: 44px; } /* webp-nya sudah beranimasi sendiri */
     .nuvo-titik { display: flex; gap: 5px; }
     .nuvo-titik i { width: 7px; height: 7px; border-radius: 999px; background: currentColor; animation: nuvoTitik 1.1s ease-in-out infinite; }
     .nuvo-titik i:nth-child(2) { animation-delay: 0.16s; }
     .nuvo-titik i:nth-child(3) { animation-delay: 0.32s; }
     .nuvo-kecil { flex-direction: row; gap: 0.6rem; }
-    .nuvo-kecil img { width: 48px; height: 48px; }
+    .nuvo-kecil img { width: 40px; height: 40px; }
     @keyframes nuvoLayang { 0%, 100% { transform: translateY(0) rotate(-4deg); } 50% { transform: translateY(-9px) rotate(4deg) scale(1.04); } }
     @keyframes nuvoTitik { 0%, 100% { opacity: 0.25; transform: translateY(0); } 50% { opacity: 0.9; transform: translateY(-4px); } }
     @media (prefers-reduced-motion: reduce) { .nuvo-tunggu img, .nuvo-titik i { animation: none; } }
@@ -155,31 +167,29 @@
       45% { transform: translate3d(0, 10px, 0); opacity: 0; }
       100% { transform: translate3d(0, 0, 0); opacity: 1; }
     }
-    /* Dynamic Island Statistik Mood. Pulau selalu berukuran terbuka; yang dianimasikan hanya area terlihatnya
-       (clip-path dari bentuk pil ke kotak penuh), jadi tidak ada hitung ulang layout tiap frame. */
+    /* Dynamic Island Suara Nuvo: clip-path dari bentuk pil ke kartu terbuka, tanpa hitung ulang layout tiap frame. */
     .mood-island-anchor {
-      --pill-w: 176px;
+      --pill-w: 148px;
       position: relative;
       height: 38px;
       width: var(--pill-w);
-      /* garis tepi + bayangan mengikuti bentuk yang terlihat (clip-path memotong border/box-shadow) */
       filter: drop-shadow(0 0 0.6px rgba(15, 56, 117, 0.45)) drop-shadow(0 8px 18px rgba(15, 56, 117, 0.14));
     }
     @media (min-width: 1024px) {
-      .mood-island-anchor { --pill-w: 196px; }
+      .mood-island-anchor { --pill-w: 164px; }
     }
     .dark .mood-island-anchor {
       filter: drop-shadow(0 0 0.6px rgba(120, 160, 220, 0.55)) drop-shadow(0 12px 26px rgba(3, 9, 20, 0.6));
     }
     .mood-island {
-      --island-w: min(540px, calc(100vw - 20rem));
+      --island-w: min(392px, calc(100vw - 20rem));
       --island-glide: cubic-bezier(0.22, 1, 0.36, 1);
       position: absolute;
       top: 0;
       left: 50%;
       transform: translate3d(-50%, 0, 0);
       width: var(--island-w);
-      height: 284px;
+      height: 224px;
       background: #FFFFFF;
       color: #0B1C30;
       overflow: hidden;
@@ -222,8 +232,8 @@
       top: 0;
       left: 50%;
       width: var(--island-w);
-      height: 284px;
-      padding: 16px 18px;
+      height: 224px;
+      padding: 15px 17px;
       display: flex;
       flex-direction: column;
       justify-content: space-between;
@@ -240,9 +250,6 @@
       pointer-events: auto;
       transition: opacity 300ms ease-out 140ms, transform 420ms var(--island-glide) 120ms;
     }
-    .mood-island-bar {
-      transition: opacity 150ms ease-out, box-shadow 150ms ease-out;
-    }
     .voice-shift {
       will-change: transform;
       transform: translate3d(0, 0, 0);
@@ -251,34 +258,54 @@
     @media (min-width: 768px) {
       #workspace:has(.mood-island.is-hovered, .mood-island.is-open, .mood-island:focus-visible) .voice-shift,
       #workspace.island-active .voice-shift {
-        transform: translate3d(0, clamp(86px, 12vh, 124px), 0);
+        transform: translate3d(0, clamp(72px, 10vh, 104px), 0);
         transition: transform 860ms cubic-bezier(0.22, 1, 0.36, 1) 500ms;
       }
     }
     #chat-thread { will-change: transform; transition: transform 740ms cubic-bezier(0.22, 1, 0.36, 1) 120ms, opacity 280ms cubic-bezier(0.2, 0, 0, 1), translate 280ms cubic-bezier(0.2, 0, 0, 1); }
     @media (min-width: 768px) {
-      /* chat dekat atas layar: turun setinggi island terbuka (284px) dikurangi tinggi header, bersamaan dengan island */
+      /* chat dekat atas layar: turun setinggi island terbuka (224px) dikurangi tinggi header, bersamaan dengan island */
       #workspace:has(.mood-island.is-hovered, .mood-island.is-open, .mood-island:focus-visible) #chat-thread,
       #workspace.island-active #chat-thread {
-        transform: translate3d(0, 246px, 0);
+        transform: translate3d(0, 186px, 0);
         transition: transform 700ms cubic-bezier(0.18, 0.9, 0.28, 1) 60ms, opacity 280ms cubic-bezier(0.2, 0, 0, 1), translate 280ms cubic-bezier(0.2, 0, 0, 1);
       }
     }
     .mood-island-card-left {
-      background: linear-gradient(155deg, #EFF4FF 0%, #DCE9FF 100%);
-      border: 1px solid #C8D9F6;
+      background: #FFFFFF;
+      border: 1.5px solid #006A62;
     }
     .dark .mood-island-card-left {
-      background: linear-gradient(155deg, #16335B 0%, #0D203B 100%);
-      border-color: #274570;
+      background: #132C4D;
+      border-color: #51DBCD;
     }
     .mood-island-card-right {
-      background: #F8F9FF;
-      border: 1px solid #D8E2FF;
+      background: #F8FAFF;
+      border: 1px solid #DDE5F4;
     }
     .dark .mood-island-card-right {
       background: #0B1C30;
       border-color: #233E66;
+    }
+    .suara-laju-btn {
+      background: #F7F9FF;
+      border: 1px solid #DCE5F4;
+      color: #0B1C30;
+    }
+    .dark .suara-laju-btn {
+      background: #102440;
+      border-color: #274570;
+      color: #B9CBE6;
+    }
+    .suara-laju-btn[aria-pressed="true"] {
+      background: #C8F8EE;
+      border: 1.5px solid #006A62;
+      color: #0B1C30;
+    }
+    .dark .suara-laju-btn[aria-pressed="true"] {
+      background: #00504A;
+      border-color: #51DBCD;
+      color: #EAF1FF;
     }
     /* Splash: particle morph is drawn by splash.js; these only handle the final fades. */
     #splash { transition: opacity 420ms cubic-bezier(0.3, 0, 1, 1), transform 420ms cubic-bezier(0.3, 0, 1, 1); }
@@ -286,6 +313,22 @@
     #splash canvas { position: absolute; inset: 0; }
     #splash .logo-final, #splash .wordmark { position: absolute; opacity: 0; transition: opacity 500ms ease-out, transform 500ms cubic-bezier(0.2, 0, 0, 1); }
     #splash .wordmark { left: 0; right: 0; text-align: center; transform: translateY(10px); }
+    .ombak span[style*="--i"] { animation: ombak 1.4s ease-in-out infinite; animation-delay: calc(var(--i) * 90ms); }
+    @keyframes ombak { 0%, 100% { translate: 0 0; } 50% { translate: 0 -0.22em; } }
+    @media (prefers-reduced-motion: reduce) { .ombak span[style*="--i"] { animation: none; } }
+    .no-splash #splash { display: none; }
+    /* Tablet & desktop: sidebar berhenti di atas nav bawah dan bisa ditutup/dibuka halus; area chat ikut bergeser. */
+    @media (min-width: 768px) {
+      /* kolom ketik lebih besar di tablet */
+      #text-form { padding-top: 0.55rem; padding-bottom: 0.55rem; padding-left: 1.4rem; }
+      #text-input { font-size: 17px; }
+      #text-form button { width: 2.6rem; height: 2.6rem; }
+      #drawer { height: calc(100dvh - 3.5rem - env(safe-area-inset-bottom)) !important; overflow: hidden; transition: width 320ms cubic-bezier(0.2, 0, 0, 1), border-width 320ms; }
+      #drawer > * { min-width: 18rem; }
+      .sidebar-tutup #drawer { width: 0; border-right-width: 0; }
+    }
+    @media (min-width: 1024px) { #drawer > * { min-width: 20rem; } }
+    @media (prefers-reduced-motion: reduce) { #drawer { transition: none; } }
     #splash .logo-old { transition-duration: 220ms; }
     #splash .show { opacity: 1; transform: none; }
     @media (prefers-reduced-motion: reduce) {
@@ -300,18 +343,18 @@
     <canvas></canvas>
     <img class="logo-final logo-old" src="icons/logo-a.svg" alt="">
     <img class="logo-final logo-new" src="icons/logo-b.svg" alt="">
-    <span class="wordmark font-headline text-headline-lg text-light-on-surface dark:text-dark-on-surface">Keluh</span>
+    <span class="wordmark ombak text-light-on-surface dark:text-dark-on-surface" style="font-size:30px;line-height:1;letter-spacing:-0.02em"><span style="--i:0;font-family:'Shrikhand';font-weight:400;display:inline-block;transform:translateY(0em) rotate(-8deg)">K</span><span style="--i:1;font-family:'DynaPuff';font-weight:600;display:inline-block;transform:translateY(-0.05em) rotate(8deg)">e</span><span style="--i:2;font-family:'Caprasimo';font-weight:400;display:inline-block;transform:translateY(0.03em) rotate(-5deg)">l</span><span style="--i:3;font-family:'Gluten';font-weight:700;display:inline-block;transform:translateY(-0.04em) rotate(9deg)">u</span><span style="--i:4;font-family:'Shrikhand';font-weight:400;display:inline-block;transform:translateY(0.02em) rotate(-6deg)">h</span><span style="color:#2B7A80"><span style="--i:5;font-family:'DynaPuff';font-weight:600;display:inline-block;transform:translateY(-0.03em) rotate(-7deg)">A</span><span style="--i:6;font-family:'Caprasimo';font-weight:400;display:inline-block;transform:translateY(0.05em) rotate(6deg)">p</span><span style="--i:7;font-family:'Gluten';font-weight:700;display:inline-block;transform:translateY(0em) rotate(-9deg)">p</span></span></span>
   </div>
   <script src="splash.js"></script>
 
   <div id="workspace" class="min-h-dvh md:flex bg-light-surface dark:bg-dark-surface">
   <!-- Sidebar: saved sessions (this device only) + settings (auto-active on desktop) -->
-  <div id="drawer-backdrop" class="fixed inset-0 z-30 bg-black/40 opacity-0 pointer-events-none transition-opacity duration-surface-enter md:hidden"></div>
-  <aside id="drawer" aria-label="Riwayat curhat" class="fixed inset-y-0 left-0 z-40 w-[86vw] max-w-sm -translate-x-full transition-transform duration-surface-enter ease-surface-enter flex flex-col bg-light-surface dark:bg-dark-surface-container-low text-light-on-surface dark:text-dark-on-surface shadow-[8px_0_40px_-20px_rgba(11,33,73,0.45)] md:sticky md:top-0 md:translate-x-0 md:w-72 lg:w-80 md:max-w-none md:shrink-0 md:h-dvh md:z-10 md:rounded-none md:shadow-none md:bg-light-surface-container-low dark:md:bg-dark-surface-container-low md:border-r md:border-light-outline-variant dark:md:border-dark-outline-variant">
+  <div id="drawer-backdrop" class="fixed inset-0 z-[48] bg-black/40 opacity-0 pointer-events-none transition-opacity duration-surface-enter md:hidden"></div>
+  <aside id="drawer" aria-label="Riwayat curhat" class="fixed inset-y-0 left-0 z-[49] w-[86vw] max-w-sm -translate-x-full transition-transform duration-surface-enter ease-surface-enter flex flex-col bg-light-surface dark:bg-dark-surface-container-low text-light-on-surface dark:text-dark-on-surface shadow-[8px_0_40px_-20px_rgba(11,33,73,0.45)] md:sticky md:top-0 md:translate-x-0 md:w-72 lg:w-80 md:max-w-none md:shrink-0 md:h-dvh md:z-10 md:rounded-none md:shadow-none md:bg-light-surface-container-low dark:md:bg-dark-surface-container-low md:border-r md:border-light-outline-variant dark:md:border-dark-outline-variant">
     <div class="flex items-center justify-between px-5 pt-5 pb-4 md:hidden">
       <span class="flex items-center gap-2">
         <img src="icons/logo-a.svg" alt="" class="w-8 h-8">
-        <span class="font-headline text-headline-md">Keluh</span>
+        <span aria-label="Keluh" style="font-size:22px;line-height:1;letter-spacing:-0.02em"><span style="font-family:'Shrikhand';font-weight:400;display:inline-block;transform:translateY(0em) rotate(-8deg)">K</span><span style="font-family:'DynaPuff';font-weight:600;display:inline-block;transform:translateY(-0.05em) rotate(8deg)">e</span><span style="font-family:'Caprasimo';font-weight:400;display:inline-block;transform:translateY(0.03em) rotate(-5deg)">l</span><span style="font-family:'Gluten';font-weight:700;display:inline-block;transform:translateY(-0.04em) rotate(9deg)">u</span><span style="font-family:'Shrikhand';font-weight:400;display:inline-block;transform:translateY(0.02em) rotate(-6deg)">h</span></span>
       </span>
       <button id="btn-drawer-close" type="button" aria-label="Tutup riwayat" class="w-10 h-10 rounded-full flex items-center justify-center text-light-on-surface-variant dark:text-dark-on-surface-variant hover:bg-light-surface-container dark:hover:bg-dark-surface-container">
         <span class="material-symbols-outlined text-[22px]">close</span>
@@ -321,7 +364,7 @@
       <button id="btn-new" type="button" class="w-full flex items-center justify-center gap-2 rounded-2xl py-3 bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary font-label text-label-lg shadow-[0_10px_24px_-14px_rgba(15,56,117,0.9)] hover:-translate-y-px transition-transform">
         <span class="material-symbols-outlined text-[20px]">edit_square</span>Obrolan baru
       </button>
-      <a href="beranda.html" data-nuvo class="mt-3 flex items-center gap-3 rounded-2xl px-3.5 py-2.5 bg-light-surface-container dark:bg-dark-surface-container hover:bg-light-surface-container-high dark:hover:bg-dark-primary-container transition-colors">
+      <a href="beranda.html" class="mt-3 flex items-center gap-3 rounded-2xl px-3.5 py-2.5 bg-light-surface-container dark:bg-dark-surface-container hover:bg-light-surface-container-high dark:hover:bg-dark-primary-container transition-colors">
         <span class="material-symbols-outlined text-[22px] text-light-secondary dark:text-dark-secondary">battery_charging_full</span>
         <span class="flex-1 min-w-0">
           <span class="block font-label text-[13px] font-bold">Baterai mental</span>
@@ -341,14 +384,6 @@
       <img src="/maskot/mengintip.webp" alt="" width="140" height="140" class="w-32 h-32">
       <p class="mt-2 font-headline text-headline-md">Belum ada cerita</p>
       <p class="mt-1 font-body text-body-md text-light-on-surface-variant dark:text-dark-on-surface-variant">Riwayat obrolanmu nanti tersimpan di sini, di perangkat ini.</p>
-    </div>
-    <div class="shrink-0 border-t border-light-outline-variant dark:border-dark-outline-variant px-4 pt-3.5 pb-[max(0.875rem,env(safe-area-inset-bottom))] flex items-center justify-between gap-2">
-      <a href="/" data-nuvo class="inline-flex items-center gap-1.5 whitespace-nowrap font-label text-[13px] font-bold text-light-primary dark:text-dark-primary hover:underline underline-offset-4">
-        <span class="material-symbols-outlined text-[18px] shrink-0">arrow_back</span>Beranda Keluh
-      </a>
-      <button id="btn-settings-side" type="button" class="inline-flex items-center gap-1.5 whitespace-nowrap shrink-0 rounded-full px-3 py-1.5 font-label text-[13px] font-bold text-light-on-surface-variant dark:text-dark-on-surface-variant hover:bg-light-surface-container dark:hover:bg-dark-surface-container">
-        <span class="material-symbols-outlined text-[18px] shrink-0">settings</span>Pengaturan
-      </button>
     </div>
   </aside>
 
@@ -381,51 +416,61 @@
             <span class="absolute top-0.5 left-0.5 w-5 h-5 rounded-full bg-white shadow"></span>
           </button>
         </div>
-        <!-- Statistik mood: interaktif per hari & jam -->
+        <!-- Suara Nuvo: pilihan karakter suara (icon-based) & kecepatan bicara -->
         <details class="stats group rounded-2xl bg-light-surface-container-lowest dark:bg-dark-surface-container">
           <summary class="flex cursor-pointer list-none items-center gap-3 px-4 py-3">
-            <span class="material-symbols-outlined text-[22px] text-light-secondary dark:text-dark-secondary">insights</span>
-            <span class="flex-1 font-body text-body-md">Statistik mood</span>
+            <span class="material-symbols-outlined text-[22px] text-light-secondary dark:text-dark-secondary">record_voice_over</span>
+            <span class="flex-1 font-body text-body-md">Suara</span>
+            <span class="inline-flex items-center gap-1 shrink-0 rounded-full bg-[#CCF7EF] text-light-secondary dark:bg-dark-secondary-container dark:text-dark-secondary px-2 py-0.5 font-label text-[11.5px] font-semibold">
+              <svg viewBox="0 0 24 24" fill="currentColor" class="h-3.5 w-3.5 shrink-0" aria-hidden="true"><path d="M17.5 9.5C17.5 6.46 15.04 4 12 4S6.5 6.46 6.5 9.5c0 2.7 1.94 4.93 4.5 5.4V17H9v2h2v2h2v-2h2v-2h-2v-2.1c2.56-.47 4.5-2.7 4.5-5.4Zm-9 0C8.5 7.57 10.07 6 12 6s3.5 1.57 3.5 3.5S13.93 13 12 13s-3.5-1.57-3.5-3.5Z"/></svg>
+              <span data-suara-laju-label>Normal</span>
+            </span>
             <span class="material-symbols-outlined text-[22px] text-light-on-surface-variant dark:text-dark-on-surface-variant transition-transform duration-300 group-open:rotate-180">expand_more</span>
           </summary>
           <div class="stats-isi flex flex-col gap-3 px-4 pb-4">
-            <!-- ringkasan: label kecil di atas, angka di bawah, tinggi seragam -->
-            <div class="grid grid-cols-3 gap-2">
-              <div class="rounded-xl bg-light-surface-container-low dark:bg-dark-surface-container-low px-3 py-2.5"><p class="font-label text-[11px] text-light-on-surface-variant dark:text-dark-on-surface-variant">Minggu ini</p><p class="mt-0.5 whitespace-nowrap font-headline text-[22px] leading-7"><span id="settings-stat-count">0</span><span class="ml-1 font-body text-[11px] text-light-on-surface-variant dark:text-dark-on-surface-variant">cerita</span></p></div>
-              <div class="rounded-xl bg-light-surface-container-low dark:bg-dark-surface-container-low px-3 py-2.5"><p class="font-label text-[11px] text-light-on-surface-variant dark:text-dark-on-surface-variant">Rata-rata</p><p class="mt-0.5 font-headline text-[22px] leading-7"><span id="settings-stat-avg">–</span><span class="ml-0.5 font-body text-[11px] text-light-on-surface-variant dark:text-dark-on-surface-variant">dtk</span></p></div>
-              <div class="rounded-xl bg-light-surface-container-low dark:bg-dark-surface-container-low px-3 py-2.5"><p class="font-label text-[11px] text-light-on-surface-variant dark:text-dark-on-surface-variant">Paling sering</p><p class="mt-0.5 flex items-center gap-1 font-body text-[13px] font-semibold leading-7"><img id="settings-stat-img" src="/maskot/menyapa.webp" alt="" class="h-6 w-6"><span id="settings-stat-top">Belum ada</span></p></div>
-            </div>
-            <!-- pola jam -->
-            <div class="flex items-start gap-2.5 rounded-xl bg-light-surface-container-low dark:bg-dark-surface-container-low px-3 py-2.5">
-              <span class="material-symbols-outlined mt-0.5 text-[20px] text-light-secondary dark:text-dark-secondary shrink-0">schedule</span>
-              <div class="min-w-0">
-                <p class="font-label text-[13px] font-bold">Pola minggu ini</p>
-                <p id="settings-pola" class="font-body text-[12px] text-light-on-surface-variant dark:text-dark-on-surface-variant">Pola jam belum terlihat</p>
+            <div>
+              <p class="mb-2 font-label text-[11.5px] text-light-on-surface-variant dark:text-dark-on-surface-variant">Karakter suara</p>
+              <div class="grid grid-cols-2 gap-2.5" role="group" aria-label="Pilih suara">
+                <button type="button" data-suara-jenis="cewek" aria-pressed="true" class="flex items-center gap-2 rounded-[18px] border-[1.5px] border-light-secondary dark:border-dark-secondary bg-white dark:bg-dark-surface-container-low px-2.5 py-2.5 text-left transition-colors">
+                  <span class="flex h-9 w-9 shrink-0 items-center justify-center rounded-[11px] bg-[#CCF7EF] text-light-secondary dark:bg-dark-secondary-container dark:text-dark-secondary">
+                    <svg viewBox="0 0 24 24" fill="currentColor" class="h-5 w-5" aria-hidden="true"><path d="M17.5 9.5C17.5 6.46 15.04 4 12 4S6.5 6.46 6.5 9.5c0 2.7 1.94 4.93 4.5 5.4V17H9v2h2v2h2v-2h2v-2h-2v-2.1c2.56-.47 4.5-2.7 4.5-5.4Zm-9 0C8.5 7.57 10.07 6 12 6s3.5 1.57 3.5 3.5S13.93 13 12 13s-3.5-1.57-3.5-3.5Z"/></svg>
+                  </span>
+                  <span class="min-w-0 flex-1">
+                    <span class="block font-label text-[12.5px] font-bold text-light-on-surface dark:text-dark-on-surface leading-tight">Cewek</span>
+                    <span class="block font-body text-[10.5px] font-medium text-light-secondary dark:text-dark-secondary leading-tight mt-0.5">Aktif</span>
+                  </span>
+                  <span class="ml-auto flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-light-secondary text-white dark:bg-dark-secondary dark:text-dark-on-secondary" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" class="h-3 w-3"><path d="M5 12.5 9.5 17 19 7.5"/></svg>
+                  </span>
+                </button>
+                <button type="button" data-suara-jenis="cowok" disabled aria-disabled="true" title="Suara cowok belum tersedia" class="relative flex items-center gap-2 rounded-[18px] border border-light-outline-variant/60 dark:border-dark-outline-variant/60 bg-[#F8FAFF] dark:bg-dark-surface-container-low/50 px-2.5 py-2.5 text-left opacity-55 cursor-not-allowed select-none">
+                  <span class="flex h-9 w-9 shrink-0 items-center justify-center rounded-[11px] bg-light-surface-container dark:bg-dark-surface-container text-light-on-surface-variant dark:text-dark-on-surface-variant">
+                    <svg viewBox="0 0 24 24" fill="currentColor" class="h-5 w-5" aria-hidden="true"><path d="M9.5 11c1.93 0 3.5 1.57 3.5 3.5S11.43 18 9.5 18 6 16.43 6 14.5 7.57 11 9.5 11m0-2C6.46 9 4 11.46 4 14.5S6.46 20 9.5 20s5.5-2.46 5.5-5.5c0-1.16-.36-2.23-.97-3.12L18 7.42V10h2V4h-6v2h2.58l-3.97 3.97C11.73 9.36 10.66 9 9.5 9Z"/></svg>
+                  </span>
+                  <span class="min-w-0 flex-1">
+                    <span class="flex items-center gap-1 font-label text-[12.5px] font-bold text-light-on-surface dark:text-dark-on-surface leading-tight">Cowok <svg viewBox="0 0 24 24" fill="currentColor" class="h-3 w-3 shrink-0" aria-hidden="true"><path d="M18 8h-1V6c0-2.76-2.24-5-5-5S7 3.24 7 6v2H6c-1.1 0-2 .9-2 2v10c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V10c0-1.1-.9-2-2-2Zm-6 9c-1.1 0-2-.9-2-2s.9-2 2-2 2 .9 2 2-.9 2-2 2Zm3.1-9H8.9V6c0-1.71 1.39-3.1 3.1-3.1 1.71 0 3.1 1.39 3.1 3.1v2Z"/></svg></span>
+                    <span class="block font-body text-[10.5px] text-light-on-surface-variant dark:text-dark-on-surface-variant leading-tight mt-0.5 truncate">Belum tersedia</span>
+                  </span>
+                </button>
               </div>
             </div>
-            <!-- baterai mental: topik yang sering muncul bersama satu perasaan -->
-            <div class="flex items-start gap-2.5 rounded-xl bg-light-surface-container-low dark:bg-dark-surface-container-low px-3 py-2.5">
-              <span class="material-symbols-outlined mt-0.5 text-[20px] text-light-secondary dark:text-dark-secondary shrink-0">battery_charging_full</span>
-              <div class="min-w-0">
-                <p class="font-label text-[13px] font-bold">Baterai mental</p>
-                <p id="settings-baterai" class="font-body text-[12px] text-light-on-surface-variant dark:text-dark-on-surface-variant text-pretty">Belum kelihatan. Cerita aja terus, nanti polanya muncul sendiri.</p>
+            <div>
+              <p class="mb-2 font-label text-[11.5px] text-light-on-surface-variant dark:text-dark-on-surface-variant">Mode ngomong</p>
+              <div class="grid grid-cols-3 gap-2" role="group" aria-label="Kecepatan bicara">
+                <button type="button" data-suara-laju="slow" aria-pressed="false" class="suara-laju-btn flex items-center justify-center gap-1.5 rounded-[16px] py-2 px-2 font-label text-[12px] font-semibold transition-colors cursor-pointer">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="h-4 w-4 shrink-0" aria-hidden="true"><path d="M4 16a8 8 0 1 1 16 0"/><circle cx="12" cy="16" r="1.35" fill="currentColor" stroke="none"/><path d="M12 16 8.2 12.2"/></svg>
+                  <span>Slow</span>
+                </button>
+                <button type="button" data-suara-laju="normal" aria-pressed="true" class="suara-laju-btn flex items-center justify-center gap-1.5 rounded-[16px] py-2 px-2 font-label text-[12px] font-semibold transition-colors cursor-pointer">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="h-4 w-4 shrink-0" aria-hidden="true"><path d="M4 16a8 8 0 1 1 16 0"/><circle cx="12" cy="16" r="1.35" fill="currentColor" stroke="none"/><path d="M12 16v-5.5"/></svg>
+                  <span>Normal</span>
+                </button>
+                <button type="button" data-suara-laju="fast" aria-pressed="false" class="suara-laju-btn flex items-center justify-center gap-1.5 rounded-[16px] py-2 px-2 font-label text-[12px] font-semibold transition-colors cursor-pointer">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="h-4 w-4 shrink-0" aria-hidden="true"><path d="M4 16a8 8 0 1 1 16 0"/><circle cx="12" cy="16" r="1.35" fill="currentColor" stroke="none"/><path d="M12 16l3.8-3.8"/></svg>
+                  <span>Fast</span>
+                </button>
               </div>
             </div>
-            <!-- grafik 7 hari + rincian hari terpilih -->
-            <div class="rounded-xl bg-light-surface-container-low dark:bg-dark-surface-container-low px-3 py-2.5">
-              <div class="flex items-center justify-between">
-                <p class="font-label text-[13px] font-bold">Mood 7 hari terakhir</p>
-                <span id="settings-day-badge" class="rounded-full bg-light-surface-container-lowest dark:bg-dark-surface-container px-2 py-0.5 font-mono text-[11px] text-light-primary dark:text-dark-primary"></span>
-              </div>
-              <div id="settings-bars" class="mt-3 flex h-20 items-end justify-between gap-1.5" role="group" aria-label="Pilih hari untuk melihat jam dan mood"></div>
-              <div class="mt-3 border-t border-light-outline-variant dark:border-dark-outline-variant pt-2.5">
-                <div class="flex items-center justify-between gap-2 font-label text-[12px]">
-                  <span id="settings-detail-when" class="truncate text-light-on-surface dark:text-dark-on-surface"></span>
-                  <span id="settings-detail-mood" class="shrink-0 font-semibold text-light-secondary dark:text-dark-secondary"></span>
-                </div>
-              </div>
-            </div>
-            <p id="settings-stat-source" class="px-1 font-label text-[11px] text-light-on-surface-variant dark:text-dark-on-surface-variant">Makin tinggi = makin lega · Belum ada cerita 7 hari ini</p>
           </div>
         </details>
         <button id="btn-batal-setuju" type="button" class="flex items-center gap-3 rounded-2xl px-4 py-3 text-left hover:bg-light-surface-container dark:hover:bg-dark-surface-container">
@@ -472,25 +517,23 @@
     </div>
   </div>
 
-  <div id="app-shell" class="min-h-dvh w-full max-w-md mx-auto md:max-w-none md:mx-0 md:flex-1 md:min-w-0 flex flex-col justify-between bg-light-surface dark:bg-dark-surface" data-stitch-vh="min-h-[884px]===min-h-screen">
+  <div id="app-shell" class="min-h-dvh w-full md:flex-1 md:min-w-0 flex flex-col justify-between bg-light-surface dark:bg-dark-surface" data-stitch-vh="min-h-[884px]===min-h-screen">
     <!-- Header: mobile compact, desktop 3-column (Keluh logo left, Dynamic Island center, New & Settings right) -->
     <header class="sticky top-0 z-20 flex items-center justify-between md:grid md:grid-cols-[1fr_auto_1fr] md:items-center gap-3 px-page-margin md:px-6 lg:px-8 py-gutter-md md:py-4 bg-light-surface dark:bg-dark-surface">
       <div class="flex items-center gap-gutter-sm md:gap-2.5 lg:gap-3 md:justify-self-start">
-        <button id="btn-menu" type="button" aria-label="Buka riwayat curhat" aria-controls="drawer" aria-expanded="false" class="md:hidden w-10 h-10 -ml-2 rounded-full flex items-center justify-center text-light-on-surface-variant dark:text-dark-on-surface-variant hover:bg-light-surface-container dark:hover:bg-dark-surface-container transition-colors duration-state-change">
+        <button id="btn-menu" type="button" aria-label="Buka riwayat curhat" aria-controls="drawer" aria-expanded="false" class="w-10 h-10 -ml-2 rounded-full outline-none focus-visible:ring-2 focus-visible:ring-light-primary/40 flex items-center justify-center text-light-on-surface-variant dark:text-dark-on-surface-variant hover:bg-light-surface-container dark:hover:bg-dark-surface-container transition-colors duration-state-change">
           <span class="material-symbols-outlined text-[22px]">menu</span>
         </button>
-        <img src="icons/logo-a.svg" alt="Logo Keluh" class="w-9 h-9 md:w-11 md:h-11 lg:w-12 lg:h-12 object-contain shrink-0">
-        <span class="font-headline text-headline-md md:text-[24px] lg:text-[26px] md:leading-none md:font-semibold text-light-on-surface dark:text-dark-on-surface" data-design-text-token="headline-md">Keluh</span>
       </div>
 
-      <!-- Dynamic Island: Statistik mood interaktif (hover smooth, selaras tema terang & navy) -->
+      <!-- Dynamic Island: Suara Nuvo (pilihan cewek/cowok berbasis ikon & kecepatan bicara) -->
       <div class="hidden md:flex md:justify-self-center items-center justify-center">
         <div class="mood-island-anchor">
-          <div id="mood-island" class="mood-island" tabindex="0" role="region" aria-label="Statistik mood">
+          <div id="mood-island" class="mood-island" tabindex="0" role="region" aria-label="Pengaturan suara Nuvo">
             <div class="mood-island-compact">
               <span class="w-2 h-2 rounded-full bg-light-secondary dark:bg-dark-secondary shadow-[0_0_8px_rgba(0,106,98,0.45)] dark:shadow-[0_0_8px_#51DBCD]"></span>
-              <span class="material-symbols-outlined text-[16px] text-light-secondary dark:text-dark-secondary">insights</span>
-              <span class="font-label text-[13px] font-semibold tracking-tight text-light-on-surface dark:text-dark-on-surface">Statistik mood</span>
+              <svg viewBox="0 0 24 24" fill="currentColor" class="w-4 h-4 text-light-secondary dark:text-dark-secondary shrink-0" aria-hidden="true"><circle cx="9" cy="9" r="4"/><path d="M9 15c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4Zm7.76-9.64-1.68 1.69c.84 1.18.84 2.71 0 3.89l1.68 1.69c2.02-2.02 2.02-5.07 0-7.27ZM20.07 2l-1.63 1.63c2.77 3.02 2.77 7.56 0 10.74L20.07 16c3.9-3.89 3.91-9.95 0-14Z"/></svg>
+              <span class="font-label text-[13px] font-semibold tracking-tight text-light-on-surface dark:text-dark-on-surface">Suara</span>
               <span class="flex items-end gap-[2px] h-3 ml-0.5" aria-hidden="true">
                 <span class="w-[2.5px] h-1.5 rounded-full bg-light-primary-container dark:bg-dark-primary"></span>
                 <span class="w-[2.5px] h-2.5 rounded-full bg-light-secondary dark:bg-dark-secondary"></span>
@@ -501,54 +544,55 @@
             <div class="mood-island-expanded">
               <div class="flex items-center justify-between gap-2 min-w-0">
                 <span class="inline-flex items-center gap-2 font-label text-[13px] font-semibold text-light-on-surface dark:text-dark-on-surface truncate">
-                  <span class="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-light-relief-container text-light-secondary dark:bg-dark-secondary-container dark:text-dark-secondary">
-                    <span class="material-symbols-outlined text-[14px]">insights</span>
+                  <span class="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-light-relief-container text-light-secondary dark:bg-dark-secondary-container dark:text-dark-secondary">
+                    <svg viewBox="0 0 24 24" fill="currentColor" class="h-4 w-4" aria-hidden="true"><circle cx="9" cy="9" r="4"/><path d="M9 15c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4Zm7.76-9.64-1.68 1.69c.84 1.18.84 2.71 0 3.89l1.68 1.69c2.02-2.02 2.02-5.07 0-7.27ZM20.07 2l-1.63 1.63c2.77 3.02 2.77 7.56 0 10.74L20.07 16c3.9-3.89 3.91-9.95 0-14Z"/></svg>
                   </span>
-                  Statistik mood
+                  Suara Nuvo
                 </span>
-                <span id="island-time-pill" class="shrink-0 rounded-full px-2.5 py-0.5 font-mono text-[11px] bg-light-surface-container-low text-light-primary dark:bg-dark-surface-container dark:text-dark-primary"></span>
+                <span id="island-suara-pill" class="inline-flex items-center gap-1 shrink-0 rounded-full px-2 py-0.5 font-label text-[11.5px] font-semibold bg-[#CCF7EF] text-light-secondary dark:bg-dark-secondary-container dark:text-dark-secondary">
+                  <svg viewBox="0 0 24 24" fill="currentColor" class="h-3.5 w-3.5 shrink-0" aria-hidden="true"><path d="M17.5 9.5C17.5 6.46 15.04 4 12 4S6.5 6.46 6.5 9.5c0 2.7 1.94 4.93 4.5 5.4V17H9v2h2v2h2v-2h2v-2h-2v-2.1c2.56-.47 4.5-2.7 4.5-5.4Zm-9 0C8.5 7.57 10.07 6 12 6s3.5 1.57 3.5 3.5S13.93 13 12 13s-3.5-1.57-3.5-3.5Z"/></svg>
+                  <span data-suara-laju-label>Normal</span>
+                </span>
               </div>
 
-              <div class="grid grid-cols-[1fr_1.48fr] gap-2.5 min-w-0">
-                <div class="mood-island-card-left min-w-0 overflow-hidden rounded-[18px] p-3 flex flex-col justify-between">
-                  <div>
-                    <p class="font-headline text-[23px] leading-none font-semibold text-light-primary dark:text-dark-on-surface"><span id="island-count">0</span> <span class="font-body text-[12px] font-normal text-light-on-surface-variant dark:text-dark-on-surface-variant">cerita</span></p>
-                    <p class="mt-0.5 font-body text-[11px] text-light-on-surface-variant dark:text-dark-on-surface-variant">Rata-rata <span id="island-avg">–</span> dtk</p>
-                    <div class="mt-2 flex items-center gap-2">
-                      <img id="island-mood-img" src="/maskot/menyapa.webp" alt="" class="w-7 h-7 shrink-0">
-                      <div class="min-w-0">
-                        <p class="font-label text-[10px] text-light-on-surface-variant dark:text-dark-on-surface-variant leading-tight">Paling sering</p>
-                        <p id="island-mood-top" class="font-label text-[12px] font-semibold text-light-secondary dark:text-dark-secondary truncate">Belum ada</p>
-                      </div>
-                    </div>
-                  </div>
-                  <div class="mt-2 pt-2 border-t border-[#C8D9F6] dark:border-[#274570]">
-                    <p class="inline-flex items-center gap-1 font-label text-[10.5px] font-bold text-light-primary dark:text-dark-primary">
-                      <span class="material-symbols-outlined text-[13px] text-light-secondary dark:text-dark-secondary">schedule</span>
-                      Pola ceritamu
-                    </p>
-                    <p id="island-pola" class="mt-0.5 font-body text-[10.5px] leading-snug text-light-on-surface dark:text-dark-on-surface">Pola jam belum terlihat</p>
-                  </div>
-                </div>
+              <div class="grid grid-cols-2 gap-2.5 min-w-0" role="group" aria-label="Pilih karakter suara">
+                <button type="button" data-suara-jenis="cewek" aria-pressed="true" class="mood-island-card-left flex items-center gap-2 rounded-[18px] px-2.5 py-2.5 text-left transition-colors">
+                  <span class="flex h-9 w-9 shrink-0 items-center justify-center rounded-[11px] bg-[#CCF7EF] text-light-secondary dark:bg-dark-secondary-container dark:text-dark-secondary">
+                    <svg viewBox="0 0 24 24" fill="currentColor" class="h-5 w-5" aria-hidden="true"><path d="M17.5 9.5C17.5 6.46 15.04 4 12 4S6.5 6.46 6.5 9.5c0 2.7 1.94 4.93 4.5 5.4V17H9v2h2v2h2v-2h2v-2h-2v-2.1c2.56-.47 4.5-2.7 4.5-5.4Zm-9 0C8.5 7.57 10.07 6 12 6s3.5 1.57 3.5 3.5S13.93 13 12 13s-3.5-1.57-3.5-3.5Z"/></svg>
+                  </span>
+                  <span class="min-w-0 flex-1">
+                    <span class="block font-label text-[12.5px] font-bold text-light-on-surface dark:text-dark-on-surface leading-tight">Cewek</span>
+                    <span class="block font-body text-[10.5px] font-medium text-light-secondary dark:text-dark-secondary leading-tight mt-0.5">Aktif</span>
+                  </span>
+                  <span class="ml-auto flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-light-secondary text-white dark:bg-dark-secondary dark:text-dark-on-secondary" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" class="h-3 w-3"><path d="M5 12.5 9.5 17 19 7.5"/></svg>
+                  </span>
+                </button>
 
-                <div class="mood-island-card-right min-w-0 overflow-hidden rounded-[18px] p-3 flex flex-col justify-between">
-                  <div class="flex items-center justify-between gap-2 min-w-0">
-                    <p class="font-label text-[11px] font-semibold text-light-on-surface dark:text-dark-on-surface truncate">Mood &amp; jam cerita</p>
-                    <span class="font-label text-[10px] text-light-on-surface-variant dark:text-dark-on-surface-variant shrink-0">Arahkan ke bar</span>
-                  </div>
-                  <div id="island-bars" class="mt-1 flex h-[76px] items-end justify-between gap-1" role="group" aria-label="Arahkan ke batang hari untuk melihat jam dan mood"></div>
-                  <div class="mt-1.5 min-w-0 rounded-xl px-2.5 py-1.5 bg-light-surface-container-low dark:bg-dark-surface-container-low border border-[#D3E4FE] dark:border-[#274570]">
-                    <div class="flex items-center justify-between gap-1.5 font-label text-[10.5px] min-w-0">
-                      <span id="island-detail-when" class="text-light-on-surface dark:text-dark-on-surface truncate"></span>
-                      <span id="island-detail-mood" class="text-light-secondary dark:text-dark-secondary shrink-0"></span>
-                    </div>
-                  </div>
-                </div>
+                <button type="button" data-suara-jenis="cowok" disabled aria-disabled="true" title="Suara cowok belum tersedia" class="mood-island-card-right flex items-center gap-2 rounded-[18px] px-2.5 py-2.5 text-left opacity-55 cursor-not-allowed select-none">
+                  <span class="flex h-9 w-9 shrink-0 items-center justify-center rounded-[11px] bg-light-surface-container dark:bg-dark-surface-container text-light-on-surface-variant dark:text-dark-on-surface-variant">
+                    <svg viewBox="0 0 24 24" fill="currentColor" class="h-5 w-5" aria-hidden="true"><path d="M9.5 11c1.93 0 3.5 1.57 3.5 3.5S11.43 18 9.5 18 6 16.43 6 14.5 7.57 11 9.5 11m0-2C6.46 9 4 11.46 4 14.5S6.46 20 9.5 20s5.5-2.46 5.5-5.5c0-1.16-.36-2.23-.97-3.12L18 7.42V10h2V4h-6v2h2.58l-3.97 3.97C11.73 9.36 10.66 9 9.5 9Z"/></svg>
+                  </span>
+                  <span class="min-w-0 flex-1">
+                    <span class="flex items-center gap-1 font-label text-[12.5px] font-bold text-light-on-surface dark:text-dark-on-surface leading-tight">Cowok <svg viewBox="0 0 24 24" fill="currentColor" class="h-3 w-3 shrink-0" aria-hidden="true"><path d="M18 8h-1V6c0-2.76-2.24-5-5-5S7 3.24 7 6v2H6c-1.1 0-2 .9-2 2v10c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V10c0-1.1-.9-2-2-2Zm-6 9c-1.1 0-2-.9-2-2s.9-2 2-2 2 .9 2 2-.9 2-2 2Zm3.1-9H8.9V6c0-1.71 1.39-3.1 3.1-3.1 1.71 0 3.1 1.39 3.1 3.1v2Z"/></svg></span>
+                    <span class="block font-body text-[10.5px] text-light-on-surface-variant dark:text-dark-on-surface-variant leading-tight mt-0.5 truncate">Belum tersedia</span>
+                  </span>
+                </button>
               </div>
 
-              <div class="flex items-center justify-between gap-2 font-label text-[10.5px] text-light-on-surface-variant dark:text-dark-on-surface-variant opacity-85 min-w-0">
-                <span class="truncate">Makin tinggi = makin lega</span>
-                <span id="island-source" class="shrink-0">Belum ada cerita 7 hari ini</span>
+              <div class="grid grid-cols-3 gap-2 min-w-0" role="group" aria-label="Mode kecepatan bicara">
+                <button type="button" data-suara-laju="slow" aria-pressed="false" class="suara-laju-btn flex items-center justify-center gap-1.5 rounded-[16px] py-2 px-2 font-label text-[12px] font-semibold transition-colors cursor-pointer">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="h-4 w-4 shrink-0" aria-hidden="true"><path d="M4 16a8 8 0 1 1 16 0"/><circle cx="12" cy="16" r="1.35" fill="currentColor" stroke="none"/><path d="M12 16 8.2 12.2"/></svg>
+                  <span>Slow</span>
+                </button>
+                <button type="button" data-suara-laju="normal" aria-pressed="true" class="suara-laju-btn flex items-center justify-center gap-1.5 rounded-[16px] py-2 px-2 font-label text-[12px] font-semibold transition-colors cursor-pointer">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="h-4 w-4 shrink-0" aria-hidden="true"><path d="M4 16a8 8 0 1 1 16 0"/><circle cx="12" cy="16" r="1.35" fill="currentColor" stroke="none"/><path d="M12 16v-5.5"/></svg>
+                  <span>Normal</span>
+                </button>
+                <button type="button" data-suara-laju="fast" aria-pressed="false" class="suara-laju-btn flex items-center justify-center gap-1.5 rounded-[16px] py-2 px-2 font-label text-[12px] font-semibold transition-colors cursor-pointer">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="h-4 w-4 shrink-0" aria-hidden="true"><path d="M4 16a8 8 0 1 1 16 0"/><circle cx="12" cy="16" r="1.35" fill="currentColor" stroke="none"/><path d="M12 16l3.8-3.8"/></svg>
+                  <span>Fast</span>
+                </button>
               </div>
             </div>
           </div>
@@ -616,17 +660,18 @@
           <span class="material-symbols-outlined text-[20px]">arrow_upward</span>
         </button>
       </form>
-      <div id="nav-bawah" data-aktif="curhat" class="mt-6"></div>
     </footer>
   </div>
   </div>
 
+  <!-- nav bawah di luar #bottom-dock: dock ikut efek muncul (smooth-stage), nav harus diam saat pindah halaman -->
+  <div id="nav-bawah" data-aktif="curhat"></div>
+  <script src="nav.js"></script><!-- paling awal: nav langsung jadi, tidak menunggu app.js -->
   <script src="stt-local.js"></script>
   <script src="api.js"></script>
   <script src="hasil.js"></script>
   <script src="baterai.js"></script>
   <script src="app.js"></script>
-  <script src="nav.js"></script>
 
 
 </body></html>

@@ -39,20 +39,25 @@
   }
 
   // ---- animasi menunggu: Nuvo yang bergerak, tanpa tulisan. Keterangannya hanya untuk pembaca layar ----
+  // Tanda menunggu: animasi Nuvo memuat (satu webp beranimasi; versi diam bila pengguna memilih kurangi gerakan).
+  // `gambar` tetap diterima supaya pemanggil lama tidak berubah, tapi tampilannya selalu animasi yang sama.
   function nuvoTunggu(gambar, label, kecil) {
     var k = el('span', 'nuvo-tunggu' + (kecil ? ' nuvo-kecil' : ''));
     k.setAttribute('role', 'status');
+    var pic = el('picture');
+    var diam = el('source');
+    diam.media = '(prefers-reduced-motion: reduce)';
+    diam.srcset = '/media/nuvo-loading-diam.webp';
     var img = el('img');
     img.alt = '';
-    var titik = el('span', 'nuvo-titik');
-    titik.setAttribute('aria-hidden', 'true');
-    for (var i = 0; i < 3; i++) titik.appendChild(el('i'));
+    img.width = img.height = 112;
+    img.src = '/media/nuvo-loading.webp';
+    pic.appendChild(diam);
+    pic.appendChild(img);
     var suara = el('span', 'sr-only');
-    k.appendChild(img);
-    k.appendChild(titik);
+    k.appendChild(pic);
     k.appendChild(suara);
     k.pose = function (g, l) {
-      img.src = '/maskot/' + g + '.webp';
       suara.textContent = l;
       return k;
     };
@@ -114,6 +119,12 @@
     try { localStorage.removeItem(MOMEN); } catch (e) { /* tidak ada */ }
   }
 
+  // ---- kecepatan bicara pilihan pengguna (Slow / Normal / Fast), diterapkan di browser ----
+  var PETA_LAJU = { slow: 0.85, normal: 1.0, fast: 1.18 };
+  function lajuSuara() {
+    try { return PETA_LAJU[localStorage.getItem('keluh-app.suara-laju')] || 1.0; } catch (e) { return 1.0; }
+  }
+
   // ---- pembaca suara perangkat. Hanya suara lokal: suara "online" mengirim teks ke Google/Microsoft ----
   function suaraLokal() {
     if (!window.speechSynthesis) return null;
@@ -147,6 +158,7 @@
   var sapaan = null, utama = null, giliran = 0, jeda = null;
   function putarSapaan(nama) {
     sapaan = new Audio('/suara/' + nama + '.mp3');
+    sapaan.playbackRate = lajuSuara();
     sapaan.play().catch(function () {}); // browser menahan suara: cukup animasi Nuvo
     return sapaan;
   }
@@ -201,6 +213,7 @@
       var u = new SpeechSynthesisUtterance(teks);
       u.voice = v;
       u.lang = v.lang;
+      u.rate = 0.95 * lajuSuara();
       u.onend = u.onerror = function () { selesai(); };
       window.speechSynthesis.speak(u);
     });
@@ -215,6 +228,7 @@
           pemutar.onerror = function () { ok(false); };
           pemutar.onpause = function () { if (!pemutar.ended) ok(false); };
           pemutar.src = url;
+          pemutar.playbackRate = lajuSuara();
           pemutar.play().catch(function () { ok(false); });
         });
       });
@@ -302,16 +316,18 @@
     var mulai = Date.now(), berhenti = false;
     aktif.push(function () { berhenti = true; });
     return new Promise(function (kirimTeks) {
-      var kirimSuara, terkirim = false;
+      var kirimSuara, terkirim = false, adaTeks = false;
       var suara = new Promise(function (r) { kirimSuara = r; });
+      // Kartu baru dikirim setelah suaranya siap (atau pasti gagal), jadi tulisan dan suara muncul bersamaan;
+      // selama itu tanda menunggu tetap tampil.
       function teks(v) {
-        if (terkirim || !v || !(v.sentences || []).length) return;
-        terkirim = true;
-        kirimTeks({ suara: suara });
+        if (v && (v.sentences || []).length) adaTeks = true;
       }
       function selesai(blob) {
         kirimSuara(blob);
-        if (!terkirim) kirimTeks(null);
+        if (terkirim) return;
+        terkirim = true;
+        kirimTeks(adaTeks || blob ? { suara: suara } : null);
       }
       function lagi() {
         if (berhenti || Date.now() - mulai > BATAS_PESAN) return selesai(null);
@@ -349,23 +365,35 @@
 
   function pasangPemutar(k, catatan, blob) {
     var url = URL.createObjectURL(blob), audio = new Audio(url);
+    audio.playbackRate = lajuSuara();
     var b = tombol(TOMBOL, 'Dengarkan pesan', function () {
       if (!audio.paused) return audio.pause();
       diam();
       audio.currentTime = 0;
+      audio.playbackRate = lajuSuara();
       audio.play().catch(function () {});
     });
     audio.onplay = function () { b.textContent = 'Berhenti'; };
     audio.onpause = audio.onended = function () { b.textContent = 'Dengarkan lagi'; };
-    aktif.push(function () { audio.pause(); URL.revokeObjectURL(url); });
+    var sinkronLaju = function () { audio.playbackRate = lajuSuara(); };
+    document.addEventListener('keluh-suara', sinkronLaju);
+    aktif.push(function () { document.removeEventListener('keluh-suara', sinkronLaju); audio.pause(); URL.revokeObjectURL(url); });
     catatan.replaceWith(b);
     // putar otomatis hanya bila kartunya masih di layar; bila browser menahan, tombolnya tetap ada
     sesudahSapaan(function () {
       if (!k.isConnected) return;
       utama = audio;
+      audio.playbackRate = lajuSuara();
       audio.play().catch(function () {});
     });
   }
+
+  document.addEventListener('keluh-suara', function () {
+    var l = lajuSuara();
+    if (sapaan) sapaan.playbackRate = l;
+    if (pemutar) pemutar.playbackRate = l;
+    if (utama) utama.playbackRate = l;
+  });
 
   // Ringkasan yang disimpan di riwayat perangkat (tanpa audio, tanpa ID sesi).
   function ringkas(analisis, rf) {

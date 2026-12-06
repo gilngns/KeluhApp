@@ -80,7 +80,12 @@
     btnMenu.setAttribute('aria-expanded', open ? 'true' : 'false');
     if (open) { renderSessions(); document.getElementById('btn-new').focus(); } else { btnMenu.focus(); }
   }
-  btnMenu.addEventListener('click', function () { setDrawer(true); });
+  btnMenu.addEventListener('click', function () {
+    if (!isDesktop()) return setDrawer(true);
+    var tutup = workspace.classList.toggle('sidebar-tutup');
+    drawer.inert = tutup;
+    btnMenu.setAttribute('aria-expanded', tutup ? 'false' : 'true');
+  });
   document.getElementById('btn-drawer-close').addEventListener('click', function () { setDrawer(false); });
   backdrop.addEventListener('click', function () { setDrawer(false); });
   document.addEventListener('keydown', function (e) {
@@ -178,7 +183,6 @@
   document.getElementById('konf-ya').addEventListener('click', function () { jawabKonfirmasi(true); });
 
   document.getElementById('btn-settings').addEventListener('click', function () { setSettings(true); });
-  document.getElementById('btn-settings-side').addEventListener('click', function () { setSettings(true); });
   document.getElementById('btn-settings-close').addEventListener('click', function () { setSettings(false); });
   document.getElementById('settings-backdrop').addEventListener('click', function () { setSettings(false); });
 
@@ -209,8 +213,8 @@
     saveSessions();
     setTimeout(function () {
       if (isDesktop() || !drawer.inert) renderSessions();
-      if (typeof refreshMoodStats === 'function') refreshMoodStats();
-    }, 520); // setelah animasi kirim (420 ms) supaya render sidebar/statistik tidak bikin patah
+      if (window.KeluhBaterai) KeluhBaterai.segarkan();
+    }, 520); // setelah animasi kirim (420 ms) supaya render sidebar/baterai tidak bikin patah
     return session;
   }
 
@@ -290,179 +294,46 @@
     sessionList.appendChild(frag);
   }
 
-  // ---- Statistik mood interaktif (hari & jam sekian) ----
-  var HARI_SINGKAT = ['Min', 'Sen', 'Sel', 'Rab', 'Kam', 'Jum', 'Sab'];
-  var BULAN_SINGKAT = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'];
-  var TONE_CLASS = {
-    kosong: 'bg-light-outline-variant dark:bg-dark-outline-variant',
-    low: 'bg-light-primary dark:bg-[#3A68B0]',
-    mid: 'bg-light-primary-container dark:bg-[#5B8EE6]',
-    good: 'bg-light-secondary dark:bg-dark-secondary',
-    peak: 'bg-light-relief dark:bg-[#72F8E9]'
-  };
-  var activeMoodIdx = 6;
-  var moodDays = [];
-
-  function tingkat(skor) {
-    if (skor >= 67) return { nama: 'Berat', maskot: 'memeluk', tone: 'low' };
-    if (skor >= 40) return { nama: 'Cukup tegang', maskot: 'berpikir', tone: 'mid' };
-    return { nama: 'Relatif tenang', maskot: 'lega', tone: 'good' };
+  // ---- Pengaturan suara Nuvo (karakter suara Cewek aktif / Cowok belum tersedia, & mode bicara Slow/Normal/Fast) ----
+  var KUNCI_LAJU = 'keluh-app.suara-laju';
+  var LABEL_LAJU = { slow: 'Slow', normal: 'Normal', fast: 'Fast' };
+  function bacaLaju() {
+    try {
+      var v = localStorage.getItem(KUNCI_LAJU);
+      return LABEL_LAJU[v] ? v : 'normal';
+    } catch (e) { return 'normal'; }
   }
-  function rata(a) { return a.reduce(function (s, x) { return s + x; }, 0) / a.length; }
-  function jam(t) { var d = new Date(t); return String(d.getHours()).padStart(2, '0') + '.' + String(d.getMinutes()).padStart(2, '0'); }
-
-  function dayKey(d) {
-    return d.getFullYear() + '-' + d.getMonth() + '-' + d.getDate();
-  }
-
-  function buildMoodDays(momen) {
-    var now = new Date(), days = [];
-    for (var i = 6; i >= 0; i--) {
-      var d = new Date(now.getFullYear(), now.getMonth(), now.getDate() - i);
-      var isi = momen.filter(function (m) { return dayKey(new Date(m.t)) === dayKey(d); });
-      var label = (i === 0 ? 'Hari ini, ' : '') + HARI_SINGKAT[d.getDay()] + ' ' + d.getDate() + ' ' + BULAN_SINGKAT[d.getMonth()];
-      if (!isi.length) {
-        days.push({ day: HARI_SINGKAT[d.getDay()], dateLabel: label, time: '–', detail: 'Belum ada cerita', height: 6, tone: 'kosong' });
-        continue;
-      }
-      var skor = rata(isi.map(function (m) { return m.final; })), t = tingkat(skor);
-      days.push({
-        day: HARI_SINGKAT[d.getDay()], dateLabel: label, time: jam(isi[isi.length - 1].t) + ' WIB',
-        detail: isi.length + ' cerita · ' + t.nama, height: Math.round(12 + (100 - skor) * 0.38), tone: t.tone
-      });
-    }
-    return days;
-  }
-
-  function renderBarGroup(containerId, days, isIsland) {
-    var box = document.getElementById(containerId);
-    if (!box) return;
-    box.textContent = '';
-    days.forEach(function (d, i) {
-      var active = i === activeMoodIdx;
-      var btn = document.createElement('button');
-      btn.type = 'button';
-      btn.setAttribute('data-day-idx', String(i));
-      btn.setAttribute('aria-pressed', active ? 'true' : 'false');
-      btn.setAttribute('aria-label', d.dateLabel + ': ' + d.detail);
-      btn.className = 'flex flex-1 flex-col items-center gap-1 rounded-lg py-0.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-secondary dark:focus-visible:ring-dark-secondary cursor-pointer';
-
-      var bar = document.createElement('span');
-      bar.className = (isIsland ? 'mood-island-bar ' : '') + 'w-2.5 rounded-full transition-opacity duration-150 ' + TONE_CLASS[d.tone] +
-        (active ? ' opacity-100 ring-2 ring-light-secondary dark:ring-dark-secondary ring-offset-1 ring-offset-white dark:ring-offset-[#0B1C30]' : ' opacity-65');
-      bar.style.height = (isIsland ? d.height : Math.round(d.height * 1.05)) + 'px';
-
-      var lbl = document.createElement('span');
-      lbl.className = 'font-label font-semibold text-[10px] transition-colors duration-150 ' + (active
-        ? 'text-light-primary dark:text-dark-on-surface'
-        : 'text-light-on-surface-variant dark:text-dark-on-surface-variant');
-      lbl.textContent = d.day;
-
-      btn.appendChild(bar);
-      btn.appendChild(lbl);
-      btn.addEventListener('mouseenter', function () { selectMoodDay(i); });
-      btn.addEventListener('click', function () { selectMoodDay(i); });
-      box.appendChild(btn);
+  function setLajuSuara(laju) {
+    if (!LABEL_LAJU[laju]) laju = 'normal';
+    try { localStorage.setItem(KUNCI_LAJU, laju); } catch (e) {}
+    var label = LABEL_LAJU[laju];
+    document.querySelectorAll('[data-suara-laju-label]').forEach(function (el) {
+      el.textContent = label;
     });
-  }
-
-  function updateMoodReadout() {
-    var d = moodDays[activeMoodIdx];
-    if (!d) return;
-    var whenText = d.dateLabel + ' · ' + d.time;
-    var moodText = d.detail;
-
-    var islandPill = document.getElementById('island-time-pill');
-    var islandWhen = document.getElementById('island-detail-when');
-    var islandMood = document.getElementById('island-detail-mood');
-    if (islandPill) islandPill.textContent = d.day + ' · ' + d.time;
-    if (islandWhen) islandWhen.textContent = whenText;
-    if (islandMood) islandMood.textContent = moodText;
-
-    var setBadge = document.getElementById('settings-day-badge');
-    var setWhen = document.getElementById('settings-detail-when');
-    var setMood = document.getElementById('settings-detail-mood');
-    if (setBadge) setBadge.textContent = d.time;
-    if (setWhen) setWhen.textContent = whenText;
-    if (setMood) setMood.textContent = moodText;
-  }
-
-  function selectMoodDay(idx) {
-    if (activeMoodIdx === idx) return;
-    activeMoodIdx = idx;
-    ['island-bars', 'settings-bars'].forEach(function (id) {
-      var box = document.getElementById(id);
-      if (!box) return;
-      var btns = box.querySelectorAll('button[data-day-idx]');
-      btns.forEach(function (btn, i) {
-        var active = i === activeMoodIdx;
-        btn.setAttribute('aria-pressed', active ? 'true' : 'false');
-        var bar = btn.firstElementChild;
-        var lbl = btn.lastElementChild;
-        if (bar) {
-          bar.classList.toggle('ring-2', active);
-          bar.classList.toggle('ring-light-secondary', active);
-          bar.classList.toggle('dark:ring-dark-secondary', active);
-          bar.classList.toggle('ring-offset-1', active);
-          bar.classList.toggle('ring-offset-white', active);
-          bar.classList.toggle('dark:ring-offset-[#0B1C30]', active);
-          bar.classList.toggle('opacity-100', active);
-          bar.classList.toggle('opacity-65', !active);
-        }
-        if (lbl) {
-          lbl.className = 'font-label font-semibold text-[10px] transition-colors duration-150 ' + (active
-            ? 'text-light-primary dark:text-dark-on-surface'
-            : 'text-light-on-surface-variant dark:text-dark-on-surface-variant');
-        }
-      });
+    document.querySelectorAll('[data-suara-laju]').forEach(function (btn) {
+      var aktif = btn.getAttribute('data-suara-laju') === laju;
+      btn.setAttribute('aria-pressed', aktif ? 'true' : 'false');
     });
-    updateMoodReadout();
+    document.dispatchEvent(new CustomEvent('keluh-suara', { detail: { laju: laju } }));
   }
-
-  function isi(id, teks) { var e = document.getElementById(id); if (e) e.textContent = teks; }
-
-  function refreshMoodStats() {
-    var batas = Date.now() - 7 * 864e5;
-    var momen = KeluhHasil.momen().filter(function (m) { return m.t >= batas; });
-    moodDays = buildMoodDays(momen);
-    var durasi = momen.filter(function (m) { return m.d; }).map(function (m) { return m.d; });
-    var hitung = {};
-    momen.forEach(function (m) { var n = tingkat(m.final).nama; hitung[n] = (hitung[n] || 0) + 1; });
-    var sering = Object.keys(hitung).sort(function (a, b) { return hitung[b] - hitung[a]; })[0];
-    var contoh = momen.filter(function (m) { return tingkat(m.final).nama === sering; })[0];
-    var tegang = momen.filter(function (m) { return m.final >= 40; });
-    var malam = tegang.filter(function (m) { var h = new Date(m.t).getHours(); return h >= 18; }).length;
-    var rawan = tegang.length >= 2 && malam * 2 > tegang.length ? 'Tegang paling sering malam hari' : 'Pola jam belum terlihat';
-    ['island-count', 'settings-stat-count'].forEach(function (id) { isi(id, String(momen.length)); });
-    ['island-avg', 'settings-stat-avg'].forEach(function (id) { isi(id, durasi.length ? String(Math.round(rata(durasi))) : '–'); });
-    ['island-mood-top', 'settings-stat-top'].forEach(function (id) { isi(id, sering || 'Belum ada'); });
-    ['island-mood-img', 'settings-stat-img'].forEach(function (id) {
-      var img = document.getElementById(id);
-      if (img) img.src = '/maskot/' + (contoh ? tingkat(contoh.final).maskot : 'menyapa') + '.webp';
+  document.querySelectorAll('[data-suara-laju]').forEach(function (btn) {
+    btn.addEventListener('click', function (e) {
+      e.stopPropagation();
+      setLajuSuara(btn.getAttribute('data-suara-laju'));
     });
-    // Baterai mental: pola topik x perasaan (14 hari). Pulau tingginya tetap, jadi di sana versi pendeknya
-    // menggantikan pola jam; Pengaturan punya bloknya sendiri dengan kalimat lengkap.
-    var pl = KeluhHasil.pola()[0];
-    isi('island-pola', pl ? pl.perasaan.charAt(0).toUpperCase() + pl.perasaan.slice(1) + ' tiap cerita soal ' + pl.topik + ' (' + pl.kali + ' dari ' + pl.dari + ')' : rawan);
-    isi('settings-pola', rawan);
-    isi('settings-baterai', pl ? KeluhHasil.kalimatPola(pl) : 'Belum kelihatan. Cerita aja terus, nanti polanya muncul sendiri.');
-    var sumber = momen.length ? '' : 'Belum ada cerita 7 hari ini';
-    isi('island-source', sumber);
-    isi('settings-stat-source', 'Makin tinggi = makin lega' + (sumber ? ' · ' + sumber : ''));
-
+  });
+  setLajuSuara(bacaLaju());
+  document.addEventListener('keluh-momen', function () {
     if (window.KeluhBaterai) KeluhBaterai.segarkan();
-    renderBarGroup('island-bars', moodDays, true);
-    renderBarGroup('settings-bars', moodDays, false);
-    updateMoodReadout();
-  }
-  document.addEventListener('keluh-momen', refreshMoodStats);
+  });
 
   function syncLayout() {
     if (isDesktop()) {
-      drawer.inert = false;
+      var tutup = workspace.classList.contains('sidebar-tutup');
+      drawer.inert = tutup;
       drawer.classList.remove('-translate-x-full');
       backdrop.classList.add('opacity-0', 'pointer-events-none');
-      btnMenu.setAttribute('aria-expanded', 'true');
+      btnMenu.setAttribute('aria-expanded', tutup ? 'false' : 'true');
       renderSessions();
     } else {
       var open = !drawer.classList.contains('-translate-x-full');
@@ -471,7 +342,7 @@
     }
   }
   syncLayout();
-  refreshMoodStats();
+  if (window.KeluhBaterai) KeluhBaterai.segarkan();
   if (desktopMQ.addEventListener) desktopMQ.addEventListener('change', syncLayout);
   else if (desktopMQ.addListener) desktopMQ.addListener(syncLayout);
 
@@ -522,7 +393,7 @@
       KeluhAPI.akhiriSemua();
       newChat();
       renderSessions();
-      refreshMoodStats();
+      if (window.KeluhBaterai) KeluhBaterai.segarkan();
     });
   });
 
@@ -961,6 +832,7 @@
   textForm.addEventListener('submit', function (e) {
     e.preventDefault();
     if (!send(textInput.value)) return;
+    textInput.blur(); // tutup keyboard HP setelah terkirim
     welcomeHeading.classList.remove('opacity-30', 'scale-95');
     btnVoiceToggle.classList.remove('opacity-30', 'scale-90');
     if (sendArrow && !reduceMotionMQ.matches) {
