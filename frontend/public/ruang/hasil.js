@@ -440,7 +440,6 @@
     var p = sid && pola().filter(function (x) { return (h.topik || []).indexOf(x.topik) >= 0 && (h.perasaan || []).indexOf(x.perasaan) >= 0; })[0];
     if (p) {
       var bp = bagian('Pola yang mulai kelihatan', [kalimatPola(p)]);
-      bp.appendChild(el('p', LEMAH, 'Dihitung dari ceritamu 2 minggu terakhir, hanya di perangkat ini.'));
       k.appendChild(bp);
     }
     var sudut = h.temuan.filter(function (f) { return f.sudut; })[0];
@@ -467,7 +466,7 @@
     });
     // Angka skor sengaja tidak ditampilkan: terasa seperti vonis dan model suaranya lemah untuk suara Indonesia.
     // Skornya tetap dipakai diam-diam: maskot Nuvo, saran Healing119 (>= 67), dan statistik suasana hati.
-    if (h.cadangan) isi.appendChild(el('p', LEMAH, 'Model bahasa sedang tidak tersedia, jadi kali ini dibaca dengan pencocokan pola sederhana.'));
+    if (h.cadangan) isi.appendChild(el('p', LEMAH, 'Kali ini Nuvo cuma bisa membaca ceritamu sekilas. Coba lagi nanti ya.'));
     d.appendChild(isi);
     if (isi.childNodes.length) k.appendChild(d); // tanpa isi tambahan, tidak perlu "Lihat selengkapnya"
     if (sid) k.appendChild(tombolHapus(sid));
