@@ -85,6 +85,16 @@ Buka **http://localhost:3000**. Saat dijalankan lokal, ruang curhat bisa dicoba 
 Pertama kali, Docker mengunduh model AI (±5 GB) di latar belakang. Selama itu aplikasi sudah bisa dibuka, tetapi
 Nuvo baru bisa menjawab setelah unduhan selesai. Pantau dengan `docker compose logs -f ollama-pull`.
 
+Docker menjalankan model di CPU, jadi jawaban pertama dan kartu hasil bisa butuh 1–2 menit (selanjutnya ±10 detik).
+Kalau Ollama sudah terpasang di laptop dan memakai GPU, arahkan Keluh ke sana agar jauh lebih cepat:
+
+```bash
+KELUH_OLLAMA_URL=http://host.docker.internal:11434 docker compose up --build
+# Windows PowerShell: $env:KELUH_OLLAMA_URL="http://host.docker.internal:11434"; docker compose up --build
+```
+
+Untuk berhenti: `Ctrl+C`, lalu `docker compose down`.
+
 ### Cara B: tanpa Docker
 
 Butuh Python 3.11+, Node.js 20+, FFmpeg, dan [Ollama](https://ollama.com).
@@ -115,7 +125,7 @@ Setelah mengubah `.env`, jalankan ulang (`docker compose up` atau `./dev.sh`).
 
 | Gejala | Solusi |
 |---|---|
-| Nuvo tidak menjawab / kartu hanya berisi pola sederhana | Model Ollama belum siap. Docker: tunggu `ollama-pull` selesai. Tanpa Docker: `ollama pull qwen2.5:3b` dan `ollama pull gemma3:4b`. |
+| Nuvo tidak menjawab / kartu hanya berisi pola sederhana | Model Ollama belum siap atau masih dimuat. Docker: tunggu `ollama-pull` selesai, lalu coba sekali lagi. Tanpa Docker: `ollama pull qwen2.5:3b` dan `ollama pull gemma3:4b`. |
 | Mikrofon tidak bisa dipakai | Buka lewat `http://localhost:3000` (bukan alamat IP), lalu izinkan mikrofon di browser. |
 | Port 3000 atau 8000 sudah dipakai | Hentikan aplikasi lain yang memakai port itu, lalu jalankan ulang. |
 | `running scripts is disabled` di PowerShell | `Set-ExecutionPolicy -Scope CurrentUser RemoteSigned` |

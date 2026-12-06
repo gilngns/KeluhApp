@@ -38,7 +38,9 @@ services:
       - path: backend/.env
         required: false
     environment:
-      ECHO_OLLAMA_URL: http://ollama:11434
+      # Sudah memasang Ollama di laptop (memakai GPU, jauh lebih cepat)? KELUH_OLLAMA_URL=http://host.docker.internal:11434
+      ECHO_OLLAMA_URL: ${KELUH_OLLAMA_URL:-http://ollama:11434}
+      ECHO_OLLAMA_TIMEOUT: "180"  # tanpa GPU, memuat model bisa lebih dari 1 menit (batas browser 200 dtk)
       ECHO_OLLAMA_MODEL: ${KELUH_MODEL_KARTU:-qwen2.5:3b}
       ECHO_CHAT_MODEL: ${KELUH_MODEL_OBROLAN:-gemma3:4b}
       ECHO_CORS_ORIGINS: http://localhost:3000
