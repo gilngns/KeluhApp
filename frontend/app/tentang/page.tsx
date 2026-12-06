@@ -236,7 +236,9 @@ export default function TentangPage() {
                 ],
                 [
                   "Pola pikir",
-                  `${data.llm.model} lewat Ollama (${data.llm.online ? "sedang aktif" : "sedang tidak aktif, cadangan kata kunci dipakai"}).`,
+                  data.llm.cloud
+                    ? `Balasan Nuvo dan kartu disiapkan oleh layanan AI pihak ketiga (${data.llm.model}), dipakai agar cepat; kalau layanan itu tidak bisa dipakai, model ${data.llm.fallback} di server Keluh sendiri jadi cadangan.`
+                    : `${data.llm.model} lewat Ollama di server Keluh sendiri (${data.llm.online ? "sedang aktif" : "sedang tidak aktif, cadangan kata kunci dipakai"}).`,
                 ],
               ].map(([t, d], i) => (
                 <li key={t} className="border-t-2 border-dusk/40 pt-3">
@@ -260,6 +262,14 @@ export default function TentangPage() {
               tersimpan riwayat obrolan serta catatan waktu, skor, serta label perasaan dan topik untuk statistik dan pola ceritamu; keduanya bisa dihapus dari
               Pengaturan.
             </p>
+            {data.llm.cloud && (
+              <p className="mt-4 max-w-2xl text-sm leading-relaxed text-ink-soft">
+                Pada versi ini, untuk mempercepat jawaban dan kartu, isi ceritamu (tulisan dan hasil salinan ucapan) diproses
+                oleh layanan AI pihak ketiga ({data.llm.model}, server di luar negeri). Layanan itu menerima isi ceritamu untuk
+                menyusun balasan; Keluh tidak menyimpannya. Bila kamu menjalankan Keluh sendiri tanpa layanan ini, semua analisis
+                kembali berjalan di server Keluh sendiri.
+              </p>
+            )}
           </section>
 
           <section aria-labelledby="h-voice" className="max-w-2xl">

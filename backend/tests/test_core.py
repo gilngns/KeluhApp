@@ -6,7 +6,7 @@ import wave
 import numpy as np
 import pytest
 
-from app import audio, distortions, features, reframe, safety, scoring
+from app import audio, distortions, features, llm, reframe, safety, scoring
 from app.emotion import EmotionModel, stress_from_probs
 from app.sessions import SessionStore
 
@@ -205,7 +205,7 @@ def test_analyze_survives_ollama_down(monkeypatch):
     def down(*a, **k):
         raise urllib.error.URLError("connection refused")
 
-    monkeypatch.setattr(reframe, "_post", down)
+    monkeypatch.setattr(llm, "post_ollama", down)
     r = reframe.analyze(TRANSCRIPT)
     assert r["source"] == "fallback"
 
@@ -342,7 +342,7 @@ def test_llm_payload_contains_example_and_hints(monkeypatch):
         sent.update(payload)
         return {"message": {"content": json.dumps(reframe.EXAMPLE_OUTPUT)}}
 
-    monkeypatch.setattr(reframe, "_post", fake_post)
+    monkeypatch.setattr(llm, "post_ollama", fake_post)
     reframe.analyze("Aku selalu gagal kalau presentasi.")
     roles = [m["role"] for m in sent["messages"]]
     assert roles == ["system"] + ["user", "assistant"] * len(reframe.FEWSHOT) + ["user"]

@@ -6,11 +6,12 @@
   var BASE = lokal ? location.protocol + '//' + location.hostname + ':8000' : '';
 
   // Samakan dengan CONSENT_VERSION di backend/app/consent.py (diperiksa tests/test_consent.py). Naikkan bila teks berubah.
-  var CONSENT_VERSION = "audio-20";
+  var CONSENT_VERSION = "audio-21";
   // Teks sengaja memakai bahasa sehari-hari (bukan istilah teknis), tapi tetap jujur soal apa yang terjadi
   // dengan ceritamu. Ini pengecualian aturan "tanpa hal teknis" di UI (lihat CLAUDE.md).
   var POIN_PERSETUJUAN = [
     'Ceritamu — yang kamu ucapkan maupun yang kamu ketik — dikirim ke Keluh supaya bisa didengar dan dibalas Nuvo.',
+    'Untuk memahami ceritamu lalu menyiapkan balasan Nuvo dan kartu hasil, isinya diproses oleh layanan AI. Supaya cepat, ini bisa lewat layanan AI pihak ketiga (server di luar negeri); kalau itu tidak dipakai, semuanya diproses di server Keluh sendiri.',
     'Biar ucapanmu cepat berubah jadi tulisan, sepotong rekamannya dibantu layanan lain sebentar, lalu langsung dilepas — tidak disimpan.',
     'Suara balasan Nuvo juga dibacakan lewat layanan lain. Yang dikirim ke sana cuma tulisan balasannya, bukan ceritamu.',
     'Keluh tidak menyimpan rekaman atau ceritamu. Semuanya diproses sebentar lalu hilang, dan terhapus sendiri kalau kamu tinggalkan.',

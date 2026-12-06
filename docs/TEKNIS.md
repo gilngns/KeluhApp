@@ -45,8 +45,13 @@ flowchart TB
 
 1. **`/analyze`** (suara) menjalankan analisis nada suara dan transkripsi secara paralel. **`/text`** menerima curhat
    lewat tulisan, tanpa analisis suara. Keduanya mewajibkan persetujuan yang dicatat di server.
-2. **`/reframe`** menjalankan Qwen2.5 lewat Ollama. Hasilnya divalidasi dengan JSON Schema dan pemeriksaan kutipan
-   terhadap transkrip asli. Bila LLM tidak tersedia, detektor pola Bahasa Indonesia dipakai sebagai cadangan.
+2. **`/reframe`** menjalankan model bahasa untuk membuat kartu. Hasilnya divalidasi dengan JSON Schema dan pemeriksaan
+   kutipan terhadap transkrip asli. Bila LLM tidak tersedia, detektor pola Bahasa Indonesia dipakai sebagai cadangan.
+   **Pilihan model (`app/llm.py`):** bila `ECHO_CLOUD_KEY` diisi, obrolan dan kartu memakai model cloud (endpoint
+   ala-OpenAI, mis. Sumopod) agar cepat tanpa GPU; bila gagal/kuota habis/timeout, otomatis jatuh ke Ollama lokal
+   (Qwen2.5 kartu, Gemma 3 obrolan). Tanpa kunci, 100% lokal. **Catatan privasi:** saat cloud aktif, isi cerita
+   (transkrip & tulisan) dikirim ke layanan AI pihak ketiga — teks persetujuan (audio-21) dan halaman Tentang
+   menyebutkan ini; saat cloud mati, model lokal tidak dipanaskan agar hemat RAM.
    Sesudahnya pesan pendek disusun dari hasil itu (tanpa panggilan model kedua): kartu hasil menampilkan ringkasan
    saja, suaranya dari ElevenLabs menyusul. Pesannya sengaja panjang (±40 dtk audio) agar pengguna merasa didengarkan: ringkasan,
    sudut pandang lain, dan langkah dari model, ditambah kalimat tulisan tangan menurut perasaan dan topik.
@@ -210,7 +215,7 @@ Bahasa Indonesia, 30 detik, 72 kata (*Indonesian Emotional Speech*, lihat atribu
 | Penghapusan data | Endpoint DELETE |
 | Cache API | `Cache-Control: no-store` |
 | Log akses | Dinonaktifkan |
-| Inferensi AI | Analisis di infrastruktur sendiri; hanya teks balasan dikirim ke ElevenLabs untuk dibacakan |
+| Inferensi AI | Analisis nada suara & model emosi di infrastruktur sendiri. Model bahasa: lokal (Ollama) bila `ECHO_CLOUD_KEY` kosong; bila diisi, isi cerita (transkrip & tulisan) dikirim ke layanan AI pihak ketiga agar cepat (fallback lokal bila gagal). Hanya teks balasan dikirim ke ElevenLabs untuk dibacakan |
 | Riwayat ruang curhat | `localStorage` perangkat, bisa dihapus dari Pengaturan |
 | Permintaan ke pihak lain dari browser | Google Fonts (tanpa data cerita) |
 

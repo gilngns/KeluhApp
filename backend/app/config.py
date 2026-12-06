@@ -54,6 +54,17 @@ class Settings:
     groq_stt_rpm: int = int(_env("ECHO_GROQ_STT_RPM", "18"))  # paket gratis 20/menit; sisakan sedikit
     groq_timeout: float = float(_env("ECHO_GROQ_TIMEOUT", "8"))
 
+    # Model bahasa di cloud (endpoint ala-OpenAI, mis. Sumopod: https://ai.sumopod.com/v1, atau gateway lain).
+    # Dipakai untuk jawaban obrolan DAN kartu hasil bila ECHO_CLOUD_KEY diisi; bila gagal/kuota habis -> jatuh ke Ollama lokal.
+    # PRIVASI: saat aktif, isi cerita (transkrip & tulisan) dikirim ke layanan ini (pihak ketiga). Teks persetujuan
+    # dan halaman Tentang WAJIB menyebut ini (lihat ruang/api.js CONSENT_VERSION & app/consent.py). Kunci diisi di .env, tidak di-commit.
+    llm_provider: str = _env("ECHO_LLM_PROVIDER", "auto").strip().lower()  # auto (cloud bila ada key) | awan | lokal
+    cloud_url: str = _env("ECHO_CLOUD_URL", "").rstrip("/")  # mis. https://ai.sumopod.com/v1
+    cloud_key: str = _env("ECHO_CLOUD_KEY", "")
+    cloud_model: str = _env("ECHO_CLOUD_MODEL", "")  # model obrolan di cloud (nama persis dari penyedia)
+    cloud_card_model: str = _env("ECHO_CLOUD_CARD_MODEL", "")  # model kartu; kosong = sama dengan cloud_model
+    cloud_timeout: float = float(_env("ECHO_CLOUD_TIMEOUT", "30"))
+
     # Ollama
     ollama_url: str = _env("ECHO_OLLAMA_URL", "http://127.0.0.1:11434")
     ollama_model: str = _env("ECHO_OLLAMA_MODEL", "qwen2.5:3b")

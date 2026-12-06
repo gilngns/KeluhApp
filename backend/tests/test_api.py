@@ -9,7 +9,7 @@ pytest.importorskip("httpx")
 
 from fastapi.testclient import TestClient  # noqa: E402
 
-from app import main, reframe, voice  # noqa: E402
+from app import llm, main, reframe, voice  # noqa: E402
 from test_core import voice_like, wav_bytes  # noqa: E402
 from test_consent import new_session  # noqa: E402
 
@@ -24,7 +24,7 @@ def client(monkeypatch):
     def down(*a, **k):
         raise urllib.error.URLError("off")
 
-    monkeypatch.setattr(reframe, "_post", down)
+    monkeypatch.setattr(llm, "post_ollama", down)
     with TestClient(main.app) as c:
         yield c
 
@@ -246,7 +246,7 @@ def _model(monkeypatch, *jawaban):
     def post(path, payload, timeout):
         dikirim.append(payload)
         return {"message": {"content": antre.pop(0) if len(antre) > 1 else antre[0]}}
-    monkeypatch.setattr(reframe, "_post", post)
+    monkeypatch.setattr(llm, "post_ollama", post)
     return dikirim
 
 
@@ -268,7 +268,7 @@ def test_nuvo_answers_freely_and_remembers_the_conversation(client, monkeypatch)
 @pytest.mark.parametrize("ucapan, klip", [("Hai.", "hai"), ("Nuvo?", "panggil"), ("Halo, apakah aku boleh cerita?", "boleh")])
 def test_greetings_play_a_recording_and_cost_nothing(client, monkeypatch, ucapan, klip):
     _ucapan(monkeypatch, ucapan)
-    monkeypatch.setattr(reframe, "_post", lambda *a, **k: pytest.fail("model tidak perlu dipanggil"))
+    monkeypatch.setattr(llm, "post_ollama", lambda *a, **k: pytest.fail("model tidak perlu dipanggil"))
     monkeypatch.setattr(main.sahut, "suara", lambda *a: pytest.fail("kredit suara tidak boleh terpakai"))
     r = _sahut(client, new_session(client)).json()
     assert r["clips"] == [klip] and r["text"] and r["voice"] is False
@@ -422,7 +422,7 @@ def test_long_or_unsafe_answers_are_trimmed_or_replaced():
 def test_model_down_falls_back_to_recorded_lines_without_repeating_and_silence_gets_none(client, monkeypatch):
     def mati(*a, **k):
         raise OSError("mati")
-    monkeypatch.setattr(reframe, "_post", mati)
+    monkeypatch.setattr(llm, "post_ollama", mati)
     sid = new_session(client)
     _ucapan(monkeypatch, "Jadi kemarin itu begini.")
     assert [_sahut(client, sid).json()["clips"] for _ in range(2)] == [["r-biasa-1", "t-umum-1"], ["r-biasa-2", "t-umum-2"]]
@@ -453,7 +453,7 @@ def test_finishing_analyses_the_whole_conversation_and_makes_no_voice_message(cl
 
 
 def test_saying_enough_ends_the_conversation(client, monkeypatch):
-    monkeypatch.setattr(reframe, "_post", lambda *a, **k: pytest.fail("penutup memakai rekaman"))
+    monkeypatch.setattr(llm, "post_ollama", lambda *a, **k: pytest.fail("penutup memakai rekaman"))
     _ucapan(monkeypatch, "Udah lega kok.")
     r = _sahut(client, new_session(client)).json()
     assert r["clips"] == ["selesai"] and r["done"] is True

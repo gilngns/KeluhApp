@@ -12,7 +12,7 @@ import re
 
 import numpy as np
 
-from . import reframe, voice
+from . import llm, reframe, voice
 from .config import settings
 from .safety import crisis_signal
 from .transcribe import Transcriber, dengan_awan, transcriber
@@ -169,11 +169,10 @@ def jawab(ucapan: str, riwayat: list[tuple[str, str]]) -> str | None:
         pesan += [{"role": "user", "content": u}, {"role": "assistant", "content": a}]
     pesan.append({"role": "user", "content": ucapan[:800]})
     try:
-        data = reframe._post("/api/chat", {
-            "model": settings.chat_model, "stream": False, "keep_alive": settings.ollama_keep_alive, "messages": pesan,
-            "options": {"temperature": 0.8, "top_p": 0.9, "repeat_penalty": 1.15, "num_predict": 70, "num_ctx": 2048},
-        }, settings.sahut_timeout)
-        return bersihkan(data.get("message", {}).get("content", ""))
+        # Cloud dulu (bila diatur) lalu gemma lokal sebagai cadangan.
+        teks = llm.balas(pesan, model_lokal=settings.chat_model, suhu=0.8, maks_token=70,
+                         timeout_lokal=settings.sahut_timeout, top_p=0.9, repeat_penalty=1.15, num_ctx=2048)
+        return bersihkan(teks)
     except Exception as exc:  # noqa: BLE001 - pakai kalimat cadangan; isi obrolan tidak dicatat
         log.warning("Jawaban tanpa model obrolan: %s", type(exc).__name__)
         return None
@@ -181,6 +180,8 @@ def jawab(ucapan: str, riwayat: list[tuple[str, str]]) -> str | None:
 
 def panaskan() -> None:
     """Muat model obrolan lebih awal: di GPU kecil Ollama hanya menahan satu model, memuat ulang ±10 dtk."""
+    if llm.awan_aktif():
+        return  # cloud yang menjawab; model lokal dimuat hanya bila cloud gagal (hemat RAM)
     try:
         reframe._post("/api/generate", {"model": settings.chat_model, "prompt": "", "keep_alive": settings.ollama_keep_alive,
                                         "options": {"num_ctx": 2048}}, 120)

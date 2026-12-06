@@ -35,7 +35,7 @@ from typing import Literal
 from pydantic import BaseModel, ConfigDict, Field, StrictBool
 
 from . import audio as audio_io
-from . import consent, distortions, luar_curhat, reframe, safety, sahut, scoring, voice
+from . import consent, distortions, llm, luar_curhat, reframe, safety, sahut, scoring, voice
 from .config import settings
 from .emotion import emotion_model
 from .safety import SUPPORT, crisis_signal
@@ -116,8 +116,11 @@ def _session(sid: str):
 
 @app.get("/api/health")
 def health():
+    awan = llm.awan_aktif()
     return {
         "ok": True,
+        "llm_provider": "awan" if awan else "lokal",
+        "chat_model": settings.cloud_model if awan else settings.chat_model,
         "ollama": reframe.ollama_health(),
         "ollama_model": settings.ollama_model,
         "whisper_model": settings.whisper_model,
@@ -137,7 +140,8 @@ def about():
         "features": {"count": features.N_FEATURES, "version": features.FEATURE_VERSION},
         "whisper": {"model": settings.whisper_model, "compute": settings.whisper_compute_type,
                     "cloud": f"Groq ({settings.groq_stt_model})" if pakai_awan() else None},
-        "llm": {"model": settings.ollama_model, "online": reframe.ollama_health()},
+        "llm": ({"model": settings.cloud_model, "cloud": True, "fallback": settings.ollama_model}
+                if llm.awan_aktif() else {"model": settings.ollama_model, "online": reframe.ollama_health()}),
         "tts": {"model": f"ElevenLabs ({settings.elevenlabs_model})", "online": voice.tts_ready()},
         "session_ttl_minutes": settings.session_ttl_seconds // 60,
         "distortions": catalog(),

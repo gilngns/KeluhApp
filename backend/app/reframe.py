@@ -213,15 +213,9 @@ def _example_json(out: dict) -> str:
 
 
 # ----------------------------------------------------------------------- ollama
-def _post(path: str, payload: dict, timeout: float) -> dict:
-    req = urllib.request.Request(
-        settings.ollama_url.rstrip("/") + path,
-        data=json.dumps(payload).encode(),
-        headers={"Content-Type": "application/json"},
-        method="POST",
-    )
-    with urllib.request.urlopen(req, timeout=timeout) as resp:  # noqa: S310 (URL dari config lokal)
-        return json.loads(resp.read().decode())
+from . import llm  # noqa: E402
+
+_post = llm.post_ollama  # dipakai warmup, ollama_health, dan sahut.panaskan
 
 
 def ollama_health(timeout: float = 2.0) -> bool:
@@ -234,6 +228,8 @@ def ollama_health(timeout: float = 2.0) -> bool:
 
 def warmup() -> None:
     """Muat model ke RAM lebih awal agar request pertama tidak lambat."""
+    if llm.awan_aktif():
+        return  # cloud yang menjawab; model lokal dimuat hanya bila cloud gagal (hemat RAM)
     try:
         _post("/api/generate", {"model": settings.ollama_model, "prompt": "", "keep_alive": settings.ollama_keep_alive}, 120)
     except Exception as exc:
@@ -241,27 +237,22 @@ def warmup() -> None:
 
 
 def call_llm(transcript: str, hints: list[dict] | None = None) -> dict:
-    payload = {
-        "model": settings.ollama_model,
-        "stream": False,
-        "format": SCHEMA,
-        "keep_alive": settings.ollama_keep_alive,
-        # num_ctx: system prompt + contoh ±2.000 token, transkrip 45 dtk ±300, output ≤ num_predict.
-        # Jika total melewati num_ctx, Ollama memotong konteks diam-diam (system prompt bisa hilang).
-        # seed tetap: transkrip yang sama -> hasil yang sama (eval bisa dibandingkan, demo bisa diulang).
-        "options": {"temperature": 0.2, "seed": 7, "num_predict": settings.ollama_num_predict,
-                    "num_ctx": settings.ollama_num_ctx},
-        "messages": [
-            {"role": "system", "content": SYSTEM_PROMPT},
-            *(m for text, out in FEWSHOT for m in (
-                {"role": "user", "content": build_user_message(text, [])},
-                {"role": "assistant", "content": _example_json(out)},
-            )),
-            {"role": "user", "content": build_user_message(transcript, hints or [])},
-        ],
-    }
-    data = _post("/api/chat", payload, settings.ollama_timeout)
-    content = data.get("message", {}).get("content", "")
+    messages = [
+        {"role": "system", "content": SYSTEM_PROMPT},
+        *(m for text, out in FEWSHOT for m in (
+            {"role": "user", "content": build_user_message(text, [])},
+            {"role": "assistant", "content": _example_json(out)},
+        )),
+        {"role": "user", "content": build_user_message(transcript, hints or [])},
+    ]
+    # Cloud dulu (bila diatur) lalu Ollama lokal. num_ctx: system prompt + contoh ±2.000 token, transkrip ±300,
+    # output <= num_predict; bila total melewati num_ctx Ollama memotong konteks diam-diam. seed tetap: transkrip
+    # sama -> hasil sama (eval bisa dibandingkan, demo bisa diulang).
+    content = llm.balas(
+        messages, model_lokal=settings.ollama_model, suhu=0.2, maks_token=settings.ollama_num_predict,
+        timeout_lokal=settings.ollama_timeout, seed=7, num_ctx=settings.ollama_num_ctx, format_schema=SCHEMA,
+        model_awan=settings.cloud_card_model or settings.cloud_model,
+    )
     return parse_json(content)
 
 

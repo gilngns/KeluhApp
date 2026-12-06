@@ -156,3 +156,4 @@ def test_frontend_and_backend_agree_on_version_and_text():
     assert "tidak menyimpan rekaman" in api  # Keluh tidak menyimpan rekaman/cerita
     assert "layanan lain" in api  # ucapan->tulisan & suara balasan dibantu layanan luar
     assert "cuma tulisan balasannya" in api  # ke layanan suara hanya dikirim teks balasan, bukan cerita
+    assert "pihak ketiga" in api  # jujur: isi cerita bisa diproses layanan AI pihak ketiga (ECHO_CLOUD_*)

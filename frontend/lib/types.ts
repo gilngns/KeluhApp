@@ -36,7 +36,7 @@ export interface About {
   emotion: { source: "model" | "heuristic"; model_name?: string; trained_at?: string; n_features?: number; metrics?: EmotionMetrics };
   features: { count: number; version: string };
   whisper: { model: string; compute: string; cloud?: string | null };
-  llm: { model: string; online: boolean };
+  llm: { model: string; online?: boolean; cloud?: boolean; fallback?: string };
   tts?: { model: string; online: boolean };
   session_ttl_minutes: number;
   distortions: { id: string; name: string; short: string; question: string }[];

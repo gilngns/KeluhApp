@@ -97,12 +97,21 @@ def check_emotion_model() -> None:
 
 def check_ollama() -> bool:
     from app.config import settings
+    from app import llm
+
+    # Cloud aktif: cloud yang menjawab, Ollama cuma cadangan. Jadi Ollama tidak wajib (WARN, bukan FAIL).
+    awan = llm.awan_aktif()
+    if awan:
+        report(OK, f"Model bahasa: cloud (pihak ketiga) {settings.cloud_model} via {settings.cloud_url}",
+               "Isi cerita dikirim ke layanan ini — persetujuan & Tentang sudah menyebutnya")
+    kurang = WARN if awan else FAIL
 
     try:
         with urllib.request.urlopen(settings.ollama_url.rstrip("/") + "/api/tags", timeout=3) as r:
             tags = json.loads(r.read().decode())
     except Exception:
-        report(FAIL, f"Ollama tidak bisa dihubungi di {settings.ollama_url}",
+        report(kurang, f"Ollama tidak bisa dihubungi di {settings.ollama_url}"
+               + (" (cadangan saat cloud gagal)" if awan else ""),
                "Pasang dari ollama.com lalu jalankan aplikasinya (atau: ollama serve)")
         return False
     names = {m.get("name", "") for m in tags.get("models", [])}
@@ -111,7 +120,8 @@ def check_ollama() -> bool:
         if want in names or f"{want}:latest" in names:
             report(OK, f"Ollama jalan, model {want} tersedia")
         else:
-            report(FAIL, f"Ollama jalan, tapi model {want} belum diunduh", f"ollama pull {want}")
+            report(kurang, f"Ollama jalan, tapi model {want} belum diunduh"
+                   + (" (cadangan saat cloud gagal)" if awan else ""), f"ollama pull {want}")
             lengkap = False
     return lengkap
 
