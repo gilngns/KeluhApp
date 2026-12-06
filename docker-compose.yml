@@ -1,0 +1,61 @@
+# Jalankan seluruh Keluh dengan satu perintah:   docker compose up --build
+# Lalu buka http://localhost:3000. Pertama kali mengunduh model AI (±5 GB), jadi butuh waktu.
+# Kunci API opsional (Groq untuk salinan suara cepat, ElevenLabs untuk suara Nuvo): salin backend/.env.example
+# ke backend/.env lalu isi. Tanpa kunci, semuanya tetap jalan di mesin sendiri (suara Nuvo tampil sebagai teks).
+name: keluh
+
+services:
+  ollama:
+    image: ollama/ollama:latest
+    volumes:
+      - ollama:/root/.ollama
+    environment:
+      OLLAMA_KEEP_ALIVE: 30m
+      OLLAMA_MAX_LOADED_MODELS: "1"
+    healthcheck:
+      test: ["CMD", "ollama", "list"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+
+  # Sekali jalan: unduh model bahasa ke volume ollama (dilewati bila sudah ada)
+  ollama-pull:
+    image: ollama/ollama:latest
+    depends_on:
+      ollama:
+        condition: service_healthy
+    environment:
+      OLLAMA_HOST: ollama:11434
+    entrypoint: ["sh", "-c", "ollama pull ${KELUH_MODEL_KARTU:-qwen2.5:3b} && ollama pull ${KELUH_MODEL_OBROLAN:-gemma3:4b}"]
+    restart: "no"
+
+  api:
+    build: ./backend
+    depends_on:
+      ollama:
+        condition: service_healthy
+    env_file:
+      - path: backend/.env
+        required: false
+    environment:
+      ECHO_OLLAMA_URL: http://ollama:11434
+      ECHO_OLLAMA_MODEL: ${KELUH_MODEL_KARTU:-qwen2.5:3b}
+      ECHO_CHAT_MODEL: ${KELUH_MODEL_OBROLAN:-gemma3:4b}
+      ECHO_CORS_ORIGINS: http://localhost:3000
+      ECHO_WHISPER_QUICK_DEVICE: cpu
+    volumes:
+      - whisper:/cache
+    ports:
+      - "127.0.0.1:8000:8000"
+
+  web:
+    build: ./frontend
+    depends_on:
+      api:
+        condition: service_healthy
+    ports:
+      - "127.0.0.1:3000:3000"
+
+volumes:
+  ollama:
+  whisper:
