@@ -3,9 +3,9 @@
 import { useEffect, useRef, useState } from "react";
 
 const LANGKAH = [
-  { maskot: "headphone", judul: "Tekan rekam", isi: "Cerita 30–45 detik. Nggak perlu rapi atau runtut. Ngomong aja kayak lagi nelpon teman." },
-  { maskot: "berpikir", judul: "Nuvo mendengarkan", isi: "Keluh membaca ketegangan di nada suaramu dan pola pikir di kata-katamu, di server Keluh sendiri." },
-  { maskot: "memeluk", judul: "Satu inti buat kamu", isi: "Kamu dapat satu cara lain melihat pikiranmu dan satu langkah kecil. Bisa didengarkan, nggak cuma dibaca." },
+  { maskot: "headphone", judul: "Cerita", isi: "Tekan rekam, ngomong 30–45 detik. Nggak perlu rapi atau runtut. Lagi nggak bisa ngomong? Ketik aja." },
+  { maskot: "berpikir", judul: "Keluh membaca", isi: "Nada suaramu dibaca model emosi yang kami latih sendiri. Kata-katamu ditranskrip, lalu dicek dengan 10 pola distorsi kognitif dari CBT." },
+  { maskot: "memeluk", judul: "Keluh membalas", isi: "Kalimat yang berat ditandai di transkrip. Kamu dapat satu cara pandang yang lebih seimbang dan satu langkah kecil, bisa dibaca atau didengarkan." },
   { maskot: "lega", judul: "Hapus, lalu lega", isi: "Rekaman dibuang setelah dianalisis. Hapus ceritamu dari server kapan saja. Riwayat obrolan tinggal di perangkatmu sampai kamu hapus." },
 ];
 
@@ -35,7 +35,7 @@ export default function Langkah() {
             <span key={`n${aktif}`} aria-hidden="true" className="rise-in absolute -top-24 left-1/2 -translate-x-1/2 font-display text-[13rem] leading-none text-ink/[0.07]">
               0{aktif + 1}
             </span>
-            <img key={l.maskot} src={`/maskot/${l.maskot}.webp`} alt="" width={320} height={320} className="maskot-pop relative h-72 w-72 lg:h-80 lg:w-80" />
+            <img key={l.maskot} src={`/maskot/${l.maskot}.webp`} alt="" width={320} height={320} loading="lazy" decoding="async" className="maskot-pop relative h-72 w-72 lg:h-80 lg:w-80" />
           </div>
           <div className="absolute left-0 top-1/2 flex -translate-y-1/2 flex-col gap-3" aria-hidden="true">
             {LANGKAH.map((x, i) => (

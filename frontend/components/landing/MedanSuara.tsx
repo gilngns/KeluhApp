@@ -29,7 +29,8 @@ export default function MedanSuara({ mood, energi }: { mood: Mood; energi: Mutab
   useEffect(() => {
     const canvas = cv.current!;
     const ctx = canvas.getContext("2d")!;
-    const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+    // HP lemah (`hemat`, dari public/nuvo-transisi.js): garis digambar sekali, tidak mengalir
+    const reduce = document.documentElement.classList.contains("hemat") || matchMedia("(prefers-reduced-motion: reduce)").matches;
     let W = 0, H = 0, dpr = 1, raf = 0, jalan = false, terlihat = true, t = 0, last = 0;
     const ptr = { x: -9999, y: -9999, tx: -9999, ty: -9999 };
     let warna = PALET[moodRef.current].map(hex); // warna saat ini, mendekati target tiap frame

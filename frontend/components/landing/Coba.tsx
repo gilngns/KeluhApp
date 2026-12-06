@@ -5,10 +5,10 @@ import MedanSuara, { PALET, type Mood } from "./MedanSuara";
 
 // Tiap suasana hati: ekspresi Nuvo saat menebak, ekspresi saat membalas, dan balasannya.
 const MOOD: Record<Mood, { nuvo: string; balasNuvo: string; balas: string }> = {
-  netral: { nuvo: "mendengarkan", balasNuvo: "mendengarkan", balas: "Nuvo dengerin. Mau lanjut cerita lebih panjang?" },
+  netral: { nuvo: "mendengarkan", balasNuvo: "mendengarkan", balas: "Aku dengerin. Mau lanjut cerita lebih panjang?" },
   capek: { nuvo: "mengantuk", balasNuvo: "menyemangati", balas: "Kamu udah jalan jauh banget hari ini. Boleh kok berhenti sebentar." },
   cemas: { nuvo: "kewalahan", balasNuvo: "memeluk", balas: "Pikiranmu lagi lari ke banyak arah. Tarik napas, nanti kita urai satu-satu." },
-  kesel: { nuvo: "terkejut", balasNuvo: "mendengarkan", balas: "Wajar kesel. Keluarin aja semuanya, Nuvo nggak bakal ngehakimin." },
+  kesel: { nuvo: "terkejut", balasNuvo: "mendengarkan", balas: "Wajar kesel. Keluarin aja semuanya, nggak ada yang ngehakimin." },
   sedih: { nuvo: "sedih", balasNuvo: "memeluk", balas: "Makasih udah cerita. Sedihmu valid, dan kamu nggak sendirian." },
   lega: { nuvo: "bahagia", balasNuvo: "bahagia", balas: "Ikut lega! Apa yang bikin harimu lebih ringan?" },
 };
@@ -38,14 +38,22 @@ export default function Coba() {
   const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
 
   useEffect(() => {
-    // muat semua ekspresi lebih dulu supaya pergantian Nuvo tidak berkedip
-    const id = setTimeout(() => {
-      new Set(Object.values(MOOD).flatMap((m) => [m.nuvo, m.balasNuvo]).concat("berpikir", "headphone")).forEach((n) => {
-        new Image().src = `/maskot/${n}.webp`;
-      });
-    }, 1500);
+    // muat semua ekspresi lebih dulu supaya pergantian Nuvo tidak berkedip, tapi baru saat bagian ini hampir terlihat
+    // (sebelumnya 1,5 dtk setelah halaman dibuka, ±120 KB walau pengunjung tidak menggulir sampai sini)
+    const io = new IntersectionObserver(
+      ([e]) => {
+        if (!e.isIntersecting) return;
+        io.disconnect();
+        new Set(Object.values(MOOD).flatMap((m) => [m.nuvo, m.balasNuvo]).concat("berpikir", "headphone")).forEach((n) => {
+          new Image().src = `/maskot/${n}.webp`;
+        });
+      },
+      { rootMargin: "600px 0px" },
+    );
+    const sec = document.getElementById("coba");
+    if (sec) io.observe(sec);
     return () => {
-      clearTimeout(id);
+      io.disconnect();
       clearTimeout(timer.current);
       micRef.current?.stop();
     };
@@ -139,7 +147,7 @@ export default function Coba() {
                 className="absolute inset-[8%] -z-10 rounded-full transition-[background-color] duration-700"
                 style={{ background: `${PALET[mood][1]}33`, transform: "scale(calc(1 + var(--lv, 0) * 0.35))" }}
               />
-              <img key={nuvo} src={`/maskot/${nuvo}.webp`} alt="" width={288} height={288} className="maskot-pop h-24 w-24 md:h-72 md:w-72" />
+              <img key={nuvo} src={`/maskot/${nuvo}.webp`} alt="" width={288} height={288} loading="lazy" decoding="async" className="maskot-pop h-24 w-24 md:h-72 md:w-72" />
             </div>
             <p aria-live="polite" className="bubble-say mb-6 min-h-[3.4rem] flex-1 font-display text-base leading-snug md:mb-0 md:max-w-xs md:flex-none md:text-lg">
               {bubble}
@@ -148,7 +156,7 @@ export default function Coba() {
           {tahap === "balas" && (
             <div className="rise-in mt-4 flex flex-wrap items-center gap-x-3 gap-y-2 md:mt-6 md:flex-col">
               <a href="/ruang/index.html" className="btn-primary">
-                Lanjut cerita ke Nuvo
+                Lanjut cerita di Keluh
               </a>
               <p className="text-xs text-ink-soft">Ini contoh balasan. Yang asli ada di ruang curhat.</p>
             </div>
@@ -179,7 +187,7 @@ export default function Coba() {
                   ketik(s);
                   kirim(s);
                 }}
-                className={`${i === SARAN.length - 1 ? "hidden md:inline-block" : ""} whitespace-nowrap rounded-full border border-ink/15 bg-white/80 px-3 py-1.5 text-sm text-ink backdrop-blur-sm transition hover:-translate-y-0.5 hover:border-ink/40 md:px-4 md:py-2 md:text-[0.95rem]`}
+                className={`${i === SARAN.length - 1 ? "hidden md:inline-block" : ""} whitespace-nowrap rounded-full border border-ink/15 bg-white/90 px-3 py-1.5 text-sm text-ink transition md:bg-white/80 md:backdrop-blur-sm hover:-translate-y-0.5 hover:border-ink/40 md:px-4 md:py-2 md:text-[0.95rem]`}
               >
                 {s}
               </button>
@@ -187,7 +195,7 @@ export default function Coba() {
           </div>
           <div className="mt-6 flex items-center gap-3 md:mt-8 md:flex-wrap">
             <button type="submit" disabled={!teks.trim()} className="btn-primary flex-1 justify-center md:flex-none">
-              Kirim ke Nuvo
+              Kirim
             </button>
             <button
               type="button"
