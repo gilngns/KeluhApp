@@ -42,10 +42,10 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="">
   <link href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,500;6..72,600&amp;family=Plus+Jakarta+Sans:wght@400;600;700&amp;family=Source+Code+Pro:wght@500&amp;display=swap" rel="stylesheet">
-  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@300..600,0..1&amp;icon_names=arrow_upward,battery_charging_full,bedtime,close,dark_mode,delete,delete_forever,delete_sweep,edit_square,expand_more,gpp_bad,graphic_eq,history,home,light_mode,menu,nights_stay,record_voice_over,settings,wb_twilight&amp;display=block" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@300..600,0..1&amp;icon_names=arrow_upward,battery_charging_full,bedtime,close,dark_mode,delete,delete_forever,delete_sweep,edit_square,expand_more,gpp_bad,graphic_eq,history,home,light_mode,menu,mic,nights_stay,record_voice_over,settings,wb_twilight&amp;display=block" rel="stylesheet">
   <noscript>
     <link href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,500;6..72,600&amp;family=Plus+Jakarta+Sans:wght@400;600;700&amp;family=Source+Code+Pro:wght@500&amp;display=swap" rel="stylesheet">
-    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@300..600,0..1&amp;icon_names=arrow_upward,battery_charging_full,bedtime,close,dark_mode,delete,delete_forever,delete_sweep,edit_square,expand_more,gpp_bad,graphic_eq,history,home,light_mode,menu,nights_stay,record_voice_over,settings,wb_twilight&amp;display=block" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@300..600,0..1&amp;icon_names=arrow_upward,battery_charging_full,bedtime,close,dark_mode,delete,delete_forever,delete_sweep,edit_square,expand_more,gpp_bad,graphic_eq,history,home,light_mode,menu,mic,nights_stay,record_voice_over,settings,wb_twilight&amp;display=block" rel="stylesheet">
   </noscript>
   <style>
     /* Scrollbar disembunyikan di semua perangkat; konten tetap bisa di-scroll */
@@ -354,6 +354,12 @@
        Gerak yang memberi tanda (sedang mendengar, Nuvo mengetik) tetap ada. */
     .hemat #splash { display: none; }
     .hemat .wave-idle .wave-bar { animation: none !important; }
+    /* Lingkaran ikon mic berdenyut pelan: ajakan mengetuk, berhenti di HP lemah & "kurangi gerakan" */
+    @keyframes ajakKetuk { 0% { box-shadow: 0 0 0 0 rgba(255, 255, 255, 0.55); } 70%, 100% { box-shadow: 0 0 0 10px rgba(255, 255, 255, 0); } }
+    .ajak-ikon { animation: ajakKetuk 2s ease-out infinite; }
+    .hemat .ajak-ikon { animation: none; }
+    @media (prefers-reduced-motion: reduce) { .ajak-ikon { animation: none; } }
+    #btn-voice-toggle[aria-pressed="true"] #petunjuk-ketuk { display: none; }
     .hemat .mood-island-anchor, .hemat.dark .mood-island-anchor { filter: none; }
   </style>
 </head>
@@ -639,7 +645,7 @@
 
         <!-- Pure Central Audio Bar -->
         <div class="flex flex-col items-center gap-gutter-lg">
-          <button id="btn-voice-toggle" type="button" aria-pressed="false" aria-label="Ketuk bar audio untuk mulai bicara" class="smooth-stage px-gutter-lg py-gutter-md rounded-xl flex items-center justify-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary dark:focus-visible:ring-dark-primary active:scale-95">
+          <button id="btn-voice-toggle" type="button" aria-pressed="false" aria-label="Ketuk untuk mulai cerita lewat suara" class="smooth-stage px-gutter-lg py-gutter-md rounded-xl flex flex-col items-center justify-center gap-gutter-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary dark:focus-visible:ring-dark-primary active:scale-95">
             <div id="waveform" class="wave-idle flex items-center justify-center gap-2.5 md:gap-3 h-28 md:h-32" aria-hidden="true">
               <span class="wave-bar w-3 md:w-3.5 h-7 md:h-8 rounded-full bg-light-primary-container dark:bg-dark-primary"></span>
               <span class="wave-bar w-3 md:w-3.5 h-12 md:h-14 rounded-full bg-light-primary-container dark:bg-dark-primary"></span>
@@ -651,6 +657,11 @@
               <span class="wave-bar w-3 md:w-3.5 h-10 md:h-12 rounded-full bg-light-secondary dark:bg-dark-secondary"></span>
               <span class="wave-bar w-3 md:w-3.5 h-6 md:h-7 rounded-full bg-light-primary-container dark:bg-dark-primary"></span>
             </div>
+            <!-- Petunjuk yang terlihat: tanpa ini orang tidak tahu gelombangnya bisa diketuk. Hilang saat obrolan berjalan. -->
+            <span id="petunjuk-ketuk" aria-hidden="true" class="smooth-stage inline-flex items-center gap-2 rounded-full pl-1.5 pr-4 py-1.5 bg-light-secondary dark:bg-dark-secondary text-light-on-secondary dark:text-dark-on-secondary font-label text-label-lg shadow-sm">
+              <span class="ajak-ikon grid place-items-center w-8 h-8 rounded-full bg-white/20"><span class="material-symbols-outlined text-[20px]">mic</span></span>
+              Ketuk untuk mulai cerita
+            </span>
           </button>
 
           <p id="caption" aria-hidden="true" class="smooth-stage opacity-0 min-h-10 max-w-md px-4 text-balance flex justify-center items-center font-body font-semibold text-[20px] text-light-on-surface dark:text-dark-on-surface">Nuvo lagi dengerin</p>
