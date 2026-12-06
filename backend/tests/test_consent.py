@@ -149,8 +149,10 @@ def test_frontend_and_backend_agree_on_version_and_text():
     api = (ruang / "api.js").read_text(encoding="utf-8")
     assert re.search(r'CONSENT_VERSION = "([^"]+)"', api).group(1) == consent.CONSENT_VERSION
     recorder = (ruang / "stt-local.js").read_text(encoding="utf-8")
-    # Angka di teks persetujuan harus sama dengan perilaku
-    assert settings.session_ttl_seconds == 30 * 60 and "30 menit" in api
-    assert "MAX_SECONDS = 60;" in recorder and "paling lama 1 menit" in api
-    assert settings.max_seconds >= 60
-    assert "ElevenLabs" in api and "teks jawaban itu" in api and "Curhat lewat tulisan tidak dibacakan" in api
+    # Teks persetujuan sengaja memakai bahasa sehari-hari (bukan istilah teknis), tapi harus tetap jujur
+    # soal perilaku yang sebenarnya. Perilakunya dikunci di sini; teks menyebutnya dengan kata biasa.
+    assert settings.session_ttl_seconds == 30 * 60 and "terhapus sendiri" in api  # hapus otomatis saat ditinggal
+    assert "MAX_SECONDS = 60;" in recorder and settings.max_seconds >= 60
+    assert "tidak menyimpan rekaman" in api  # Keluh tidak menyimpan rekaman/cerita
+    assert "layanan lain" in api  # ucapan->tulisan & suara balasan dibantu layanan luar
+    assert "cuma tulisan balasannya" in api  # ke layanan suara hanya dikirim teks balasan, bukan cerita
