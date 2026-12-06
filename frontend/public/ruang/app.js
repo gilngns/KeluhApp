@@ -567,10 +567,19 @@
     var sid, analisis;
     var kirimCerita = cerita.obrolan
       ? cerita.obrolan.sesi.then(function (id) { sid = id; return KeluhAPI.selesai(id, cerita.potongan); })
-      : KeluhAPI.sesiBaru().then(function (id) { sid = id; return KeluhAPI.tulis(id, cerita.teks); });
+      : KeluhAPI.sesiBaru().then(function (id) { sid = id; return KeluhAPI.tulis(id, cerita.teks, cerita.diajak); });
     kirimCerita.then(function (a) {
       if (cerita.krisis) { a.crisis = true; a.support = a.support || cerita.krisis; } // terdengar saat mengobrol
       analisis = a;
+      if (a.luar_curhat || a.pendek) {
+        // di luar curhat: dibalas singkat tanpa kartu. Terlalu pendek: Nuvo minta cerita lagi, tulisan
+        // berikutnya digabung dengan yang ini (sekali saja).
+        KeluhAPI.akhiri(sid).catch(function () {});
+        tertunda = a.pendek ? { sesi: sesi, teks: cerita.teks, diajak: true } : { sesi: null, teks: '' };
+        tunggu.teks.textContent = a.balasan;
+        record(sesi, 'ai', a.balasan);
+        return;
+      }
       var teks = a.transcript.text.trim();
       if (!teks) {
         KeluhAPI.akhiri(sid).catch(function () {});
@@ -620,15 +629,11 @@
     }
   }
 
-  // Tulisan yang terlalu pendek untuk dibaca sebagai cerita ("halo", "p", "capek") tidak langsung dijadikan kartu:
-  // Nuvo membalas dulu dan mengajak cerita, lalu tulisan berikutnya digabung. Paling banyak sekali mengajak.
+  // Sapaan ("halo", "p") dibalas langsung di sini tanpa ke server. Tulisan lain dikirim ke server, yang memutuskan:
+  // di luar curhat (dibalas singkat), terlalu pendek (Nuvo minta cerita lagi, sekali), atau dibaca jadi kartu.
   var SAPAAN = /^(h+a+l+o+|h+a+i+|hi+|hey+|hei+|p+|tes+|test|ping|permisi|misi|assalamu'?alaikum|ass?alamualaikum|selamat (pagi|siang|sore|malam)|pagi|siang|sore|malam|nuvo)( nuvo| juga| semua)?[!?.,\s]*$/i;
+  var SAPA_BALIK = 'Halo juga! Lagi kepikiran apa hari ini? Ceritain aja, aku dengerin.';
   var tertunda = { sesi: null, teks: '' };
-  function kataDari(t) { return (t.match(/[\p{L}\p{N}]+/gu) || []).length; }
-  function balasAjakan(sapaan) {
-    return sapaan ? 'Halo juga! Lagi kepikiran apa hari ini? Ceritain aja, aku dengerin.'
-      : 'Aku dengerin. Boleh ceritain lebih lengkap, lagi kenapa?';
-  }
 
   function send(text) {
     text = text.trim();
@@ -638,18 +643,13 @@
       var gelembung = appendMessage('user', text, true);
       var sesi = record(current, 'user', text);
       if (tertunda.sesi !== sesi) tertunda = { sesi: sesi, teks: '', diajak: false };
-      var gabung = (tertunda.teks ? tertunda.teks + ' ' : '') + text;
-      var sapaan = SAPAAN.test(text);
-      var pendek = sapaan || kataDari(gabung) < 5;
-      if (pendek && !crisisWords.test(gabung) && (!tertunda.diajak || SAPAAN.test(gabung))) {
-        tertunda.teks = sapaan ? tertunda.teks : gabung;  // sapaan tidak ikut jadi isi cerita
-        tertunda.diajak = true;
-        var balas = balasAjakan(sapaan);
-        setTimeout(function () { appendMessage('ai', balas, true); record(sesi, 'ai', balas); }, 450);
+      if (SAPAAN.test(text)) {
+        setTimeout(function () { appendMessage('ai', SAPA_BALIK, true); record(sesi, 'ai', SAPA_BALIK); }, 450);
         return;
       }
+      var cerita = { teks: (tertunda.teks ? tertunda.teks + ' ' : '') + text, diajak: !!tertunda.diajak };
       tertunda = { sesi: null, teks: '' };
-      setTimeout(function () { curhat({ teks: gabung }, gelembung, sesi); }, 450);
+      setTimeout(function () { curhat(cerita, gelembung, sesi); }, 450);
     });
     return true;
   }

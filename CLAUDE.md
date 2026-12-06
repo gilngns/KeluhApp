@@ -72,7 +72,7 @@ Semua analisis AI jalan di server sendiri. Pengecualian: suara jawaban Nuvo di o
 - Ruang curhat tersambung ke backend (sebelumnya hanya balasan siap pakai). Teruji di browser lokal: tulisan,
   suara (mikrofon tiruan), krisis server mati, Ollama mati, suara gagal, coba lagi, PWA offline.
 - Obrolan bergiliran (5 Des): bicara → diam 1–1,7 dtk → Nuvo membalas (ucapan disalin selagi bicara lewat `/sahut/cicil`, jawaban disiapkan sejak jeda 0,35 dtk, suaranya dialirkan lewat `/sahut/suara`), tanpa tombol giliran; jawabannya bebas dari gemma3:4b, bukan template (`app/sahut.py`, `/sahut`) → "Aku udah lega"
-  (`/selesai`) → ringkasan tanpa pesan suara. Curhat lewat tulisan juga tanpa suara (6 Des: `/text` set `tanpa_suara`, tidak ada sapaan/pesan suara; persetujuan audio-19), jadi "Pesan untukmu" kini tidak dipakai UI. Rekaman balasan sudah lengkap
+  (`/selesai`) → ringkasan tanpa pesan suara. Curhat lewat tulisan juga tanpa suara (6 Des: `/text` set `tanpa_suara`, tidak ada sapaan/pesan suara; persetujuan audio-19), jadi "Pesan untukmu" kini tidak dipakai UI. Permintaan di luar curhat ("bisa bikin landing page?") dibalas singkat tanpa model (`app/luar_curhat.py`). Rekaman balasan sudah lengkap
   (`python -m scripts.buat_suara` bila ada kalimat baru). Belum diuji dengan mikrofon asli; VPS tanpa GPU lebih lambat.
 - Teman cerita (5 Des): rem belanja dibuang; kartu menamai perasaan (`reframe.PERASAAN`); Nuvo menyimak, saran hanya
   bila diminta; ingat cerita terakhir dari perangkat (`/ingat`, `sahut.sapa_ingat`, bisa dimatikan).

@@ -175,7 +175,9 @@
     pakai: pakai,
     selesai: selesai,
     ingat: function (id, teks, kapan) { return kirimJson('/api/sessions/' + id + '/ingat', { text: teks.slice(0, 240), kapan: kapan }); },
-    tulis: function (id, teks) { return kirimJson('/api/sessions/' + id + '/text', { text: teks.slice(0, 4000) }); },
+    tulis: function (id, teks, sudahDiajak) {
+      return kirimJson('/api/sessions/' + id + '/text', { text: teks.slice(0, 4000), sudah_diajak: !!sudahDiajak });
+    },
     reframe: function (id) { return json('/api/sessions/' + id + '/reframe', { method: 'POST' }, 200); },
     suara: function (id) { return json('/api/sessions/' + id + '/voice', null, 15); },
     audioSuara: function (id) { return minta('/api/sessions/' + id + '/voice/audio', null, 30).then(function (r) { return r.blob(); }); },

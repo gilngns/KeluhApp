@@ -35,7 +35,7 @@ from typing import Literal
 from pydantic import BaseModel, ConfigDict, Field, StrictBool
 
 from . import audio as audio_io
-from . import consent, distortions, reframe, sahut, scoring, voice
+from . import consent, distortions, luar_curhat, reframe, sahut, scoring, voice
 from .config import settings
 from .emotion import emotion_model
 from .safety import SUPPORT, crisis_signal
@@ -189,6 +189,7 @@ def remember(sid: str, body: IngatIn):
 class TextIn(BaseModel):
     model_config = ConfigDict(extra="forbid")
     text: str = Field(max_length=MAX_TEXT_CHARS)
+    sudah_diajak: bool = False  # Nuvo sudah sekali meminta cerita lebih lengkap; tulisan pendek kini dianalisis
 
 
 @app.post("/api/sessions/{sid}/text")
@@ -198,6 +199,15 @@ def submit_text(sid: str, body: TextIn):
     text = body.text.strip()
     if not any(c.isalnum() for c in text):
         raise HTTPException(422, "Tulis dulu ceritamu, ya.")
+    if luar_curhat.bukan_curhat(text):
+        # "bisa bikinin landing page?": bukan cerita, jadi tidak dianalisis model dan tidak dibuatkan kartu
+        return {"vocal": None, "transcript": None, "crisis": False, "support": None,
+                "luar_curhat": True, "balasan": luar_curhat.BALASAN}
+    if (luar_curhat.jumlah_kata(text) < luar_curhat.MIN_KATA and not body.sudah_diajak
+            and not crisis_signal(text)):
+        # "capek" saja belum cukup untuk dibaca: minta cerita sedikit lagi, sekali
+        return {"vocal": None, "transcript": None, "crisis": False, "support": None,
+                "pendek": True, "balasan": luar_curhat.AJAK}
     s.vocal = None
     s.tanpa_suara = True  # orang yang mengetik biasanya sedang tidak bisa bersuara; hemat kredit ElevenLabs
     return _store_transcript(s, {"text": text, "segments": [], "language": settings.whisper_language})
@@ -436,6 +446,10 @@ async def finish_conversation(sid: str, audio: UploadFile | None = File(None)):
             giliran.append(_giliran(stt, y))
     if not giliran:
         raise HTTPException(422, "Belum ada cerita yang bisa dirangkum. Ngobrol dulu sedikit, ya.")
+    if luar_curhat.bukan_curhat(" ".join(g[0] for g in giliran)):
+        # seluruh obrolan cuma tanya/minta hal di luar curhat: tidak ada kartu, model tidak dipakai
+        return {"vocal": None, "transcript": None, "crisis": False, "support": None,
+                "luar_curhat": True, "balasan": luar_curhat.BALASAN}
 
     async with _audio_gate:
         consent.require(sid)

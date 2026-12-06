@@ -380,3 +380,20 @@ def test_card_never_mentions_people_the_user_did_not_talk_about():
     assert not reframe.orang_karangan("Coba tanya dosenmu.", "Dosenku galak banget.")
     assert not reframe.orang_karangan("Kabari temanmu sebentar.", cerita, reframe._ORANG_UMUM)
     assert reframe.orang_karangan("Kabari temanmu sebentar.", cerita)
+
+
+def test_outside_curhat_detector_is_careful():
+    from app.luar_curhat import bukan_curhat
+    for t in ("eh kamu bisa membuat landing page untuk ku?", "apa itu inflasi?", "gimana cara masak nasi goreng?",
+              "buatin caption instagram", "tolong jelasin rumus pythagoras", "rekomendasi film dong",
+              # 6 Des: lolos jadi kartu sebelum aturannya dibalik
+              "cara makan bubur gmna", "cara nyuci pakaian gimana?", "cara makan bubur gmna cara nyuci pakaian gimana?",
+              "ibukota australia apa", "berapa harga iphone sekarang", "bikin puisi tentang laut",
+              "siapa presiden pertama indonesia", "jam berapa sekarang", "ceritain dongeng dong"):
+        assert bukan_curhat(t), t
+    for t in ("aku capek banget ngerjain landing page, klien marah terus", "tugasku numpuk, aku takut nggak lulus",
+              "skripsiku ditolak lagi sama dosen", "aku pengen mati aja, bisa bantu bikin surat?",
+              "kamu bisa dengerin aku nggak?", "menurutmu aku harus gimana sama pacarku?",
+              "kerjaanku numpuk banget minggu ini", "gue baru diputusin pacar", "mama marahin aku terus soal nilai",
+              "hari ini aku nggak tau harus mulai dari mana", "aku nggak tahu cara ngomong ke ortu soal kuliah"):
+        assert not bukan_curhat(t), t

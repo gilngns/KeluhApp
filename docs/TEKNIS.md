@@ -154,6 +154,13 @@ Bahasa Indonesia, 30 detik, 72 kata (*Indonesian Emotional Speech*, lihat atribu
   "Pesan untukmu" ElevenLabs untuk tulisan (orang yang mengetik biasanya sedang tidak bisa bersuara; kredit dihemat
   untuk obrolan suara). Tulisan yang hanya sapaan atau kurang dari 5 kata dibalas Nuvo dengan ajakan cerita (sekali),
   bukan kartu. Persetujuan audio-19.
+- **Permintaan di luar curhat (6 Desember):** `app/luar_curhat.py` mengenali permintaan/pertanyaan umum ("bisa bikin
+  landing page?", "apa itu inflasi?", "buatin caption") dengan aturan tetap sebelum model dipanggil; `/text` membalas
+  satu kalimat ajakan cerita tanpa kartu, jadi tidak memakan waktu GPU/token. Aturannya daftar putih: curhat hanya
+  bila ada kata perasaan, "aku/gue/-ku", orang dekat, atau urusan hidup (kerjaan, kuliah, utang…); minta dikerjakan
+  atau "cara X" tanpa kata perasaan = di luar curhat. Tanda krisis selalu curhat. Tulisan di bawah 5 kata diminta
+  cerita lagi oleh server (sekali, `sudah_diajak`), bukan oleh browser, jadi pertanyaan pendek tidak ikut digabung.
+  `/selesai` memakai aturan yang sama untuk seluruh obrolan suara; selama mengobrol, prompt Nuvo menyuruh menolak halus.
 - **Whisper di Groq (6 Desember):** tanpa GPU, Whisper lokal terlalu lambat untuk mengobrol (diukur dengan 2 thread:
   `small` 2,5 dtk untuk ucapan 5–10 dtk, `large-v3-turbo` 8,5 dtk). Bila `GROQ_API_KEY` terisi, tiap giliran disalin
   `whisper-large-v3-turbo` di Groq (`transcribe.AwanGroq`): audio dikirim sebagai WAV 16 kHz dari memori, tanpa file.

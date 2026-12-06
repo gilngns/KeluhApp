@@ -477,3 +477,29 @@ def test_quick_reply_needs_consent_and_stops_on_crisis(client, monkeypatch):
     _ucapan(monkeypatch, "Rasanya pengen mati aja.")
     r = _sahut(client, new_session(client)).json()
     assert r["crisis"] is True and r["support"] and not r["text"] and r["done"] is True
+
+
+def test_requests_outside_curhat_get_a_short_reply_without_the_model(client, monkeypatch):
+    """6 Des: "bisa bikin landing page?" dijadikan kartu refleksi. Sekarang dibalas singkat, model tidak dipanggil."""
+    monkeypatch.setattr(main.reframe, "analyze", lambda t: (_ for _ in ()).throw(AssertionError("model terpanggil")))
+    sid = new_session(client)
+    r = client.post(f"/api/sessions/{sid}/text", json={"text": "eh kamu bisa membuat landing page untuk ku?"}).json()
+    assert r["luar_curhat"] is True and "cerita" in r["balasan"]
+    assert client.post(f"/api/sessions/{sid}/reframe").status_code == 409  # tidak ada cerita untuk dianalisis
+    # cerita yang menyebut hal teknis tetap curhat
+    r = client.post(f"/api/sessions/{sid}/text", json={"text": "Aku capek banget ngerjain landing page, klien marah terus."}).json()
+    assert not r.get("luar_curhat") and r["transcript"]["text"]
+
+
+def test_short_text_is_asked_for_more_once_by_the_server(client):
+    """6 Des: "cara makan bubur gmna" dijawab "ceritain lebih lengkap", lalu digabung jadi kartu. Kini server yang
+    memutuskan: tulisan pendek diminta cerita sekali, yang di luar curhat tidak pernah diminta."""
+    sid = new_session(client)
+    r = client.post(f"/api/sessions/{sid}/text", json={"text": "cara makan bubur gmna"}).json()
+    assert r["luar_curhat"] is True
+    r = client.post(f"/api/sessions/{sid}/text", json={"text": "aku capek"}).json()
+    assert r["pendek"] is True and r["transcript"] is None
+    r = client.post(f"/api/sessions/{sid}/text", json={"text": "aku capek", "sudah_diajak": True}).json()
+    assert not r.get("pendek") and r["transcript"]["text"] == "aku capek"
+    r = client.post(f"/api/sessions/{sid}/text", json={"text": "aku pengen mati aja"}).json()  # krisis tidak ditunda
+    assert r["crisis"] is True and r["transcript"]["text"]
