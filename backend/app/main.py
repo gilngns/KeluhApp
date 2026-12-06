@@ -35,7 +35,7 @@ from typing import Literal
 from pydantic import BaseModel, ConfigDict, Field, StrictBool
 
 from . import audio as audio_io
-from . import consent, distortions, luar_curhat, reframe, sahut, scoring, voice
+from . import consent, distortions, luar_curhat, reframe, safety, sahut, scoring, voice
 from .config import settings
 from .emotion import emotion_model
 from .safety import SUPPORT, crisis_signal
@@ -88,7 +88,7 @@ async def lifespan(_: FastAPI):
     task.cancel()
 
 
-app = FastAPI(title="EchoMirror API", version="1.0.0", lifespan=lifespan,
+app = FastAPI(title="Keluh API", version="1.0.0", lifespan=lifespan,
               docs_url="/api/docs", openapi_url="/api/openapi.json", redoc_url=None)
 app.add_middleware(UploadGuard, gate=consent.problem)  # ditambahkan lebih dulu = berada di dalam CORS, agar 413/503 terbaca browser
 app.add_middleware(
@@ -477,14 +477,21 @@ async def run_reframe(sid: str):
     s = _session(sid)
     if s.transcript is None:
         raise HTTPException(409, "Ceritakan dulu, lewat suara atau tulisan")
-    async with _llm_gate:
-        if store.get(sid) is not s:  # diakhiri selagi mengantre
-            raise HTTPException(404, consent.NO_SESSION)
-        result = await asyncio.to_thread(reframe.analyze, s.transcript["text"])
+    if s.crisis:
+        # Sinyal krisis sudah terbaca dari ceritanya: kartunya toh hanya berisi dukungan tetap (tanpa temuan model),
+        # jadi jangan membuat orang yang sedang dalam bahaya menunggu antrean model ±10 dtk.
+        result = {**reframe.build_result(s.transcript["text"], None), "risk": True, "findings": [], "feelings": [],
+                  "topics": [], "summary": safety.CRISIS_SUMMARY, "reflection_question": safety.CRISIS_QUESTION,
+                  "small_step": safety.CRISIS_STEP}
+    else:
+        async with _llm_gate:
+            if store.get(sid) is not s:  # diakhiri selagi mengantre
+                raise HTTPException(404, consent.NO_SESSION)
+            result = await asyncio.to_thread(reframe.analyze, s.transcript["text"])
+        threading.Thread(target=sahut.panaskan, daemon=True).start()  # siap untuk obrolan berikutnya
     if store.get(sid) is not s:  # diakhiri selagi diproses: hasilnya dibuang, pesan suara tidak dibuat
         raise HTTPException(404, consent.NO_SESSION)
     s.reframe = result
-    threading.Thread(target=sahut.panaskan, daemon=True).start()  # siap untuk obrolan berikutnya
     if s.vocal:
         s.mirror = scoring.mirror(s.vocal["stress"], result["text_negativity"])
     else:

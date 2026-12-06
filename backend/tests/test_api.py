@@ -491,6 +491,16 @@ def test_requests_outside_curhat_get_a_short_reply_without_the_model(client, mon
     assert not r.get("luar_curhat") and r["transcript"]["text"]
 
 
+def test_crisis_card_does_not_wait_for_the_model(client, monkeypatch):
+    """6 Des: kartu krisis muncul sesudah ±10 dtk menunggu model, padahal isinya tetap. Kini langsung."""
+    monkeypatch.setattr(main.reframe, "analyze", lambda t: (_ for _ in ()).throw(AssertionError("model terpanggil")))
+    sid = new_session(client)
+    client.post(f"/api/sessions/{sid}/text", json={"text": "Aku capek banget, rasanya pengen mati aja."})
+    r = client.post(f"/api/sessions/{sid}/reframe").json()
+    assert r["crisis"] is True and r["support"] and r["reframe"]["findings"] == []
+    assert "EchoMirror" not in str(r)
+
+
 def test_short_text_is_asked_for_more_once_by_the_server(client):
     """6 Des: "cara makan bubur gmna" dijawab "ceritain lebih lengkap", lalu digabung jadi kartu. Kini server yang
     memutuskan: tulisan pendek diminta cerita sekali, yang di luar curhat tidak pernah diminta."""

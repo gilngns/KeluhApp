@@ -18,6 +18,12 @@ _HIDUP = r"(?:hidup|idup)"
 # Pola KUAT: selalu dianggap risiko.
 _KUAT = [
     r"\bbunuh diri\b", r"\bsuicid", r"\bself[- ]?harm\b", r"\bkill myself\b", r"\bend my life\b",
+    # bahasa gaul / singkatan / salah ketik (6 Des: "pengen bundir aja deh" lolos)
+    r"\bbun\s?dir\b", r"\bbnh\s+diri\b", r"\bbunuh\s?dri\b", r"\b(?:mem|nge|ng)?bunuh\s+diri", r"\bunalive",
+    r"\bsewer\s?slide\b",r"\bkms\b", r"\bgantung\s+diri\b", r"\bminum\s+(?:racun|baygon|obat\s+nyamuk)\b",
+    r"\b(?:potong|iris|sayat|nyayat|nyileti?n?)\s+(?:urat\s+)?nadi\b", r"\bsilet(?:in)?\s+(?:tangan|lengan|nadi)\b",
+    r"\b(?:lompat|loncat|terjun)\s+(?:aja\s+)?dari\s+(?:gedung|jembatan|atap|lantai|rooftop|flyover)",
+    r"\b(?:overdosis|overdose)\b", r"\bnabrakin\s+diri\b", r"\bnyerah\s+(?:sama|dengan)\s+hidup\b",
     r"\b(?:mengakhiri|ngakhirin|ngakhiri|akhiri|akhirin)\s+(?:hidup|nyawa|semua(?:nya)?|segala(?:nya)?)",
     r"\b(?:menyakiti|nyakitin|melukai|ngelukain|ngelukai)\s+diri", r"\bnyilet\b",
     rf"\b{_TIDAK}\s+(?:{_INGIN}|pengen|kuat)\s+{_HIDUP}(?:\s+lagi)?\b",
@@ -67,7 +73,7 @@ _KLAUSA = re.compile(r"[.!?…\n]+")
 SUPPORT = {
     "title": "Kamu tidak harus menghadapinya sendirian",
     "message": (
-        "Sepertinya kamu sedang menanggung sesuatu yang sangat berat. EchoMirror hanyalah alat refleksi, "
+        "Sepertinya kamu sedang menanggung sesuatu yang sangat berat. Keluh hanyalah alat refleksi, "
         "bukan pengganti bantuan profesional. Bicara dengan konselor bisa membantu, dan layanannya gratis."
     ),
     "contacts": [

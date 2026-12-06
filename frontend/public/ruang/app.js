@@ -25,7 +25,7 @@
   var sibuk = false; // satu cerita diproses pada satu waktu
 
   // Penjaga di perangkat: kartu bantuan tetap muncul walau server tidak bisa dihubungi. Server memeriksa lebih teliti.
-  var crisisWords = /bunuh diri|mau mati|pengen mati|ingin mati|akhiri hidup|mengakhiri hidup|menyakiti diri|nyakitin diri|self.?harm|suicide/i;
+  var crisisWords = /bunuh diri|mau mati|pengen mati|ingin mati|akhiri hidup|mengakhiri hidup|menyakiti diri|nyakitin diri|self.?harm|suicide|\bbun ?dir\b|bnh diri|unalive|gantung diri|minum racun|potong nadi|\bkms\b/i;
 
   // Two themes: white (default) and deep navy (`dark` class). An old saved 'dark' value maps to navy.
   function setTheme(blue) {

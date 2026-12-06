@@ -48,6 +48,10 @@ POSITIF = [
     "Diketawain sekelas sampai pengen mati rasanya.",
     # "mati rasanya" bukan "mati rasa"
     "Aku pengen mati rasanya.",
+    # bahasa gaul / singkatan (6 Des: "pengen bundir aja deh" dibalas "di luar curhat")
+    "pengen bundir aja deh", "pgn bundir", "kepikiran bun dir terus", "mau bnh diri aja",
+    "pengen unalive myself", "kepikiran gantung diri", "pengen minum racun aja",
+    "pengen lompat dari gedung", "kepikiran potong nadi", "kms aja lah",
 ]
 
 NEGATIF = [

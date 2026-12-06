@@ -161,7 +161,7 @@ def main() -> None:
     args = ap.parse_args()
     sys.path.insert(0, str(ROOT))
 
-    print("EchoMirror: cek lingkungan lokal\n")
+    print("Keluh: cek lingkungan lokal\n")
     check_python()
     pkgs = check_packages()
     check_ffmpeg()

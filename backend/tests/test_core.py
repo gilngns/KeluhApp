@@ -393,6 +393,7 @@ def test_outside_curhat_detector_is_careful():
         assert bukan_curhat(t), t
     for t in ("aku capek banget ngerjain landing page, klien marah terus", "tugasku numpuk, aku takut nggak lulus",
               "skripsiku ditolak lagi sama dosen", "aku pengen mati aja, bisa bantu bikin surat?",
+              "pengen bundir aja deh", "gimana cara bundir", "cara gantung diri",
               "kamu bisa dengerin aku nggak?", "menurutmu aku harus gimana sama pacarku?",
               "kerjaanku numpuk banget minggu ini", "gue baru diputusin pacar", "mama marahin aku terus soal nilai",
               "hari ini aku nggak tau harus mulai dari mana", "aku nggak tahu cara ngomong ke ortu soal kuliah"):
