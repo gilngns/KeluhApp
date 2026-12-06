@@ -29,11 +29,24 @@ function Steps({ items }: { items: ReactNode[] }) {
 
 /** Satu tombol pasang. Panduan manual hanya muncul kalau browser tidak menyediakan dialog pasang. */
 export default function InstallPanel() {
-  const { status, install } = useInstall();
+  const { status, install, isMobile } = useInstall();
   const [declined, setDeclined] = useState(false);
   const [panduan, setPanduan] = useState(false);
   const [aman, setAman] = useState(true); // dibaca setelah mount supaya HTML statis sama dengan render pertama
   useEffect(() => setAman(window.isSecureContext), []);
+
+  if (!isMobile && status !== "unknown") {
+    // laptop/PC: Keluh hanya dipasang dan dipakai di HP
+    return (
+      <div className="rounded-2xl bg-white p-6 md:p-7">
+        <h2 className="font-display text-xl font-semibold text-ink">Buka halaman ini di HP-mu</h2>
+        <p className="mt-2 text-[1.05rem] leading-relaxed text-ink">
+          Keluh dibuat untuk HP. Buka alamat ini di browser HP, lalu ikuti langkah pasangnya di sana:
+        </p>
+        <p className="mt-3 inline-block rounded-lg bg-mist px-3 py-1.5 font-semibold text-ink">{location.host}/pasang/</p>
+      </div>
+    );
+  }
 
   return (
     <div>
@@ -42,7 +55,7 @@ export default function InstallPanel() {
           type="button"
           className="btn-primary text-lg"
           onClick={async () => {
-            // sekali ketuk: dialog pasang bawaan browser (HP maupun laptop)
+            // sekali ketuk: dialog pasang bawaan browser
             if (status === "available" || hasInstallPrompt()) {
               try {
                 setDeclined(!(await install()));
@@ -110,9 +123,6 @@ export default function InstallPanel() {
                   <strong>iPhone/iPad (Safari):</strong> ketuk ikon <strong>Bagikan</strong> <ShareIcon />, pilih{" "}
                   <strong>Tambahkan ke Layar Utama</strong>.
                 </>,
-                <>
-                  <strong>Laptop (Chrome/Edge):</strong> klik ikon <strong>Install</strong> di ujung kanan kolom alamat (address bar).
-                </>,
               ]}
             />
           </>
@@ -123,7 +133,6 @@ export default function InstallPanel() {
             <a href="/ruang/index.html" data-bypass-install className="text-sm font-semibold text-lagoon underline underline-offset-4 hover:text-ink">
               Lanjut lewat web
             </a>
-            <span className="text-xs text-ink-soft">Target utama PWA di HP; laptop juga bisa pakai versi web sementara.</span>
           </div>
         )}
       </div>

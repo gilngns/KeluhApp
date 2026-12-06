@@ -1,5 +1,14 @@
 <!DOCTYPE html><html lang="id"><head>
   <meta charset="UTF-8">
+  <script>
+    // Ruang curhat hanya untuk HP. Di laptop/PC kembali ke landing, yang mengajak membukanya di HP.
+    (function () {
+      var ua = navigator.userAgent;
+      var hp = matchMedia('(hover: none) and (pointer: coarse)').matches || /android|iphone|ipad|ipod/i.test(ua) ||
+        (/macintosh/i.test(ua) && navigator.maxTouchPoints > 1);
+      if (!hp) location.replace('/?buka-di-hp');
+    })();
+  </script>
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <title>Keluh — Ruang Curhat</title>
   <meta name="description" content="Keluh: ruang aman buat curhat, lewat suara atau tulisan.">

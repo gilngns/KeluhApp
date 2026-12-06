@@ -11,7 +11,8 @@ interface InstallEvent extends Event {
 type EarlyWindow = Window & { __keluhPasang?: InstallEvent };
 
 export type InstallStatus = "installed" | "available" | "ios" | "manual" | "unknown";
-export type PromptRequest = { fromMulaiCerita?: boolean };
+/** hanyaHp: dibuka di laptop/PC. Ruang curhat hanya untuk HP, jadi yang tampil ajakan membukanya di HP. */
+export type PromptRequest = { fromMulaiCerita?: boolean; hanyaHp?: boolean };
 
 let deferred: InstallEvent | null = null;
 let installedNow = false;
@@ -37,9 +38,12 @@ export function hasInstallPrompt(): boolean {
 
 export function isMobileDevice(): boolean {
   if (typeof window === "undefined") return false;
+  // sama dengan penjaga di kepala public/ruang/*.html
+  const ua = navigator.userAgent;
   return (
     window.matchMedia("(hover: none) and (pointer: coarse)").matches ||
-    /android|iphone|ipad|ipod/i.test(navigator.userAgent)
+    /android|iphone|ipad|ipod/i.test(ua) ||
+    (/macintosh/i.test(ua) && navigator.maxTouchPoints > 1)
   );
 }
 
@@ -81,13 +85,20 @@ export function captureInstallEvents() {
   window.addEventListener(
     "click",
     (e) => {
-      const a = (e.target as Element | null)?.closest?.('a[href="/ruang/index.html"]');
-      if (!a || a.hasAttribute("data-bypass-install") || installedNow || isStandalone() || e.ctrlKey || e.metaKey || e.shiftKey) {
+      const a = (e.target as Element | null)?.closest?.('a[href^="/ruang/"]');
+      if (!a) return;
+      if (!isMobileDevice()) {
+        // laptop/PC: ruang curhat hanya untuk HP (public/ruang/*.html juga menolaknya)
+        e.preventDefault();
+        e.stopImmediatePropagation();
+        openInstallAlert({ hanyaHp: true });
+        return;
+      }
+      if (a.getAttribute("href") !== "/ruang/index.html" || a.hasAttribute("data-bypass-install") || installedNow || isStandalone() || e.ctrlKey || e.metaKey || e.shiftKey) {
         return;
       }
       e.preventDefault();
       e.stopImmediatePropagation();
-      const hp = isMobileDevice();
       const ev = deferred || peekEarlyPrompt();
       if (!ev) {
         openInstallAlert({ fromMulaiCerita: true });
@@ -103,8 +114,6 @@ export function captureInstallEvents() {
             installedNow = true;
             notify();
             location.href = "/ruang/index.html";
-          } else if (!hp) {
-            location.href = "/ruang/index.html"; // laptop: menolak pasang tetap boleh pakai web sementara
           } else {
             openInstallAlert({ fromMulaiCerita: true });
           }

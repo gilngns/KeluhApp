@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { useInstall } from "@/lib/install";
+import { openInstallAlert, useInstall } from "@/lib/install";
 
 const STEPS = {
   android: ["Ketuk menu titik tiga di pojok kanan atas Chrome.", "Pilih Tambahkan ke layar utama, lalu Instal."],
@@ -11,7 +11,7 @@ const STEPS = {
 /** Panduan pasang singkat di landing. Tombol Pasang memakai dialog browser bila tersedia, selain itu ke halaman /pasang/. */
 export default function InstallTabs() {
   const [tab, setTab] = useState<keyof typeof STEPS>("android");
-  const { status, install } = useInstall();
+  const { status, install, isMobile } = useInstall();
 
   return (
     <div>
@@ -46,7 +46,12 @@ export default function InstallTabs() {
           <img src="/logo-keluh.svg" alt="" className="h-7 w-7" />
           Keluh PWA
         </span>
-        {status === "installed" ? (
+        {!isMobile && status !== "unknown" ? (
+          // laptop/PC: Keluh hanya dipasang di HP
+          <button type="button" onClick={() => openInstallAlert({ hanyaHp: true })} className="rounded-full bg-lagoon px-6 py-1.5 font-semibold text-white hover:bg-ink">
+            Buka di HP
+          </button>
+        ) : status === "installed" ? (
           <span className="text-sm text-ink-soft">Sudah terpasang</span>
         ) : status === "available" ? (
           <button type="button" onClick={() => install()} className="rounded-full bg-lagoon px-6 py-1.5 font-semibold text-white hover:bg-ink">
