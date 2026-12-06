@@ -264,21 +264,16 @@ export default function TentangPage() {
 
           <section aria-labelledby="h-voice" className="max-w-2xl">
             <h2 id="h-voice" className="font-display text-2xl font-semibold text-ink">
-              Suara di &ldquo;Pesan untukmu&rdquo;
+              Suara Nuvo
             </h2>
             <p className="mt-4 leading-relaxed text-ink">
-              Setelah ceritamu dibaca, model bahasa menulis satu kalimat empati dan satu saran kecil. Sisanya disusun dari
-              bagian yang sudah diperiksa: sudut pandang lain dari kartu reframing, saran menunda bila ceritanya menyinggung belanja, serta pembuka dan
-              penutup yang tetap. Kalimat yang ikut membenarkan pikiran berat atau menyarankan belanja dibuang otomatis.
-            </p>
-            <p className="mt-4 leading-relaxed text-ink">
-              Pesan itu dibacakan oleh {data.tts?.model ?? "layanan suara"}
-              {data.tts ? ` (${data.tts.online ? "sedang aktif" : "sedang tidak aktif, pesan tampil sebagai teks"})` : ""}. Tiap
-              kalimat diberi warna suara sesuai isinya: ikut lirih untuk cerita berat, biasa saat memberi saran, hangat saat
-              menutup, dan senang hanya untuk kabar baik. Audionya hanya ada di memori dan ikut terhapus saat sesi diakhiri.
+              Saat kamu ngobrol lewat suara, jawaban Nuvo dibacakan oleh {data.tts?.model ?? "layanan suara"}
+              {data.tts ? ` (${data.tts.online ? "sedang aktif" : "sedang tidak aktif, jawaban tampil sebagai teks"})` : ""}.
+              Sapaan, izin bercerita, dan penutup memakai rekaman yang sudah jadi. Audionya hanya ada di memori.
             </p>
             <p className="mt-4 text-sm leading-relaxed text-ink-soft">
-              Yang dikirim ke ElevenLabs hanya teks pesan balasan ini, termasuk ringkasan singkat ceritamu, bukan rekaman atau transkrip lengkapmu.
+              Yang dikirim ke ElevenLabs hanya teks jawaban Nuvo, bukan rekaman atau transkripmu. Curhat lewat tulisan
+              tidak dibacakan: orang yang mengetik biasanya sedang tidak bisa bersuara.
             </p>
           </section>
 

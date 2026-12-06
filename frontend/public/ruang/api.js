@@ -6,11 +6,11 @@
   var BASE = lokal ? location.protocol + '//' + location.hostname + ':8000' : '';
 
   // Samakan dengan CONSENT_VERSION di backend/app/consent.py (diperiksa tests/test_consent.py). Naikkan bila teks berubah.
-  var CONSENT_VERSION = "audio-18";
+  var CONSENT_VERSION = "audio-19";
   var POIN_PERSETUJUAN = [
     'Obrolan suara: selagi kamu bicara, ucapanmu dikirim bertahap ke server Keluh, lalu dibalas Nuvo. Supaya cepat, potongan rekaman tiap giliran diteruskan ke Groq (server di Amerika Serikat) hanya untuk diubah jadi tulisan; menurut kebijakan Groq rekaman itu tidak disimpan. Kalau Groq tidak bisa dipakai, ucapanmu disalin di server Keluh sendiri. Satu giliran paling lama 1 menit. Ceritanya ditahan di memori server sampai kamu menekan "Aku udah lega", lalu dibaca ketegangan nadanya dan dirangkum.',
     'Tulisan yang kamu ketik juga dikirim ke server Keluh. Isi cerita (tulisan dan hasil salinan ucapan) diolah model AI di server Keluh sendiri, bukan layanan AI pihak ketiga.',
-    'Jawaban Nuvo di obrolan dan pesan balasan untuk curhat tulisan dibacakan lewat ElevenLabs. Yang dikirim hanya teks pesan balasan itu, yang bisa menyinggung isi ceritamu, bukan rekaman atau transkripmu.',
+    'Jawaban Nuvo di obrolan suara dibacakan lewat ElevenLabs. Yang dikirim hanya teks jawaban itu, yang bisa menyinggung isi ceritamu, bukan rekaman atau transkripmu. Curhat lewat tulisan tidak dibacakan.',
     'Kalau di perangkat ini ada ceritamu dari 3 hari terakhir, ringkasan satu kalimatnya ikut dikirim saat obrolan dimulai, supaya Nuvo bisa nanya kabarnya. Bisa dimatikan di Pengaturan.',
     'Aplikasi Keluh tidak menyimpan rekamanmu: diproses di memori server, lalu dilepas.',
     'Teks dan hasilnya ada di memori server sampai kamu menghapusnya atau membatalkan persetujuan. Kalau ditinggal, terhapus otomatis sesudah 30 menit tanpa aktivitas.',

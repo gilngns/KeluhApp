@@ -150,6 +150,10 @@ Bahasa Indonesia, 30 detik, 72 kata (*Indonesian Emotional Speech*, lihat atribu
   sehat dipilih dengan aturan tetap (begadang didahulukan), tanpa model. Kata penyemangat: 40 kalimat tulisan
   sendiri, urutan hari ke-n × 7 mod 40 (berganti tiap hari, sama untuk semua orang). Lewat tengah malam halaman
   mengajak tidur. Perkiraan untuk refleksi, bukan alat ukur kesehatan.
+- **Curhat tulisan tanpa suara (6 Desember):** `/text` menandai sesi `tanpa_suara`, jadi tidak ada sapaan maupun
+  "Pesan untukmu" ElevenLabs untuk tulisan (orang yang mengetik biasanya sedang tidak bisa bersuara; kredit dihemat
+  untuk obrolan suara). Tulisan yang hanya sapaan atau kurang dari 5 kata dibalas Nuvo dengan ajakan cerita (sekali),
+  bukan kartu. Persetujuan audio-19.
 - **Whisper di Groq (6 Desember):** tanpa GPU, Whisper lokal terlalu lambat untuk mengobrol (diukur dengan 2 thread:
   `small` 2,5 dtk untuk ucapan 5–10 dtk, `large-v3-turbo` 8,5 dtk). Bila `GROQ_API_KEY` terisi, tiap giliran disalin
   `whisper-large-v3-turbo` di Groq (`transcribe.AwanGroq`): audio dikirim sebagai WAV 16 kHz dari memori, tanpa file.

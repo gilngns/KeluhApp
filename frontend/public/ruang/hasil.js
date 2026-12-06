@@ -123,20 +123,6 @@
     return v.filter(function (x) { return x.voiceURI === pilihan; })[0]
       || v.filter(function (x) { return /damayanti|gadis|female|wanita|perempuan/i.test(x.name); })[0] || v[0] || null;
   }
-  function tombolBaca(teks) {
-    if (!suaraLokal()) return null;
-    return tombol(TAUTAN, 'Bacakan', function () {
-      var synth = window.speechSynthesis, v = suaraLokal();
-      if (synth.speaking) return synth.cancel();
-      if (!v) return;
-      var u = new SpeechSynthesisUtterance(teks);
-      u.voice = v;
-      u.lang = v.lang;
-      u.rate = 0.95;
-      synth.speak(u);
-    });
-  }
-
   // ---- dukungan profesional ----
   function kartuDukungan(dukungan) {
     var s = dukungan || DUKUNGAN;
@@ -451,8 +437,6 @@
       k.appendChild(kartuSuara(pesan));
     } else {
       if (sid) cukup(); // hasil baru tanpa pesan suara
-      var baca = !h.obrolan && tombolBaca(h.ringkasan || h.inti); // ringkasan obrolan dibaca sendiri
-      if (baca) k.appendChild(baca);
     }
 
     var d = el('details', 'border-t border-light-outline-variant dark:border-dark-outline-variant pt-gutter-sm');

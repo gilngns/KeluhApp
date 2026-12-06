@@ -691,7 +691,6 @@
     tunggu.teks.appendChild(nuvo);
     tunggu.bubble.parentElement.setAttribute('data-balasan', '');
     // sapaan "aku dengerin dulu" selagi diproses; dipanggil langsung agar browser masih mengizinkan suara
-    if (!cerita.obrolan && !crisisWords.test(cerita.teks || '')) KeluhHasil.sapa();
     // pengguna bisa pindah obrolan selagi menunggu
     var tampil = function () { return current === sesi && tunggu.bubble.isConnected; };
     var sid, analisis;
@@ -743,11 +742,9 @@
         else current = dilihat; // pengguna sudah pindah obrolan: jangan ditarik kembali
         if (!tampil()) return;
         if (!h.krisis) nuvo.pose('menyemangati', 'Hampir siap');
-        return (h.krisis || h.obrolan ? Promise.resolve(null) : KeluhHasil.siapkanPesan(sid)).then(function (pesan) {
-          if (!tampil()) return;
-          tunggu.bubble.parentElement.remove();
-          appendMessage('ai', '', true, KeluhHasil.kartu(h, sid, pesan));
-        });
+        // tanpa suara: curhat tulisan cukup kartunya, obrolan suara sudah dibalas Nuvo selagi mengobrol
+        tunggu.bubble.parentElement.remove();
+        appendMessage('ai', '', true, KeluhHasil.kartu(h, sid, null));
       });
     }
   }

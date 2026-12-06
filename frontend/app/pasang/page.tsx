@@ -10,7 +10,7 @@ export const metadata: Metadata = {
 const POIN = [
   ["Satu ketukan", "Langsung ke tombol rekam saat kepala penuh atau mau checkout."],
   ["Rekaman tidak disimpan", "Rekaman dibuang setelah dianalisis. Di HP tersimpan tampilan aplikasi dan riwayat obrolanmu, yang bisa dihapus dari Pengaturan."],
-  ["Butuh internet saat analisis", "Analisis AI berjalan di server Keluh sendiri; ucapanmu diubah jadi tulisan oleh Groq. Pesan balasan dibacakan lewat ElevenLabs (yang dikirim hanya teks balasan, termasuk ringkasan singkat ceritamu)."],
+  ["Butuh internet saat analisis", "Analisis AI berjalan di server Keluh sendiri; ucapanmu diubah jadi tulisan oleh Groq. Jawaban Nuvo di obrolan suara dibacakan lewat ElevenLabs (yang dikirim hanya teks jawabannya)."],
 ];
 
 export default function PasangPage() {
@@ -42,7 +42,7 @@ export default function PasangPage() {
         <h2 id="h-suara" className="font-display text-xl font-semibold text-ink">
           Suara pembaca
         </h2>
-        <p className="mt-1 mb-3 text-sm text-ink-soft">Saran dibacakan oleh suara di perangkatmu sendiri, tanpa internet.</p>
+        <p className="mt-1 mb-3 text-sm text-ink-soft">Dipakai kalau suara Nuvo sedang tidak tersedia saat kalian ngobrol.</p>
         <VoicePicker />
       </section>
 

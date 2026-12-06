@@ -153,4 +153,4 @@ def test_frontend_and_backend_agree_on_version_and_text():
     assert settings.session_ttl_seconds == 30 * 60 and "30 menit" in api
     assert "MAX_SECONDS = 60;" in recorder and "paling lama 1 menit" in api
     assert settings.max_seconds >= 60
-    assert "ElevenLabs" in api and "teks pesan balasan" in api
+    assert "ElevenLabs" in api and "teks jawaban itu" in api and "Curhat lewat tulisan tidak dibacakan" in api

@@ -207,6 +207,16 @@ def test_text_only_flow(client):
     assert m["kind"] == "text_only" and m["vocal"] is None and m["final"] == m["text"]
 
 
+def test_typed_story_never_makes_a_voice_message(client, monkeypatch):
+    """Orang yang mengetik biasanya sedang tidak bisa bersuara: tidak ada pesan suara, kredit ElevenLabs tidak terpakai."""
+    called = []
+    monkeypatch.setattr(voice, "compose", lambda t, r: called.append(1) or [])
+    sid = new_session(client)
+    client.post(f"/api/sessions/{sid}/text", json={"text": "Aku capek banget sama kerjaan, bos marah terus tiap hari."})
+    client.post(f"/api/sessions/{sid}/reframe")
+    assert client.get(f"/api/sessions/{sid}/voice").json()["status"] == "off" and not called
+
+
 def test_text_needs_consent_and_content(client):
     sid = client.post("/api/sessions").json()["session_id"]
     assert client.post(f"/api/sessions/{sid}/text", json={"text": "halo"}).status_code == 403

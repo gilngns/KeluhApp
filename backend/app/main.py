@@ -199,6 +199,7 @@ def submit_text(sid: str, body: TextIn):
     if not any(c.isalnum() for c in text):
         raise HTTPException(422, "Tulis dulu ceritamu, ya.")
     s.vocal = None
+    s.tanpa_suara = True  # orang yang mengetik biasanya sedang tidak bisa bersuara; hemat kredit ElevenLabs
     return _store_transcript(s, {"text": text, "segments": [], "language": settings.whisper_language})
 
 
