@@ -55,6 +55,8 @@ Semua analisis AI jalan di server sendiri. Pengecualian: suara jawaban Nuvo dan 
 - Output LLM selalu divalidasi: id distorsi harus ada di katalog, kutipan harus ada persis di transkrip.
   Detektor pola adalah cadangan kalau Ollama mati.
 - Semua teks UI dalam Bahasa Indonesia, kalimat biasa (bukan HURUF KAPITAL), hangat, tidak menghakimi.
+- Jangan tampilkan hal teknis atau info yang tidak dibutuhkan pengguna (nama model, rumus, angka rincian, "dihitung
+  di browser", aturan ambang). Pengecualian: teks persetujuan/privasi dan halaman Tentang.
 - Desain halaman Next: palet mist `#EEF1F6`, ink `#1D2340`, dusk `#7B5EA7`, lagoon `#2B7A80`, amber `#E8B04B`;
   font Bricolage Grotesque (judul) + Atkinson Hyperlegible (isi). Kode harus orisinal, tanpa template.
 - Jangan jalankan `npm audit fix --force`.
@@ -79,6 +81,12 @@ Semua analisis AI jalan di server sendiri. Pengecualian: suara jawaban Nuvo dan 
   tapi jawabannya menghakimi/menyarankan ibadah, jadi tidak dipakai; gemma untuk kartu 15–17 dtk, juga tidak.
 - Baterai mental (6 Des): qwen memberi label topik per cerita (`reframe.topics`, divalidasi + regex orang), pola
   "3 dari 4 kali cerita soal X kamu capek" dihitung di browser (`KeluhHasil.pola`), bukan oleh model. Persetujuan audio-17.
+- Nav bawah 3 halaman (6 Des, `ruang/nav.js`): Beranda | Curhat (tombol tengah menonjol; di ruang curhat langsung
+  mulai bicara) | Statistik (`statistik.html`: keadaan, grafik 7 hari, perasaan, jam cerita, pola).
+- Beranda = baterai mental (6 Des, `ruang/beranda.html` + `baterai.js`, kartu di sidebar): persen dari cerita 7 hari
+  di perangkat (awal 70; +cerita, −berat, −lewat jam 00–05, ±perasaan; cerita lama berbobot kecil), angkanya tidak dirinci di UI
+  (terlalu teknis); kalimat keadaan + satu saran sehat dari aturan tetap; 40 kata penyemangat tulisan sendiri, ganti tiap hari.
+  Tidak ada yang dikirim ke server (persetujuan tidak berubah).
 - STT (6 Des): Groq whisper-large-v3-turbo bila `GROQ_API_KEY` ada (`transcribe.AwanGroq`, jatah 18/menit dibagi,
   429/401 → jeda, gagal → Whisper lokal); persetujuan audio-18. Potongan cicil di tengah bicara tidak disalin
   kecuali server mendeteksi jeda. Sebelumnya: faster-whisper di server saja, langsung dianalisis tanpa tombol koreksi; selagi menunggu diputar sapaan

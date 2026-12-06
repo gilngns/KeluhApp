@@ -445,11 +445,12 @@
     var pl = KeluhHasil.pola()[0];
     isi('island-pola', pl ? pl.perasaan.charAt(0).toUpperCase() + pl.perasaan.slice(1) + ' tiap cerita soal ' + pl.topik + ' (' + pl.kali + ' dari ' + pl.dari + ')' : rawan);
     isi('settings-pola', rawan);
-    isi('settings-baterai', pl ? KeluhHasil.kalimatPola(pl) : 'Belum kelihatan. Pola muncul kalau kamu cerita soal hal yang sama minimal 3 kali dalam 2 minggu.');
-    var sumber = momen.length ? 'Dari ceritamu di perangkat ini' : 'Belum ada cerita 7 hari ini';
+    isi('settings-baterai', pl ? KeluhHasil.kalimatPola(pl) : 'Belum kelihatan. Cerita aja terus, nanti polanya muncul sendiri.');
+    var sumber = momen.length ? '' : 'Belum ada cerita 7 hari ini';
     isi('island-source', sumber);
-    isi('settings-stat-source', 'Makin tinggi = makin lega · ' + sumber);
+    isi('settings-stat-source', 'Makin tinggi = makin lega' + (sumber ? ' · ' + sumber : ''));
 
+    if (window.KeluhBaterai) KeluhBaterai.segarkan();
     renderBarGroup('island-bars', moodDays, true);
     renderBarGroup('settings-bars', moodDays, false);
     updateMoodReadout();

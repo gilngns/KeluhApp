@@ -1,0 +1,85 @@
+<!DOCTYPE html><html lang="id"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>Keluh — Beranda</title>
+  <meta name="description" content="Beranda Keluh: kata penyemangat hari ini dan baterai mentalmu, dihitung di perangkatmu sendiri.">
+  <meta name="theme-color" content="#F8F9FF">
+  <link rel="manifest" href="/manifest.webmanifest">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
+  <script>
+    // Tema sebelum halaman tampil, supaya tidak berkedip putih di mode navy
+    try { var tema = localStorage.getItem('keluh-theme'); if (tema === 'blue' || tema === 'dark') document.documentElement.classList.add('dark'); } catch (e) {}
+  </script>
+  <link rel="stylesheet" href="ruang.css">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="">
+  <link href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,500;6..72,600&amp;family=Plus+Jakarta+Sans:wght@400;600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@300..600,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    :root { --d-surface: #0B1C30; --d-surface-container: #152D4F; --d-surface-container-low: #102440; }
+    .kartu { border-radius: 1.5rem; padding: 1.25rem 1.25rem 1.35rem; background: #FFFFFF; box-shadow: 0 1px 0 rgba(11, 28, 48, 0.04), 0 12px 32px -24px rgba(11, 33, 73, 0.35); }
+    .dark .kartu { background: var(--d-surface-container-low); box-shadow: none; }
+    /* Baterai: badan + kutub, isinya melebar sesuai persen */
+    .batre { position: relative; width: min(100%, 15rem); height: 6.5rem; border-radius: 1.1rem; border: 4px solid currentColor; padding: 6px; }
+    .batre::after { content: ""; position: absolute; right: -14px; top: 50%; width: 9px; height: 2.2rem; border-radius: 0 6px 6px 0; background: currentColor; transform: translateY(-50%); }
+    .batre-isi { height: 100%; border-radius: 0.6rem; width: 0; transition: width 900ms cubic-bezier(0.22, 1, 0.36, 1), background-color 300ms ease; }
+    .isi-penuh { background: #2B9A8F; } .isi-cukup { background: #3E73C4; } .isi-lowbat { background: #E8B04B; } .isi-kosong { background: #D0605A; }
+    .dark .isi-cukup { background: #5B8EE6; } .dark .isi-penuh { background: #4FD1C3; }
+    @media (prefers-reduced-motion: reduce) { .batre-isi { transition: none; } }
+  </style>
+</head>
+<body class="bg-light-surface dark:bg-dark-surface text-light-on-surface dark:text-dark-on-surface font-body antialiased">
+  <header class="sticky top-0 z-10 flex items-center gap-2 px-4 md:px-8 py-3 bg-light-surface/95 dark:bg-dark-surface/95 backdrop-blur">
+    <img src="icons/logo-a.svg" alt="" class="w-8 h-8">
+    <h1 id="sapaan" class="font-headline text-headline-md">Hai, apa kabar?</h1>
+  </header>
+
+  <main class="mx-auto w-full max-w-2xl px-4 md:px-6 pb-36 flex flex-col gap-4">
+    <!-- Lewat tengah malam: ajakan tidur, bukan larangan -->
+    <section id="tengah-malam" hidden class="kartu flex items-center gap-3 !bg-light-tertiary-container dark:!bg-dark-surface-container">
+      <img src="/maskot/mengantuk.webp" alt="" width="64" height="64" class="w-16 h-16 shrink-0">
+      <p class="font-body text-[15px] leading-relaxed">Udah lewat tengah malam. Kalau bisa, tidur dulu yuk. Baterainya lebih cepat penuh kalau kamu istirahat, dan Nuvo masih ada besok.</p>
+    </section>
+
+    <section class="kartu flex items-center gap-4" aria-labelledby="judul-semangat">
+      <img src="/maskot/menyemangati.webp" alt="" width="80" height="80" class="w-20 h-20 shrink-0">
+      <div class="min-w-0">
+        <h2 id="judul-semangat" class="font-label text-label-lg text-light-on-surface-variant dark:text-dark-on-surface-variant">Buat kamu hari ini</h2>
+        <p id="penyemangat" class="mt-1 font-headline text-[18px] md:text-[21px] leading-snug text-pretty"></p>
+      </div>
+    </section>
+
+    <section class="kartu" aria-labelledby="judul-batre">
+      <h2 id="judul-batre" class="font-label text-label-lg text-light-on-surface-variant dark:text-dark-on-surface-variant">Baterai mentalmu minggu ini</h2>
+      <div class="mt-4 flex items-center gap-6 flex-wrap">
+        <div class="batre text-light-on-surface dark:text-dark-on-surface" role="img" id="batre" aria-label="Baterai belum terisi">
+          <div id="batre-isi" class="batre-isi"></div>
+        </div>
+        <div class="flex items-center gap-3">
+          <img id="batre-maskot" src="/maskot/mengintip.webp" alt="" width="72" height="72" class="w-[72px] h-[72px]">
+          <div>
+            <p id="batre-persen" class="font-headline text-[40px] leading-none">–</p>
+            <p id="batre-nama" class="mt-1 font-label text-label-lg">Belum terisi</p>
+          </div>
+        </div>
+      </div>
+      <p id="batre-kosong" class="mt-4 font-body text-[15px] text-light-on-surface-variant dark:text-dark-on-surface-variant">Baterainya mulai kebaca setelah kamu cerita ke Nuvo. Ketuk tombol Curhat di bawah.</p>
+    </section>
+
+    <section class="kartu !bg-light-secondary-container/50 dark:!bg-dark-surface-container" aria-labelledby="judul-saran">
+      <h2 id="judul-saran" class="font-label text-label-lg">Satu hal kecil buat hidup lebih sehat</h2>
+      <p id="saran" class="mt-2 font-body text-[16px] leading-relaxed text-pretty"></p>
+    </section>
+
+    <p class="px-1 font-body text-[13px] leading-relaxed text-light-on-surface-variant dark:text-dark-on-surface-variant text-pretty">
+      Ini cuma perkiraan dari ceritamu, bukan hasil pemeriksaan kesehatan.
+    </p>
+  </main>
+
+  <div id="nav-bawah" data-aktif="beranda" class="fixed inset-x-0 bottom-0 z-20 px-4 pt-1 pb-[max(0.5rem,env(safe-area-inset-bottom))] bg-light-surface/95 dark:bg-dark-surface/95 backdrop-blur border-t border-light-outline-variant/60 dark:border-dark-outline-variant/60"></div>
+
+  <script src="hasil.js"></script>
+  <script src="baterai.js"></script>
+  <script src="nav.js"></script>
+</body></html>

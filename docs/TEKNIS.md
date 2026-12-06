@@ -140,6 +140,16 @@ Bahasa Indonesia, 30 detik, 72 kata (*Indonesian Emotional Speech*, lihat atribu
   model, jadi sesudah ringkasan (Qwen) gemma3 dimuat ulang di latar ±10 dtk; balasan pertama sesudah server baru jalan
   atau menganggur 30 menit bisa ±15 dtk. Belum diuji dengan mikrofon asli. Di VPS tanpa GPU belum diukur dan
   kemungkinan terlalu lambat untuk mengobrol.
+- **Nav bawah (6 Desember):** ruang curhat punya tiga halaman yang disambung `ruang/nav.js`: Beranda, Curhat (tombol
+  tengah bulat yang menonjol; di halaman curhat langsung memulai bicara), dan Statistik (`statistik.html`: kalimat
+  keadaan, grafik jumlah cerita 7 hari berwarna menurut beratnya, perasaan tersering, jam cerita, pola topik).
+- **Beranda dan baterai mental (6 Desember):** `ruang/beranda.html` (sapaan menurut jam, penyemangat, baterai) menghitung persen baterai di browser dari catatan
+  cerita 7 hari terakhir (`keluh-app.momen.v1`): mulai 70, tiap cerita +4, terdengar berat −5/−10, cerita jam
+  00.00–04.59 −8, ada rasa lega/senang/bangga +5, rasa menguras −3; bobot cerita hari ini 1 dan turun 0,1 per hari.
+  Rincian angkanya sengaja tidak ditampilkan ke pengguna (terlalu teknis); rumusnya hanya di sini. Kalimat "keadaanmu minggu ini" dan satu saran
+  sehat dipilih dengan aturan tetap (begadang didahulukan), tanpa model. Kata penyemangat: 40 kalimat tulisan
+  sendiri, urutan hari ke-n × 7 mod 40 (berganti tiap hari, sama untuk semua orang). Lewat tengah malam halaman
+  mengajak tidur. Perkiraan untuk refleksi, bukan alat ukur kesehatan.
 - **Whisper di Groq (6 Desember):** tanpa GPU, Whisper lokal terlalu lambat untuk mengobrol (diukur dengan 2 thread:
   `small` 2,5 dtk untuk ucapan 5–10 dtk, `large-v3-turbo` 8,5 dtk). Bila `GROQ_API_KEY` terisi, tiap giliran disalin
   `whisper-large-v3-turbo` di Groq (`transcribe.AwanGroq`): audio dikirim sebagai WAV 16 kHz dari memori, tanpa file.

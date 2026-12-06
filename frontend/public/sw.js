@@ -7,8 +7,8 @@
  *  - request ke origin lain (API di port berbeda saat development), kecuali Google Fonts
  *  - blob:, data:, dan media stream mikrofon (tidak lewat fetch sama sekali)
  */
-const VERSION = "keluh-shell-v37"; // naikkan setiap daftar cangkang berubah
-const RUANG = ["index.html", "ruang.css", "app.js", "api.js", "hasil.js", "splash.js", "stt-local.js", "icons/logo-a.svg", "icons/logo-b.svg"].map((f) => "/ruang/" + f);
+const VERSION = "keluh-shell-v38"; // naikkan setiap daftar cangkang berubah
+const RUANG = ["index.html", "beranda.html", "statistik.html", "ruang.css", "app.js", "api.js", "hasil.js", "baterai.js", "nav.js", "splash.js", "stt-local.js", "icons/logo-a.svg", "icons/logo-b.svg"].map((f) => "/ruang/" + f);
 const SHELL = ["/", "/tentang/", "/pasang/", "/manifest.webmanifest", "/favicon.svg", "/icons/icon-192.png", "/icons/icon-512.png", "/icons/apple-touch-icon.png", "/logo-keluh.svg", "/logo-b.svg", "/nuvo-transisi.js", "/nuvo/atas.webp", "/nuvo/bawah.webp", ...RUANG];
 const FONT = /^fonts\.(googleapis|gstatic)\.com$/;
 // Di localhost nama berkas build tidak selalu berubah (next dev): selalu utamakan jaringan.
