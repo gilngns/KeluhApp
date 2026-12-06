@@ -47,6 +47,11 @@ export function isMobileDevice(): boolean {
   );
 }
 
+/** Dijalankan lokal (juri/pengembang): ruang curhat boleh dibuka dari laptop. Sama dengan public/ruang/*.html. */
+export function isLocalHost(): boolean {
+  return typeof window !== "undefined" && /^(localhost|127\.0\.0\.1|\[::1\])$/.test(window.location.hostname);
+}
+
 /** Buka notifikasi ajakan install PWA di bagian bawah layar. */
 export function openInstallAlert(req: PromptRequest = {}) {
   promptListeners.forEach((fn) => fn(req));
@@ -87,14 +92,14 @@ export function captureInstallEvents() {
     (e) => {
       const a = (e.target as Element | null)?.closest?.('a[href^="/ruang/"]');
       if (!a) return;
-      if (!isMobileDevice()) {
+      if (!isMobileDevice() && !isLocalHost()) {
         // laptop/PC: ruang curhat hanya untuk HP (public/ruang/*.html juga menolaknya)
         e.preventDefault();
         e.stopImmediatePropagation();
         openInstallAlert({ hanyaHp: true });
         return;
       }
-      if (a.getAttribute("href") !== "/ruang/index.html" || a.hasAttribute("data-bypass-install") || installedNow || isStandalone() || e.ctrlKey || e.metaKey || e.shiftKey) {
+      if (!isMobileDevice() || a.getAttribute("href") !== "/ruang/index.html" || a.hasAttribute("data-bypass-install") || installedNow || isStandalone() || e.ctrlKey || e.metaKey || e.shiftKey) {
         return;
       }
       e.preventDefault();
