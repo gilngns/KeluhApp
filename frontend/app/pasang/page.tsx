@@ -48,7 +48,7 @@ export default function PasangPage() {
 
       <p className="mt-10 text-xs leading-relaxed text-ink-soft">
         Keluh adalah alat refleksi diri, bukan diagnosis medis atau pengganti psikolog. Jika beban terasa terlalu berat,
-        hubungi Healing119 di 119 ext 8.
+        hubungi Healing119 di <span className="whitespace-nowrap">119 ext 8</span>.
       </p>
     </main>
   );

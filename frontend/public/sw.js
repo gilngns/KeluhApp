@@ -7,7 +7,7 @@
  *  - request ke origin lain (API di port berbeda saat development), kecuali Google Fonts
  *  - blob:, data:, dan media stream mikrofon (tidak lewat fetch sama sekali)
  */
-const VERSION = "keluh-shell-v38"; // naikkan setiap daftar cangkang berubah
+const VERSION = "keluh-shell-v68"; // naikkan setiap daftar cangkang berubah
 const RUANG = ["index.html", "beranda.html", "statistik.html", "ruang.css", "app.js", "api.js", "hasil.js", "baterai.js", "nav.js", "splash.js", "stt-local.js", "icons/logo-a.svg", "icons/logo-b.svg"].map((f) => "/ruang/" + f);
 const SHELL = ["/", "/tentang/", "/pasang/", "/manifest.webmanifest", "/favicon.svg", "/icons/icon-192.png", "/icons/icon-512.png", "/icons/apple-touch-icon.png", "/logo-keluh.svg", "/logo-b.svg", "/nuvo-transisi.js", "/nuvo/atas.webp", "/nuvo/bawah.webp", ...RUANG];
 const FONT = /^fonts\.(googleapis|gstatic)\.com$/;
@@ -15,6 +15,7 @@ const FONT = /^fonts\.(googleapis|gstatic)\.com$/;
 const LOKAL = /^(localhost|127\.0\.0\.1)$/.test(self.location.hostname);
 
 self.addEventListener("install", (event) => {
+  if (LOKAL) return event.waitUntil(self.skipWaiting());
   event.waitUntil(
     caches
       .open(VERSION)
@@ -75,8 +76,8 @@ self.addEventListener("fetch", (event) => {
     return;
   }
 
-  // Aset build Next.js (nama berhash), ikon, maskot, dan font: cache dulu.
-  if (FONT.test(url.hostname) || /^\/(_next\/static|icons|maskot|nuvo)\//.test(url.pathname) || url.pathname === "/favicon.svg") {
+  // Aset build Next.js (nama berhash), ikon, maskot, dan font: cache dulu (kecuali dev localhost).
+  if (!LOKAL && (FONT.test(url.hostname) || /^\/(_next\/static|icons|maskot|nuvo)\//.test(url.pathname) || url.pathname === "/favicon.svg")) {
     event.respondWith(cacheDulu(request));
   }
   // Selain itu: tidak disentuh.

@@ -8,33 +8,118 @@ interface InstallEvent extends Event {
   userChoice: Promise<{ outcome: "accepted" | "dismissed" }>;
 }
 
+type EarlyWindow = Window & { __keluhPasang?: InstallEvent };
+
 export type InstallStatus = "installed" | "available" | "ios" | "manual" | "unknown";
+export type PromptRequest = { fromMulaiCerita?: boolean };
 
 let deferred: InstallEvent | null = null;
 let installedNow = false;
 let captured = false;
 const listeners = new Set<() => void>();
+const promptListeners = new Set<(req: PromptRequest) => void>();
 const notify = () => listeners.forEach((f) => f());
+
+function peekEarlyPrompt(): InstallEvent | null {
+  if (typeof window === "undefined") return null;
+  return (window as EarlyWindow).__keluhPasang ?? null;
+}
+
+function clearEarlyPrompt() {
+  if (typeof window !== "undefined") {
+    (window as EarlyWindow).__keluhPasang = undefined;
+  }
+}
+
+export function hasInstallPrompt(): boolean {
+  return Boolean(deferred || peekEarlyPrompt());
+}
+
+export function isMobileDevice(): boolean {
+  if (typeof window === "undefined") return false;
+  return (
+    window.matchMedia("(hover: none) and (pointer: coarse)").matches ||
+    /android|iphone|ipad|ipod/i.test(navigator.userAgent)
+  );
+}
+
+/** Buka notifikasi ajakan install PWA di bagian bawah layar. */
+export function openInstallAlert(req: PromptRequest = {}) {
+  promptListeners.forEach((fn) => fn(req));
+}
+
+export function onInstallAlert(fn: (req: PromptRequest) => void) {
+  promptListeners.add(fn);
+  return () => {
+    promptListeners.delete(fn);
+  };
+}
 
 /** Dipanggil sekali dari PwaRegister (di layout) supaya event tidak terlewat sebelum halaman /pasang/ dibuka. */
 export function captureInstallEvents() {
   if (captured) return;
   captured = true;
+  // event yang sudah ditangkap lebih dulu oleh public/nuvo-transisi.js (sebelum hidrasi)
+  const awal = peekEarlyPrompt();
+  if (awal) {
+    deferred = awal;
+    notify();
+  }
   window.addEventListener("beforeinstallprompt", (e) => {
-    e.preventDefault(); // tombol kita sendiri yang memicu dialog pasang
+    e.preventDefault(); // tahan mini-infobar bawaan browser; tombol kita sendiri yang memicu dialog pasang
     deferred = e as InstallEvent;
     notify();
   });
   window.addEventListener("appinstalled", () => {
     deferred = null;
+    clearEarlyPrompt();
     installedNow = true;
     notify();
   });
+  // Tombol "Mulai cerita" (semua tautan ke ruang curhat): minta pasang dulu. Fase capture di window supaya jalan
+  // sebelum transisi nuvo (public/nuvo-transisi.js, listener di document).
+  window.addEventListener(
+    "click",
+    (e) => {
+      const a = (e.target as Element | null)?.closest?.('a[href="/ruang/index.html"]');
+      if (!a || a.hasAttribute("data-bypass-install") || installedNow || isStandalone() || e.ctrlKey || e.metaKey || e.shiftKey) {
+        return;
+      }
+      e.preventDefault();
+      e.stopImmediatePropagation();
+      const hp = isMobileDevice();
+      const ev = deferred || peekEarlyPrompt();
+      if (!ev) {
+        openInstallAlert({ fromMulaiCerita: true });
+        return;
+      }
+      deferred = null;
+      clearEarlyPrompt();
+      notify();
+      ev.prompt()
+        .then(() => ev.userChoice)
+        .then(({ outcome }) => {
+          if (outcome === "accepted") {
+            installedNow = true;
+            notify();
+            location.href = "/ruang/index.html";
+          } else if (!hp) {
+            location.href = "/ruang/index.html"; // laptop: menolak pasang tetap boleh pakai web sementara
+          } else {
+            openInstallAlert({ fromMulaiCerita: true });
+          }
+        })
+        .catch(() => {
+          openInstallAlert({ fromMulaiCerita: true });
+        });
+    },
+    true,
+  );
 }
 
 function isStandalone() {
   return (
-    window.matchMedia("(display-mode: standalone)").matches ||
+    window.matchMedia("(display-mode: standalone), (display-mode: fullscreen)").matches ||
     (navigator as Navigator & { standalone?: boolean }).standalone === true
   );
 }
@@ -47,17 +132,19 @@ function isIos() {
 
 function status(): InstallStatus {
   if (installedNow || isStandalone()) return "installed";
-  if (deferred) return "available";
+  if (deferred || peekEarlyPrompt()) return "available";
   if (isIos()) return "ios";
   return "manual";
 }
 
 export function useInstall() {
   const [s, setS] = useState<InstallStatus>("unknown");
+  const [isMobile, setIsMobile] = useState(false);
 
   useEffect(() => {
     const update = () => setS(status());
     update();
+    setIsMobile(isMobileDevice());
     listeners.add(update);
     return () => {
       listeners.delete(update);
@@ -65,9 +152,10 @@ export function useInstall() {
   }, []);
 
   const install = async () => {
-    if (!deferred) return false;
-    const ev = deferred;
+    const ev = deferred || peekEarlyPrompt();
+    if (!ev) return false;
     deferred = null;
+    clearEarlyPrompt();
     await ev.prompt();
     const { outcome } = await ev.userChoice;
     if (outcome === "accepted") installedNow = true;
@@ -75,5 +163,5 @@ export function useInstall() {
     return outcome === "accepted";
   };
 
-  return { status: s, install };
+  return { status: s, install, isMobile };
 }

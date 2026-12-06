@@ -1,7 +1,7 @@
 "use client";
 
-import { useState, type ReactNode } from "react";
-import { useInstall } from "@/lib/install";
+import { useEffect, useState, type ReactNode } from "react";
+import { hasInstallPrompt, useInstall } from "@/lib/install";
 
 function ShareIcon() {
   return (
@@ -27,44 +27,53 @@ function Steps({ items }: { items: ReactNode[] }) {
   );
 }
 
-/** Tombol pasang + panduan singkat sesuai perangkat. Tombol "langsung pakai" selalu ada di atas. */
+/** Satu tombol pasang. Panduan manual hanya muncul kalau browser tidak menyediakan dialog pasang. */
 export default function InstallPanel() {
   const { status, install } = useInstall();
   const [declined, setDeclined] = useState(false);
+  const [panduan, setPanduan] = useState(false);
+  const [aman, setAman] = useState(true); // dibaca setelah mount supaya HTML statis sama dengan render pertama
+  useEffect(() => setAman(window.isSecureContext), []);
 
   return (
     <div>
-      <div className="flex flex-wrap items-center gap-3">
-        <a href="/ruang/index.html" className="btn-primary text-lg">
-          Langsung pakai sekarang
-        </a>
-        {status === "available" && (
-          <button
-            type="button"
-            className="btn-secondary text-lg"
-            onClick={async () => setDeclined(!(await install()))}
-          >
-            Pasang di perangkat ini
-          </button>
-        )}
-      </div>
-      <p className="mt-2 text-sm text-ink-soft">Tidak perlu memasang dulu. Pasang nanti saat kamu sedang tenang.</p>
+      {status !== "installed" && (
+        <button
+          type="button"
+          className="btn-primary text-lg"
+          onClick={async () => {
+            // sekali ketuk: dialog pasang bawaan browser (HP maupun laptop)
+            if (status === "available" || hasInstallPrompt()) {
+              try {
+                setDeclined(!(await install()));
+              } catch {
+                setPanduan(true);
+              }
+            } else setPanduan(true);
+            // pastikan hasilnya terlihat, jangan sampai tombol terasa mati
+            requestAnimationFrame(() => document.getElementById("panduan-pasang")?.scrollIntoView({ behavior: "smooth", block: "center" }));
+          }}
+        >
+          Install Keluh App
+        </button>
+      )}
 
-      <div className="mt-8 rounded-2xl bg-white p-6 md:p-7" aria-live="polite">
+      <div id="panduan-pasang" className="mt-8 rounded-2xl bg-white p-6 md:p-7" aria-live="polite" hidden={status !== "installed" && !declined && !panduan}>
         {status === "installed" && (
-          <p className="text-[1.05rem] leading-relaxed text-ink">
-            <strong>Sudah terpasang.</strong> Buka Keluh dari ikon di layar utama atau daftar aplikasimu.
-          </p>
+          <div>
+            <p className="text-[1.05rem] leading-relaxed text-ink">
+              <strong>Sudah terpasang.</strong> Buka Keluh dari ikon di layar utama atau daftar aplikasimu.
+            </p>
+            <a href="/ruang/index.html" data-bypass-install className="btn-primary mt-4 inline-flex">
+              Buka Ruang Curhat
+            </a>
+          </div>
         )}
 
-        {status === "available" && (
-          <>
-            <h2 className="font-display text-xl font-semibold text-ink">Satu ketukan</h2>
-            <p className="mt-2 leading-relaxed text-ink">
-              Tekan <strong>Pasang di perangkat ini</strong>, lalu setujui dialog dari browser.
-              {declined && " Kalau tadi dibatalkan, kamu bisa memasang lewat menu browser kapan saja."}
-            </p>
-          </>
+        {declined && status !== "installed" && (
+          <p className="mb-4 rounded-xl bg-mist px-4 py-3 text-sm leading-relaxed text-ink">
+            Pemasangan dibatalkan. Tekan <strong>Install Keluh App</strong> lagi kapan saja, atau ikuti panduan manual di bawah.
+          </p>
         )}
 
         {status === "ios" && (
@@ -83,19 +92,39 @@ export default function InstallPanel() {
 
         {(status === "manual" || status === "unknown") && (
           <>
-            <h2 className="font-display text-xl font-semibold text-ink">Pasang lewat menu browser</h2>
+            <h2 className="font-display text-xl font-semibold text-ink">
+              {declined ? "Cara pasang manual" : "Browser belum menawarkan pemasangan"}
+            </h2>
+            <p className="mt-2 text-sm leading-relaxed text-ink-soft">
+              {!aman
+                ? "Halaman ini dibuka lewat alamat HTTP biasa, jadi browser memblokir pemasangan otomatis. Buka lewat HTTPS (atau localhost) atau pasang manual:"
+                : "Biasanya karena baru saja dibatalkan, sudah terpasang, atau browser-nya meminta izin lewat menu. Coba lewat cara ini:"}
+            </p>
             <Steps
               items={[
                 <>
-                  <strong>Android (Chrome):</strong> ketuk menu <strong>⋮</strong>, lalu <strong>Instal aplikasi</strong> atau{" "}
+                  <strong>Android (Chrome/Edge):</strong> ketuk menu <strong>⋮</strong>, pilih <strong>Instal aplikasi</strong> atau{" "}
                   <strong>Tambahkan ke layar utama</strong>.
                 </>,
                 <>
-                  <strong>Laptop (Chrome/Edge):</strong> klik ikon pasang di ujung kanan bilah alamat.
+                  <strong>iPhone/iPad (Safari):</strong> ketuk ikon <strong>Bagikan</strong> <ShareIcon />, pilih{" "}
+                  <strong>Tambahkan ke Layar Utama</strong>.
+                </>,
+                <>
+                  <strong>Laptop (Chrome/Edge):</strong> klik ikon <strong>Install</strong> di ujung kanan kolom alamat (address bar).
                 </>,
               ]}
             />
           </>
+        )}
+
+        {status !== "installed" && (
+          <div className="mt-5 flex flex-wrap items-center gap-3 border-t border-line pt-4">
+            <a href="/ruang/index.html" data-bypass-install className="text-sm font-semibold text-lagoon underline underline-offset-4 hover:text-ink">
+              Lanjut lewat web
+            </a>
+            <span className="text-xs text-ink-soft">Target utama PWA di HP; laptop juga bisa pakai versi web sementara.</span>
+          </div>
         )}
       </div>
     </div>

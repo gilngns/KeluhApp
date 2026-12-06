@@ -1,26 +1,35 @@
 import type { Metadata, Viewport } from "next";
 import type { ReactNode } from "react";
-import { Newsreader, Plus_Jakarta_Sans } from "next/font/google";
+import { Bricolage_Grotesque, Caprasimo, DynaPuff, Gluten, Newsreader, Plus_Jakarta_Sans, Shrikhand, Syne } from "next/font/google";
+import NavBagian from "@/components/NavBagian";
+import InstallToast from "@/components/InstallToast";
 import PwaRegister from "@/components/PwaRegister";
-import Splash from "@/components/Splash";
 import "./globals.css";
 
 // next/font meng-hosting font di server kita sendiri saat build — browser pengguna
 // tidak pernah menghubungi Google Fonts (sejalan dengan prinsip zero-cloud).
 const display = Newsreader({ subsets: ["latin"], weight: ["400", "500", "600"], variable: "--font-newsreader", display: "swap" });
 const body = Plus_Jakarta_Sans({ subsets: ["latin"], weight: ["400", "500", "600", "700"], variable: "--font-jakarta", display: "swap" });
+// judul dan cerita di landing (lihat globals.css: main.langit)
+const tebal = Bricolage_Grotesque({ subsets: ["latin"], weight: ["400", "500", "600", "700"], variable: "--font-bricolage", display: "swap" });
+// judul lain di landing + tulisan "Scroll"
+const syne = Syne({ subsets: ["latin"], weight: ["500", "600", "700"], variable: "--font-syne", display: "swap" });
+// judul hero: "Kepala penuh?" tiap huruf beda font (isi kepala berdesakan), "Keluh dengerin." DynaPuff; lihat HeroLangit.tsx
+const puff = DynaPuff({ subsets: ["latin"], weight: "600", variable: "--font-dynapuff", display: "swap" });
+const shri = Shrikhand({ subsets: ["latin"], weight: "400", variable: "--font-shrikhand", display: "swap" });
+const glu = Gluten({ subsets: ["latin"], weight: "700", variable: "--font-gluten", display: "swap" });
+const capr = Caprasimo({ subsets: ["latin"], weight: "400", variable: "--font-caprasimo", display: "swap" });
 
 export const metadata: Metadata = {
-  title: "Keluh — refleksi suara yang menjaga privasimu",
+  title: "KeluhApp: refleksi suara yang menjaga privasimu",
   description: "Rekam curhatan 30–45 detik. Keluh membaca ketegangan nada suara dan membantu meninjau ulang pola pikir, dianalisis di server mandiri.",
-  applicationName: "Keluh",
-  manifest: "/manifest.webmanifest",
+  applicationName: "KeluhApp",
   icons: {
     icon: [{ url: "/favicon.svg", type: "image/svg+xml" }, { url: "/icons/icon-192.png", sizes: "192x192", type: "image/png" }],
     apple: "/icons/apple-touch-icon.png",
   },
   // iOS: buka layar penuh tanpa bilah Safari saat dijalankan dari layar utama
-  appleWebApp: { capable: true, title: "Keluh", statusBarStyle: "default" },
+  appleWebApp: { capable: true, title: "KeluhApp", statusBarStyle: "default" },
   formatDetection: { telephone: false },
 };
 
@@ -28,33 +37,30 @@ export const viewport: Viewport = { themeColor: "#F3F6FB", width: "device-width"
 
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
-    <html lang="id" className={`${display.variable} ${body.variable}`} suppressHydrationWarning>
+    <html lang="id" className={`${display.variable} ${body.variable} ${tebal.variable} ${syne.variable} ${puff.variable} ${shri.variable} ${glu.variable} ${capr.variable}`} suppressHydrationWarning>
       <head>
-        {/* splash sudah tampil di tab ini: sembunyikan sebelum render pertama supaya tidak berkedip */}
-        <script dangerouslySetInnerHTML={{ __html: "try{sessionStorage.getItem('keluh-splash')&&document.documentElement.classList.add('no-splash')}catch(e){}" }} />
-        {/* transisi nuvo masuk/keluar ruang curhat (dipakai juga oleh public/ruang/index.html). Sengaja <script> sinkron di
+        {/* transisi nuvo masuk/keluar ruang curhat + tirai pembuka tanpa logo saat pertama masuk situs (menggantikan
+            splash partikel; dipakai juga oleh public/ruang/index.html). Sengaja <script> sinkron di
             <head>, bukan next/script: beforeInteractive di App Router baru jalan setelah halaman tampil, jadi halaman
             sempat terlihat utuh sebelum tirai nuvo muncul. */}
         {/* eslint-disable-next-line @next/next/no-sync-scripts */}
         <script src="/nuvo-transisi.js" />
+        {/* manifest ditulis langsung di <head>, bukan lewat `metadata`: `next dev` mengalirkan metadata ke <body>, dan
+            Chrome hanya membaca manifest dari <head>, sehingga situs tidak bisa dipasang sebagai aplikasi saat dev. */}
+        <link rel="manifest" href="/manifest.webmanifest" />
       </head>
       <body className="min-h-screen bg-mist font-body text-ink antialiased">
         <PwaRegister />
-        <Splash />
+        <InstallToast />
         {/* header berbentuk pil melayang; di landing jadi fixed lewat globals.css (main.langit) */}
         <header className="pointer-events-none sticky top-0 z-40 px-3 pt-3 print:hidden">
-          <div className="pointer-events-auto mx-auto flex w-full max-w-5xl items-center justify-between gap-4 rounded-full border border-white/70 bg-white/75 py-2 pl-4 pr-2 shadow-[0_12px_32px_-20px_rgba(11,33,73,0.55)] backdrop-blur-md">
+          <div className="pointer-events-auto mx-auto flex w-full max-w-6xl items-center justify-between gap-4 rounded-full border border-white/70 bg-white/95 py-2 pl-4 pr-2 shadow-[0_12px_32px_-20px_rgba(11,33,73,0.55)] md:bg-white/75 md:backdrop-blur-md">
             <a href="/" className="flex items-center gap-2 rounded-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lagoon/40">
               <img src="/logo-keluh.svg" alt="" className="h-7 w-7" />
               <span className="font-display text-lg text-ink">Keluh</span>
             </a>
-            <nav className="hidden items-center gap-7 text-sm text-ink md:flex">
-              <a href="/#coba" className="underline-offset-4 hover:underline">Coba</a>
-              <a href="/#cara-kerja" className="underline-offset-4 hover:underline">Cara kerja</a>
-              <a href="/#ruang-napas" className="underline-offset-4 hover:underline">Ruang napas</a>
-              <a href="/#faq" className="underline-offset-4 hover:underline">FAQ</a>
-              <a href="/#pasang" className="underline-offset-4 hover:underline">Pasang</a>
-            </nav>
+            {/* 8 tautan bagian baru muat mulai layar lg; garis aktif ikut bagian yang sedang dibaca */}
+            <NavBagian />
             <a href="/ruang/index.html" className="rounded-full bg-ink px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-dusk">
               Mulai cerita
             </a>
@@ -68,7 +74,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
               <p className="mt-6 font-display text-[clamp(2.6rem,6vw,5rem)] leading-none tracking-[-0.03em]">
                 Siap untuk <span className="text-sea">curhat?</span>
               </p>
-              <p className="mt-4 text-lg text-white/70">Nuvo udah siap dengerin. Kamu tinggal mulai.</p>
+              <p className="mt-4 text-lg text-white/70">Keluh siap dengerin. Kamu tinggal mulai.</p>
               <a href="/ruang/index.html" className="btn-glow mt-8 px-8 py-4 text-lg">
                 Ayo cerita
               </a>
@@ -80,10 +86,10 @@ export default function RootLayout({ children }: { children: ReactNode }) {
                 <img src="/logo-keluh.svg" alt="" className="h-9 w-9" />
                 <span className="font-display text-2xl">Keluh</span>
               </a>
-              <p className="mt-3 leading-relaxed text-white/65">Ruang curhat lewat suara. Cerita aja, Nuvo dengerin, tanpa dihakimi.</p>
+              <p className="mt-3 leading-relaxed text-white/65">Ruang curhat lewat suara. Cerita aja, Keluh dengerin, tanpa dihakimi.</p>
               <p className="mt-5 rounded-2xl bg-white/[0.07] px-4 py-3 text-sm leading-relaxed text-white/85">
                 Keluh bukan pengganti psikolog. Kalau beban terasa terlalu berat, hubungi{" "}
-                <a href="https://www.healing119.id/" target="_blank" rel="noopener noreferrer" className="font-semibold text-sea underline underline-offset-4">Healing119 di 119 ext 8</a> (24 jam).
+                <a href="https://www.healing119.id/" target="_blank" rel="noopener noreferrer" className="font-semibold text-sea underline underline-offset-4">Healing119 di <span className="whitespace-nowrap">119 ext 8</span></a> (24 jam).
               </p>
             </div>
             {[
