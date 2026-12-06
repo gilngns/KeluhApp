@@ -88,6 +88,8 @@ Cara memilih kalimat:
 - Distorsi adalah TAFSIRAN pengguna: kesimpulan, ramalan, cap, atau tuntutan. Kalimat yang hanya menceritakan
   kejadian, fakta, perasaan, rencana, atau kebiasaan BUKAN distorsi, walaupun memakai kata "selalu", "harus",
   atau "pasti" (contoh bukan distorsi: "Nilaiku jelek satu mata kuliah.", "Aku selalu sarapan pagi.").
+- Pertanyaan yang diajukan pengguna (minta pendapat, ide, atau saran) BUKAN distorsi.
+- Jangan menyebut orang yang tidak ada di transkrip. Contoh di bawah hanya contoh format, bukan isi cerita ini.
 - Jika tidak ada distorsi yang jelas, findings kosong. Lebih baik melewatkan daripada salah menandai.
 Cara membedakan jenis yang mirip:
 - "aku ngerasa X, berarti/jadi Y" → emotional_reasoning, walaupun Y tentang masa depan.
@@ -364,6 +366,30 @@ def _orang(transcript: str) -> str | None:
     return " ".join(_SAMAKAN.get(k, k) for k in kata)
 
 
+def _orang_set(teks: str) -> set[str]:
+    """Orang yang disebut di teks, dalam bentuk dasar ("temen kosku" -> "temen", "dosennya" -> "dosen")."""
+    hasil = set()
+    for m in _ORANG.finditer(_norm(teks)):
+        k = next(g for g in m.groups() if g)
+        hasil.add(_SAMAKAN.get(k, k))
+    return hasil
+
+
+# Ajakan umum menghubungi orang yang dipercaya ("kabari temanmu") boleh di langkah kecil walau tak disebut.
+_ORANG_UMUM = frozenset({"temen", "sahabat"})
+
+
+def orang_karangan(teks: str, transcript: str, boleh: frozenset = frozenset()) -> bool:
+    """True bila teks model menyebut orang yang tidak ada di cerita. Model 3B suka menyalin "dosen" dari contoh
+    prompt ke cerita yang sama sekali bukan soal kuliah, dan itu membingungkan pengguna."""
+    return bool(_orang_set(teks) - _orang_set(transcript) - boleh)
+
+
+def _pertanyaan(quote: str) -> bool:
+    """Kalimat tanya ("menurut lu ada idenya nggak?") adalah permintaan pendapat, bukan tafsiran yang terdistorsi."""
+    return quote.rstrip().endswith("?")
+
+
 def topics(mentah, transcript: str) -> list[str]:
     """Label topik yang aman disimpan: harus tertulis di transkrip (model tidak boleh mengarang), 1–3 kata,
     lalu disamakan bentuknya ("temen kosku" -> "temen kos") supaya cerita hari lain bisa dicocokkan.
@@ -389,6 +415,10 @@ def topics(mentah, transcript: str) -> list[str]:
     return hasil[:MAX_TOPIK]
 
 
+PERTANYAAN_UMUM = "Apa satu hal yang paling ingin kamu dengar dari dirimu sendiri saat ini?"
+LANGKAH_UMUM = "Tulis satu kalimat soal hal yang paling mengganjal sekarang."
+
+
 def build_result(transcript: str, llm: dict | None) -> dict:
     """Gabungkan hasil LLM (jika ada) + detektor pola menjadi output final yang tervalidasi."""
     patterns = dist.detect(transcript)
@@ -412,6 +442,10 @@ def build_result(transcript: str, llm: dict | None) -> dict:
             if pos is None:
                 continue  # LLM berhalusinasi kutipan yang tidak ada -> buang
             start, end, text = pos
+            if _pertanyaan(text):
+                continue
+            if orang_karangan(f"{raw.get('explanation', '')} {raw.get('reframe', '')}", transcript):
+                continue  # penjelasan/reframe tentang orang yang tidak pernah disebut -> salah tangkap
             item = {
                 "distortion": did, "quote": text, "start": start, "end": end,
                 "explanation": _clip(raw.get("explanation"), 300),
@@ -427,7 +461,7 @@ def build_result(transcript: str, llm: dict | None) -> dict:
     for p in patterns:
         if len(findings) >= MAX_FINDINGS:
             break
-        if p["quote"] in rejected or _overlaps(p, findings):
+        if p["quote"] in rejected or _overlaps(p, findings) or _pertanyaan(p["quote"]):
             continue
         d = dist.BY_ID[p["distortion"]]
         findings.append({
@@ -448,11 +482,16 @@ def build_result(transcript: str, llm: dict | None) -> dict:
         mentah = llm.get("feelings") if isinstance(llm.get("feelings"), list) else []
         feelings = list(dict.fromkeys(f for f in mentah if f in PERASAAN))[:2]  # hanya kata dari daftar
         topik = topics(llm.get("topics"), transcript)
+        if orang_karangan(summary, transcript):
+            summary = ""
+        if orang_karangan(question, transcript):
+            question = PERTANYAAN_UMUM
+        if orang_karangan(step, transcript, _ORANG_UMUM):
+            step = LANGKAH_UMUM
     else:
         negativity = lex_neg
         summary = ""
-        question = (dist.BY_ID[findings[0]["distortion"]].question if findings
-                    else "Apa satu hal yang paling ingin kamu dengar dari dirimu sendiri saat ini?")
+        question = dist.BY_ID[findings[0]["distortion"]].question if findings else PERTANYAAN_UMUM
         step = "Tarik napas 4 detik, tahan 4 detik, hembuskan 6 detik — ulangi 5 kali, lalu tulis satu hal kecil yang berjalan baik hari ini."
         risk = crisis_signal(transcript)
         feelings, topik = [], topics([], transcript)  # tanpa model: hanya orang yang disebut

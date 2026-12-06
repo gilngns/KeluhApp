@@ -348,3 +348,35 @@ def test_llm_payload_contains_example_and_hints(monkeypatch):
     assert roles == ["system"] + ["user", "assistant"] * len(reframe.FEWSHOT) + ["user"]
     assert "<petunjuk>" in sent["messages"][-1]["content"]
     assert sent["options"]["num_ctx"] >= 3072
+
+
+def test_card_never_mentions_people_the_user_did_not_talk_about():
+    """6 Des: cerita soal ide lomba, kartu malah bicara soal dosen (disalin dari contoh prompt)."""
+    cerita = ("Aku bingung banget. NUVO itu tuh apakah bisa untuk ideasi ide untuk lomba? "
+              "Cuman, temanya itu finansial, menurut lu ada idenya nggak? Aku takut ideku jelek semua.")
+    llm = {
+        "summary": "Kamu bingung soal ide lomba.", "text_negativity": 60, "feelings": ["bingung"], "topics": ["lomba"],
+        "findings": [
+            {"quote": "Cuman, temanya itu finansial, menurut lu ada idenya nggak?", "distortion": "fortune_telling",
+             "explanation": "Kamu meramalkan bahwa dosen pasti punya ide.", "reframe": "Aku belum tahu."},
+            {"quote": "Aku takut ideku jelek semua.", "distortion": "mind_reading",
+             "explanation": "Kamu menebak isi pikiran dosen.", "reframe": "Aku belum tahu apa yang dosen pikirkan."},
+            {"quote": "Aku takut ideku jelek semua.", "distortion": "fortune_telling",
+             "explanation": "Kamu meramalkan semua idemu jelek sebelum dicoba.",
+             "reframe": "Aku belum mencoba satu pun ide, jadi belum tahu hasilnya."},
+        ],
+        "reflection_question": "Apa yang dosen harapkan darimu?",
+        "small_step": "Tanyakan ke dosen pembimbing soal ide lomba.",
+        "risk": False,
+    }
+    r = reframe.build_result(cerita, llm)
+    teks = " ".join([r["summary"], r["reflection_question"], r["small_step"]]
+                    + [f["explanation"] + f["reframe"] for f in r["findings"]])
+    assert "dosen" not in teks.lower()
+    assert [f["quote"] for f in r["findings"]] == ["Aku takut ideku jelek semua."]  # pertanyaan bukan distorsi
+    assert r["reflection_question"] == reframe.PERTANYAAN_UMUM and r["small_step"] == reframe.LANGKAH_UMUM
+    assert r["summary"] == "Kamu bingung soal ide lomba."
+    # yang memang disebut di cerita tetap boleh, dan ajakan umum menghubungi teman tetap boleh di langkah kecil
+    assert not reframe.orang_karangan("Coba tanya dosenmu.", "Dosenku galak banget.")
+    assert not reframe.orang_karangan("Kabari temanmu sebentar.", cerita, reframe._ORANG_UMUM)
+    assert reframe.orang_karangan("Kabari temanmu sebentar.", cerita)
