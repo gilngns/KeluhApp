@@ -752,6 +752,16 @@
     }
   }
 
+  // Tulisan yang terlalu pendek untuk dibaca sebagai cerita ("halo", "p", "capek") tidak langsung dijadikan kartu:
+  // Nuvo membalas dulu dan mengajak cerita, lalu tulisan berikutnya digabung. Paling banyak sekali mengajak.
+  var SAPAAN = /^(h+a+l+o+|h+a+i+|hi+|hey+|hei+|p+|tes+|test|ping|permisi|misi|assalamu'?alaikum|ass?alamualaikum|selamat (pagi|siang|sore|malam)|pagi|siang|sore|malam|nuvo)( nuvo| juga| semua)?[!?.,\s]*$/i;
+  var tertunda = { sesi: null, teks: '' };
+  function kataDari(t) { return (t.match(/[\p{L}\p{N}]+/gu) || []).length; }
+  function balasAjakan(sapaan) {
+    return sapaan ? 'Halo juga! Lagi kepikiran apa hari ini? Ceritain aja, aku dengerin.'
+      : 'Aku dengerin. Boleh ceritain lebih lengkap, lagi kenapa?';
+  }
+
   function send(text) {
     text = text.trim();
     if (sibuk || !/[\p{L}\p{N}]/u.test(text)) return false;
@@ -759,7 +769,19 @@
       textInput.value = '';
       var gelembung = appendMessage('user', text, true);
       var sesi = record(current, 'user', text);
-      setTimeout(function () { curhat({ teks: text }, gelembung, sesi); }, 450);
+      if (tertunda.sesi !== sesi) tertunda = { sesi: sesi, teks: '', diajak: false };
+      var gabung = (tertunda.teks ? tertunda.teks + ' ' : '') + text;
+      var sapaan = SAPAAN.test(text);
+      var pendek = sapaan || kataDari(gabung) < 5;
+      if (pendek && !crisisWords.test(gabung) && (!tertunda.diajak || SAPAAN.test(gabung))) {
+        tertunda.teks = sapaan ? tertunda.teks : gabung;  // sapaan tidak ikut jadi isi cerita
+        tertunda.diajak = true;
+        var balas = balasAjakan(sapaan);
+        setTimeout(function () { appendMessage('ai', balas, true); record(sesi, 'ai', balas); }, 450);
+        return;
+      }
+      tertunda = { sesi: null, teks: '' };
+      setTimeout(function () { curhat({ teks: gabung }, gelembung, sesi); }, 450);
     });
     return true;
   }
