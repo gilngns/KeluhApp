@@ -35,7 +35,7 @@ export interface CrossLingual {
 export interface About {
   emotion: { source: "model" | "heuristic"; model_name?: string; trained_at?: string; n_features?: number; metrics?: EmotionMetrics };
   features: { count: number; version: string };
-  whisper: { model: string; compute: string };
+  whisper: { model: string; compute: string; cloud?: string | null };
   llm: { model: string; online: boolean };
   tts?: { model: string; online: boolean };
   session_ttl_minutes: number;

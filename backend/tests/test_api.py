@@ -334,8 +334,10 @@ def test_speech_is_transcribed_early_and_the_prepared_answer_counts_only_when_ta
     dikirim = _model(monkeypatch, "Waduh, kok bisa?")
     monkeypatch.setattr(main.sahut, "detik_diam", lambda y: 0.0)
     sid = new_session(client)
-    _ucapan(monkeypatch, "Dosenku marah")
-    assert _cicil(client, sid).json() == {"user": "Dosenku marah", "draf": None, "diam": 0.0} and not dikirim
+    disalin = []
+    monkeypatch.setattr(main.sahut.penyalin, "transcribe", lambda y, *a: disalin.append(1) or {"text": "Dosenku marah", "segments": []})
+    # masih bicara: cukup diukur diamnya, tidak disalin (hemat GPU dan jatah Groq)
+    assert _cicil(client, sid).json() == {"user": "", "draf": None, "diam": 0.0} and not dikirim and not disalin
     lama = _cicil(client, sid, balas=True).json()["draf"]
     s = main.store.get(sid)
     assert not s.giliran and not s.obrolan  # belum tentu selesai bicara

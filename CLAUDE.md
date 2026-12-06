@@ -50,7 +50,8 @@ Semua analisis AI jalan di server sendiri. Pengecualian: suara jawaban Nuvo dan 
 - Daftar cangkang di `public/sw.js` berubah → naikkan `VERSION`.
 - Privasi: audio tidak ditulis ke disk kecuali fallback temp file yang langsung dihapus, tidak ada database,
   tidak ada log berisi isi curhatan.
-- Tidak boleh mengirim suara/transkrip pengguna ke API AI pihak ketiga. Satu-satunya API luar: ElevenLabs untuk TTS.
+- API luar hanya dua: Groq untuk STT (klip suara per giliran, Whisper lokal jadi cadangan; `ECHO_STT_PROVIDER=lokal`
+  mematikannya) dan ElevenLabs untuk TTS (teks balasan saja). Transkrip tidak dikirim ke API AI pihak ketiga.
 - Output LLM selalu divalidasi: id distorsi harus ada di katalog, kutipan harus ada persis di transkrip.
   Detektor pola adalah cadangan kalau Ollama mati.
 - Semua teks UI dalam Bahasa Indonesia, kalimat biasa (bukan HURUF KAPITAL), hangat, tidak menghakimi.
@@ -78,7 +79,9 @@ Semua analisis AI jalan di server sendiri. Pengecualian: suara jawaban Nuvo dan 
   tapi jawabannya menghakimi/menyarankan ibadah, jadi tidak dipakai; gemma untuk kartu 15–17 dtk, juga tidak.
 - Baterai mental (6 Des): qwen memberi label topik per cerita (`reframe.topics`, divalidasi + regex orang), pola
   "3 dari 4 kali cerita soal X kamu capek" dihitung di browser (`KeluhHasil.pola`), bukan oleh model. Persetujuan audio-17.
-- STT: faster-whisper di server saja, langsung dianalisis tanpa tombol koreksi; selagi menunggu diputar sapaan
+- STT (6 Des): Groq whisper-large-v3-turbo bila `GROQ_API_KEY` ada (`transcribe.AwanGroq`, jatah 18/menit dibagi,
+  429/401 → jeda, gagal → Whisper lokal); persetujuan audio-18. Potongan cicil di tengah bicara tidak disalin
+  kecuali server mendeteksi jeda. Sebelumnya: faster-whisper di server saja, langsung dianalisis tanpa tombol koreksi; selagi menunggu diputar sapaan
   tetap dari `frontend/public/suara/` (docs/TEKNIS.md).
 - Python 3.11+; `scikit-learn==1.9.1` dikunci agar `emotion.joblib` bisa dimuat.
 - Pesan suara disusun tanpa LLM kedua (model + kalimat tulisan tangan, sengaja panjang ±40 dtk audio);

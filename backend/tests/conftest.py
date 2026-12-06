@@ -1,9 +1,13 @@
-"""Test tidak boleh memanggil ElevenLabs sungguhan, walau shell pengembang punya API key."""
-import dataclasses
+"""Test tidak boleh memanggil ElevenLabs atau Groq sungguhan, walau shell pengembang punya API key."""
+import os
 
-import pytest
+os.environ["ECHO_STT_PROVIDER"] = "lokal"  # sebelum app diimpor: transkripsi di test selalu lokal (atau tiruan)
 
-from app import reframe, sahut, voice
+import dataclasses  # noqa: E402
+
+import pytest  # noqa: E402
+
+from app import reframe, sahut, voice  # noqa: E402
 
 
 @pytest.fixture(autouse=True)

@@ -46,6 +46,14 @@ class Settings:
     sahut_tts_model: str = _env("ECHO_SAHUT_TTS_MODEL", "eleven_v3")
     whisper_quick_device: str = _env("ECHO_WHISPER_QUICK_DEVICE", "auto")  # auto (GPU bila bisa) | cpu | cuda
 
+    # Transkripsi di Groq (Whisper yang sama, di GPU mereka). auto = Groq bila GROQ_API_KEY ada, selain itu lokal.
+    # Whisper lokal tetap dimuat sebagai cadangan: dipakai bila Groq gagal, lambat, atau kuota per menitnya habis.
+    stt_provider: str = _env("ECHO_STT_PROVIDER", "auto").strip().lower()  # auto | groq | lokal
+    groq_api_key: str = _env("GROQ_API_KEY", "")
+    groq_stt_model: str = _env("ECHO_GROQ_STT_MODEL", "whisper-large-v3-turbo")
+    groq_stt_rpm: int = int(_env("ECHO_GROQ_STT_RPM", "18"))  # paket gratis 20/menit; sisakan sedikit
+    groq_timeout: float = float(_env("ECHO_GROQ_TIMEOUT", "8"))
+
     # Ollama
     ollama_url: str = _env("ECHO_OLLAMA_URL", "http://127.0.0.1:11434")
     ollama_model: str = _env("ECHO_OLLAMA_MODEL", "qwen2.5:3b")

@@ -15,13 +15,14 @@ import numpy as np
 from . import reframe, voice
 from .config import settings
 from .safety import crisis_signal
-from .transcribe import Transcriber, transcriber
+from .transcribe import Transcriber, dengan_awan, transcriber
 
 log = logging.getLogger("echomirror.sahut")
 
 # Model yang sama di CPU dipakai ulang (hemat RAM); di GPU dimuat terpisah
 penyalin = (transcriber if settings.whisper_quick_model == settings.whisper_model and settings.whisper_quick_device == "cpu"
-            else Transcriber(settings.whisper_quick_model, settings.whisper_quick_device, settings.whisper_quick_cpu_model))
+            else dengan_awan(Transcriber(settings.whisper_quick_model, settings.whisper_quick_device,
+                                         settings.whisper_quick_cpu_model)))
 
 DIREKAM = ("sapa", "panggil", "izin")  # dijawab rekaman: sering muncul, jadi tidak memakai kredit suara
 DIAM_DRAF = 0.45  # detik diam sebelum jawaban mulai disiapkan

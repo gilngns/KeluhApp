@@ -40,7 +40,7 @@ from .config import settings
 from .emotion import emotion_model
 from .safety import SUPPORT, crisis_signal
 from .sessions import store
-from .transcribe import transcriber
+from .transcribe import keterangan as stt_keterangan, pakai_awan, transcriber
 from .uploads import UploadGuard, keep_uploads_in_memory
 
 keep_uploads_in_memory()  # sebelum permintaan pertama: unggahan audio tidak boleh pindah ke disk
@@ -81,6 +81,7 @@ async def _janitor() -> None:
 
 @contextlib.asynccontextmanager
 async def lifespan(_: FastAPI):
+    log.info("Transkripsi: %s", stt_keterangan())
     threading.Thread(target=_warmup, daemon=True).start()
     task = asyncio.create_task(_janitor())
     yield
@@ -134,7 +135,8 @@ def about():
     return {
         "emotion": emotion_model.info(),
         "features": {"count": features.N_FEATURES, "version": features.FEATURE_VERSION},
-        "whisper": {"model": settings.whisper_model, "compute": settings.whisper_compute_type},
+        "whisper": {"model": settings.whisper_model, "compute": settings.whisper_compute_type,
+                    "cloud": f"Groq ({settings.groq_stt_model})" if pakai_awan() else None},
         "llm": {"model": settings.ollama_model, "online": reframe.ollama_health()},
         "tts": {"model": f"ElevenLabs ({settings.elevenlabs_model})", "online": voice.tts_ready()},
         "session_ttl_minutes": settings.session_ttl_seconds // 60,
@@ -255,8 +257,11 @@ async def analyze(sid: str, audio: UploadFile = File(...)):
     return _store_transcript(s, stt)
 
 
-async def _salin_giliran(sid: str, audio: UploadFile, ukur_diam: bool = False) -> tuple[dict, np.ndarray | None]:
-    """Satu potongan obrolan -> (hasil salinan, audionya yang sudah dipotong hening). Audio None bila tak ada ucapan."""
+async def _salin_giliran(sid: str, audio: UploadFile, ukur_diam: bool = False,
+                         salin: bool = True) -> tuple[dict, np.ndarray | None]:
+    """Satu potongan obrolan -> (hasil salinan, audionya yang sudah dipotong hening). Audio None bila tak ada ucapan.
+    salin=False: potongan di tengah bicara hanya perlu diukur diamnya; disalin hanya bila ternyata sudah jeda
+    (teksnya baru dibutuhkan untuk menyiapkan jawaban). Hemat GPU, dan hemat jatah Groq per menit."""
     data = await audio.read(settings.max_upload_bytes + 1)
     await audio.close()
     if len(data) > settings.max_upload_bytes:
@@ -276,6 +281,8 @@ async def _salin_giliran(sid: str, audio: UploadFile, ukur_diam: bool = False) -
         diam = await asyncio.to_thread(sahut.detik_diam, audio_io.peak_normalize(y)) if ukur_diam else 0.0
         start, end = audio_io.voiced_bounds(y)
         y = y[start:end]
+        if not salin and diam < sahut.DIAM_DRAF:
+            return {"text": "", "segments": [], "diam": diam}, y
         stt = await asyncio.to_thread(sahut.penyalin.transcribe, audio_io.peak_normalize(y))
     stt = {**stt, "diam": diam}
     if not any(c.isalnum() for c in stt["text"]):
@@ -368,13 +375,13 @@ async def converse_early(sid: str, audio: UploadFile = File(...), balas: bool = 
     lamanya sudah diam. Bila sedang jeda (kata browser lewat balas=true, atau kata pendeteksi bicara server), jawabannya
     mulai disiapkan, dan baru berlaku bila diambil lewat /sahut/pakai."""
     s = consent.require(sid)
-    stt, y = await _salin_giliran(sid, audio, ukur_diam=True)
+    stt, y = await _salin_giliran(sid, audio, ukur_diam=True, salin=balas)
     if store.get(sid) is not s:
         raise HTTPException(404, consent.NO_SESSION)
     if y is None:
         return {"user": "", "draf": None, "diam": 0.0}
     ucapan, diam = stt["text"].strip(), stt["diam"]
-    if not (balas or diam >= sahut.DIAM_DRAF):
+    if not ucapan or not (balas or diam >= sahut.DIAM_DRAF):
         return {"user": ucapan, "draf": None, "diam": diam}
     lama = s.draf
     if lama and lama[1]["text"].strip() == ucapan and not (lama[3].done() and lama[3].exception()):

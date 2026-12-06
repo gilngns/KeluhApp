@@ -140,6 +140,14 @@ Bahasa Indonesia, 30 detik, 72 kata (*Indonesian Emotional Speech*, lihat atribu
   model, jadi sesudah ringkasan (Qwen) gemma3 dimuat ulang di latar ±10 dtk; balasan pertama sesudah server baru jalan
   atau menganggur 30 menit bisa ±15 dtk. Belum diuji dengan mikrofon asli. Di VPS tanpa GPU belum diukur dan
   kemungkinan terlalu lambat untuk mengobrol.
+- **Whisper di Groq (6 Desember):** tanpa GPU, Whisper lokal terlalu lambat untuk mengobrol (diukur dengan 2 thread:
+  `small` 2,5 dtk untuk ucapan 5–10 dtk, `large-v3-turbo` 8,5 dtk). Bila `GROQ_API_KEY` terisi, tiap giliran disalin
+  `whisper-large-v3-turbo` di Groq (`transcribe.AwanGroq`): audio dikirim sebagai WAV 16 kHz dari memori, tanpa file.
+  Jatah gratis 20 permintaan/menit, jadi dipakai paling banyak 18/menit untuk semua pengguna sekaligus; sisanya,
+  balasan 429 (jeda sesuai Retry-After), kunci ditolak (jeda 5 menit), atau batas waktu 8 dtk jatuh ke Whisper lokal.
+  Potongan `/sahut/cicil` di tengah bicara hanya diukur diamnya dan tidak disalin, kecuali server mendeteksi jeda,
+  supaya satu giliran memakai ±1–3 permintaan. Hanya klip suara yang dikirim ke Groq; transkrip diolah model lokal.
+  `ECHO_STT_PROVIDER=lokal` mematikannya. Teks persetujuan audio-18 menyebut Groq.
 - **Kartu hasil (5 Desember):** sesudah ngobrol hanya kartu yang tampil; salinan obrolan tidak ditampilkan maupun
   disimpan di riwayat. Di depan hanya tiga hal (yang ditangkap, sisi lain, satu langkah kecil), selebihnya di "Lihat
   selengkapnya", skor tidak dipajang di depan. Teks 17 px, renggang 1,7, rata kiri, baris pendek. Rujukan:
@@ -165,7 +173,7 @@ Bahasa Indonesia, 30 detik, 72 kata (*Indonesian Emotional Speech*, lihat atribu
 | Backend | Python, FastAPI |
 | Audio processing | FFmpeg, NumPy, SciPy |
 | Klasifikasi emosi | Random Forest / MLP |
-| Transkripsi utama | faster-whisper `small` di server |
+| Transkripsi utama | Groq `whisper-large-v3-turbo`; cadangan faster-whisper di server |
 | LLM lokal | Ollama: Gemma 3 4B (obrolan), Qwen2.5 3B (ringkasan & reframe) |
 | Suara | ElevenLabs Eleven v3, suara Jessica; tawa hanya untuk kabar baik atau cerita ringan. `ECHO_TTS_PROVIDER=off` untuk teks saja |
 | PWA | Web App Manifest, service worker sendiri |

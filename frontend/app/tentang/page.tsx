@@ -228,7 +228,12 @@ export default function TentangPage() {
               {[
                 ["Decode", "ffmpeg mengubah rekaman menjadi 16 kHz mono langsung di memori."],
                 ["Nada suara", `Model emosi menganalisis tiap potongan 3 detik dari ${data.features.count} fitur akustik.`],
-                ["Kata-kata", `faster-whisper ${data.whisper.model} (${data.whisper.compute}) mentranskripsi di CPU server.`],
+                [
+                  "Kata-kata",
+                  data.whisper.cloud
+                    ? `Whisper di ${data.whisper.cloud} menyalin ucapanmu; cadangannya faster-whisper ${data.whisper.model} di server.`
+                    : `faster-whisper ${data.whisper.model} (${data.whisper.compute}) mentranskripsi di CPU server.`,
+                ],
                 [
                   "Pola pikir",
                   `${data.llm.model} lewat Ollama (${data.llm.online ? "sedang aktif" : "sedang tidak aktif, cadangan kata kunci dipakai"}).`,
