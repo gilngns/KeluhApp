@@ -38,7 +38,7 @@ Semua analisis AI jalan di server sendiri. Pengecualian: suara jawaban Nuvo di o
   (perekam saja; transkripsi di server). `ruang.css` dibangun `scripts/build_ruang_css.mjs`.
 - `frontend/app/` + `components/`: landing, `/pasang/`, `/tentang/` (Next.js 15 static export).
 - `frontend/public/sw.js` + `manifest.webmanifest`: satu PWA, scope `/`.
-- `deploy/`: nginx, systemd, `setup_vps.sh` (Ubuntu 24.04; BELUM dijalankan di VPS).
+- `deploy/`: nginx, systemd, `setup_vps.sh` (pasang pertama, Ubuntu 24.04), `update.sh` (dipanggil job `deploy` di CI tiap push ke main; secret VPS di GitHub). Domain: keluhapp.my.id.
 
 ## Aturan yang jangan dilanggar
 - Training dan serving harus memakai fungsi decode + fitur yang sama. Kalau `features.py` berubah, naikkan

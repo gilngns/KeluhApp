@@ -276,3 +276,21 @@ sudo systemctl restart echomirror-api
 ```
 
 Skrip ini memasang Nginx, FFmpeg, Ollama, environment Python, model Whisper, layanan systemd, dan HTTPS.
+
+### Deploy otomatis (GitHub Actions)
+
+Setelah `setup_vps.sh` sekali, setiap push ke `main` yang lolos tes backend + build frontend dikirim ke VPS oleh
+job `deploy` di `.github/workflows/ci.yml`: frontend dibangun di GitHub, kode dikirim lewat `rsync` ke
+`~/keluh-rilis/`, lalu `sudo bash deploy/update.sh` menyalin backend (tanpa `.env`/`.venv`), memasang ulang
+dependensi hanya bila `requirements.txt` berubah, mengganti `/var/www/echomirror`, me-restart API, dan menunggu
+`/api/health`. Konfigurasi Nginx di server (berisi blok SSL certbot) tidak ditimpa.
+
+Secret di GitHub (Settings → Secrets and variables → Actions); selama `VPS_HOST` kosong job ini dilewati:
+
+| Secret | Isi |
+|---|---|
+| `VPS_HOST` | IP atau host VPS |
+| `VPS_USER` | user SSH yang boleh `sudo` tanpa password (atau `root`) |
+| `VPS_SSH_KEY` | private key KHUSUS deploy (bukan kunci pribadi laptop) |
+| `VPS_KNOWN_HOSTS` | keluaran `ssh-keyscan -H <host>` dari jaringan yang dipercaya |
+| `VPS_PORT` | opsional, bila SSH bukan port 22 |

@@ -33,3 +33,65 @@ jobs:
       - run: npm install
       - run: npm run typecheck
       - run: npm run build
+      # Hasil build ini juga yang dikirim ke VPS (job deploy): yang dipasang = yang sudah lolos typecheck
+      - uses: actions/upload-artifact@v4
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        with:
+          name: frontend-out
+          path: frontend/out
+          retention-days: 3
+
+  # CD: hanya push ke main yang lolos kedua tes di atas. Alamat, user, dan kunci SSH VPS disimpan di
+  # GitHub Secrets (tidak pernah ada di repo). Selama secret belum diisi, job ini dilewati, bukan gagal.
+  deploy:
+    needs: [backend, frontend]
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    environment: production
+    concurrency:
+      group: deploy-production
+      cancel-in-progress: false
+    env:
+      VPS_HOST: ${{ secrets.VPS_HOST }}
+    steps:
+      - name: Cek secret
+        id: cek
+        run: |
+          if [ -z "$VPS_HOST" ]; then
+            echo "Secret VPS belum diisi: deploy dilewati."
+            echo "lanjut=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "lanjut=true" >> "$GITHUB_OUTPUT"
+          fi
+      - uses: actions/checkout@v4
+        if: steps.cek.outputs.lanjut == 'true'
+      - uses: actions/download-artifact@v4
+        if: steps.cek.outputs.lanjut == 'true'
+        with:
+          name: frontend-out
+          path: frontend/out
+      - name: Siapkan SSH
+        if: steps.cek.outputs.lanjut == 'true'
+        env:
+          VPS_SSH_KEY: ${{ secrets.VPS_SSH_KEY }}
+          VPS_KNOWN_HOSTS: ${{ secrets.VPS_KNOWN_HOSTS }}
+        run: |
+          install -m 700 -d ~/.ssh
+          printf '%s\n' "$VPS_SSH_KEY" > ~/.ssh/deploy_key
+          chmod 600 ~/.ssh/deploy_key
+          # sidik jari server disimpan sebagai secret: tidak percaya buta pada server mana pun yang menjawab
+          printf '%s\n' "$VPS_KNOWN_HOSTS" > ~/.ssh/known_hosts
+      - name: Kirim & pasang
+        if: steps.cek.outputs.lanjut == 'true'
+        env:
+          VPS_USER: ${{ secrets.VPS_USER }}
+          VPS_PORT: ${{ secrets.VPS_PORT }}
+        run: |
+          SSH="ssh -i ~/.ssh/deploy_key -p ${VPS_PORT:-22} -o StrictHostKeyChecking=yes -o BatchMode=yes"
+          rsync -az --delete -e "$SSH" \
+            --exclude '.git' --exclude 'frontend/node_modules' --exclude 'backend/.venv' --exclude 'docs' \
+            ./ "$VPS_USER@$VPS_HOST:keluh-rilis/"
+          $SSH "$VPS_USER@$VPS_HOST" 'sudo bash keluh-rilis/deploy/update.sh'
+      - name: Cek situs
+        if: steps.cek.outputs.lanjut == 'true'
+        run: curl -fsS --retry 5 --retry-delay 3 https://keluhapp.my.id/api/health >/dev/null && echo "keluhapp.my.id sehat"

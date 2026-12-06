@@ -5,7 +5,7 @@
 set -euo pipefail
 
 DOMAIN="${DOMAIN:?Set DOMAIN, contoh: DOMAIN=echomirror.duckdns.org}"
-EMAIL="${EMAIL:?Set EMAIL untuk sertifikat SSL}"
+EMAIL="${EMAIL:-}"  # opsional: kosong = pakai akun certbot yang sudah ada di server / tanpa email
 LLM_MODEL="${LLM_MODEL:-qwen2.5:3b}"
 CHAT_MODEL="${CHAT_MODEL:-gemma3:4b}"
 WHISPER_MODEL="${WHISPER_MODEL:-small}"
@@ -97,11 +97,13 @@ else
 fi
 
 log "Nginx + HTTPS (wajib agar browser mengizinkan mikrofon)"
-sed "s/echomirror.duckdns.org/${DOMAIN}/g" "$REPO_DIR/deploy/nginx/echomirror.conf" > /etc/nginx/sites-available/echomirror
-ln -sf /etc/nginx/sites-available/echomirror /etc/nginx/sites-enabled/echomirror
+sed "s/echomirror.duckdns.org/${DOMAIN}/g" "$REPO_DIR/deploy/nginx/echomirror.conf" > /etc/nginx/sites-available/keluhapp
+# nama "keluhapp": dimuat sesudah situs lain di VPS, jadi tidak mengambil alih situs bawaan (akses lewat IP)
+ln -sf /etc/nginx/sites-available/keluhapp /etc/nginx/sites-enabled/keluhapp
 rm -f /etc/nginx/sites-enabled/default
 nginx -t && systemctl reload nginx
-certbot --nginx -d "$DOMAIN" -m "$EMAIL" --agree-tos --non-interactive --redirect
+if [ -n "$EMAIL" ]; then SUREL=(-m "$EMAIL"); else SUREL=(--register-unsafely-without-email); fi
+certbot --nginx -d "$DOMAIN" "${SUREL[@]}" --agree-tos --non-interactive --redirect
 
 log "Selesai"
 # Hanya memeriksa terisi atau tidak; nilainya tidak ditampilkan
