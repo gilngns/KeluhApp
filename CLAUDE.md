@@ -73,6 +73,9 @@ Semua analisis AI jalan di server sendiri. Pengecualian: suara jawaban Nuvo dan 
   (`python -m scripts.buat_suara` bila ada kalimat baru). Belum diuji dengan mikrofon asli; VPS tanpa GPU lebih lambat.
 - Teman cerita (5 Des): rem belanja dibuang; kartu menamai perasaan (`reframe.PERASAAN`); Nuvo menyimak, saran hanya
   bila diminta; ingat cerita terakhir dari perangkat (`/ingat`, `sahut.sapa_ingat`, bisa dimatikan).
+- GPU 4 GB hanya menahan satu model Ollama: ganti gemma<->qwen ±5–9 dtk. Saat "Aku udah lega", qwen dimuat lebih
+  awal (`main._siapkan_kartu`), kartu ±10 dtk sejak itu (sebelumnya ±12). Qwen untuk obrolan diuji 6 Des: 0,5 dtk
+  tapi jawabannya menghakimi/menyarankan ibadah, jadi tidak dipakai; gemma untuk kartu 15–17 dtk, juga tidak.
 - Baterai mental (6 Des): qwen memberi label topik per cerita (`reframe.topics`, divalidasi + regex orang), pola
   "3 dari 4 kali cerita soal X kamu capek" dihitung di browser (`KeluhHasil.pola`), bukan oleh model. Persetujuan audio-17.
 - STT: faster-whisper di server saja, langsung dianalisis tanpa tombol koreksi; selagi menunggu diputar sapaan

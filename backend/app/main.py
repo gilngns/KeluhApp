@@ -325,6 +325,7 @@ def _terapkan(s, stt: dict, y: np.ndarray, r: dict) -> dict:
     ucapan = r["ucapan"]
     if r["krisis"]:
         s.giliran.append(_giliran(stt, y))
+        _siapkan_kartu()
         return {**_kosong(), "user": ucapan, "done": True, "crisis": True, "support": SUPPORT}
     if r["cerita"]:
         s.giliran.append(_giliran(stt, y))
@@ -337,7 +338,16 @@ def _terapkan(s, stt: dict, y: np.ndarray, r: dict) -> dict:
         return {**_kosong(), "user": ucapan, "text": teks, "voice": s.belum_disuarakan is not None}
     clips, teks = sahut.baku("selesai" if r["penuh"] else r["jenis"], s.terpakai)
     s.obrolan.append((ucapan, teks))
-    return {**_kosong(), "user": ucapan, "text": teks, "clips": clips, "done": r["penuh"] or r["jenis"] == "selesai"}
+    selesai = r["penuh"] or r["jenis"] == "selesai"
+    if selesai:
+        _siapkan_kartu()
+    return {**_kosong(), "user": ucapan, "text": teks, "clips": clips, "done": selesai}
+
+
+def _siapkan_kartu() -> None:
+    """Obrolan selesai: muat model kartu (qwen) sekarang, selagi penutup diputar dan cerita dirangkum. GPU kecil hanya
+    menahan satu model, dan memuat ulang ±5 dtk; tanpa ini waktu itu baru terpakai saat kartu diminta."""
+    threading.Thread(target=reframe.warmup, daemon=True).start()
 
 
 @app.post("/api/sessions/{sid}/sahut")
@@ -410,6 +420,7 @@ async def finish_conversation(sid: str, audio: UploadFile | None = File(None)):
     """Akhiri obrolan: seluruh giliran cerita (plus potongan terakhir yang belum terkirim) dianalisis sekaligus.
     Bisa diulang: daftar giliran di sesi tidak diubah di sini."""
     s = consent.require(sid)
+    _siapkan_kartu()
     giliran = list(s.giliran)
     if audio is not None:
         stt, y = await _salin_giliran(sid, audio)

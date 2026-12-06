@@ -3,7 +3,7 @@ import dataclasses
 
 import pytest
 
-from app import sahut, voice
+from app import reframe, sahut, voice
 
 
 @pytest.fixture(autouse=True)
@@ -14,5 +14,6 @@ def tanpa_elevenlabs(monkeypatch):
 
 @pytest.fixture(autouse=True)
 def tanpa_pemanasan_model(monkeypatch):
-    """Pemanasan model obrolan berjalan di thread latar: di test tidak boleh menyentuh Ollama sungguhan."""
+    """Pemanasan model obrolan & kartu berjalan di thread latar: di test tidak boleh menyentuh Ollama sungguhan."""
     monkeypatch.setattr(sahut, "panaskan", lambda: None)
+    monkeypatch.setattr(reframe, "warmup", lambda: None)
