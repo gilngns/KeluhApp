@@ -1,0 +1,382 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<title>Keluh App promo</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=block" rel="stylesheet">
+<style>
+  :root { --ink: #0B0F1E; --mist: #EEF1F6; --fg: #ECEFF6; --dim: #8A93AD; --acc: #38BAB0; --navy: #1D2340; }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html, body { width: 1920px; height: 1080px; overflow: hidden; background: #000; }
+  body { font-family: Inter, sans-serif; letter-spacing: -0.035em; color: var(--fg); -webkit-font-smoothing: antialiased; }
+  #stage { position: absolute; inset: 0; background: var(--ink); overflow: hidden; }
+  .layer { position: absolute; inset: 0; display: none; }
+  .cam { position: absolute; inset: 0; transform-origin: 50% 50%; }
+  .mask { display: inline-block; overflow: hidden; vertical-align: top; padding: 0.04em 0.02em 0.14em; margin: 0 0.1em; }
+  .mask > span { display: inline-block; vertical-align: top; line-height: 1.15; }
+  .row { position: absolute; left: 0; right: 0; text-align: center; white-space: nowrap; }
+  .phone { position: absolute; width: 420px; height: 881px; border-radius: 64px; background: #04060C; padding: 12px;
+           box-shadow: 0 60px 140px -50px rgba(0,0,0,.7), inset 0 0 0 1.5px rgba(255,255,255,.08); }
+  .phone img { width: 396px; height: 857px; border-radius: 52px; display: block; object-fit: cover; }
+  .b { position: absolute; left: 0; top: 0; border-radius: 999px; }
+  .label { font-size: 30px; font-weight: 500; color: var(--dim); letter-spacing: -0.01em; }
+
+  #mist { position: absolute; inset: 0; background: var(--mist); opacity: 0; }
+  #hook { top: 50%; margin-top: -90px; font-size: 132px; font-weight: 600; }
+  #bars1 { position: absolute; inset: 0; pointer-events: none; }
+  #cursor { position: absolute; left: 0; top: 0; width: 40px; height: 40px; display: none; transform-origin: 0 0; }
+
+  #L3 { background: var(--ink); }
+  #t3 { top: 190px; font-size: 92px; font-weight: 600; }
+
+  #lines4 { position: absolute; left: 1000px; top: 330px; }
+  #lines4 .l { font-size: 54px; font-weight: 600; line-height: 1.25; }
+  #lines4 .mask { margin: 0; }
+
+  #t5 { top: 50%; margin-top: -100px; font-size: 156px; font-weight: 600; }
+
+  #flipwrap { position: absolute; left: 880px; top: 300px; width: 720px; height: 480px; perspective: 2200px; }
+  #flip { position: absolute; inset: 0; transform-style: preserve-3d; }
+  .face { position: absolute; inset: 0; border-radius: 40px; background: #141A2C; padding: 64px;
+          box-shadow: inset 0 0 0 1px rgba(255,255,255,.06); backface-visibility: hidden; display: flex; flex-direction: column; justify-content: center; gap: 22px; }
+  .face .txt { font-size: 56px; font-weight: 600; line-height: 1.15; }
+  .face.back { transform: rotateY(180deg); }
+  .face.back .label { color: var(--acc); }
+
+  #persp { position: absolute; inset: 0; perspective: 1800px; perspective-origin: 50% 40%; }
+  #floor { position: absolute; left: -10%; right: -10%; top: 62%; bottom: -20%;
+           background: radial-gradient(ellipse 50% 40% at 50% 0%, rgba(56,186,176,.08), transparent 70%); }
+  #ring { position: absolute; left: 50%; top: 44%; transform-style: preserve-3d; }
+  .it { position: absolute; width: 300px; height: 649px; left: -150px; top: -325px; }
+  .it .scr { width: 300px; height: 649px; border-radius: 40px; display: block; object-fit: cover; box-shadow: inset 0 0 0 1px rgba(255,255,255,.08); }
+  .it .refl { position: absolute; left: 0; top: 663px; width: 300px; height: 649px; border-radius: 40px; transform: scaleY(-1); object-fit: cover;
+              -webkit-mask-image: linear-gradient(to top, rgba(0,0,0,.28), transparent 38%); }
+
+  #t8 { position: absolute; left: 1000px; top: 380px; }
+  #t8 .big { font-size: 96px; font-weight: 600; line-height: 1.1; }
+  #t8 .mask { margin: 0; }
+
+  #t9 { position: absolute; left: 1260px; top: 300px; font-size: 104px; font-weight: 600; line-height: 1.2; }
+  #t9 .mask { margin: 0; display: block; width: max-content; }
+
+  .stat { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 18px; }
+  .stat .n { font-size: 240px; font-weight: 700; letter-spacing: -0.06em; line-height: 1; color: var(--acc); }
+  .stat .s { font-size: 46px; font-weight: 500; color: var(--fg); }
+
+  #tick { position: absolute; top: 50%; margin-top: -80px; left: 0; white-space: nowrap; font-size: 150px; font-weight: 600; }
+  #tick span { display: inline-block; margin-right: 120px; }
+
+  #L12 { background: var(--mist); color: var(--navy); }
+  #logo { position: absolute; left: 820px; top: 210px; width: 280px; height: 280px; }
+  #word { top: 520px; font-size: 120px; font-weight: 700; }
+  #promise { top: 700px; font-size: 40px; font-weight: 500; color: #5A6380; letter-spacing: -0.015em; }
+  #bars12 { position: absolute; inset: 0; }
+
+  #black { position: absolute; inset: 0; background: #000; opacity: 0; }
+</style>
+</head>
+<body>
+<div id="stage">
+  <div id="mist"></div>
+
+  <!-- bar 1: hook -->
+  <div id="L1" class="layer"><div class="row" id="hook"><span class="mask"><span>kadang</span></span><span class="mask"><span>rasanya</span></span><span class="mask" id="sendM"><span id="send"></span></span></div></div>
+
+  <!-- bar 2: ruang curhat asli -->
+  <div id="L2" class="layer"><div class="phone" id="p1" style="left:750px;top:99.5px;transform-origin:210px 372px"><img id="p1i"></div></div>
+  <div id="bars1"></div>
+  <svg id="cursor" viewBox="0 0 40 40"><path d="M3 2 L3 30 L10.5 23 L15.5 35 L20.5 33 L15.5 21.5 L26 21.5 Z" fill="#0B0F1E" stroke="#fff" stroke-width="2" stroke-linejoin="round"/></svg>
+
+  <!-- drop -->
+  <div id="L3" class="layer"><div class="cam" id="c3"><div class="row" id="t3"><span class="mask"><span>cerita aja,</span></span><span class="mask"><span>aku dengerin</span></span></div><div id="bars3"></div></div></div>
+
+  <div id="L4" class="layer"><div class="cam" id="c4">
+    <div class="phone" style="left:430px;top:99.5px"><img id="p2i"></div>
+    <div id="lines4">
+      <div class="mask"><span class="label">kamu cerita</span></div>
+      <div class="l"><span class="mask"><span>minggu ini tugas numpuk</span></span></div>
+      <div class="l"><span class="mask"><span>begadang tiap malam</span></span></div>
+      <div class="l"><span class="mask"><span>rasanya nggak pernah cukup</span></span></div>
+    </div>
+  </div></div>
+
+  <div id="L5" class="layer"><div class="cam" id="c5"><div class="row" id="t5"><span class="mask"><span>makasih</span></span><span class="mask"><span>udah</span></span><span class="mask"><span style="color:var(--acc)">cerita</span></span></div></div></div>
+
+  <div id="L6" class="layer"><div class="cam" id="c6">
+    <div class="phone" style="left:340px;top:99.5px"><img id="p3i"></div>
+    <div id="flipwrap"><div id="flip">
+      <div class="face"><div class="label">yang aku tangkap</div><div class="txt">“nggak pernah” bikin satu minggu berat terasa seperti selamanya</div></div>
+      <div class="face back"><div class="label">satu langkah kecil</div><div class="txt">tarik napas 4 detik, tahan 4, hembuskan 6</div></div>
+    </div></div>
+  </div></div>
+
+  <div id="L7" class="layer"><div id="persp"><div id="floor"></div><div id="ring"></div></div></div>
+
+  <div id="L8" class="layer"><div class="cam" id="c8">
+    <div class="phone" style="left:430px;top:99.5px"><img id="p4i"></div>
+    <div id="t8">
+      <div class="big"><span class="mask"><span>baterai mentalmu</span></span></div>
+      <div class="big" style="color:var(--dim)"><span class="mask"><span>minggu ini</span></span></div>
+    </div>
+  </div></div>
+
+  <div id="L9" class="layer"><div class="cam" id="c9">
+    <div class="phone" id="p5" style="left:485px;top:-254px;transform-origin:215px 794px"><img id="p5i"></div>
+    <div id="t9"><span class="mask"><span>tarik</span></span><span class="mask"><span>tahan</span></span><span class="mask"><span style="color:var(--acc)">hembus</span></span></div>
+  </div></div>
+
+  <div id="L10" class="layer">
+    <div class="stat"><div class="n">30 detik</div><div class="s">cukup buat mulai cerita</div></div>
+    <div class="stat"><div class="n">7 hari</div><div class="s">polamu kelihatan pelan-pelan</div></div>
+    <div class="stat"><div class="n">1 teman</div><div class="s">yang selalu mau dengerin</div></div>
+  </div>
+
+  <div id="L11" class="layer"><div id="tick"><span>cerita</span><span>pahami</span><span style="color:var(--acc)">lega</span></div></div>
+
+  <div id="L12" class="layer"><div class="cam" id="c12">
+    <img id="logo" src="../../frontend/public/logo-keluh.svg">
+    <div class="row" id="word"><span class="mask"><span>Keluh App</span></span></div>
+    <div class="row" id="promise"><span class="mask"><span>ceritakan 30 detik, pahami isi kepalamu</span></span></div>
+    <div id="bars12"></div>
+  </div></div>
+
+  <div id="black"></div>
+</div>
+
+<script>
+// Semua gaya dihitung dari waktu di seek(t): tanpa animasi CSS, timer, atau state antar-frame.
+const BEAT = 0.5, BAR = 2, DUR = 28;
+const N = { 'curhat-diam': 490, 'curhat-ketik': 503, beranda: 388, statistik: 428, napas: 451 };
+// Frame penting di klip rekaman (lihat promo/sheet-*.jpg): mulai ketik 215, terkirim 335, kartu 415; napas mulai 200
+const KETIK = 210, KIRIM = 335, KARTU = 415, NAPAS = 200;
+// Posisi 9 bar suara di layar ruang curhat (basis tangkapan 780x1688)
+const BX = [213, 257, 302, 346, 390, 434, 478, 522, 566], BY = 710;
+const BH = [52, 100, 104, 112, 140, 124, 90, 82, 52], BW = 24; // diukur lewat promo/lihat.mjs (x2)
+const BCOL = ['#3A5C9C', '#3A5C9C', '#163B7A', '#2E8C82', '#2A8A80', '#0E6E66', '#4A6AA8', '#0B6B60', '#4766A0'];
+const BASE3 = [0.30, 0.48, 0.92, 0.62, 0.82, 1, 0.5, 0.44, 0.22];
+
+const $ = (s) => document.querySelector(s);
+const $$ = (s) => [...document.querySelectorAll(s)];
+const cl = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
+const pr = (t, a, b) => cl((t - a) / (b - a));
+const lerp = (a, b, x) => a + (b - a) * x;
+const eOut = (x) => (x >= 1 ? 1 : 1 - Math.pow(2, -10 * x));
+const eIO = (x) => (x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2);
+const pad = (n) => String(n).padStart(4, '0');
+const hex = (h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16));
+const mix = (a, b, x) => { const A = hex(a), B = hex(b); return `rgb(${A.map((v, i) => Math.round(lerp(v, B[i], x))).join(',')})`; };
+
+let pending = [];
+function frame(img, clip, i) {
+  const src = `klip/${clip}/${pad(Math.round(cl(i, 1, N[clip])))}.jpg`;
+  if (img.dataset.src === src) return;
+  img.dataset.src = src;
+  img.src = src;
+  pending.push(img.decode().catch(() => {}));
+}
+const vis = (sel, t, a, b) => { const on = t >= a && t < b; $(sel).style.display = on ? 'block' : 'none'; return on; };
+// Teks muncul dari balik mask, ease-out (tanpa pantulan)
+const reveal = (el, t, t0, d = 0.55) => { el.style.transform = `translateY(${(1 - eOut(pr(t, t0, t0 + d))) * 110}%)`; };
+const cam = (sel, t, a, b) => { $(sel).style.transform = `scale(${1 + 0.035 * pr(t, a, b)})`; };
+
+// ---- bangun elemen ----
+const send = $('#send');
+'sendirian'.split('').forEach((c) => { const s = document.createElement('span'); s.className = 'ch'; s.textContent = c; send.appendChild(s); });
+const mk = (parent, n, cls) => Array.from({ length: n }, () => { const d = document.createElement('div'); d.className = cls; parent.appendChild(d); return d; });
+const bars1 = mk($('#bars1'), 9, 'b'), bars3 = mk($('#bars3'), 9, 'b'), bars12 = mk($('#bars12'), 9, 'b');
+
+const RING = [['curhat-diam', 80], ['curhat-ketik', 430], ['beranda', 60], ['statistik', 360], ['napas', 220]];
+const items = RING.map(([clip, start], i) => {
+  const d = document.createElement('div');
+  d.className = 'it';
+  d.innerHTML = '<img class="scr"><img class="refl">';
+  $('#ring').appendChild(d);
+  return { d, clip, start, i, scr: d.querySelector('.scr'), refl: d.querySelector('.refl') };
+});
+
+// ---- ukur posisi saat runtime (untuk match cut) ----
+const M = {};
+async function init() {
+  await document.fonts.ready;
+  $('#L1').style.display = 'block';
+  const r = send.getBoundingClientRect();
+  M.shift = 960 - (r.left + r.width / 2);
+  M.letters = $$('#send .ch').map((c) => { const q = c.getBoundingClientRect(); return { x: q.left + q.width / 2, y: r.top + r.height * 0.58, w: q.width, h: r.height * 0.42 }; });
+  $('#L1').style.display = 'none';
+}
+
+function phoneMap(img) {
+  const q = img.getBoundingClientRect();
+  return (x, y) => [q.left + (x / 780) * q.width, q.top + (y / 1688) * q.height, q.width / 780];
+}
+function bar(el, x, y, w, h, col, op) {
+  el.style.width = w + 'px';
+  el.style.height = h + 'px';
+  el.style.transform = `translate(${x - w / 2}px, ${y - h / 2}px)`;
+  el.style.background = col;
+  el.style.opacity = op;
+}
+
+async function seek(t) {
+  t = cl(t, 0, DUR);
+  pending = [];
+  $('#mist').style.opacity = t < 4.8 ? eIO(pr(t, 2.3, 2.9)) : 0;
+
+  // ---- bar 1: kadang rasanya sendirian ----
+  if (vis('#L1', t, 0, 3.2)) {
+    const w = $$('#hook .mask > span');
+    const out = eIO(pr(t, 1.5, 2.0));
+    [0, 1].forEach((i) => { w[i].style.transform = `translateY(${(1 - eOut(pr(t, i * BEAT, i * BEAT + 0.55))) * 110 - out * 110}%)`; });
+    reveal(w[2], t, 2 * BEAT);
+    $('#sendM').style.transform = `translateX(${out * M.shift}px)`;
+    $$('#send .ch').forEach((c) => { c.style.opacity = 1 - pr(t, 2.0, 2.35); });
+  }
+
+  // ---- bar 2: huruf jadi bar suara, kamera mundur ke ruang curhat asli ----
+  let map = null;
+  if (vis('#L2', t, 2.4, 4.8)) {
+    const s = lerp(2.6, 1, eIO(pr(t, 2.4, 3.6)));
+    $('#p1').style.transform = `scale(${s})`;
+    $('#p1').style.opacity = pr(t, 2.5, 2.9);
+    frame($('#p1i'), 'curhat-diam', 80 + (t - 2.4) * 30);
+    map = phoneMap($('#p1i'));
+  }
+  const onBars = t >= 2.0 && t < 3.3;
+  $('#bars1').style.display = onBars ? 'block' : 'none';
+  if (onBars) {
+    const eShape = eIO(pr(t, 2.0, 2.6)), ePos = eIO(pr(t, 2.3, 3.0));
+    bars1.forEach((el, i) => {
+      const L = M.letters[i];
+      const [tx, ty, k] = map ? map(BX[i], BY) : [L.x + M.shift, L.y, 2.6 * 396 / 780];
+      const x = lerp(L.x + M.shift, tx, ePos), y = lerp(L.y, ty, ePos);
+      const w = lerp(L.w * 0.55, BW * k, eShape), h = lerp(L.h, BH[i] * k, eShape);
+      bar(el, x, y, w, h, mix('#ECEFF6', BCOL[i], pr(t, 2.4, 3.0)), pr(t, 2.0, 2.2) * (1 - pr(t, 3.0, 3.3)));
+    });
+  }
+  // kursor menekan tombol Curhat
+  const cur = $('#cursor');
+  cur.style.display = t >= 3.0 && t < 4.1 && map ? 'block' : 'none';
+  if (cur.style.display === 'block') {
+    const [bx, by] = map(390, 1590);
+    const m = eIO(pr(t, 3.0, 3.45));
+    const press = pr(t, 3.42, 3.5) - pr(t, 3.5, 3.65);
+    cur.style.transform = `translate(${lerp(1260, bx, m)}px, ${lerp(860, by, m)}px) scale(${1 - 0.16 * press})`;
+    cur.style.opacity = pr(t, 3.0, 3.15);
+  }
+
+  // ---- drop: lingkaran terbuka dari tombol ----
+  if (vis('#L3', t, 4.0, 6.0)) {
+    const r = 30 + eOut(pr(t, 4.0, 4.75)) * 2300;
+    $('#L3').style.clipPath = `circle(${r}px at 960px 913px)`;
+    cam('#c3', t, 4, 6);
+    const w = $$('#t3 .mask > span');
+    reveal(w[0], t, 4.5); reveal(w[1], t, 5.0);
+    const grow = eOut(pr(t, 4.05, 4.7));
+    const ph = ((t - 4) % BEAT + BEAT) % BEAT;
+    bars3.forEach((el, i) => {
+      const env = 0.74 + 0.26 * Math.exp(-7 * ph) + 0.07 * Math.sin(t * 9 + i * 1.7);
+      bar(el, 960 + (i - 4) * 78, 610, 40, Math.max(40, BASE3[i] * 400 * env * grow), 'var(--acc)', 1);
+    });
+  }
+
+  // ---- kamu cerita ----
+  if (vis('#L4', t, 6.0, 8.0)) {
+    cam('#c4', t, 6, 8);
+    frame($('#p2i'), 'curhat-ketik', KETIK + pr(t, 6, 8) * (KIRIM - KETIK));
+    const w = $$('#lines4 .mask > span');
+    reveal(w[0], t, 6.0); reveal(w[1], t, 6.5); reveal(w[2], t, 7.0); reveal(w[3], t, 7.5);
+  }
+
+  // ---- output utama sebagai teks besar ----
+  if (vis('#L5', t, 8.0, 10.0)) {
+    cam('#c5', t, 8, 10);
+    $$('#t5 .mask > span').forEach((s, i) => reveal(s, t, 8 + i * BEAT));
+  }
+
+  // ---- kartu hasil + panel yang berbalik ----
+  if (vis('#L6', t, 10.0, 12.0)) {
+    cam('#c6', t, 10, 12);
+    frame($('#p3i'), 'curhat-ketik', KARTU - 35 + (t - 10) * 35); // kartu mendarat tepat di 11,0
+    const e = eOut(pr(t, 10.25, 10.8));
+    $('#flipwrap').style.opacity = e; // pudar di wrapper, bukan di elemen preserve-3d
+    $('#flipwrap').style.transform = `translateX(${(1 - e) * 60}px)`;
+    $('#flip').style.transform = `rotateY(${eIO(pr(t, 11.0, 11.55)) * 180}deg)`;
+  }
+
+  // ---- carousel 3D + whip ke klip utama ----
+  if (vis('#L7', t, 12.0, 14.0)) {
+    const ang = (u) => u < 13 ? lerp(-60, -88, pr(u, 12, 13)) : lerp(-88, -504, eIO(pr(u, 13, 13.5)));
+    const a = ang(t), v = Math.abs(ang(t + 0.01) - ang(t - 0.01)) / 0.02;
+    const z = lerp(-760, -380, eIO(pr(t, 13.45, 14.0)));
+    $('#ring').style.transform = `translateZ(${z}px) rotateY(${a}deg)`;
+    const blur = Math.min(16, v / 80);
+    items.forEach((it) => {
+      const th = it.i * 72;
+      it.d.style.transform = `rotateY(${th}deg) translateZ(560px)`;
+      const c = Math.cos(((th + a) * Math.PI) / 180);
+      it.d.style.opacity = 0.2 + 0.8 * Math.max(0, c);
+      it.scr.style.filter = it.refl.style.filter = blur > 0.3 ? `blur(${blur}px)` : 'none';
+      frame(it.scr, it.clip, it.start + (t - 12) * 30);
+      frame(it.refl, it.clip, it.start + (t - 12) * 30);
+    });
+  }
+
+  // ---- baterai mental ----
+  if (vis('#L8', t, 14.0, 16.0)) {
+    cam('#c8', t, 14, 16);
+    frame($('#p4i'), 'beranda', 70 + (t - 14) * 30);
+    const w = $$('#t8 .mask > span');
+    reveal(w[0], t, 14.0); reveal(w[1], t, 14.5);
+  }
+
+  // ---- napas 4-4-6 ----
+  if (vis('#L9', t, 16.0, 18.0)) {
+    cam('#c9', t, 16, 18);
+    $('#p5').style.transform = `scale(${lerp(1.9, 2.05, pr(t, 16, 18))})`;
+    frame($('#p5i'), 'napas', NAPAS + (t - 16) * 30);
+    $$('#t9 .mask > span').forEach((s, i) => reveal(s, t, 16.5 + i * BEAT));
+  }
+
+  // ---- angka besar, push cut ----
+  if (vis('#L10', t, 18.0, 20.0)) {
+    $$('#L10 .stat').forEach((s, i) => {
+      const tin = 18 + i * BEAT, tout = tin + BEAT;
+      const a = i === 0 ? 1 : eIO(pr(t, tin, tin + 0.35)), b = i === 2 ? 0 : eIO(pr(t, tout, tout + 0.35));
+      s.style.transform = `translateY(${(1 - a) * 100 - b * 100}%)`;
+    });
+  }
+
+  // ---- ticker 3 kata ----
+  if (vis('#L11', t, 20.0, 22.0)) {
+    const sp = $$('#tick span');
+    const cx = sp.map((s) => s.offsetLeft + s.offsetWidth / 2);
+    let x = cx[0];
+    [1, 2].forEach((i) => { x = lerp(x, cx[i], eIO(pr(t, 20 + i * BEAT, 20 + i * BEAT + 0.35))); });
+    $('#tick').style.transform = `translateX(${960 - x}px)`;
+    sp.forEach((s, i) => { const on = pr(t, 20 + i * BEAT, 20 + i * BEAT + 0.2); const off = i < 2 ? pr(t, 20 + (i + 1) * BEAT, 20 + (i + 1) * BEAT + 0.3) : 0; s.style.opacity = on * (1 - 0.8 * off); });
+  }
+
+  // ---- bar suara jadi logo ----
+  if (vis('#L12', t, 22.0, DUR + 1)) {
+    cam('#c12', t, 22, 28);
+    const e = eIO(pr(t, 22.0, 22.6));
+    bars12.forEach((el, i) => {
+      const x = lerp(960 + (i - 4) * 78, 1035 + (i - 4) * 9, e), y = lerp(560, 372, e);
+      bar(el, x, y, lerp(40, 6, e), lerp(BASE3[i] * 300, BASE3[i] * 70, e), mix('#38BAB0', '#3660A2', e), 1 - pr(t, 22.4, 22.7));
+    });
+    const lg = eOut(pr(t, 22.4, 23.0));
+    $('#logo').style.opacity = lg;
+    $('#logo').style.transform = `scale(${lerp(0.94, 1, lg)})`;
+    reveal($('#word .mask > span'), t, 22.75);
+    reveal($('#promise .mask > span'), t, 23.5);
+  }
+  $('#black').style.opacity = pr(t, 26.0, 27.6);
+
+  await Promise.all(pending);
+}
+window.seek = seek;
+window.ready = init();
+</script>
+</body>
+</html>

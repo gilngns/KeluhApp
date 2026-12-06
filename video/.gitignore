@@ -1,0 +1,8 @@
+node_modules/
+# hasil promo yang bisa dibuat ulang (node promo/rekam.mjs, node promo/render.mjs)
+promo/klip/
+promo/rekaman/
+promo/probe/
+promo/out/
+promo/*.png
+promo/*.jpg
