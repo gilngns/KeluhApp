@@ -43,3 +43,6 @@ frontend/.env.local
 
 # Arsip lokal (catatan internal, notebook, video). Tidak ikut ke GitHub.
 _arsip/
+
+# Catatan kerja lokal (bukan dokumentasi produk)
+CLAUDE.md
