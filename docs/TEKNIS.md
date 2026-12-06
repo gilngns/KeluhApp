@@ -221,21 +221,24 @@ Service worker hanya menyimpan cangkang aplikasi, tidak menyimpan hasil analisis
 ```text
 KeluhApp/
 ├── backend/
-│   ├── app/          # main.py, features.py, transcribe.py, scoring.py, distortions.py, reframe.py, safety.py, voice.py
+│   ├── app/          # main.py, sahut.py (obrolan), reframe.py (kartu), luar_curhat.py, safety.py, transcribe.py, ...
 │   ├── ml/           # training model emosi (sudah selesai; disimpan sebagai bukti)
 │   ├── models/
-│   ├── scripts/      # doctor, eval_reframe, bench
-│   └── tests/
+│   ├── scripts/      # doctor, eval_reframe, bench, buat_suara
+│   ├── tests/
+│   └── Dockerfile
 ├── frontend/
 │   ├── app/          # landing, /pasang, /tentang (Next.js)
 │   ├── components/   # landing/: hero langit, coba, cara kerja, napas
+│   ├── Dockerfile    # build statis + Nginx untuk docker compose
 │   └── public/
-│       ├── ruang/    # ruang curhat: app.js, api.js, hasil.js, perekam
+│       ├── ruang/    # ruang curhat: app.js, api.js, hasil.js, baterai.js, nav.js, perekam
 │       ├── maskot/   # ekspresi Nuvo
 │       ├── nuvo/     # tepian nuvo untuk transisi
 │       └── sw.js     # satu service worker untuk seluruh situs
-├── deploy/           # nginx, systemd, setup_vps.sh, duckdns.sh
+├── deploy/           # nginx, systemd, setup_vps.sh (pasang pertama), update.sh (CD), duckdns.sh
 ├── docs/
+├── docker-compose.yml  # ollama + unduh model + api + web
 ├── dev.sh
 └── dev.ps1
 ```

@@ -18,10 +18,25 @@
   <img src="https://img.shields.io/badge/React-19-61DAFB?logo=react&logoColor=white" alt="React 19"/>
   <img src="https://img.shields.io/badge/Tailwind%20CSS-4-38BDF8?logo=tailwindcss&logoColor=white" alt="Tailwind CSS 4"/>
   <img src="https://img.shields.io/badge/FastAPI-Python-009688?logo=fastapi&logoColor=white" alt="FastAPI"/>
-  <img src="https://img.shields.io/badge/Whisper-on--device-412991?logo=openai&logoColor=white" alt="Whisper on-device"/>
-  <img src="https://img.shields.io/badge/Ollama-Qwen2.5-0f2d5c?logo=ollama&logoColor=white" alt="Ollama Qwen2.5"/>
+  <img src="https://img.shields.io/badge/Ollama-Qwen2.5%20%C2%B7%20Gemma3-0f2d5c?logo=ollama&logoColor=white" alt="Ollama Qwen2.5 dan Gemma3"/>
   <img src="https://img.shields.io/badge/PWA-Ready-2b7a80?logo=pwa&logoColor=white" alt="PWA Ready"/>
+  <img src="https://github.com/gilngns/KeluhApp/actions/workflows/ci.yml/badge.svg" alt="Status CI"/>
 </p>
+
+## Coba langsung
+
+<table>
+  <tr>
+    <td width="190" align="center"><img src="docs/images/qr-keluhapp.svg" alt="QR code ke https://keluhapp.my.id" width="170"/></td>
+    <td>
+      <strong><a href="https://keluhapp.my.id">keluhapp.my.id</a></strong><br/><br/>
+      Pindai QR ini dengan kamera HP. Ruang curhat dibuat untuk HP: di laptop, situsnya hanya menampilkan
+      halaman depan.<br/><br/>
+      Setelah terbuka, Keluh bisa dipasang ke layar utama seperti aplikasi (Chrome: menu <strong>⋮</strong> →
+      <em>Tambahkan ke layar utama</em>; Safari: <em>Bagikan</em> → <em>Tambahkan ke Layar Utama</em>).
+    </td>
+  </tr>
+</table>
 
 ## Kenapa Keluh?
 
@@ -38,34 +53,92 @@ Keluh hadir di titik paling awal: saat seseorang hanya butuh didengar, sebelum b
 
 ## Tentang
 
-Ceritakan isi pikiranmu 30–45 detik ke Nuvo, lewat suara atau tulisan. Keluh lalu:
+Ngobrol dengan Nuvo lewat suara atau tulisan. Keluh lalu:
 
 - **mendengarkan** ketegangan di nada suaramu dan pola pikir di kata-katamu (pendekatan CBT),
 - **memberi sudut pandang baru** dan satu langkah kecil yang bisa dilakukan sekarang,
+- **mencatat baterai mentalmu** dari cerita seminggu terakhir, langsung di HP-mu,
 - **mengarahkan ke bantuan profesional** (Healing119) saat ada tanda krisis.
 
-Analisis AI berjalan di server sendiri, dan ceritamu bisa dihapus kapan saja. Pesan balasan dibacakan lewat
-ElevenLabs: yang dikirim hanya teks balasan itu, termasuk ringkasan singkat ceritamu, bukan rekaman atau transkrip lengkapmu.
+Analisis AI berjalan di server sendiri, tanpa akun dan tanpa database; ceritamu bisa dihapus kapan saja.
+Dua layanan luar dipakai seperlunya: Groq menyalin rekaman suara jadi tulisan, dan ElevenLabs membacakan jawaban
+Nuvo di obrolan suara (yang dikirim hanya teks jawaban itu). Rinciannya ada di [docs/TEKNIS.md](docs/TEKNIS.md).
 
 <p align="center">
   <img src="docs/images/keluh-carousel.svg" alt="Logo Keluh App berubah jadi carousel tujuh layar HP yang terus berputar" width="100%"/>
 </p>
 
-<p align="center">
-  <a href="https://github.com/gilngns/KeluhApp/releases/download/media/keluh-carousel.webm"><img src="https://img.shields.io/badge/Video%20transparan-WebM%201080p60-0f2d5c?style=flat-square" alt="Unduh video transparan WebM 1080p60"/></a>
-  <a href="https://github.com/gilngns/KeluhApp/releases/download/media/keluh-carousel.mp4"><img src="https://img.shields.io/badge/Video-MP4%201080p60-2b7a80?style=flat-square" alt="Unduh video MP4 1080p60"/></a>
-</p>
+## Menjalankan di laptop sendiri
 
-## Menjalankan
+### Cara A: Docker (satu perintah, disarankan)
+
+Butuh [Docker Desktop](https://www.docker.com/products/docker-desktop/) dan ruang disk ±10 GB.
 
 ```bash
-git clone https://github.com/gilngns/KeluhApp.git && cd KeluhApp
-ollama pull qwen2.5:3b
-ollama pull gemma3:4b
-./dev.sh setup && ./dev.sh      # Windows: .\dev.ps1 setup  lalu  .\dev.ps1
+git clone https://github.com/gilngns/KeluhApp.git
+cd KeluhApp
+docker compose up --build
 ```
 
-Buka **http://localhost:3000**. Butuh Python 3.11+, Node.js 20+, FFmpeg, dan Ollama.
+Buka **http://localhost:3000**. Saat dijalankan lokal, ruang curhat bisa dicoba langsung dari laptop.
+
+Pertama kali, Docker mengunduh model AI (±5 GB) di latar belakang. Selama itu aplikasi sudah bisa dibuka, tetapi
+Nuvo baru bisa menjawab setelah unduhan selesai. Pantau dengan `docker compose logs -f ollama-pull`.
+
+### Cara B: tanpa Docker
+
+Butuh Python 3.11+, Node.js 20+, FFmpeg, dan [Ollama](https://ollama.com).
+
+```bash
+git clone https://github.com/gilngns/KeluhApp.git
+cd KeluhApp
+./dev.sh setup      # Windows PowerShell: .\dev.ps1 setup
+./dev.sh            # Windows PowerShell: .\dev.ps1
+```
+
+`setup` memasang dependensi, membuat `backend/.env`, mengunduh model Ollama, lalu memeriksa semuanya.
+Buka **http://localhost:3000**.
+
+### Kunci API (opsional)
+
+Tanpa kunci apa pun Keluh tetap jalan sepenuhnya di mesinmu. Untuk pengalaman seperti versi online, isi di
+`backend/.env` (disalin otomatis dari `backend/.env.example`):
+
+| Variabel | Gunanya | Tanpa kunci |
+|---|---|---|
+| `GROQ_API_KEY` | menyalin suara jadi tulisan dengan cepat | disalin Whisper di mesinmu (lebih lambat) |
+| `ELEVENLABS_API_KEY`, `ELEVENLABS_VOICE_ID` | suara Nuvo di obrolan suara | jawaban Nuvo tampil sebagai tulisan |
+
+Setelah mengubah `.env`, jalankan ulang (`docker compose up` atau `./dev.sh`).
+
+### Kalau ada kendala
+
+| Gejala | Solusi |
+|---|---|
+| Nuvo tidak menjawab / kartu hanya berisi pola sederhana | Model Ollama belum siap. Docker: tunggu `ollama-pull` selesai. Tanpa Docker: `ollama pull qwen2.5:3b` dan `ollama pull gemma3:4b`. |
+| Mikrofon tidak bisa dipakai | Buka lewat `http://localhost:3000` (bukan alamat IP), lalu izinkan mikrofon di browser. |
+| Port 3000 atau 8000 sudah dipakai | Hentikan aplikasi lain yang memakai port itu, lalu jalankan ulang. |
+| `running scripts is disabled` di PowerShell | `Set-ExecutionPolicy -Scope CurrentUser RemoteSigned` |
+
+## Struktur
+
+```
+KeluhApp/
+├── backend/            API FastAPI: transkripsi, model emosi suara, analisis CBT, keamanan krisis
+│   ├── app/            kode server
+│   ├── ml/             cara model emosi dilatih
+│   ├── models/         model emosi suara yang sudah dilatih
+│   ├── scripts/        cek lingkungan, evaluasi, benchmark
+│   └── tests/          pengujian (pytest)
+├── frontend/           Next.js: halaman depan, /pasang, /tentang
+│   └── public/ruang/   ruang curhat (PWA): obrolan, beranda baterai mental, statistik
+├── deploy/             Nginx, systemd, skrip pasang & pembaruan VPS
+├── docs/               latar belakang, riset, detail teknis, atribusi
+└── docker-compose.yml  menjalankan semuanya dengan satu perintah
+```
+
+Pengujian: `cd backend && pytest -q` dan `cd frontend && npm run typecheck && npm run build`. Setiap push ke
+`main` diuji otomatis di GitHub Actions, lalu dipasang ke keluhapp.my.id bila lolos.
 
 ## Tim
 

@@ -7,10 +7,23 @@ $ErrorActionPreference = "Stop"
 Set-Location $PSScriptRoot
 
 if ($Mode -eq "setup") {
+    # Prasyarat: beri tahu yang kurang sekaligus, jangan gagal di tengah jalan
+    $kurang = @()
+    foreach ($p in @(@("python", "Python 3.11+ (python.org)"), @("node", "Node.js 20+ (nodejs.org)"), @("ffmpeg", "FFmpeg (winget install ffmpeg)"))) {
+        if (-not (Get-Command $p[0] -ErrorAction SilentlyContinue)) { $kurang += $p[1] }
+    }
+    if ($kurang.Count -gt 0) { Write-Host "Pasang dulu: $($kurang -join ', ')"; exit 1 }
     python -m venv backend\.venv
     backend\.venv\Scripts\pip.exe install -r backend\requirements-dev.txt
     if (-not (Test-Path backend\.env)) { Copy-Item backend\.env.example backend\.env }
     Push-Location frontend; npm install; Pop-Location
+    # Model bahasa (±5 GB, sekali saja). Tanpa Ollama aplikasi tetap jalan dengan detektor pola sederhana.
+    if (Get-Command ollama -ErrorAction SilentlyContinue) {
+        ollama pull qwen2.5:3b
+        ollama pull gemma3:4b
+    } else {
+        Write-Host "Ollama belum terpasang (ollama.com). Setelah dipasang: ollama pull qwen2.5:3b; ollama pull gemma3:4b"
+    }
     Push-Location backend; .\.venv\Scripts\python.exe -m scripts.doctor; Pop-Location
     exit 0
 }
