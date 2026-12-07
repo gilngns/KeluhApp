@@ -396,7 +396,10 @@ def test_outside_curhat_detector_is_careful():
               "pengen bundir aja deh", "gimana cara bundir", "cara gantung diri",
               "kamu bisa dengerin aku nggak?", "menurutmu aku harus gimana sama pacarku?",
               "kerjaanku numpuk banget minggu ini", "gue baru diputusin pacar", "mama marahin aku terus soal nilai",
-              "hari ini aku nggak tau harus mulai dari mana", "aku nggak tahu cara ngomong ke ortu soal kuliah"):
+              "hari ini aku nggak tau harus mulai dari mana", "aku nggak tahu cara ngomong ke ortu soal kuliah",
+              # curhat berbentuk pertanyaan soal diri/hidup: jangan dikira permintaan how-to
+              "gimana caranya aku hadapi dosen yang galak", "aku bingung cara mikirin masa depan sama pacarku",
+              "kenapa ya kerjaanku selalu cara gitu bikin aku down", "gimana cara aku jelasin ke ortu soal kuliah"):
         assert not bukan_curhat(t), t
 
 

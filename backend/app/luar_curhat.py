@@ -66,6 +66,11 @@ def bukan_curhat(teks: str) -> bool:
         return False
     if _PERASAAN.search(teks):
         return False  # ada perasaan: curhat, walau sambil minta tolong ("capek ngerjain landing page")
-    if _MINTA.search(teks) or _PERINTAH.search(teks) or _TANYA.search(teks):
-        return True   # minta dikerjakan/dijelaskan tanpa satu pun kata perasaan
-    return not (_DIRI.search(teks) or _HIDUP.search(teks))
+    bercerita = bool(_DIRI.search(teks) or _HIDUP.search(teks))  # cerita soal diri/hidup sendiri
+    if _MINTA.search(teks) or _PERINTAH.search(teks):
+        return True   # perintah kerja jelas ("bikinin", "buatin"): di luar curhat walau ada "aku" (objek)
+    # pertanyaan ("gimana cara ...") hanya di luar curhat kalau BUKAN sedang bercerita soal diri/hidup;
+    # "gimana caranya aku hadapi dosen galak" tetap curhat, bukan permintaan how-to
+    if _TANYA.search(teks):
+        return not bercerita
+    return not bercerita
