@@ -409,3 +409,12 @@ def test_perintah_tutup_obrolan_dikenali():
     for u in ("jangan udahan dulu", "aku belum mau udahan", "nggak usah stop",
               "aku bilang stop ke dia", "ceritanya dia tiba-tiba stop kerja"):
         assert sahut.aturan(u) != "selesai", u
+
+
+def test_sapaan_dikenali_walau_ada_filler():
+    from app import sahut
+    for u in ("halo", "oh halo", "eh halo", "ya halo", "eh hai", "hmm halo", "selamat pagi", "halo nuvo"):
+        assert sahut.aturan(u) == "sapa", u
+    # tetap cerita, bukan sapaan
+    for u in ("oh iya aku capek", "ya aku bingung banget", "eh tadi aku jatuh"):
+        assert sahut.aturan(u) != "sapa", u

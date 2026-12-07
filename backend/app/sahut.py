@@ -58,7 +58,9 @@ _ATURAN = (
     ("dengar", re.compile(r"\b(kamu|lu|lo)\b.*\bdengerin?\b.*\b(nggak|gak|ga|enggak|kan)\b|\bdengar (nggak|gak|ga)\b", re.I), 8),
     ("izin", re.compile(r"\b(boleh|mau|pengen|pingin|ingin|bisa)\b.*\b(cerita|curhat|ngobrol)\b"
                         r"|\b(cerita|curhat)\b.*\b(boleh|dong)\b", re.I), 8),
-    ("sapa", re.compile(r"^\W*(h+a+i+|h[ae]l+o+|hay|hey|hei|(selamat )?(pagi|siang|sore|malam)|assalamu)", re.I), 4),
+    # filler di depan ("oh halo", "eh hai", "ya halo") tetap dihitung sapaan, bukan cerita
+    ("sapa", re.compile(r"^\W*((oh|eh|em|hmm+|ya|yo|woi|hei)\W+)?"
+                        r"(h+a+i+|h[ae]l+o+|hay|hey|hei|(selamat )?(pagi|siang|sore|malam)|assalamu)", re.I), 4),
     ("panggil", re.compile(_NAMA + r"|\bada orang\b|\b(kamu )?(masih )?(di ?situ|di ?sana) (nggak|gak|ga|kan)\b", re.I), 5),
     ("makasih", re.compile(r"\b(makasih|terima kasih|thank)", re.I), 4),
 )
