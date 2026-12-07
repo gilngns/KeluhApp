@@ -150,8 +150,10 @@ def _potong(teks: str) -> str:
     return hasil.strip()
 
 
-def bersihkan(teks: str) -> str | None:
+def bersihkan(teks: str | None) -> str | None:
     """Jawaban model yang layak diucapkan, atau None."""
+    if not teks:  # cloud/lokal bisa balik None atau kosong: jangan sampai jadi string "None"
+        return None
     teks = re.sub(r"^\W*nuvo\s*:", "", " ".join(str(teks).split()), flags=re.I).strip().strip('"“”')
     teks = _potong(teks)
     if not any(c.isalpha() for c in teks):
@@ -170,7 +172,9 @@ def jawab(ucapan: str, riwayat: list[tuple[str, str]]) -> str | None:
     pesan.append({"role": "user", "content": ucapan[:800]})
     try:
         # Cloud dulu (bila diatur) lalu gemma lokal sebagai cadangan.
-        teks = llm.balas(pesan, model_lokal=settings.chat_model, suhu=0.8, maks_token=70,
+        # 150, bukan 70: di cloud (Haiku 5.5) jatah terlalu kecil membuat jawaban kepotong di tengah
+        # (finish=length) dan kadang balik kosong. Yang ditampilkan tetap dipangkas _potong ke MAKS_HURUF.
+        teks = llm.balas(pesan, model_lokal=settings.chat_model, suhu=0.8, maks_token=150,
                          timeout_lokal=settings.sahut_timeout, top_p=0.9, repeat_penalty=1.15, num_ctx=2048)
         return bersihkan(teks)
     except Exception as exc:  # noqa: BLE001 - pakai kalimat cadangan; isi obrolan tidak dicatat

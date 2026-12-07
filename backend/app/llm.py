@@ -63,8 +63,12 @@ def balas(messages: list[dict], *, model_lokal: str, suhu: float, maks_token: in
     format_schema: skema JSON untuk kartu — di lokal jadi `format` Ollama, di cloud jadi response_format json_object."""
     if awan_aktif():
         try:
-            return _awan(messages, model=model_awan or settings.cloud_model, suhu=suhu, maks_token=maks_token,
+            teks = _awan(messages, model=model_awan or settings.cloud_model, suhu=suhu, maks_token=maks_token,
                          top_p=top_p, json_mode=format_schema is not None, timeout=timeout_awan or settings.cloud_timeout)
+            if teks and teks.strip():
+                return teks
+            # content kosong/null (mis. jatah token habis sebelum teks selesai): pakai lokal, jangan balik kosong
+            log.warning("Model awan balik kosong, pakai model lokal")
         except Exception as exc:  # noqa: BLE001 - jatuh ke lokal; isi cerita tidak dicatat
             log.warning("Model awan gagal (%s), pakai model lokal", type(exc).__name__)
 
