@@ -50,7 +50,9 @@ _NAMA = r"\bn[uo]+[fvpb]+[ou]+\b"  # "Nuvo" sering tersalin "Novo", "Nufo", "Nup
 # (jenis, pola, paling banyak kata): hanya yang jelas; selain ini dianggap cerita
 _ATURAN = (
     ("selesai", re.compile(r"\b(udah|sudah|aku) (lega|plong|puas)\b|\b(udahan|sekian) (dulu|aja)\b"
-                           r"|\b(udah|sudah|segitu|itu) (itu )?(aja|dulu) (ceritaku|ceritanya|curhatnya)\b", re.I), 8),
+                           r"|\b(udah|sudah|segitu|itu) (itu )?(aja|dulu) (ceritaku|ceritanya|curhatnya)\b"
+                           # perintah tutup polos di awal ucapan ("udahan", "stop", "aku udahan", "oke stop")
+                           r"|^\W*(ya |yaudah |oke |ok )?(aku |gue |gw )?(udahan|stop|selesai)\b", re.I), 8),
     ("kabar", re.compile(r"\b(apa kabar|gimana kabar)", re.I), 6),
     ("siapa", re.compile(r"\b(kamu|lu|lo) (itu )?siapa\b|\bsiapa (kamu|lu|lo|nama)", re.I), 6),
     ("dengar", re.compile(r"\b(kamu|lu|lo)\b.*\bdengerin?\b.*\b(nggak|gak|ga|enggak|kan)\b|\bdengar (nggak|gak|ga)\b", re.I), 8),
@@ -60,7 +62,7 @@ _ATURAN = (
     ("panggil", re.compile(_NAMA + r"|\bada orang\b|\b(kamu )?(masih )?(di ?situ|di ?sana) (nggak|gak|ga|kan)\b", re.I), 5),
     ("makasih", re.compile(r"\b(makasih|terima kasih|thank)", re.I), 4),
 )
-_MENOLAK = re.compile(r"\b(nggak|gak|ga|enggak|tidak|jangan|malas|males|belum)\s+(mau|pengen|ingin|bisa|boleh|usah|lega|puas)\b",
+_MENOLAK = re.compile(r"\b(nggak|gak|ga|enggak|tidak|jangan|malas|males|belum)\s+(mau|pengen|ingin|bisa|boleh|usah|lega|puas|udahan|stop)\b",
                       re.I)
 
 SYSTEM = """Kamu Nuvo, sohib yang lagi dengerin temennya curhat lewat suara. Ngomongnya kayak lagi nongkrong berdua.

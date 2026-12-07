@@ -398,3 +398,14 @@ def test_outside_curhat_detector_is_careful():
               "kerjaanku numpuk banget minggu ini", "gue baru diputusin pacar", "mama marahin aku terus soal nilai",
               "hari ini aku nggak tau harus mulai dari mana", "aku nggak tahu cara ngomong ke ortu soal kuliah"):
         assert not bukan_curhat(t), t
+
+
+def test_perintah_tutup_obrolan_dikenali():
+    from app import sahut
+    for u in ("udahan", "stop", "aku udahan", "oke stop", "udahan ya", "yaudah stop dulu",
+              "udah lega", "udahan dulu", "aku plong", "selesai", "sekian dulu"):
+        assert sahut.aturan(u) == "selesai", u
+    # jangan tutup kalau justru menolak, atau "stop" cuma bagian cerita
+    for u in ("jangan udahan dulu", "aku belum mau udahan", "nggak usah stop",
+              "aku bilang stop ke dia", "ceritanya dia tiba-tiba stop kerja"):
+        assert sahut.aturan(u) != "selesai", u

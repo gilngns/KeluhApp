@@ -10,8 +10,8 @@
 (function () {
   var MAX_SECONDS = 60;           // satu giliran
   // ms
-  var JEDA_PENDEK = 1000;         // diam sesudah ucapan pendek ("hai", "boleh cerita?"): Nuvo langsung nyaut
-  var JEDA_GILIRAN = 1700;        // diam sesudah bercerita: diberi waktu mikir dulu
+  var JEDA_PENDEK = 650;          // diam sesudah ucapan pendek ("hai", "boleh cerita?"): Nuvo langsung nyaut
+  var JEDA_GILIRAN = 1000;        // diam sesudah bercerita: sedikit ruang mikir, tapi tetap cepat nyaut
   var JEDA_DRAF = 350;            // diam sebentar: server mulai menyiapkan jawaban, dipakai bila diamnya berlanjut
   var SELANG_CICIL = 1500;        // tanpa jeda (mis. bising): potongan tetap dikirim agar server bisa menilai sudah diam
   var PENDEK = 1500;              // total bicara di bawah ini dianggap ucapan pendek
