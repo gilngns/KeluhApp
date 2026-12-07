@@ -82,7 +82,13 @@ class Settings:
 
     # Sesi
     session_ttl_seconds: int = int(_env("ECHO_SESSION_TTL", "1800"))
-    max_sessions: int = int(_env("ECHO_MAX_SESSIONS", "50"))
+    # 120, bukan 50: saat penuh sesi tertua ditendang (sessions.py), jadi batas terlalu kecil bikin pengguna yang
+    # sedang jeda mudah tergusur oleh lonjakan/penyalahgunaan pembuatan sesi. 120 masih jauh di bawah MemoryMax VPS.
+    max_sessions: int = int(_env("ECHO_MAX_SESSIONS", "120"))
+
+    # Swagger/OpenAPI (/api/docs, /api/openapi.json): berguna saat development, tapi di produksi hanya membocorkan
+    # seluruh permukaan API. Default mati; nyalakan dengan ECHO_DOCS=1 saat perlu.
+    enable_docs: bool = _env("ECHO_DOCS", "").strip() in ("1", "true", "yes")
 
     # CORS (untuk development; di produksi frontend & API satu domain via Nginx)
     cors_origins: tuple[str, ...] = tuple(

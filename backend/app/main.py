@@ -89,7 +89,8 @@ async def lifespan(_: FastAPI):
 
 
 app = FastAPI(title="Keluh API", version="1.0.0", lifespan=lifespan,
-              docs_url="/api/docs", openapi_url="/api/openapi.json", redoc_url=None)
+              docs_url="/api/docs" if settings.enable_docs else None,
+              openapi_url="/api/openapi.json" if settings.enable_docs else None, redoc_url=None)
 app.add_middleware(UploadGuard, gate=consent.problem)  # ditambahkan lebih dulu = berada di dalam CORS, agar 413/503 terbaca browser
 app.add_middleware(
     CORSMiddleware,
