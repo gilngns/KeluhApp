@@ -43,6 +43,11 @@ def _awan(messages: list[dict], *, model: str, suhu: float, maks_token: int,
         body["top_p"] = top_p
     if json_mode:
         body["response_format"] = {"type": "json_object"}
+    # Model Claude (mis. Haiku 5.5) default "mikir" dulu; untuk tugas terstruktur di sini thinking cuma
+    # menghabiskan jatah token (kartu balik kosong, lalu jatuh ke detektor pola yang kasar) tanpa menambah
+    # kualitas. Matikan untuk model Claude; model lain tidak mengenal param ini jadi tidak dikirimi.
+    if "claude" in model.lower():
+        body["thinking"] = {"type": "disabled"}
     req = urllib.request.Request(
         settings.cloud_url.rstrip("/") + "/chat/completions",
         data=json.dumps(body).encode(),
