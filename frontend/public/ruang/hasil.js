@@ -82,6 +82,13 @@
     if (topik && topik.length) m.k = topik.slice(0, 2);
     simpanMomen(momen().concat(m));
   }
+  // seberapa membantu sesi ini menurut pengguna (0..2): dicatat di catatan cerita yang waktunya sama
+  function nilaiMomen(t, r) {
+    var a = momen();
+    for (var i = a.length - 1; i >= 0; i--) {
+      if (a[i].t === t) { a[i].r = r; simpanMomen(a); return; }
+    }
+  }
 
   // ---- "Baterai mental": pola topik x perasaan dari catatan di perangkat ini ----
   // Model hanya memberi label per cerita; pola dihitung di sini dengan aturan tetap, jadi tidak bisa mengarang.
@@ -432,6 +439,32 @@
     return b;
   }
 
+  // tanya singkat: sesi ini kerasa membantu nggak? Jawaban hanya di HP ini (statistik), tidak dikirim ke server.
+  var PILIH_NILAI = [
+    { r: 0, teks: 'Belum ngebantu' },
+    { r: 1, teks: 'Lumayan' },
+    { r: 2, teks: 'Ngebantu banget' }
+  ];
+  var NILAI_SOFT = 'self-start rounded-full px-gutter-md py-gutter-sm font-label text-label-lg bg-light-surface-container-low dark:bg-dark-surface-container-low text-light-on-surface dark:text-dark-on-surface';
+  function kartuNilai(t) {
+    var b = el('section', 'flex flex-col gap-gutter-sm');
+    b.appendChild(el('h3', JUDUL, 'Sesi ini kerasa ngebantu nggak?'));
+    var baris = el('div', 'flex flex-wrap gap-gutter-sm');
+    var semua = [];
+    PILIH_NILAI.forEach(function (n) {
+      var bt = tombol(NILAI_SOFT, n.teks, function () {
+        nilaiMomen(t, n.r);
+        semua.forEach(function (x) { x.disabled = true; });
+        bt.className = TOMBOL; // yang dipilih jadi menonjol
+        b.appendChild(el('p', LEMAH, 'Makasih, catatanmu kesimpen di HP ini aja.'));
+      });
+      semua.push(bt);
+      baris.appendChild(bt);
+    });
+    b.appendChild(baris);
+    return b;
+  }
+
   // sid & pesan diberikan hanya untuk hasil baru: tombol hapus dari server & pesan suara. Riwayat lama tampil tanpa itu.
   function kartu(h, sid, pesan) {
     var k = el('article', 'kartu-hasil w-full flex flex-col gap-gutter-lg text-left');
@@ -482,6 +515,7 @@
     if (h.cadangan) isi.appendChild(el('p', LEMAH, 'Kali ini Nuvo cuma bisa membaca ceritamu sekilas. Coba lagi nanti ya.'));
     d.appendChild(isi);
     if (isi.childNodes.length) k.appendChild(d); // tanpa isi tambahan, tidak perlu "Lihat selengkapnya"
+    if (sid) k.appendChild(kartuNilai(h.t)); // tanya "membantu nggak?" hanya di hasil baru, bukan riwayat
     if (sid) k.appendChild(tombolHapus(sid));
     return k;
   }

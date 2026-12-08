@@ -155,7 +155,8 @@ export default function Coba() {
           </div>
           {tahap === "balas" && (
             <div className="rise-in mt-4 flex flex-wrap items-center gap-x-3 gap-y-2 md:mt-6 md:flex-col">
-              <a href="/ruang/index.html" className="btn-primary">
+              {/* Dari contoh di landing: langsung ke ruang curhat, tanpa memicu dialog pasang PWA dulu. */}
+              <a href="/ruang/index.html" data-bypass-install className="btn-primary">
                 Lanjut cerita di Keluh
               </a>
               <p className="text-xs text-ink-soft">Ini contoh balasan. Yang asli ada di ruang curhat.</p>
