@@ -137,8 +137,7 @@ export default function TentangPage() {
     <main className="mx-auto w-full max-w-6xl px-5 pb-20 md:px-8">
       <header className="flex items-center gap-6 py-8 md:py-12">
         <div className="max-w-2xl">
-          <p className="eyebrow">Untuk juri dan yang penasaran</p>
-          <h1 className="mt-3 font-display text-[clamp(2rem,4vw,3rem)] leading-tight tracking-[-0.02em] text-ink">
+          <h1 className="font-display text-[clamp(2rem,4vw,3rem)] leading-tight tracking-[-0.02em] text-ink">
             Gimana Nuvo <span className="text-lagoon">mendengarkan</span>
           </h1>
           <p className="mt-3 text-lg leading-relaxed text-ink-soft">
