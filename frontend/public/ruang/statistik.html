@@ -6,9 +6,9 @@
         (navigator.connection && navigator.connection.saveData)) document.documentElement.classList.add('hemat');
       if (/^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname)) return;
       var ua = navigator.userAgent;
-      var hp = matchMedia('(hover: none) and (pointer: coarse)').matches || /android|iphone|ipad|ipod/i.test(ua) ||
+      var phone = matchMedia('(hover: none) and (pointer: coarse)').matches || /android|iphone|ipad|ipod/i.test(ua) ||
         (/macintosh/i.test(ua) && navigator.maxTouchPoints > 1);
-      if (!hp) location.replace('/?buka-di-hp');
+      if (!phone) location.replace('/?buka-di-hp');
     })();
   </script>
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
@@ -20,7 +20,7 @@
   <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
   <script>
     var h = document.documentElement; h.classList.add('tunggu-aset'); setTimeout(function () { h.classList.add('halaman-siap'); }, 800);
-    try { var tema = localStorage.getItem('keluh-theme'); if (tema === 'blue' || tema === 'dark') document.documentElement.classList.add('dark'); } catch (e) {}
+    try { var theme = localStorage.getItem('keluh-theme'); if (theme === 'blue' || theme === 'dark') document.documentElement.classList.add('dark'); } catch (e) {}
   </script>
   <link rel="stylesheet" href="ruang.css">
   <link href="https://fonts.googleapis.com/css2?family=Caprasimo&amp;family=DynaPuff:wght@600&amp;family=Gluten:wght@700&amp;family=Shrikhand&amp;display=swap" rel="stylesheet">
@@ -140,7 +140,7 @@
 
   <div id="nav-bawah" data-aktif="statistik"></div>
 
-  <script src="hasil.js"></script>
-  <script src="baterai.js"></script>
+  <script src="result.js"></script>
+  <script src="battery.js"></script>
   <script src="nav.js"></script>
 </body></html>

@@ -138,7 +138,7 @@ Bahasa Indonesia, 30 detik, 72 kata (*Indonesian Emotional Speech*, lihat atribu
   bebas oleh `gemma3:4b` lokal dengan ingatan 8 giliran. Suara jawaban dibuat ElevenLabs `eleven_v3` dengan penanda rasa, dialirkan lewat `/sahut/suara` dan diputar selagi dibuat (yang
   dikirim hanya teks jawaban); Flash dicoba dan terdengar datar (`ECHO_SAHUT_TTS_MODEL` untuk kembali). Sapaan, izin bercerita, penutup obrolan, dan cadangan bila model mati memakai kalimat baku yang sudah direkam
   (hemat kredit); jawaban lain dibatasi sekitar 12 kata. Rekamannya
-  (`frontend/public/suara/`, `backend/scripts/buat_suara.py`). Qwen 3B ditolak untuk jawaban bebas: diuji berdampingan,
+  (`frontend/public/suara/`, `backend/scripts/make_voice.py`). Qwen 3B ditolak untuk jawaban bebas: diuji berdampingan,
   sering mengulang dan salah tangkap. Tombol "Aku udah lega" memanggil `/selesai`: seluruh giliran dianalisis nada
   suaranya, transkripnya masuk `/reframe`, dan ringkasan tampil tanpa pesan suara. Total suara per obrolan dibatasi 6 menit.
   Terukur di laptop (RTX 3050 Ti 4 GB): jawaban teks ±2 dtk sesudah ucapan terkirim, suara v3 mulai berbunyi ±0,9 dtk sesudahnya (alirkan, bukan tunggu utuh). GPU hanya memuat satu
@@ -229,7 +229,7 @@ KeluhApp/
 │   ├── app/          # main.py, sahut.py (obrolan), reframe.py (kartu), luar_curhat.py, safety.py, transcribe.py, ...
 │   ├── ml/           # training model emosi (sudah selesai; disimpan sebagai bukti)
 │   ├── models/
-│   ├── scripts/      # doctor, eval_reframe, bench, buat_suara
+│   ├── scripts/      # doctor, eval_reframe, bench, make_voice
 │   ├── tests/
 │   └── Dockerfile
 ├── frontend/

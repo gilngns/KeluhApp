@@ -3,14 +3,14 @@
 import { useEffect, useRef, useState } from "react";
 
 const FASE = [
-  { id: "tarik", teks: "Tarik napas", detik: 4, skala: 1 },
-  { id: "tahan", teks: "Tahan", detik: 4, skala: 1 },
-  { id: "hembus", teks: "Hembuskan pelan", detik: 6, skala: 0.62 },
+  { id: "tarik", text: "Tarik napas", detik: 4, skala: 1 },
+  { id: "tahan", text: "Tahan", detik: 4, skala: 1 },
+  { id: "hembus", text: "Hembuskan pelan", detik: 6, skala: 0.62 },
 ] as const;
 const PUTARAN = 3;
 
-export default function Napas() {
-  const [jalan, setJalan] = useState(false);
+export default function Breath() {
+  const [running, setRunning] = useState(false);
   const [f, setF] = useState(0);
   const [putaran, setPutaran] = useState(0);
   const [sisa, setSisa] = useState(0);
@@ -18,7 +18,7 @@ export default function Napas() {
   const timer = useRef<ReturnType<typeof setInterval>>(undefined);
 
   useEffect(() => {
-    if (!jalan) return;
+    if (!running) return;
     setSisa(FASE[f].detik);
     timer.current = setInterval(() => setSisa((s) => s - 1), 1000);
     const pindah = setTimeout(() => {
@@ -27,25 +27,25 @@ export default function Napas() {
         setPutaran(putaran + 1);
         return setF(0);
       }
-      setJalan(false);
+      setRunning(false);
       setSelesai(true);
     }, FASE[f].detik * 1000);
     return () => {
       clearInterval(timer.current);
       clearTimeout(pindah);
     };
-  }, [jalan, f, putaran]);
+  }, [running, f, putaran]);
 
-  const mulai = () => {
+  const start = () => {
     setSelesai(false);
     setPutaran(0);
     setF(0);
-    setJalan(true);
+    setRunning(true);
   };
 
   const fase = FASE[f];
-  const skala = jalan ? fase.skala : 0.62;
-  const nuvo = selesai ? "bahagia" : jalan ? "lega" : "memeluk";
+  const skala = running ? fase.skala : 0.62;
+  const nuvo = selesai ? "bahagia" : running ? "lega" : "memeluk";
 
   return (
     <div className="flex flex-col items-center text-center">
@@ -57,7 +57,7 @@ export default function Napas() {
             style={{
               inset: `${(1 - k) * 50}%`,
               transform: `scale(${skala})`,
-              transition: `transform ${jalan ? fase.detik : 0.8}s cubic-bezier(0.45, 0, 0.35, 1) ${i * 0.12}s`,
+              transition: `transform ${running ? fase.detik : 0.8}s cubic-bezier(0.45, 0, 0.35, 1) ${i * 0.12}s`,
             }}
           />
         ))}
@@ -65,16 +65,16 @@ export default function Napas() {
       </div>
 
       <p aria-live="polite" className="mt-6 min-h-[2.6rem] font-display text-[clamp(1.6rem,3vw,2.2rem)] text-ink">
-        {jalan ? `${fase.teks} · ${Math.max(sisa, 1)}` : selesai ? "Nah. Gimana rasanya sekarang?" : "Ikuti lingkarannya, tiga putaran."}
+        {running ? `${fase.text} · ${Math.max(sisa, 1)}` : selesai ? "Nah. Gimana rasanya sekarang?" : "Ikuti lingkarannya, tiga putaran."}
       </p>
-      {jalan && <p className="mt-1 text-sm text-ink/70">Putaran {putaran + 1} dari {PUTARAN}</p>}
+      {running && <p className="mt-1 text-sm text-ink/70">Putaran {putaran + 1} dari {PUTARAN}</p>}
       <div className="mt-6 flex flex-wrap justify-center gap-3">
-        {jalan ? (
-          <button type="button" onClick={() => setJalan(false)} className="btn-secondary">
+        {running ? (
+          <button type="button" onClick={() => setRunning(false)} className="btn-secondary">
             Berhenti
           </button>
         ) : (
-          <button type="button" onClick={mulai} className="btn-primary">
+          <button type="button" onClick={start} className="btn-primary">
             {selesai ? "Ulangi" : "Mulai napas"}
           </button>
         )}

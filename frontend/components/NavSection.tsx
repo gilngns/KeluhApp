@@ -2,7 +2,7 @@
 
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 
-const BAGIAN = [
+const SECTIONS = [
   ["Beranda", "beranda"],
   ["Contoh", "contoh"],
   ["Coba", "coba"],
@@ -13,15 +13,15 @@ const BAGIAN = [
   ["Pasang", "pasang"],
 ] as const;
 
-export default function NavBagian() {
+export default function NavSection() {
   const nav = useRef<HTMLElement>(null);
-  const [aktif, setAktif] = useState<string | null>(null);
+  const [active, setActive] = useState<string | null>(null);
   const [garis, setGaris] = useState<{ x: number; w: number } | null>(null);
 
   useEffect(() => {
-    const el = BAGIAN.map(([, id]) => document.getElementById(id)).filter((x): x is HTMLElement => !!x);
+    const el = SECTIONS.map(([, id]) => document.getElementById(id)).filter((x): x is HTMLElement => !!x);
     if (!el.length) return;
-    const io = new IntersectionObserver((es) => es.forEach((e) => e.isIntersecting && setAktif(e.target.id)), {
+    const io = new IntersectionObserver((es) => es.forEach((e) => e.isIntersecting && setActive(e.target.id)), {
       rootMargin: "-45% 0px -50% 0px",
     });
     el.forEach((x) => io.observe(x));
@@ -29,23 +29,23 @@ export default function NavBagian() {
   }, []);
 
   useLayoutEffect(() => {
-    const ukur = () => {
-      const a = nav.current?.querySelector<HTMLAnchorElement>(`a[data-id="${aktif}"]`);
+    const measure = () => {
+      const a = nav.current?.querySelector<HTMLAnchorElement>(`a[data-id="${active}"]`);
       setGaris(a ? { x: a.offsetLeft, w: a.offsetWidth } : null);
     };
-    ukur();
-    addEventListener("resize", ukur);
-    return () => removeEventListener("resize", ukur);
-  }, [aktif]);
+    measure();
+    addEventListener("resize", measure);
+    return () => removeEventListener("resize", measure);
+  }, [active]);
 
   return (
     <nav ref={nav} aria-label="Bagian halaman" className="relative hidden items-center gap-5 text-sm lg:flex xl:gap-6">
-      {BAGIAN.map(([t, id]) => (
+      {SECTIONS.map(([t, id]) => (
         <a
           key={id}
           href={`/#${id}`}
           data-id={id}
-          aria-current={aktif === id ? "location" : undefined}
+          aria-current={active === id ? "location" : undefined}
           className="whitespace-nowrap py-1 text-ink/65 transition-colors duration-300 hover:text-ink aria-[current]:text-ink"
         >
           {t}

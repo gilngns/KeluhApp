@@ -1,7 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import type { ReactNode } from "react";
 import { Bricolage_Grotesque, Caprasimo, DynaPuff, Gluten, Newsreader, Plus_Jakarta_Sans, Shrikhand, Syne } from "next/font/google";
-import NavBagian from "@/components/NavBagian";
+import NavSection from "@/components/NavSection";
 import InstallToast from "@/components/InstallToast";
 import PwaRegister from "@/components/PwaRegister";
 import "./globals.css";
@@ -38,7 +38,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
             <head>, bukan next/script: beforeInteractive di App Router baru jalan setelah halaman tampil, jadi halaman
             sempat terlihat utuh sebelum tirai nuvo muncul. */}
         {/* eslint-disable-next-line @next/next/no-sync-scripts */}
-        <script src="/nuvo-transisi.js" />
+        <script src="/nuvo-transition.js" />
         {/* manifest ditulis langsung di <head>, bukan lewat `metadata`: `next dev` mengalirkan metadata ke <body>, dan
             Chrome hanya membaca manifest dari <head>, sehingga situs tidak bisa dipasang sebagai aplikasi saat dev. */}
         <link rel="manifest" href="/manifest.webmanifest" />
@@ -54,7 +54,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
               <span className="font-display text-lg text-ink">Keluh</span>
             </a>
             {/* 8 tautan bagian baru muat mulai layar lg; garis aktif ikut bagian yang sedang dibaca */}
-            <NavBagian />
+            <NavSection />
             <a href="/ruang/index.html" className="rounded-full bg-ink px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-dusk">
               Mulai cerita
             </a>
@@ -90,9 +90,9 @@ export default function RootLayout({ children }: { children: ReactNode }) {
               ["Jelajahi", [["Coba", "/#coba"], ["Cara kerja", "/#cara-kerja"], ["Ruang napas", "/#ruang-napas"], ["FAQ", "/#faq"], ["Pasang di HP", "/#pasang"]]],
               ["Aplikasi", [["Mulai cerita", "/ruang/index.html"], ["Panduan pasang", "/pasang/"], ["Tentang model", "/tentang/"]]],
               ["Privasi", [["Tanpa akun", "/#faq"], ["Server sendiri", "/tentang/"], ["Data dihapus", "/#faq"]]],
-            ].map(([judul, links]) => (
-              <nav key={judul as string} aria-label={judul as string}>
-                <p className="font-display text-lg text-white">{judul as string}</p>
+            ].map(([title, links]) => (
+              <nav key={title as string} aria-label={title as string}>
+                <p className="font-display text-lg text-white">{title as string}</p>
                 <ul className="mt-3 space-y-2 text-[0.95rem] text-white/65">
                   {(links as string[][]).map(([t, href]) => (
                     <li key={t}>

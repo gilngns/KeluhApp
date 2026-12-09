@@ -20,15 +20,15 @@ class Session:
     mirror: dict | None = None
     crisis: bool = False
     voice: dict | None = None
-    giliran: list = field(default_factory=list)
-    obrolan: list = field(default_factory=list)
-    terpakai: dict = field(default_factory=dict)
-    belum_disuarakan: tuple | None = None
-    draf: tuple | None = None
-    nomor_draf: int = 0
-    ingatan: tuple | None = None
-    ingatan_dipakai: bool = False
-    tanpa_suara: bool = False
+    turns: list = field(default_factory=list)
+    chat_log: list = field(default_factory=list)
+    usage: dict = field(default_factory=dict)
+    not_voiced: tuple | None = None
+    draft: tuple | None = None
+    draft_no: int = 0
+    memory: tuple | None = None
+    memory_used: bool = False
+    text_only: bool = False
 
     def public(self) -> dict:
         return {
@@ -43,9 +43,9 @@ class Session:
         }
 
     def wipe(self) -> None:
-        self.giliran.clear()
-        self.obrolan.clear()
-        self.belum_disuarakan = self.draf = self.ingatan = None
+        self.turns.clear()
+        self.chat_log.clear()
+        self.not_voiced = self.draft = self.memory = None
         if self.voice:
             self.voice.get("audio", []).clear()
         self.consent = self.transcript = self.vocal = self.reframe = self.mirror = self.voice = None

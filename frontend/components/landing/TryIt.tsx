@@ -1,15 +1,15 @@
 "use client";
 
 import { useEffect, useRef, useState, type FormEvent } from "react";
-import MedanSuara, { PALET, type Mood } from "./MedanSuara";
+import SoundField, { PALETTE, type Mood } from "./SoundField";
 
-const MOOD: Record<Mood, { nuvo: string; balasNuvo: string; balas: string }> = {
-  netral: { nuvo: "mendengarkan", balasNuvo: "mendengarkan", balas: "Aku dengerin. Mau lanjut cerita lebih panjang?" },
-  capek: { nuvo: "mengantuk", balasNuvo: "menyemangati", balas: "Kamu udah jalan jauh banget hari ini. Boleh kok berhenti sebentar." },
-  cemas: { nuvo: "kewalahan", balasNuvo: "memeluk", balas: "Pikiranmu lagi lari ke banyak arah. Tarik napas, nanti kita urai satu-satu." },
-  kesel: { nuvo: "terkejut", balasNuvo: "mendengarkan", balas: "Wajar kesel. Keluarin aja semuanya, nggak ada yang ngehakimin." },
-  sedih: { nuvo: "sedih", balasNuvo: "memeluk", balas: "Makasih udah cerita. Sedihmu valid, dan kamu nggak sendirian." },
-  lega: { nuvo: "bahagia", balasNuvo: "bahagia", balas: "Ikut lega! Apa yang bikin harimu lebih ringan?" },
+const MOOD: Record<Mood, { nuvo: string; nuvoReply: string; reply: string }> = {
+  netral: { nuvo: "mendengarkan", nuvoReply: "mendengarkan", reply: "Aku dengerin. Mau lanjut cerita lebih panjang?" },
+  capek: { nuvo: "mengantuk", nuvoReply: "menyemangati", reply: "Kamu udah jalan jauh banget hari ini. Boleh kok berhenti sebentar." },
+  cemas: { nuvo: "kewalahan", nuvoReply: "memeluk", reply: "Pikiranmu lagi lari ke banyak arah. Tarik napas, nanti kita urai satu-satu." },
+  kesel: { nuvo: "terkejut", nuvoReply: "mendengarkan", reply: "Wajar kesel. Keluarin aja semuanya, nggak ada yang ngehakimin." },
+  sedih: { nuvo: "sedih", nuvoReply: "memeluk", reply: "Makasih udah cerita. Sedihmu valid, dan kamu nggak sendirian." },
+  lega: { nuvo: "bahagia", nuvoReply: "bahagia", reply: "Ikut lega! Apa yang bikin harimu lebih ringan?" },
 };
 
 const KATA: [Mood, RegExp][] = [
@@ -19,16 +19,16 @@ const KATA: [Mood, RegExp][] = [
   ["sedih", /\b(sedih|nangis|kecewa|sendiri(an)?|hampa|kangen|patah)/i],
   ["lega", /\b(lega|senang|seneng|bahagia|syukur|bersyukur|tenang|happy)/i],
 ];
-const tebak = (teks: string): Mood | null => KATA.find(([, re]) => re.test(teks))?.[0] ?? null;
+const tebak = (text: string): Mood | null => KATA.find(([, re]) => re.test(text))?.[0] ?? null;
 
 const SARAN = ["capek, kerjaan numpuk", "takut gagal", "kesel sama temen", "akhirnya lega", "sedih tanpa alasan"];
 
-export default function Coba() {
+export default function TryIt() {
   const [mood, setMood] = useState<Mood>("netral");
-  const [teks, setTeks] = useState("");
-  const [tahap, setTahap] = useState<"diam" | "mikir" | "balas">("diam");
+  const [text, setText] = useState("");
+  const [stage, setTahap] = useState<"diam" | "mikir" | "balas">("diam");
   const [mic, setMic] = useState<"mati" | "minta" | "aktif" | "ditolak">("mati");
-  const energi = useRef(0);
+  const energy = useRef(0);
   const cincin = useRef<HTMLSpanElement>(null);
   const micRef = useRef<{ stop: () => void } | null>(null);
   const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
@@ -38,7 +38,7 @@ export default function Coba() {
       ([e]) => {
         if (!e.isIntersecting) return;
         io.disconnect();
-        new Set(Object.values(MOOD).flatMap((m) => [m.nuvo, m.balasNuvo]).concat("berpikir", "headphone")).forEach((n) => {
+        new Set(Object.values(MOOD).flatMap((m) => [m.nuvo, m.nuvoReply]).concat("berpikir", "headphone")).forEach((n) => {
           new Image().src = `/maskot/${n}.webp`;
         });
       },
@@ -54,26 +54,26 @@ export default function Coba() {
   }, []);
 
   const ketik = (v: string) => {
-    setTeks(v);
+    setText(v);
     setTahap("diam");
-    energi.current = Math.min(1, energi.current + 0.22);
+    energy.current = Math.min(1, energy.current + 0.22);
     setMood(tebak(v) ?? (v.trim() ? mood : "netral"));
   };
 
-  const kirim = (isi: string) => {
-    if (!isi.trim()) return;
-    setMood(tebak(isi) ?? mood);
+  const send = (content: string) => {
+    if (!content.trim()) return;
+    setMood(tebak(content) ?? mood);
     setTahap("mikir");
-    energi.current = 1;
+    energy.current = 1;
     clearTimeout(timer.current);
     timer.current = setTimeout(() => setTahap("balas"), 1100);
   };
   const onSubmit = (e: FormEvent) => {
     e.preventDefault();
-    kirim(teks);
+    send(text);
   };
 
-  const cobaMic = async () => {
+  const tryMic = async () => {
     if (micRef.current) return micRef.current.stop();
     if (!navigator.mediaDevices?.getUserMedia) return setMic("ditolak");
     setMic("minta");
@@ -100,7 +100,7 @@ export default function Coba() {
         let sum = 0;
         for (const v of buf) sum += v * v;
         const lv = Math.min(1, Math.sqrt(sum / buf.length) * 7);
-        energi.current = Math.max(energi.current, lv);
+        energy.current = Math.max(energy.current, lv);
         cincin.current?.style.setProperty("--lv", lv.toFixed(3));
         raf = requestAnimationFrame(loop);
       };
@@ -112,18 +112,18 @@ export default function Coba() {
     }
   };
 
-  const nuvo = mic === "aktif" ? "headphone" : tahap === "mikir" ? "berpikir" : tahap === "balas" ? MOOD[mood].balasNuvo : teks.trim() ? MOOD[mood].nuvo : "mengintip";
+  const nuvo = mic === "aktif" ? "headphone" : stage === "mikir" ? "berpikir" : stage === "balas" ? MOOD[mood].nuvoReply : text.trim() ? MOOD[mood].nuvo : "mengintip";
   const bubble =
     mic === "aktif" ? "Ngomong aja, aku dengerin."
     : mic === "ditolak" ? "Mic-nya belum diizinkan. Ketik aja, ya."
-    : tahap === "mikir" ? "Hmm…"
-    : tahap === "balas" ? MOOD[mood].balas
-    : teks.trim() ? "Aku dengerin…"
+    : stage === "mikir" ? "Hmm…"
+    : stage === "balas" ? MOOD[mood].reply
+    : text.trim() ? "Aku dengerin…"
     : "Tulis apa aja. Nggak ada jawaban yang salah.";
 
   return (
     <section id="coba" className="relative isolate overflow-hidden bg-[linear-gradient(180deg,#fbfcfd_0%,#f1f5fb_100%)]">
-      <MedanSuara mood={mood} energi={energi} />
+      <SoundField mood={mood} energy={energy} />
       {/* HP: judul -> Nuvo + balon (balasan langsung kelihatan di atas kolom ketik) -> kalimat -> chip geser -> tombol.
           Desktop: judul & form di kiri, Nuvo di kolom kanan. */}
       <div className="layar-penuh mx-auto grid w-full max-w-[90rem] content-center gap-6 px-5 py-20 md:grid-cols-[1.35fr_1fr] md:items-center md:gap-x-14 md:gap-y-0 md:px-10 md:py-24">
@@ -138,7 +138,7 @@ export default function Coba() {
                 ref={cincin}
                 aria-hidden="true"
                 className="absolute inset-[8%] -z-10 rounded-full transition-[background-color] duration-700"
-                style={{ background: `${PALET[mood][1]}33`, transform: "scale(calc(1 + var(--lv, 0) * 0.35))" }}
+                style={{ background: `${PALETTE[mood][1]}33`, transform: "scale(calc(1 + var(--lv, 0) * 0.35))" }}
               />
               <img key={nuvo} src={`/maskot/${nuvo}.webp`} alt="" width={288} height={288} loading="lazy" decoding="async" className="maskot-pop h-24 w-24 md:h-72 md:w-72" />
             </div>
@@ -146,7 +146,7 @@ export default function Coba() {
               {bubble}
             </p>
           </div>
-          {tahap === "balas" && (
+          {stage === "balas" && (
             <div className="rise-in mt-4 flex flex-wrap items-center gap-x-3 gap-y-2 md:mt-6 md:flex-col">
               {/* Dari contoh di landing: langsung ke ruang curhat, tanpa memicu dialog pasang PWA dulu. */}
               <a href="/ruang/index.html" data-bypass-install className="btn-primary">
@@ -163,13 +163,13 @@ export default function Coba() {
           </label>
           <input
             id="coba-kalimat"
-            value={teks}
+            value={text}
             onChange={(e) => ketik(e.target.value)}
             maxLength={80}
             autoComplete="off"
             placeholder="…"
             className="mt-1 block w-full border-b-2 bg-transparent pb-2 font-display text-[2.1rem] leading-[1.1] tracking-[-0.02em] text-ink outline-none transition-colors duration-500 placeholder:text-ink/25 md:text-[clamp(2.4rem,6vw,5.2rem)]"
-            style={{ borderColor: PALET[mood][0] }}
+            style={{ borderColor: PALETTE[mood][0] }}
           />
           {/* semua kalimat contoh kelihatan sekaligus (tanpa geser); di HP chip lebih kecil supaya cukup 2-3 baris */}
           <div className="mt-6 flex flex-wrap gap-1.5 md:mt-8 md:gap-2">
@@ -179,7 +179,7 @@ export default function Coba() {
                 type="button"
                 onClick={() => {
                   ketik(s);
-                  kirim(s);
+                  send(s);
                 }}
                 className={`${i === SARAN.length - 1 ? "hidden md:inline-block" : ""} whitespace-nowrap rounded-full border border-ink/15 bg-white/90 px-3 py-1.5 text-sm text-ink transition md:bg-white/80 md:backdrop-blur-sm hover:-translate-y-0.5 hover:border-ink/40 md:px-4 md:py-2 md:text-[0.95rem]`}
               >
@@ -188,12 +188,12 @@ export default function Coba() {
             ))}
           </div>
           <div className="mt-6 flex items-center gap-3 md:mt-8 md:flex-wrap">
-            <button type="submit" disabled={!teks.trim()} className="btn-primary flex-1 justify-center md:flex-none">
+            <button type="submit" disabled={!text.trim()} className="btn-primary flex-1 justify-center md:flex-none">
               Kirim
             </button>
             <button
               type="button"
-              onClick={cobaMic}
+              onClick={tryMic}
               disabled={mic === "minta"}
               aria-pressed={mic === "aktif"}
               className="btn-ghost inline-flex items-center gap-2 rounded-full border border-ink/15 bg-white/80 aria-pressed:text-lagoon md:border-transparent md:bg-transparent"

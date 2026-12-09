@@ -6,49 +6,49 @@ from app import llm
 from app.config import settings
 
 
-def _atur(monkeypatch, **ubah):
-    monkeypatch.setattr(llm, "settings", dataclasses.replace(settings, **ubah))
+def _setup(monkeypatch, **changes):
+    monkeypatch.setattr(llm, "settings", dataclasses.replace(settings, **changes))
 
 
 @pytest.fixture
-def awan(monkeypatch):
-    _atur(monkeypatch, llm_provider="auto", cloud_url="https://contoh.test/v1",
+def cloud(monkeypatch):
+    _setup(monkeypatch, llm_provider="auto", cloud_url="https://contoh.test/v1",
           cloud_key="kunci-uji", cloud_model="model-awan")
 
 
 def test_cloud_mati_bila_tanpa_kunci(monkeypatch):
-    _atur(monkeypatch, cloud_key="")
-    assert llm.awan_aktif() is False
+    _setup(monkeypatch, cloud_key="")
+    assert llm.cloud_active() is False
 
 
 def test_cloud_mati_bila_provider_lokal(monkeypatch):
-    _atur(monkeypatch, llm_provider="lokal", cloud_url="https://contoh.test/v1",
+    _setup(monkeypatch, llm_provider="lokal", cloud_url="https://contoh.test/v1",
           cloud_key="kunci-uji", cloud_model="model-awan")
-    assert llm.awan_aktif() is False
+    assert llm.cloud_active() is False
 
 
-def test_pakai_cloud_saat_aktif(monkeypatch, awan):
-    def jangan(*a, **k):
+def test_pakai_cloud_saat_aktif(monkeypatch, cloud):
+    def never_called(*a, **k):
         pytest.fail("lokal tidak boleh dipanggil saat cloud sehat")
 
-    monkeypatch.setattr(llm, "post_ollama", jangan)
-    monkeypatch.setattr(llm, "_awan", lambda *a, **k: "dari cloud")
-    assert llm.balas([{"role": "user", "content": "halo"}], model_lokal="x", suhu=0.5,
-                     maks_token=70, timeout_lokal=10) == "dari cloud"
+    monkeypatch.setattr(llm, "post_ollama", never_called)
+    monkeypatch.setattr(llm, "_cloud", lambda *a, **k: "dari cloud")
+    assert llm.chat([{"role": "user", "content": "halo"}], local_model="x", temperature=0.5,
+                     max_tokens=70, local_timeout=10) == "dari cloud"
 
 
-def test_fallback_ke_lokal_saat_cloud_gagal(monkeypatch, awan):
-    def gagal(*a, **k):
+def test_fallback_ke_lokal_saat_cloud_gagal(monkeypatch, cloud):
+    def fails(*a, **k):
         raise RuntimeError("kuota habis")
 
-    monkeypatch.setattr(llm, "_awan", gagal)
+    monkeypatch.setattr(llm, "_cloud", fails)
     monkeypatch.setattr(llm, "post_ollama", lambda *a, **k: {"message": {"content": "dari lokal"}})
-    assert llm.balas([{"role": "user", "content": "halo"}], model_lokal="x", suhu=0.5,
-                     maks_token=70, timeout_lokal=10) == "dari lokal"
+    assert llm.chat([{"role": "user", "content": "halo"}], local_model="x", temperature=0.5,
+                     max_tokens=70, local_timeout=10) == "dari lokal"
 
 
 def test_tanpa_cloud_langsung_lokal(monkeypatch):
-    _atur(monkeypatch, cloud_key="")
+    _setup(monkeypatch, cloud_key="")
     monkeypatch.setattr(llm, "post_ollama", lambda *a, **k: {"message": {"content": "lokal saja"}})
-    assert llm.balas([{"role": "user", "content": "halo"}], model_lokal="x", suhu=0.5,
-                     maks_token=70, timeout_lokal=10) == "lokal saja"
+    assert llm.chat([{"role": "user", "content": "halo"}], local_model="x", temperature=0.5,
+                     max_tokens=70, local_timeout=10) == "lokal saja"

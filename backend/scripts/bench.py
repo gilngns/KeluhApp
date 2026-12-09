@@ -29,10 +29,10 @@ def main(path: str) -> None:
     print(f"  -> {stt['text'][:120]}…")
     r = timed("ollama reframe", reframe.analyze, stt["text"])
     print(f"  -> sumber {r['source']}, {len(r['findings'])} temuan, negativitas {r['text_negativity']}")
-    pesan = timed("susun pesan untukmu", voice.compose, stt["text"], r) or []
-    if pesan and voice.tts_ready():
+    message = timed("susun pesan untukmu", voice.compose, stt["text"], r) or []
+    if message and voice.tts_ready():
         try:
-            timed(f"suara ({len(pesan)} kalimat)", lambda: [voice.tts_speak(k) for k in pesan])
+            timed(f"suara ({len(message)} kalimat)", lambda: [voice.tts_speak(k) for k in message])
         except Exception as exc:
             print(f"  -> suara gagal: {type(exc).__name__}")
     else:

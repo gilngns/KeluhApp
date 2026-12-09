@@ -2,21 +2,21 @@ window.addEventListener('beforeinstallprompt', function (e) { e.preventDefault()
 (function () {
   var KEY = 'keluh-nuvo';
   var CLOSE_MS = 800, OPEN_MS = 1000;
-  var hemat = (navigator.deviceMemory || 8) <= 2 || (navigator.hardwareConcurrency || 8) <= 4 ||
+  var eco = (navigator.deviceMemory || 8) <= 2 || (navigator.hardwareConcurrency || 8) <= 4 ||
     !!(navigator.connection && navigator.connection.saveData);
-  if (hemat) document.documentElement.classList.add('hemat');
-  var reduce = hemat || matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (eco) document.documentElement.classList.add('hemat');
+  var reduce = eco || matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-  var datang = false, pembuka = false;
+  var arrive = false, opener = false;
   try {
-    datang = sessionStorage.getItem(KEY) === '1'; sessionStorage.removeItem(KEY);
-    if (!datang && location.pathname.indexOf('/ruang/') !== 0 && !sessionStorage.getItem('keluh-pembuka')) {
+    arrive = sessionStorage.getItem(KEY) === '1'; sessionStorage.removeItem(KEY);
+    if (!arrive && location.pathname.indexOf('/ruang/') !== 0 && !sessionStorage.getItem('keluh-pembuka')) {
       sessionStorage.setItem('keluh-pembuka', '1');
-      pembuka = datang = true;
+      opener = arrive = true;
     }
   } catch (e) {}
-  if (datang && !reduce) {
-    window.__keluhNuvoDatang = true;
+  if (arrive && !reduce) {
+    window.__keluhNuvoArrived = true;
     document.documentElement.classList.add('nuvo-datang', 'no-splash');
     var G = '#dfe5ef', E = 'cubic-bezier(.65,0,.25,1)';
     var dini = document.createElement('style');
@@ -30,7 +30,7 @@ window.addEventListener('beforeinstallprompt', function (e) { e.preventDefault()
       'html.nuvo-datang::before{top:0}' +
       'html.nuvo-datang::after{bottom:0;background-image:url(/nuvo/bawah.webp);background-position:50% 0}' +
       'html.nuvo-datang body::before{content:"";position:fixed;inset:0;z-index:9998;background:' + G + ';pointer-events:none;transition:opacity ' + OPEN_MS * 0.6 + 'ms ease}' +
-      'html.nuvo-datang body::after{content:' + (pembuka ? 'none' : '""') + ';position:fixed;z-index:10000;left:50%;top:calc(50% - 24px);width:min(55vw,240px);height:min(55vw,240px);' +
+      'html.nuvo-datang body::after{content:' + (opener ? 'none' : '""') + ';position:fixed;z-index:10000;left:50%;top:calc(50% - 24px);width:min(55vw,240px);height:min(55vw,240px);' +
       'transform:translate(-50%,-50%);background:url(/logo-b.svg) no-repeat center/contain;pointer-events:none;transition:opacity ' + OPEN_MS * 0.7 + 'ms ease}' +
       'html.nuvo-buka::before{transform:translate3d(0,-104%,0)}html.nuvo-buka::after{transform:translate3d(0,104%,0)}' +
       'html.nuvo-buka body::before,html.nuvo-buka body::after{opacity:0}';
@@ -53,20 +53,20 @@ window.addEventListener('beforeinstallprompt', function (e) { e.preventDefault()
     '#nuvo-tirai .logo-anim img.show{opacity:1}';
 
   var NUVO = ['/nuvo/atas.webp', '/nuvo/bawah.webp'];
-  var nuvoSiap = Promise.all(NUVO.map(function (u) {
+  var nuvoReady = Promise.all(NUVO.map(function (u) {
     var i = new Image();
     i.src = u;
     return i.decode ? i.decode().catch(function () {}) : Promise.resolve();
   }));
 
-  function bank(atas) {
+  function bank(upper) {
     var b = document.createElement('div');
-    b.className = 'bank ' + (atas ? 'atas' : 'bawah');
-    b.innerHTML = '<img src="' + NUVO[atas ? 0 : 1] + '" alt="" decoding="sync">';
+    b.className = 'bank ' + (upper ? 'atas' : 'bawah');
+    b.innerHTML = '<img src="' + NUVO[upper ? 0 : 1] + '" alt="" decoding="sync">';
     return b;
   }
 
-  function buat(tertutup) {
+  function buat(closedState) {
     var old = document.getElementById('nuvo-tirai');
     if (old) old.remove();
     if (!document.getElementById('nuvo-tirai-css')) {
@@ -79,26 +79,26 @@ window.addEventListener('beforeinstallprompt', function (e) { e.preventDefault()
     t.id = 'nuvo-tirai';
     t.setAttribute('aria-hidden', 'true');
     var a = bank(true), b = bank(false);
-    var dur = (tertutup ? OPEN_MS : CLOSE_MS) + 'ms';
+    var dur = (closedState ? OPEN_MS : CLOSE_MS) + 'ms';
     a.style.transition = b.style.transition = 'transform ' + dur + ' cubic-bezier(.65,0,.25,1)';
     t.appendChild(a);
     t.appendChild(b);
-    if (tertutup) t.className = 'aktif tutup';
+    if (closedState) t.className = 'aktif tutup';
     document.body.appendChild(t);
     return t;
   }
 
-  function animasiLogo(wadah, selesai) {
+  function animasiLogo(container, finish) {
     var box = document.createElement('div');
     box.className = 'logo-anim';
     box.innerHTML = '<canvas></canvas><img class="lama" src="/logo-keluh.svg" alt=""><img class="baru" src="/logo-b.svg" alt="">';
-    wadah.appendChild(box);
+    container.appendChild(box);
     var cv = box.querySelector('canvas'), ctx = cv.getContext('2d');
-    var lama = box.querySelector('.lama'), baru = box.querySelector('.baru');
+    var oldAge = box.querySelector('.lama'), isNew = box.querySelector('.baru');
     var W = innerWidth, H = innerHeight, dpr = Math.min(devicePixelRatio || 1, 1.5);
     cv.width = W * dpr; cv.height = H * dpr; cv.style.width = W + 'px'; cv.style.height = H + 'px';
     var S = Math.round(Math.min(W * 0.55, 240)), cx = W / 2, cy = H / 2 - 24, ox = cx - S / 2, oy = cy - S / 2;
-    lama.style.cssText = baru.style.cssText = 'left:' + ox + 'px;top:' + oy + 'px;width:' + S + 'px;height:' + S + 'px';
+    oldAge.style.cssText = isNew.style.cssText = 'left:' + ox + 'px;top:' + oy + 'px;width:' + S + 'px;height:' + S + 'px';
     var ASSEMBLE = 800, JITTER = 300, SOLID_AT = 1100, SWAP = 200, MORPH_AT = 1750, MORPH = 900, WAVE = 320, RESOLVE_AT = 3000, END_AT = 3450;
     var BODY = new Path2D('M-0.77-0.64A1 1 0 1 1-0.77 0.64C-1.6 0.55-2.4 0.5-3.4 0.25C-2.4 0.05-1.6-0.4-0.77-0.64Z');
     function c01(v) { return v < 0 ? 0 : v > 1 ? 1 : v; }
@@ -125,15 +125,15 @@ window.addEventListener('beforeinstallprompt', function (e) { e.preventDefault()
       }
       return pts;
     }
-    function sudut(p, q) { return Math.atan2(p.y - cy, p.x - cx) - Math.atan2(q.y - cy, q.x - cx); }
+    function perspective(p, q) { return Math.atan2(p.y - cy, p.x - cx) - Math.atan2(q.y - cy, q.x - cx); }
     function pad(l, n) { while (l.length < n) l.push(l[(Math.random() * l.length) | 0]); return l; }
     box.classList.add('tampil');
     Promise.all([load('/logo-keluh.svg'), load('/logo-b.svg')]).then(function (imgs) {
       var step = Math.max(6, Math.round(S / 40));
       var A = sample(imgs[0], step), B = sample(imgs[1], step);
-      if (!A.length || !B.length) return selesai();
+      if (!A.length || !B.length) return finish();
       var n = Math.max(A.length, B.length);
-      A = pad(A, n).sort(sudut); B = pad(B, n).sort(sudut);
+      A = pad(A, n).sort(perspective); B = pad(B, n).sort(perspective);
       var R = Math.max(W, H) * 0.6, half = S / 2;
       var P = A.map(function (a, i) {
         var b = B[i], ang = Math.random() * 6.283, rad = R * (0.5 + Math.random() * 0.5);
@@ -169,22 +169,22 @@ window.addEventListener('beforeinstallprompt', function (e) { e.preventDefault()
           ctx.fillStyle = 'rgb(' + (o[2] | 0) + ',' + (o[3] | 0) + ',' + (o[4] | 0) + ')';
           ctx.fill(BODY);
         }
-        lama.classList.toggle('show', t >= SOLID_AT && t < MORPH_AT);
-        if (!resolved && t >= RESOLVE_AT) { resolved = true; baru.classList.add('show'); }
-        if (t >= END_AT) return selesai();
+        oldAge.classList.toggle('show', t >= SOLID_AT && t < MORPH_AT);
+        if (!resolved && t >= RESOLVE_AT) { resolved = true; isNew.classList.add('show'); }
+        if (t >= END_AT) return finish();
         requestAnimationFrame(frame);
       }
       requestAnimationFrame(frame);
-    }).catch(selesai);
+    }).catch(finish);
   }
 
-  function tutupLaluPergi(href) {
+  function dismissThenLeave(href) {
     if (reduce) return (location.href = href);
     var t = buat(false);
     t.classList.add('aktif');
     t.style.transition = 'background-color ' + CLOSE_MS + 'ms ease';
     t.style.backgroundColor = 'rgba(223,229,239,0)';
-    Promise.race([nuvoSiap, new Promise(function (ok) { setTimeout(ok, 150); })]).then(function () {
+    Promise.race([nuvoReady, new Promise(function (ok) { setTimeout(ok, 150); })]).then(function () {
       requestAnimationFrame(function () {
         requestAnimationFrame(function () {
           t.classList.add('tutup');
@@ -200,19 +200,19 @@ window.addEventListener('beforeinstallprompt', function (e) { e.preventDefault()
     });
   }
 
-  function tunggu(ms) { return new Promise(function (ok) { setTimeout(ok, ms); }); }
-  function bukaNuvo() {
-    if (!datang || reduce) return;
+  function waiting(ms) { return new Promise(function (ok) { setTimeout(ok, ms); }); }
+  function openNuvo() {
+    if (!arrive || reduce) return;
     var root = document.documentElement;
     var logo = new Image();
-    if (!pembuka) logo.src = '/logo-b.svg';
-    var logoSiap = pembuka || !logo.decode ? Promise.resolve() : logo.decode().catch(function () {});
+    if (!opener) logo.src = '/logo-b.svg';
+    var logoReady = opener || !logo.decode ? Promise.resolve() : logo.decode().catch(function () {});
     var pageReady = new Promise(function (ok) {
       if (document.readyState === 'complete') return ok();
       window.addEventListener('load', ok, { once: true });
       setTimeout(ok, 320);
     });
-    Promise.all([pageReady, Promise.race([logoSiap, tunggu(180)]), Promise.race([nuvoSiap, tunggu(200)])]).then(function () {
+    Promise.all([pageReady, Promise.race([logoReady, waiting(180)]), Promise.race([nuvoReady, waiting(200)])]).then(function () {
       root.classList.add('nuvo-isi');
       requestAnimationFrame(function () {
         requestAnimationFrame(function () {
@@ -231,12 +231,12 @@ window.addEventListener('beforeinstallprompt', function (e) { e.preventDefault()
     var a = e.target.closest && e.target.closest('a[href="/ruang/index.html"], a[data-nuvo]');
     if (!a || e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || a.target === '_blank') return;
     e.preventDefault();
-    tutupLaluPergi(a.getAttribute('href'));
+    dismissThenLeave(a.getAttribute('href'));
   });
 
   window.addEventListener('pageshow', function (e) {
     if (e.persisted) { var t = document.getElementById('nuvo-tirai'); if (t) t.remove(); }
   });
 
-  bukaNuvo();
+  openNuvo();
 })();

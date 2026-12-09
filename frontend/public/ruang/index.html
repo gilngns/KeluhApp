@@ -6,9 +6,9 @@
         (navigator.connection && navigator.connection.saveData)) document.documentElement.classList.add('hemat');
       if (/^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname)) return;
       var ua = navigator.userAgent;
-      var hp = matchMedia('(hover: none) and (pointer: coarse)').matches || /android|iphone|ipad|ipod/i.test(ua) ||
+      var phone = matchMedia('(hover: none) and (pointer: coarse)').matches || /android|iphone|ipad|ipod/i.test(ua) ||
         (/macintosh/i.test(ua) && navigator.maxTouchPoints > 1);
-      if (!hp) location.replace('/?buka-di-hp');
+      if (!phone) location.replace('/?buka-di-hp');
     })();
   </script>
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
@@ -22,12 +22,12 @@
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-title" content="Keluh">
   <link rel="preload" as="image" href="/logo-b.svg">
-  <script src="/nuvo-transisi.js"></script>
+  <script src="/nuvo-transition.js"></script>
   <script>
     try {
       var h = document.documentElement;
-      var tema = localStorage.getItem('keluh-theme');
-      if (tema === 'blue' || tema === 'dark') h.classList.add('dark');
+      var theme = localStorage.getItem('keluh-theme');
+      if (theme === 'blue' || theme === 'dark') h.classList.add('dark');
       if (sessionStorage.getItem('keluh-ruang-splash') || sessionStorage.getItem('keluh-nav-tiba') !== null || sessionStorage.getItem('keluh-nav-dari') !== null) {
         h.classList.add('no-splash', 'tunggu-aset');
         setTimeout(function () { h.classList.add('halaman-siap'); }, 800);
@@ -662,8 +662,8 @@
   <script src="nav.js"></script>
   <script src="stt-local.js"></script>
   <script src="api.js"></script>
-  <script src="hasil.js"></script>
-  <script src="baterai.js"></script>
+  <script src="result.js"></script>
+  <script src="battery.js"></script>
   <script src="app.js"></script>
 
 

@@ -1,9 +1,9 @@
 "use client";
 
 import { useEffect, useRef, useState, type CSSProperties } from "react";
-import Maskot from "@/components/Maskot";
+import Mascot from "@/components/Mascot";
 
-const SAPA = ["Hai, hari ini gimana?", "Capek? Sini cerita.", "Aku dengerin, beneran.", "Di sini nggak ada yang nge-judge."];
+const GREETINGS = ["Hai, hari ini gimana?", "Capek? Sini cerita.", "Aku dengerin, beneran.", "Di sini nggak ada yang nge-judge."];
 const clamp = (v: number, a: number, b: number) => Math.max(a, Math.min(b, v));
 
 const FONT = {
@@ -22,7 +22,7 @@ const KUSUT =
   "M8 70 C 60 8, 120 112, 170 52 S 262 8, 250 82 S 148 118, 212 40 S 330 2, 362 72 S 298 118, 402 50 S 522 2, 482 82 S 380 112, 452 38 S 584 18, 594 62";
 const gaya = (v: Record<string, string | number>) => v as CSSProperties;
 
-export default function HeroLangit() {
+export default function HeroSky() {
   const nuvo = useRef<HTMLDivElement>(null);
   const bank = useRef<HTMLImageElement>(null);
   const [pegang, setPegang] = useState(false);
@@ -32,10 +32,10 @@ export default function HeroLangit() {
 
   useEffect(() => {
     if (pegang || lepas) return;
-    const full = SAPA[i];
-    const langkah = document.documentElement.classList.contains("hemat") ? full.length - n : 1;
+    const full = GREETINGS[i];
+    const step = document.documentElement.classList.contains("hemat") ? full.length - n : 1;
     const t = setTimeout(
-      () => (n < full.length ? setN(n + langkah) : (setI((i + 1) % SAPA.length), setN(0))),
+      () => (n < full.length ? setN(n + step) : (setI((i + 1) % GREETINGS.length), setN(0))),
       n < full.length ? 45 : 2600,
     );
     return () => clearTimeout(t);
@@ -45,7 +45,7 @@ export default function HeroLangit() {
     const el = nuvo.current!;
     if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     const s = { x: 0, y: 0, vx: 0, vy: 0, tx: 0, ty: 0, gx: 0, gy: 0, grab: false, mx: 0, bx: 0 };
-    let raf = 0, jalan = false, timer: ReturnType<typeof setTimeout> | undefined;
+    let raf = 0, running = false, timer: ReturnType<typeof setTimeout> | undefined;
 
     const step = () => {
       const k = s.grab ? 0.3 : 0.07, d = s.grab ? 0.6 : 0.84;
@@ -57,10 +57,10 @@ export default function HeroLangit() {
       s.bx += (s.mx - s.bx) * 0.05;
       if (bank.current) bank.current.style.transform = `translate3d(${s.bx * -36}px,0,0)`;
       const diam = Math.abs(s.vx) + Math.abs(s.vy) < 0.02 && Math.abs(s.tx - s.x) + Math.abs(s.ty - s.y) < 0.2 && Math.abs(s.mx - s.bx) < 0.002;
-      if (!s.grab && diam) { jalan = false; return; }
+      if (!s.grab && diam) { running = false; return; }
       raf = requestAnimationFrame(step);
     };
-    const go = () => { if (!jalan) { jalan = true; raf = requestAnimationFrame(step); } };
+    const go = () => { if (!running) { running = true; raf = requestAnimationFrame(step); } };
 
     const gerak = (e: PointerEvent) => {
       if (!s.grab && e.pointerType !== "mouse") return;
@@ -100,15 +100,15 @@ export default function HeroLangit() {
     };
   }, []);
 
-  const bubble = pegang ? "Eh, mau dibawa ke mana?" : lepas ? "Hehe, aku pulang lagi." : SAPA[i].slice(0, n);
-  const judul = "font-display text-[clamp(2.8rem,7.4vw,6.8rem)] leading-[0.95] tracking-[-0.035em] text-ink";
+  const bubble = pegang ? "Eh, mau dibawa ke mana?" : lepas ? "Hehe, aku pulang lagi." : GREETINGS[i].slice(0, n);
+  const title = "font-display text-[clamp(2.8rem,7.4vw,6.8rem)] leading-[0.95] tracking-[-0.035em] text-ink";
 
   return (
     <section id="beranda" className="relative isolate flex min-h-svh flex-col overflow-hidden bg-[linear-gradient(180deg,#c9e0f8_0%,#dfeefb_45%,#f4f8fc_100%)]">
       <div className="relative z-10 mx-auto flex w-full max-w-[90rem] flex-1 flex-col justify-center px-5 pb-[22vw] pt-28 md:px-10 md:pb-[13vw] md:pt-32">
         {/* judul bertangga: baris kedua menjorok, Nuvo melayang di kanan atas (HP: di antara dua baris) */}
         <div className="relative">
-          <h1 className={`${judul} huruf-awan`}>
+          <h1 className={`${title} huruf-awan`}>
             <span className="sr-only">Kepala penuh? Keluarin aja. Keluh dengerin.</span>
             <span aria-hidden="true">
               <span className="relative inline-block">
@@ -160,10 +160,10 @@ export default function HeroLangit() {
                 {bubble}
                 <span className="ml-0.5 inline-block h-[1.05em] w-[2px] translate-y-[3px] animate-pulse bg-ink/50" />
               </p>
-              <Maskot className="h-40 w-40 sm:h-48 sm:w-48 md:h-40 md:w-40 lg:h-56 lg:w-56 xl:h-64 xl:w-64" />
+              <Mascot className="h-40 w-40 sm:h-48 sm:w-48 md:h-40 md:w-40 lg:h-56 lg:w-56 xl:h-64 xl:w-64" />
             </div>
           </div>
-          <p aria-hidden="true" className={`${judul} huruf-awan whitespace-nowrap text-right max-md:text-[2.35rem] md:pl-[8vw] md:text-left`}>
+          <p aria-hidden="true" className={`${title} huruf-awan whitespace-nowrap text-right max-md:text-[2.35rem] md:pl-[8vw] md:text-left`}>
             <span className="text-lagoon">Keluh</span> dengerin.
           </p>
         </div>

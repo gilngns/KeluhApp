@@ -34,8 +34,8 @@ class Settings:
     whisper_quick_model: str = _env("ECHO_WHISPER_QUICK_MODEL", "large-v3-turbo")
     whisper_quick_cpu_model: str = _env("ECHO_WHISPER_QUICK_CPU_MODEL", "small")
     chat_model: str = _env("ECHO_CHAT_MODEL", "gemma3:4b")
-    sahut_timeout: float = float(_env("ECHO_SAHUT_TIMEOUT", "25"))
-    sahut_tts_model: str = _env("ECHO_SAHUT_TTS_MODEL", "eleven_v3")
+    reply_timeout: float = float(_env("ECHO_SAHUT_TIMEOUT", "25"))
+    reply_tts_model: str = _env("ECHO_SAHUT_TTS_MODEL", "eleven_v3")
     whisper_quick_device: str = _env("ECHO_WHISPER_QUICK_DEVICE", "auto")
 
     stt_provider: str = _env("ECHO_STT_PROVIDER", "auto").strip().lower()

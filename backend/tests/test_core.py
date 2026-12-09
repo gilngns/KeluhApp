@@ -241,20 +241,20 @@ def test_feelings_only_come_from_the_list():
 
 
 def test_topics_must_be_written_in_the_story_and_are_normalised():
-    teks = "Temen kosku berisik lagi tadi malam. Aku jadi telat ngerjain tugas kelompok. Dosennya juga galak."
-    t = reframe.topics(["temen kosku", "tugas kelompok", "pacar", "dosennya", "aku"], teks)
+    text = "Temen kosku berisik lagi tadi malam. Aku jadi telat ngerjain tugas kelompok. Dosennya juga galak."
+    t = reframe.topics(["temen kosku", "tugas kelompok", "pacar", "dosennya", "aku"], text)
     assert t == ["temen kos", "tugas kelompok"]
-    teks2 = "Tadi malam aku capek. Dosennya galak."
-    assert reframe.topics(["malam", "capek", "Dosennya"], teks2) == ["dosen"]
+    text2 = "Tadi malam aku capek. Dosennya galak."
+    assert reframe.topics(["malam", "capek", "Dosennya"], text2) == ["dosen"]
     assert reframe.topics(["berisik"], "Teman kosanku berisik.") == ["temen kos", "berisik"]
     assert reframe.topics(["dosen", "skripsi"], "Dosen pembimbingku nolak skripsiku.") == ["dosen pembimbing", "skripsi"]
-    assert reframe.topics(["kerja kelompok yang bikin pusing"], teks2) == ["dosen"] and reframe.topics("x", "Aku bosen.") == []
+    assert reframe.topics(["kerja kelompok yang bikin pusing"], text2) == ["dosen"] and reframe.topics("x", "Aku bosen.") == []
     assert reframe.topics(["teman kos"], "Kosanku bocor.") == []
     llm = {**reframe.EXAMPLE_OUTPUT}
     assert reframe.build_result(reframe.EXAMPLE_TRANSCRIPT, llm)["topics"] == ["dosen", "tugas"]
     assert reframe.build_result(reframe.EXAMPLE_TRANSCRIPT, None)["topics"] == ["dosen"]
-    krisis = reframe.build_result("Aku pengen mati aja gara-gara dosen.", {**llm, "topics": ["dosen"], "risk": True})
-    assert krisis["topics"] == []
+    crisis = reframe.build_result("Aku pengen mati aja gara-gara dosen.", {**llm, "topics": ["dosen"], "risk": True})
+    assert crisis["topics"] == []
 
 
 def test_session_store_ttl_and_wipe(monkeypatch):
@@ -289,7 +289,7 @@ def test_hints_are_sent_once_per_sentence():
     assert msg.count("kata pemicu") == 1 and "mind_reading" in msg
 
 
-def test_reframe_pronoun_always_aku():
+def test_reframe_pronoun_always_first_person():
     assert reframe.match_pronoun("Saya masih belajar, dan gue bisa.", "aku") == "Aku masih belajar, dan aku bisa."
     assert reframe.match_pronoun("Gw diterima lewat seleksi.", "aku") == "Aku diterima lewat seleksi."
     assert reframe.match_pronoun("Ilmu sayap itu nyata.", "aku") == "Ilmu sayap itu nyata."
@@ -341,7 +341,7 @@ def test_llm_payload_contains_example_and_hints(monkeypatch):
 
 
 def test_card_never_mentions_people_the_user_did_not_talk_about():
-    cerita = ("Aku bingung banget. NUVO itu tuh apakah bisa untuk ideasi ide untuk lomba? "
+    story = ("Aku bingung banget. NUVO itu tuh apakah bisa untuk ideasi ide untuk lomba? "
               "Cuman, temanya itu finansial, menurut lu ada idenya nggak? Aku takut ideku jelek semua.")
     llm = {
         "summary": "Kamu bingung soal ide lomba.", "text_negativity": 60, "feelings": ["bingung"], "topics": ["lomba"],
@@ -358,26 +358,26 @@ def test_card_never_mentions_people_the_user_did_not_talk_about():
         "small_step": "Tanyakan ke dosen pembimbing soal ide lomba.",
         "risk": False,
     }
-    r = reframe.build_result(cerita, llm)
-    teks = " ".join([r["summary"], r["reflection_question"], r["small_step"]]
+    r = reframe.build_result(story, llm)
+    text = " ".join([r["summary"], r["reflection_question"], r["small_step"]]
                     + [f["explanation"] + f["reframe"] for f in r["findings"]])
-    assert "dosen" not in teks.lower()
+    assert "dosen" not in text.lower()
     assert [f["quote"] for f in r["findings"]] == ["Aku takut ideku jelek semua."]
-    assert r["reflection_question"] == reframe.PERTANYAAN_UMUM and r["small_step"] == reframe.LANGKAH_UMUM
+    assert r["reflection_question"] == reframe.GENERIC_QUESTIONS and r["small_step"] == reframe.GENERIC_STEPS
     assert r["summary"] == "Kamu bingung soal ide lomba."
-    assert not reframe.orang_karangan("Coba tanya dosenmu.", "Dosenku galak banget.")
-    assert not reframe.orang_karangan("Kabari temanmu sebentar.", cerita, reframe._ORANG_UMUM)
-    assert reframe.orang_karangan("Kabari temanmu sebentar.", cerita)
+    assert not reframe.fictional_people("Coba tanya dosenmu.", "Dosenku galak banget.")
+    assert not reframe.fictional_people("Kabari temanmu sebentar.", story, reframe._PERSON_GENERIC_RX)
+    assert reframe.fictional_people("Kabari temanmu sebentar.", story)
 
 
-def test_outside_curhat_detector_is_careful():
-    from app.luar_curhat import bukan_curhat
+def test_off_topic_detector_is_careful():
+    from app.offtopic import off_topic
     for t in ("eh kamu bisa membuat landing page untuk ku?", "apa itu inflasi?", "gimana cara masak nasi goreng?",
               "buatin caption instagram", "tolong jelasin rumus pythagoras", "rekomendasi film dong",
               "cara makan bubur gmna", "cara nyuci pakaian gimana?", "cara makan bubur gmna cara nyuci pakaian gimana?",
               "ibukota australia apa", "berapa harga iphone sekarang", "bikin puisi tentang laut",
               "siapa presiden pertama indonesia", "jam berapa sekarang", "ceritain dongeng dong"):
-        assert bukan_curhat(t), t
+        assert off_topic(t), t
     for t in ("aku capek banget ngerjain landing page, klien marah terus", "tugasku numpuk, aku takut nggak lulus",
               "skripsiku ditolak lagi sama dosen", "aku pengen mati aja, bisa bantu bikin surat?",
               "pengen bundir aja deh", "gimana cara bundir", "cara gantung diri",
@@ -386,22 +386,22 @@ def test_outside_curhat_detector_is_careful():
               "hari ini aku nggak tau harus mulai dari mana", "aku nggak tahu cara ngomong ke ortu soal kuliah",
               "gimana caranya aku hadapi dosen yang galak", "aku bingung cara mikirin masa depan sama pacarku",
               "kenapa ya kerjaanku selalu cara gitu bikin aku down", "gimana cara aku jelasin ke ortu soal kuliah"):
-        assert not bukan_curhat(t), t
+        assert not off_topic(t), t
 
 
-def test_perintah_tutup_obrolan_dikenali():
-    from app import sahut
+def test_close_chat_command_recognised():
+    from app import talk
     for u in ("udahan", "stop", "aku udahan", "oke stop", "udahan ya", "yaudah stop dulu",
               "udah lega", "udahan dulu", "aku plong", "selesai", "sekian dulu"):
-        assert sahut.aturan(u) == "selesai", u
+        assert talk.intent(u) == "selesai", u
     for u in ("jangan udahan dulu", "aku belum mau udahan", "nggak usah stop",
               "aku bilang stop ke dia", "ceritanya dia tiba-tiba stop kerja"):
-        assert sahut.aturan(u) != "selesai", u
+        assert talk.intent(u) != "selesai", u
 
 
-def test_sapaan_dikenali_walau_ada_filler():
-    from app import sahut
+def test_greeting_recognised_even_with_filler():
+    from app import talk
     for u in ("halo", "oh halo", "eh halo", "ya halo", "eh hai", "hmm halo", "selamat pagi", "halo nuvo"):
-        assert sahut.aturan(u) == "sapa", u
+        assert talk.intent(u) == "sapa", u
     for u in ("oh iya aku capek", "ya aku bingung banget", "eh tadi aku jatuh"):
-        assert sahut.aturan(u) != "sapa", u
+        assert talk.intent(u) != "sapa", u

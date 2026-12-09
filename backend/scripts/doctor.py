@@ -91,30 +91,30 @@ def check_ollama() -> bool:
     from app.config import settings
     from app import llm
 
-    awan = llm.awan_aktif()
-    if awan:
+    cloud = llm.cloud_active()
+    if cloud:
         report(OK, f"Model bahasa: cloud (pihak ketiga) {settings.cloud_model} via {settings.cloud_url}",
                "Isi cerita dikirim ke layanan ini — persetujuan & Tentang sudah menyebutnya")
-    kurang = WARN if awan else FAIL
+    kurang = WARN if cloud else FAIL
 
     try:
         with urllib.request.urlopen(settings.ollama_url.rstrip("/") + "/api/tags", timeout=3) as r:
             tags = json.loads(r.read().decode())
     except Exception:
         report(kurang, f"Ollama tidak bisa dihubungi di {settings.ollama_url}"
-               + (" (cadangan saat cloud gagal)" if awan else ""),
+               + (" (cadangan saat cloud gagal)" if cloud else ""),
                "Pasang dari ollama.com lalu jalankan aplikasinya (atau: ollama serve)")
         return False
     names = {m.get("name", "") for m in tags.get("models", [])}
-    lengkap = True
+    complete = True
     for want in dict.fromkeys((settings.ollama_model, settings.chat_model)):
         if want in names or f"{want}:latest" in names:
             report(OK, f"Ollama jalan, model {want} tersedia")
         else:
             report(kurang, f"Ollama jalan, tapi model {want} belum diunduh"
-                   + (" (cadangan saat cloud gagal)" if awan else ""), f"ollama pull {want}")
-            lengkap = False
-    return lengkap
+                   + (" (cadangan saat cloud gagal)" if cloud else ""), f"ollama pull {want}")
+            complete = False
+    return complete
 
 
 def check_frontend() -> None:

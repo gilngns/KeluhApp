@@ -13,9 +13,9 @@ from .safety import crisis_signal
 
 log = logging.getLogger("echomirror.reframe")
 
-PERASAAN = ("capek", "cemas", "sedih", "kesal", "kecewa", "bingung", "ragu", "kesepian", "takut", "malu", "bersalah",
+FEELINGS = ("capek", "cemas", "sedih", "kesal", "kecewa", "bingung", "ragu", "kesepian", "takut", "malu", "bersalah",
             "tertekan", "lega", "senang", "bangga")
-MAX_TOPIK = 2
+MAX_TOPICS = 2
 MAX_FINDINGS = 2
 
 SCHEMA = {
@@ -40,8 +40,8 @@ SCHEMA = {
         "reflection_question": {"type": "string"},
         "small_step": {"type": "string"},
         "risk": {"type": "boolean"},
-        "feelings": {"type": "array", "minItems": 1, "maxItems": 2, "items": {"type": "string", "enum": list(PERASAAN)}},
-        "topics": {"type": "array", "maxItems": MAX_TOPIK, "items": {"type": "string", "maxLength": 30}},
+        "feelings": {"type": "array", "minItems": 1, "maxItems": 2, "items": {"type": "string", "enum": list(FEELINGS)}},
+        "topics": {"type": "array", "maxItems": MAX_TOPICS, "items": {"type": "string", "maxLength": 30}},
     },
     "required": ["summary", "feelings", "topics", "text_negativity", "findings", "reflection_question", "small_step", "risk"],
 }
@@ -68,8 +68,8 @@ Tugasmu membaca transkrip curhatan suara dan:
    bukan target besar. Kalau cocok, ajak terhubung dengan satu orang yang dia percaya (kirim pesan, telepon sebentar).
    Tulis pendek, maksimal 12 kata.
 6. risk: true HANYA jika ada tanda ingin menyakiti diri sendiri atau mengakhiri hidup.
-7. feelings: 1–2 kata perasaan yang paling terdengar dari ceritanya, dari daftar: {', '.join(PERASAAN)}.
-8. topics: 0–{MAX_TOPIK} orang atau hal (kata benda) yang jadi sumber cerita, masing-masing 1–3 kata yang disalin
+7. feelings: 1–2 kata perasaan yang paling terdengar dari ceritanya, dari daftar: {', '.join(FEELINGS)}.
+8. topics: 0–{MAX_TOPICS} orang atau hal (kata benda) yang jadi sumber cerita, masing-masing 1–3 kata yang disalin
    PERSIS dari transkrip (contoh: "dosen", "temen kos", "kerja kelompok", "mama", "sahabat"). Utamakan orangnya.
    Bukan kata sifat atau kata kerja ("berisik", "putus"), bukan perasaan, bukan kata waktu, bukan "aku"/"gue".
    Kosongkan kalau tidak jelas.
@@ -171,7 +171,7 @@ def build_user_message(transcript: str, hints: list[dict]) -> str:
 REMINDER = (
     "\n<ingat>Tandai hanya TAFSIRAN (kesimpulan, ramalan, cap diri, tuntutan), bukan fakta, kejadian, kebiasaan,"
     ' atau rencana. Reframe memakai "aku" (bukan "gue", "saya", atau "kamu") dan tidak mengulang atau'
-    " membenarkan kalimat aslinya.</ingat>"
+    " membenarkan kalimat aslinya.</remember>"
 )
 
 _FIRST_PERSON = re.compile(r"\b(aku|gue|gua|gw|saya)\b", re.IGNORECASE)
@@ -201,7 +201,7 @@ def ollama_health(timeout: float = 2.0) -> bool:
 
 
 def warmup() -> None:
-    if llm.awan_aktif():
+    if llm.cloud_active():
         return
     try:
         _post("/api/generate", {"model": settings.ollama_model, "prompt": "", "keep_alive": settings.ollama_keep_alive}, 120)
@@ -218,10 +218,10 @@ def call_llm(transcript: str, hints: list[dict] | None = None) -> dict:
         )),
         {"role": "user", "content": build_user_message(transcript, hints or [])},
     ]
-    content = llm.balas(
-        messages, model_lokal=settings.ollama_model, suhu=0.2, maks_token=settings.ollama_num_predict,
-        timeout_lokal=settings.ollama_timeout, seed=7, num_ctx=settings.ollama_num_ctx, format_schema=SCHEMA,
-        model_awan=settings.cloud_card_model or settings.cloud_model,
+    content = llm.chat(
+        messages, local_model=settings.ollama_model, temperature=0.2, max_tokens=settings.ollama_num_predict,
+        local_timeout=settings.ollama_timeout, seed=7, num_ctx=settings.ollama_num_ctx, format_schema=SCHEMA,
+        cloud_model_id=settings.cloud_card_model or settings.cloud_model,
     )
     return parse_json(content)
 
@@ -292,70 +292,70 @@ def _blend(llm_neg: float, lex_neg: float) -> float:
     return 0.65 * llm_neg + 0.35 * lex_neg
 
 
-_BUKAN_TOPIK = frozenset("""aku gue gua gw saya kamu lo lu dia mereka kita kami diri sendiri hidup hari ini tadi kemarin
+_NOT_TOPIC = frozenset("""aku gue gua gw saya kamu lo lu dia mereka kita kami diri sendiri hidup hari ini tadi kemarin
 besok minggu bulan tahun pagi siang sore malam semua orang sesuatu hal apa apa-apa nggak gak tidak""".split())
-_SAMAKAN = {"teman": "temen", "kawan": "temen", "sekos": "kos", "kost": "kos", "kosan": "kos", "mamah": "mama",
+_NORMALIZE = {"teman": "temen", "kawan": "temen", "sekos": "kos", "kost": "kos", "kosan": "kos", "mamah": "mama",
             "ibuku": "ibu", "papah": "papa", "ortu": "orang tua"}
 
 
-_ORANG = re.compile(
+_PERSON_RX = re.compile(
     r"\b(?:(temen|teman|kawan)(?:\s+(kos|kost|kosan|sekos|kantor|kerja|kelas|sekelas|kampus|sekamar|kelompok|dekat))?"
     r"|(dosen)(?:\s+(pembimbing|wali))?"
     r"|(sahabat|pacar|mantan|mama|mamah|papa|papah|ibu|ayah|bapak|ortu|nyokap|bokap|kakak|adik|abang|bos|atasan"
     r"|guru|senior|pasangan|suami|istri|tetangga|rekan kerja))(?:ku|mu|nya)?\b", re.IGNORECASE)
 
 
-def _orang(transcript: str) -> str | None:
-    m = _ORANG.search(_norm(transcript))
+def _person(transcript: str) -> str | None:
+    m = _PERSON_RX.search(_norm(transcript))
     if not m:
         return None
-    kata = [k for k in m.groups() if k]
-    return " ".join(_SAMAKAN.get(k, k) for k in kata)
+    words = [k for k in m.groups() if k]
+    return " ".join(_NORMALIZE.get(k, k) for k in words)
 
 
-def _orang_set(teks: str) -> set[str]:
-    hasil = set()
-    for m in _ORANG.finditer(_norm(teks)):
+def _person_set(text: str) -> set[str]:
+    result = set()
+    for m in _PERSON_RX.finditer(_norm(text)):
         k = next(g for g in m.groups() if g)
-        hasil.add(_SAMAKAN.get(k, k))
-    return hasil
+        result.add(_NORMALIZE.get(k, k))
+    return result
 
 
-_ORANG_UMUM = frozenset({"temen", "sahabat"})
+_PERSON_GENERIC_RX = frozenset({"temen", "sahabat"})
 
 
-def orang_karangan(teks: str, transcript: str, boleh: frozenset = frozenset()) -> bool:
-    return bool(_orang_set(teks) - _orang_set(transcript) - boleh)
+def fictional_people(text: str, transcript: str, allowed: frozenset = frozenset()) -> bool:
+    return bool(_person_set(text) - _person_set(transcript) - allowed)
 
 
-def _pertanyaan(quote: str) -> bool:
+def _question(quote: str) -> bool:
     return quote.rstrip().endswith("?")
 
 
-def topics(mentah, transcript: str) -> list[str]:
-    if not isinstance(mentah, list):
-        mentah = []
-    isi = f" {_norm(transcript)} "
-    orang = _orang(transcript)
-    hasil = [orang] if orang else []
-    for t in mentah[: MAX_TOPIK * 2]:
-        kata = _norm(str(t)).split()
-        if not 1 <= len(kata) <= 3 or not re.search(rf" {re.escape(' '.join(kata))}(?:ku|mu|nya)? ", isi):
+def topics(raw, transcript: str) -> list[str]:
+    if not isinstance(raw, list):
+        raw = []
+    content = f" {_norm(transcript)} "
+    person = _person(transcript)
+    result = [person] if person else []
+    for t in raw[: MAX_TOPICS * 2]:
+        words = _norm(str(t)).split()
+        if not 1 <= len(words) <= 3 or not re.search(rf" {re.escape(' '.join(words))}(?:ku|mu|nya)? ", content):
             continue
-        kata = [_SAMAKAN.get(k, k) for k in kata]
-        akhir = re.sub(r"(?<=\w{3})(ku|mu|nya)$", "", kata[-1])
-        kata[-1] = _SAMAKAN.get(akhir, akhir)
-        label = " ".join(kata)
-        if all(k in _BUKAN_TOPIK or k in PERASAAN for k in kata) or len(label) < 3:
+        words = [_NORMALIZE.get(k, k) for k in words]
+        ending = re.sub(r"(?<=\w{3})(ku|mu|nya)$", "", words[-1])
+        words[-1] = _NORMALIZE.get(ending, ending)
+        label = " ".join(words)
+        if all(k in _NOT_TOPIC or k in FEELINGS for k in words) or len(label) < 3:
             continue
-        if any(f" {label} " in f" {h} " or f" {h} " in f" {label} " for h in hasil):
+        if any(f" {label} " in f" {h} " or f" {h} " in f" {label} " for h in result):
             continue
-        hasil.append(label)
-    return hasil[:MAX_TOPIK]
+        result.append(label)
+    return result[:MAX_TOPICS]
 
 
-PERTANYAAN_UMUM = "Apa satu hal yang paling ingin kamu dengar dari dirimu sendiri saat ini?"
-LANGKAH_UMUM = "Tulis satu kalimat soal hal yang paling mengganjal sekarang."
+GENERIC_QUESTIONS = "Apa satu hal yang paling ingin kamu dengar dari dirimu sendiri saat ini?"
+GENERIC_STEPS = "Tulis satu kalimat soal hal yang paling mengganjal sekarang."
 
 
 def build_result(transcript: str, llm: dict | None) -> dict:
@@ -378,9 +378,9 @@ def build_result(transcript: str, llm: dict | None) -> dict:
             if pos is None:
                 continue
             start, end, text = pos
-            if _pertanyaan(text):
+            if _question(text):
                 continue
-            if orang_karangan(f"{raw.get('explanation', '')} {raw.get('reframe', '')}", transcript):
+            if fictional_people(f"{raw.get('explanation', '')} {raw.get('reframe', '')}", transcript):
                 continue
             item = {
                 "distortion": did, "quote": text, "start": start, "end": end,
@@ -395,7 +395,7 @@ def build_result(transcript: str, llm: dict | None) -> dict:
     for p in patterns:
         if len(findings) >= MAX_FINDINGS:
             break
-        if p["quote"] in rejected or _overlaps(p, findings) or _pertanyaan(p["quote"]):
+        if p["quote"] in rejected or _overlaps(p, findings) or _question(p["quote"]):
             continue
         d = dist.BY_ID[p["distortion"]]
         findings.append({
@@ -413,25 +413,25 @@ def build_result(transcript: str, llm: dict | None) -> dict:
         question = _clip(llm.get("reflection_question"), 300)
         step = _clip(llm.get("small_step"), 300)
         risk = bool(llm.get("risk")) or crisis_signal(transcript)
-        mentah = llm.get("feelings") if isinstance(llm.get("feelings"), list) else []
-        feelings = list(dict.fromkeys(f for f in mentah if f in PERASAAN))[:2]
-        topik = topics(llm.get("topics"), transcript)
-        if orang_karangan(summary, transcript):
+        raw = llm.get("feelings") if isinstance(llm.get("feelings"), list) else []
+        feelings = list(dict.fromkeys(f for f in raw if f in FEELINGS))[:2]
+        topic = topics(llm.get("topics"), transcript)
+        if fictional_people(summary, transcript):
             summary = ""
-        if orang_karangan(question, transcript):
-            question = PERTANYAAN_UMUM
-        if orang_karangan(step, transcript, _ORANG_UMUM):
-            step = LANGKAH_UMUM
+        if fictional_people(question, transcript):
+            question = GENERIC_QUESTIONS
+        if fictional_people(step, transcript, _PERSON_GENERIC_RX):
+            step = GENERIC_STEPS
     else:
         negativity = lex_neg
         summary = ""
-        question = dist.BY_ID[findings[0]["distortion"]].question if findings else PERTANYAAN_UMUM
+        question = dist.BY_ID[findings[0]["distortion"]].question if findings else GENERIC_QUESTIONS
         step = "Tarik napas 4 detik, tahan 4 detik, hembuskan 6 detik — ulangi 5 kali, lalu tulis satu hal kecil yang berjalan baik hari ini."
         risk = crisis_signal(transcript)
-        feelings, topik = [], topics([], transcript)
+        feelings, topic = [], topics([], transcript)
 
     if risk:
-        findings, feelings, topik = [], [], []
+        findings, feelings, topic = [], [], []
         summary, question, step = safety.CRISIS_SUMMARY, safety.CRISIS_QUESTION, safety.CRISIS_STEP
 
     return {
@@ -443,7 +443,7 @@ def build_result(transcript: str, llm: dict | None) -> dict:
         "small_step": step,
         "risk": risk,
         "feelings": feelings,
-        "topics": topik,
+        "topics": topic,
     }
 
 

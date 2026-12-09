@@ -4,18 +4,18 @@
     var mode = localStorage.getItem('keluh-theme');
     if (mode === 'blue' || mode === 'dark') document.documentElement.classList.add('dark');
   } catch (e) {}
-  var hemat = document.documentElement.classList.contains('hemat');
-  var GAMBAR = ['bahagia', 'berpikir', 'berselimut', 'headphone', 'lega', 'memeluk', 'mengantuk', 'mengintip', 'menyapa',
+  var eco = document.documentElement.classList.contains('hemat');
+  var IMAGES = ['bahagia', 'berpikir', 'berselimut', 'headphone', 'lega', 'memeluk', 'mengantuk', 'mengintip', 'menyapa',
     'menyemangati', 'sedih'].map(function (n) { return '/maskot/' + n + '.webp'; })
-    .concat(hemat ? '/media/nuvo-loading-diam.webp' : '/media/nuvo-loading.webp');
-  var siap = Promise.race([
-    Promise.all(GAMBAR.map(function (u) {
+    .concat(eco ? '/media/nuvo-loading-diam.webp' : '/media/nuvo-loading.webp');
+  var ready = Promise.race([
+    Promise.all(IMAGES.map(function (u) {
       return new Promise(function (ok) { var i = new Image(); i.onload = i.onerror = ok; i.src = u; });
     }).concat(new Promise(function (ok) {
       if (!document.fonts || !document.fonts.load) return ok();
-      function cek() { document.fonts.load('24px "Material Symbols Outlined"', 'home').then(function (f) { if (f.length) ok(); }); }
-      cek();
-      document.fonts.addEventListener('loadingdone', cek);
+      function check() { document.fonts.load('24px "Material Symbols Outlined"', 'home').then(function (f) { if (f.length) ok(); }); }
+      check();
+      document.fonts.addEventListener('loadingdone', check);
     }))),
     new Promise(function (ok) { setTimeout(ok, 6000); })
   ]);
@@ -25,8 +25,8 @@
     if (sessionStorage.getItem('keluh-ruang-splash')) return s.remove();
     sessionStorage.setItem('keluh-ruang-splash', '1');
   } catch (e) { /* mode privat: tampilkan saja */ }
-  if (window.__keluhNuvoDatang || document.documentElement.classList.contains('nuvo-datang')) return s.remove();
-  if (hemat || matchMedia('(prefers-reduced-motion: reduce)').matches) return s.remove();
+  if (window.__keluhNuvoArrived || document.documentElement.classList.contains('nuvo-datang')) return s.remove();
+  if (eco || matchMedia('(prefers-reduced-motion: reduce)').matches) return s.remove();
 
   var done = false;
   function close() {
@@ -182,7 +182,7 @@
         finalImg.classList.add('show');
         setTimeout(function () { word.classList.add('show'); }, 150);
       }
-      if (t >= END_AT) return siap.then(close);
+      if (t >= END_AT) return ready.then(close);
       requestAnimationFrame(frame);
     }
     requestAnimationFrame(frame);

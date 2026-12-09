@@ -2,7 +2,7 @@
 
 import { memo, useEffect, useRef, useState } from "react";
 
-export default memo(function Maskot({ className = "" }: { className?: string }) {
+export default memo(function Mascot({ className = "" }: { className?: string }) {
   const svg = useRef<SVGSVGElement>(null);
   const [pupil, setPupil] = useState({ dx: 0, dy: 0 });
   const [happy, setHappy] = useState(false);

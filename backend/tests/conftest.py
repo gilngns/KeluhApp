@@ -6,7 +6,7 @@ import dataclasses  # noqa: E402
 
 import pytest  # noqa: E402
 
-from app import reframe, sahut, voice  # noqa: E402
+from app import reframe, talk, voice  # noqa: E402
 
 
 @pytest.fixture(autouse=True)
@@ -16,6 +16,6 @@ def tanpa_elevenlabs(monkeypatch):
 
 
 @pytest.fixture(autouse=True)
-def tanpa_pemanasan_model(monkeypatch):
-    monkeypatch.setattr(sahut, "panaskan", lambda: None)
+def no_model_warmup(monkeypatch):
+    monkeypatch.setattr(talk, "warmup", lambda: None)
     monkeypatch.setattr(reframe, "warmup", lambda: None)

@@ -46,7 +46,7 @@ export default function InstallTabs() {
           Keluh PWA
         </span>
         {!isMobile && status !== "unknown" ? (
-          <button type="button" onClick={() => openInstallAlert({ hanyaHp: true })} className="rounded-full bg-lagoon px-6 py-1.5 font-semibold text-white hover:bg-ink">
+          <button type="button" onClick={() => openInstallAlert({ phoneOnly: true })} className="rounded-full bg-lagoon px-6 py-1.5 font-semibold text-white hover:bg-ink">
             Buka di HP
           </button>
         ) : status === "installed" ? (

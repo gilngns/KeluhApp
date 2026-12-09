@@ -16,12 +16,12 @@ from typing import Literal
 from pydantic import BaseModel, ConfigDict, Field, StrictBool
 
 from . import audio as audio_io
-from . import consent, distortions, llm, luar_curhat, reframe, safety, sahut, scoring, voice
+from . import consent, distortions, llm, offtopic, reframe, safety, talk, scoring, voice
 from .config import settings
 from .emotion import emotion_model
 from .safety import SUPPORT, crisis_signal
 from .sessions import store
-from .transcribe import keterangan as stt_keterangan, pakai_awan, transcriber
+from .transcribe import note as stt_note, use_cloud, transcriber
 from .uploads import UploadGuard, keep_uploads_in_memory
 
 keep_uploads_in_memory()
@@ -32,7 +32,7 @@ MAX_TEXT_CHARS = 4000
 
 _audio_gate = asyncio.Semaphore(1)
 _llm_gate = asyncio.Semaphore(1)
-_sahut_gate = asyncio.Semaphore(1)
+_talk_gate = asyncio.Semaphore(1)
 _voice_tasks: set[asyncio.Task] = set()
 
 
@@ -43,11 +43,11 @@ def _warmup() -> None:
     except Exception as exc:  # pragma: no cover
         log.warning("Warmup Whisper gagal: %s", exc)
     try:
-        sahut.penyalin.warmup()
+        talk.quick_transcriber.warmup()
     except Exception as exc:  # pragma: no cover
         log.warning("Warmup Whisper kecil gagal: %s", exc)
     reframe.warmup()
-    sahut.panaskan()
+    talk.warmup()
 
 
 async def _janitor() -> None:
@@ -61,7 +61,7 @@ async def _janitor() -> None:
 
 @contextlib.asynccontextmanager
 async def lifespan(_: FastAPI):
-    log.info("Transkripsi: %s", stt_keterangan())
+    log.info("Transkripsi: %s", stt_note())
     threading.Thread(target=_warmup, daemon=True).start()
     task = asyncio.create_task(_janitor())
     yield
@@ -96,11 +96,11 @@ def _session(sid: str):
 
 @app.get("/api/health")
 def health():
-    awan = llm.awan_aktif()
+    cloud = llm.cloud_active()
     return {
         "ok": True,
-        "llm_provider": "awan" if awan else "lokal",
-        "chat_model": settings.cloud_model if awan else settings.chat_model,
+        "llm_provider": "awan" if cloud else "lokal",
+        "chat_model": settings.cloud_model if cloud else settings.chat_model,
         "ollama": reframe.ollama_health(),
         "ollama_model": settings.ollama_model,
         "whisper_model": settings.whisper_model,
@@ -118,9 +118,9 @@ def about():
         "emotion": emotion_model.info(),
         "features": {"count": features.N_FEATURES, "version": features.FEATURE_VERSION},
         "whisper": {"model": settings.whisper_model, "compute": settings.whisper_compute_type,
-                    "cloud": f"Groq ({settings.groq_stt_model})" if pakai_awan() else None},
+                    "cloud": f"Groq ({settings.groq_stt_model})" if use_cloud() else None},
         "llm": ({"model": settings.cloud_model, "cloud": True, "fallback": settings.ollama_model}
-                if llm.awan_aktif() else {"model": settings.ollama_model, "online": reframe.ollama_health()}),
+                if llm.cloud_active() else {"model": settings.ollama_model, "online": reframe.ollama_health()}),
         "tts": {"model": f"ElevenLabs ({settings.elevenlabs_model})", "online": voice.tts_ready()},
         "session_ttl_minutes": settings.session_ttl_seconds // 60,
         "distortions": catalog(),
@@ -154,24 +154,24 @@ def give_consent(sid: str, body: ConsentIn):
     return consent.record(_session(sid), body.version, body.agree)
 
 
-class IngatIn(BaseModel):
+class RememberIn(BaseModel):
     model_config = ConfigDict(extra="forbid")
     text: str = Field(min_length=1, max_length=240)
-    kapan: Literal["tadi", "kemarin", "dua hari lalu", "tiga hari lalu"]
+    when: Literal["tadi", "kemarin", "dua hari lalu", "tiga hari lalu"]
 
 
-@app.post("/api/sessions/{sid}/ingat")
-def remember(sid: str, body: IngatIn):
+@app.post("/api/sessions/{sid}/remember")
+def remember(sid: str, body: RememberIn):
     s = consent.require(sid)
-    teks = " ".join(body.text.split())
-    s.ingatan, s.ingatan_dipakai = ((teks, body.kapan), False) if any(c.isalpha() for c in teks) else (None, False)
-    return {"ok": s.ingatan is not None}
+    text = " ".join(body.text.split())
+    s.memory, s.memory_used = ((text, body.when), False) if any(c.isalpha() for c in text) else (None, False)
+    return {"ok": s.memory is not None}
 
 
 class TextIn(BaseModel):
     model_config = ConfigDict(extra="forbid")
     text: str = Field(max_length=MAX_TEXT_CHARS)
-    sudah_diajak: bool = False
+    invited: bool = False
 
 
 @app.post("/api/sessions/{sid}/text")
@@ -180,15 +180,15 @@ def submit_text(sid: str, body: TextIn):
     text = body.text.strip()
     if not any(c.isalnum() for c in text):
         raise HTTPException(422, "Tulis dulu ceritamu, ya.")
-    if luar_curhat.bukan_curhat(text):
+    if offtopic.off_topic(text):
         return {"vocal": None, "transcript": None, "crisis": False, "support": None,
-                "luar_curhat": True, "balasan": luar_curhat.BALASAN}
-    if (luar_curhat.jumlah_kata(text) < luar_curhat.MIN_KATA and not body.sudah_diajak
+                "offtopic": True, "replyText": offtopic.FALLBACK_REPLY}
+    if (offtopic.word_count(text) < offtopic.MIN_WORDS and not body.invited
             and not crisis_signal(text)):
         return {"vocal": None, "transcript": None, "crisis": False, "support": None,
-                "pendek": True, "balasan": luar_curhat.AJAK}
+                "shortClip": True, "replyText": offtopic.INVITE}
     s.vocal = None
-    s.tanpa_suara = True
+    s.text_only = True
     return _store_transcript(s, {"text": text, "segments": [], "language": settings.whisper_language})
 
 
@@ -244,13 +244,13 @@ async def analyze(sid: str, audio: UploadFile = File(...)):
     return _store_transcript(s, stt)
 
 
-async def _salin_giliran(sid: str, audio: UploadFile, ukur_diam: bool = False,
-                         salin: bool = True) -> tuple[dict, np.ndarray | None]:
+async def _copy_turn(sid: str, audio: UploadFile, measure_silence: bool = False,
+                         copy_turn: bool = True) -> tuple[dict, np.ndarray | None]:
     data = await audio.read(settings.max_upload_bytes + 1)
     await audio.close()
     if len(data) > settings.max_upload_bytes:
         raise HTTPException(413, "Rekaman terlalu besar")
-    async with _sahut_gate:
+    async with _talk_gate:
         consent.require(sid)
         try:
             y = await asyncio.to_thread(audio_io.decode_bytes, data)
@@ -262,155 +262,155 @@ async def _salin_giliran(sid: str, audio: UploadFile, ukur_diam: bool = False,
             del data
         if audio_io.duration(y) < 0.4:
             return {"text": "", "segments": []}, None
-        diam = await asyncio.to_thread(sahut.detik_diam, audio_io.peak_normalize(y)) if ukur_diam else 0.0
+        silence = await asyncio.to_thread(talk.trailing_silence, audio_io.peak_normalize(y)) if measure_silence else 0.0
         start, end = audio_io.voiced_bounds(y)
         y = y[start:end]
-        if not salin and diam < sahut.DIAM_DRAF:
-            return {"text": "", "segments": [], "diam": diam}, y
-        stt = await asyncio.to_thread(sahut.penyalin.transcribe, audio_io.peak_normalize(y))
-    stt = {**stt, "diam": diam}
+        if not copy_turn and silence < talk.SILENCE_DRAFT:
+            return {"text": "", "segments": [], "silence": silence}, y
+        stt = await asyncio.to_thread(talk.quick_transcriber.transcribe, audio_io.peak_normalize(y))
+    stt = {**stt, "silence": silence}
     if not any(c.isalnum() for c in stt["text"]):
         return {"text": "", "segments": []}, None
     return stt, y
 
 
-def _giliran(stt: dict, y: np.ndarray) -> tuple[str, list, np.ndarray]:
+def _turn(stt: dict, y: np.ndarray) -> tuple[str, list, np.ndarray]:
     return stt["text"].strip(), stt["segments"], (np.clip(y, -1, 1) * 32767).astype(np.int16)
 
 
-def _kosong() -> dict:
+def _empty() -> dict:
     return {"user": "", "text": "", "clips": [], "voice": False, "done": False, "crisis": False, "support": None}
 
 
-async def _rencanakan(s, stt: dict, y: np.ndarray, masih_perlu=None) -> dict:
-    ucapan = stt["text"].strip()
-    r = {"ucapan": ucapan, "krisis": crisis_signal(ucapan), "jenis": None, "cerita": True, "penuh": False, "teks": None}
-    if r["krisis"]:
+async def _plan(s, stt: dict, y: np.ndarray, still_needs=None) -> dict:
+    utterance = stt["text"].strip()
+    r = {"utterance": utterance, "crisis": crisis_signal(utterance), "kind": None, "story": True, "full": False, "text": None}
+    if r["crisis"]:
         return r
-    jenis = sahut.aturan(ucapan)
-    if jenis == "izin" and s.giliran:
-        jenis = None
-    r["jenis"], r["cerita"] = jenis, jenis not in sahut.LANGSUNG
-    if r["cerita"]:
-        r["penuh"] = sum(len(g[2]) for g in s.giliran) + len(y) >= sahut.MAKS_DETIK_OBROLAN * settings.sample_rate
-    if s.ingatan and not s.ingatan_dipakai and not s.obrolan and jenis in ("sapa", "panggil"):
-        r["teks"], r["ingat"] = sahut.sapa_ingat(*s.ingatan), True
+    kind = talk.intent(utterance)
+    if kind == "izin" and s.turns:
+        kind = None
+    r["kind"], r["story"] = kind, kind not in talk.DIRECT
+    if r["story"]:
+        r["full"] = sum(len(g[2]) for g in s.turns) + len(y) >= talk.MAX_CHAT_SECONDS * settings.sample_rate
+    if s.memory and not s.memory_used and not s.chat_log and kind in ("sapa", "panggil"):
+        r["text"], r["recalled"] = talk.greet_recall(*s.memory), True
         return r
-    if not (r["penuh"] or jenis == "selesai" or jenis in sahut.DIREKAM):
+    if not (r["full"] or kind == "selesai" or kind in talk.RECORDED):
         async with _llm_gate:
             if store.get(s.id) is not s:
                 raise HTTPException(404, consent.NO_SESSION)
-            if masih_perlu is None or masih_perlu():
-                r["teks"] = await asyncio.to_thread(sahut.jawab, ucapan, list(s.obrolan))
+            if still_needs is None or still_needs():
+                r["text"] = await asyncio.to_thread(talk.reply, utterance, list(s.chat_log))
     return r
 
 
-def _terapkan(s, stt: dict, y: np.ndarray, r: dict) -> dict:
+def _apply(s, stt: dict, y: np.ndarray, r: dict) -> dict:
     if store.get(s.id) is not s:
         raise HTTPException(404, consent.NO_SESSION)
-    s.draf = None
-    ucapan = r["ucapan"]
-    if r["krisis"]:
-        s.giliran.append(_giliran(stt, y))
-        _siapkan_kartu()
-        return {**_kosong(), "user": ucapan, "done": True, "crisis": True, "support": SUPPORT}
-    if r["cerita"]:
-        s.giliran.append(_giliran(stt, y))
-    teks = r["teks"]
-    s.ingatan_dipakai = True
-    if teks:
-        s.obrolan.append((ucapan, teks))
-        s.belum_disuarakan = (teks, ucapan) if voice.tts_ready() else None
-        return {**_kosong(), "user": ucapan, "text": teks, "voice": s.belum_disuarakan is not None}
-    clips, teks = sahut.baku("selesai" if r["penuh"] else r["jenis"], s.terpakai)
-    s.obrolan.append((ucapan, teks))
-    selesai = r["penuh"] or r["jenis"] == "selesai"
-    if selesai:
-        _siapkan_kartu()
-    return {**_kosong(), "user": ucapan, "text": teks, "clips": clips, "done": selesai}
+    s.draft = None
+    utterance = r["utterance"]
+    if r["crisis"]:
+        s.turns.append(_turn(stt, y))
+        _prepare_card()
+        return {**_empty(), "user": utterance, "done": True, "crisis": True, "support": SUPPORT}
+    if r["story"]:
+        s.turns.append(_turn(stt, y))
+    text = r["text"]
+    s.memory_used = True
+    if text:
+        s.chat_log.append((utterance, text))
+        s.not_voiced = (text, utterance) if voice.tts_ready() else None
+        return {**_empty(), "user": utterance, "text": text, "voice": s.not_voiced is not None}
+    clips, text = talk.canned("selesai" if r["full"] else r["kind"], s.usage)
+    s.chat_log.append((utterance, text))
+    done_flag = r["full"] or r["kind"] == "selesai"
+    if done_flag:
+        _prepare_card()
+    return {**_empty(), "user": utterance, "text": text, "clips": clips, "done": done_flag}
 
 
-def _siapkan_kartu() -> None:
+def _prepare_card() -> None:
     threading.Thread(target=reframe.warmup, daemon=True).start()
 
 
-@app.post("/api/sessions/{sid}/sahut")
+@app.post("/api/sessions/{sid}/reply")
 async def converse(sid: str, audio: UploadFile = File(...)):
     s = consent.require(sid)
-    stt, y = await _salin_giliran(sid, audio)
+    stt, y = await _copy_turn(sid, audio)
     if store.get(sid) is not s:
         raise HTTPException(404, consent.NO_SESSION)
     if y is None:
-        return _kosong()
-    return _terapkan(s, stt, y, await _rencanakan(s, stt, y))
+        return _empty()
+    return _apply(s, stt, y, await _plan(s, stt, y))
 
 
-@app.post("/api/sessions/{sid}/sahut/cicil")
-async def converse_early(sid: str, audio: UploadFile = File(...), balas: bool = False):
+@app.post("/api/sessions/{sid}/reply/early")
+async def converse_early(sid: str, audio: UploadFile = File(...), reply: bool = False):
     s = consent.require(sid)
-    stt, y = await _salin_giliran(sid, audio, ukur_diam=True, salin=balas)
+    stt, y = await _copy_turn(sid, audio, measure_silence=True, copy_turn=reply)
     if store.get(sid) is not s:
         raise HTTPException(404, consent.NO_SESSION)
     if y is None:
-        return {"user": "", "draf": None, "diam": 0.0}
-    ucapan, diam = stt["text"].strip(), stt["diam"]
-    if not ucapan or not (balas or diam >= sahut.DIAM_DRAF):
-        return {"user": ucapan, "draf": None, "diam": diam}
-    lama = s.draf
-    if lama and lama[1]["text"].strip() == ucapan and not (lama[3].done() and lama[3].exception()):
-        s.draf = (lama[0], stt, y, lama[3])
-        return {"user": ucapan, "draf": lama[0], "diam": diam}
-    s.nomor_draf += 1
-    n = s.nomor_draf
-    tugas = asyncio.create_task(_rencanakan(s, stt, y, lambda: s.nomor_draf == n))
-    tugas.add_done_callback(lambda t: t.cancelled() or t.exception())
-    s.draf = (n, stt, y, tugas)
-    return {"user": ucapan, "draf": n, "diam": diam}
+        return {"user": "", "draft": None, "silence": 0.0}
+    utterance, silence = stt["text"].strip(), stt["silence"]
+    if not utterance or not (reply or silence >= talk.SILENCE_DRAFT):
+        return {"user": utterance, "draft": None, "silence": silence}
+    prev = s.draft
+    if prev and prev[1]["text"].strip() == utterance and not (prev[3].done() and prev[3].exception()):
+        s.draft = (prev[0], stt, y, prev[3])
+        return {"user": utterance, "draft": prev[0], "silence": silence}
+    s.draft_no += 1
+    n = s.draft_no
+    task = asyncio.create_task(_plan(s, stt, y, lambda: s.draft_no == n))
+    task.add_done_callback(lambda t: t.cancelled() or t.exception())
+    s.draft = (n, stt, y, task)
+    return {"user": utterance, "draft": n, "silence": silence}
 
 
-@app.post("/api/sessions/{sid}/sahut/pakai")
-async def converse_commit(sid: str, draf: int):
+@app.post("/api/sessions/{sid}/reply/commit")
+async def converse_commit(sid: str, draft: int):
     s = consent.require(sid)
-    siap = s.draf
-    if siap is None or siap[0] != draf:
+    ready_draft = s.draft
+    if ready_draft is None or ready_draft[0] != draft:
         raise HTTPException(409, "Draf sudah tidak berlaku")
-    s.draf = None
-    _, stt, y, tugas = siap
-    return _terapkan(s, stt, y, await tugas)
+    s.draft = None
+    _, stt, y, task = ready_draft
+    return _apply(s, stt, y, await task)
 
 
-@app.get("/api/sessions/{sid}/sahut/suara")
+@app.get("/api/sessions/{sid}/reply/voice")
 async def reply_voice(sid: str):
     s = consent.require(sid)
-    antre, s.belum_disuarakan = s.belum_disuarakan, None
-    if antre is None:
+    backlog, s.not_voiced = s.not_voiced, None
+    if backlog is None:
         raise HTTPException(404, "Tidak ada suara yang menunggu")
-    aliran = sahut.suara(*antre)
-    awal = await asyncio.to_thread(next, aliran, None)
-    if awal is None:
+    stream = talk.speak(*backlog)
+    onset = await asyncio.to_thread(next, stream, None)
+    if onset is None:
         raise HTTPException(502, "Suara jawaban sedang tidak tersedia")
-    return StreamingResponse(itertools.chain([awal], aliran), media_type="application/octet-stream",
+    return StreamingResponse(itertools.chain([onset], stream), media_type="application/octet-stream",
                              headers={"X-Accel-Buffering": "no"})
 
 
-@app.post("/api/sessions/{sid}/selesai")
+@app.post("/api/sessions/{sid}/finish")
 async def finish_conversation(sid: str, audio: UploadFile | None = File(None)):
     s = consent.require(sid)
-    _siapkan_kartu()
-    giliran = list(s.giliran)
+    _prepare_card()
+    turns = list(s.turns)
     if audio is not None:
-        stt, y = await _salin_giliran(sid, audio)
-        if y is not None and sahut.aturan(stt["text"]) not in sahut.LANGSUNG:
-            giliran.append(_giliran(stt, y))
-    if not giliran:
+        stt, y = await _copy_turn(sid, audio)
+        if y is not None and talk.intent(stt["text"]) not in talk.DIRECT:
+            turns.append(_turn(stt, y))
+    if not turns:
         raise HTTPException(422, "Belum ada cerita yang bisa dirangkum. Ngobrol dulu sedikit, ya.")
-    if luar_curhat.bukan_curhat(" ".join(g[0] for g in giliran)):
+    if offtopic.off_topic(" ".join(g[0] for g in turns)):
         return {"vocal": None, "transcript": None, "crisis": False, "support": None,
-                "luar_curhat": True, "balasan": luar_curhat.BALASAN}
+                "offtopic": True, "replyText": offtopic.FALLBACK_REPLY}
 
     async with _audio_gate:
         consent.require(sid)
-        y = audio_io.peak_normalize(np.concatenate([g[2] for g in giliran]).astype(np.float32) / 32767)
+        y = audio_io.peak_normalize(np.concatenate([g[2] for g in turns]).astype(np.float32) / 32767)
         dur = audio_io.duration(y)
         if dur < settings.min_seconds:
             raise HTTPException(422, "Ceritanya masih terlalu singkat untuk dirangkum. Ngobrol sedikit lagi, ya.")
@@ -419,14 +419,14 @@ async def finish_conversation(sid: str, audio: UploadFile | None = File(None)):
     if store.get(sid) is not s:
         raise HTTPException(404, consent.NO_SESSION)
 
-    teks, segmen, mulai = [], [], 0.0
-    for ucapan, segs, pcm in giliran:
-        teks.append(ucapan)
-        segmen += [{**g, "start": round(g["start"] + mulai, 2), "end": round(g["end"] + mulai, 2)} for g in segs]
-        mulai += len(pcm) / settings.sample_rate
+    text, segment, begin = [], [], 0.0
+    for utterance, segs, pcm in turns:
+        text.append(utterance)
+        segment += [{**g, "start": round(g["start"] + begin, 2), "end": round(g["end"] + begin, 2)} for g in segs]
+        begin += len(pcm) / settings.sample_rate
     s.vocal = {**vocal.to_dict(), "offset": 0.0, "recorded": round(dur, 2), "window": settings.segment_seconds}
-    s.tanpa_suara = True
-    return _store_transcript(s, {"text": " ".join(teks), "segments": segmen, "language": settings.whisper_language})
+    s.text_only = True
+    return _store_transcript(s, {"text": " ".join(text), "segments": segment, "language": settings.whisper_language})
 
 
 @app.post("/api/sessions/{sid}/reframe")
@@ -443,7 +443,7 @@ async def run_reframe(sid: str):
             if store.get(sid) is not s:
                 raise HTTPException(404, consent.NO_SESSION)
             result = await asyncio.to_thread(reframe.analyze, s.transcript["text"])
-        threading.Thread(target=sahut.panaskan, daemon=True).start()
+        threading.Thread(target=talk.warmup, daemon=True).start()
     if store.get(sid) is not s:
         raise HTTPException(404, consent.NO_SESSION)
     s.reframe = result
@@ -460,7 +460,7 @@ async def run_reframe(sid: str):
 def _start_voice(s) -> None:
     if s.voice:
         s.voice.get("audio", []).clear()
-    if s.crisis or s.tanpa_suara:
+    if s.crisis or s.text_only:
         s.voice = {"status": "off", "sentences": [], "total": 0, "audio": []}
         return
     s.voice = {"status": "writing", "sentences": [], "total": 0, "audio": []}
@@ -472,25 +472,25 @@ def _start_voice(s) -> None:
 async def _prepare_voice(s, v: dict, transcript: str, result: dict) -> None:
     try:
         tts_ok = await asyncio.to_thread(voice.tts_ready)
-        kalimat = voice.compose(transcript, result)
+        sentence = voice.compose(transcript, result)
         if s.voice is not v:
             return
-        if not kalimat:
+        if not sentence:
             v["status"] = "failed"
             return
-        v["sentences"] = [{"emosi": k["emosi"], "text": voice.display_text(k["teks"])} for k in kalimat]
-        v["total"] = len(kalimat)
+        v["sentences"] = [{"emotion": k["emotion"], "text": voice.display_text(k["text"])} for k in sentence]
+        v["total"] = len(sentence)
         if not tts_ok:
             v["status"] = "text_only"
             return
         v["status"] = "speaking"
-        if voice.satu_panggilan():
-            wav = await asyncio.to_thread(voice.tts_pesan, kalimat)
+        if voice.one_call():
+            wav = await asyncio.to_thread(voice.tts_message, sentence)
             if s.voice is v:
-                v["audio"], v["done"], v["status"] = [wav], len(kalimat), "ready"
+                v["audio"], v["done"], v["status"] = [wav], len(sentence), "ready"
             return
         parts = []
-        for k in kalimat:
+        for k in sentence:
             wav = await asyncio.to_thread(voice.tts_speak, k)
             if s.voice is not v:
                 return

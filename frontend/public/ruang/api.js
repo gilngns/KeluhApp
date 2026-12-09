@@ -1,6 +1,6 @@
 (function () {
-  var lokal = /^(localhost|127\.0\.0\.1)$/.test(location.hostname) && location.port === '3000';
-  var BASE = lokal ? location.protocol + '//' + location.hostname + ':8000' : '';
+  var isLocal = /^(localhost|127\.0\.0\.1)$/.test(location.hostname) && location.port === '3000';
+  var BASE = isLocal ? location.protocol + '//' + location.hostname + ':8000' : '';
 
   var CONSENT_VERSION = "audio-21";
   var POIN_PERSETUJUAN = [
@@ -14,164 +14,164 @@
     'Keluh itu teman cerita, bukan layanan darurat atau pengganti psikolog. Sebaiknya jangan sebut nama lengkap atau alamat siapa pun.'
   ];
 
-  var KUNCI = 'keluh.persetujuan.' + CONSENT_VERSION;
-  var SESI = 'keluh.persetujuan.sesi';
-  var ingat = false, daftar = [];
+  var CONSENT_KEY = 'keluh.persetujuan.' + CONSENT_VERSION;
+  var SESSION_KEY = 'keluh.persetujuan.sesi';
+  var remember = false, sessionIds = [];
 
-  function setuju() {
-    try { return ingat || localStorage.getItem(KUNCI) === 'setuju'; } catch (e) { return ingat; }
+  function hasConsent() {
+    try { return remember || localStorage.getItem(CONSENT_KEY) === 'setuju'; } catch (e) { return remember; }
   }
-  function beriPersetujuan() {
-    ingat = true;
-    try { localStorage.setItem(KUNCI, 'setuju'); } catch (e) { /* cukup di memori */ }
+  function giveConsent() {
+    remember = true;
+    try { localStorage.setItem(CONSENT_KEY, 'setuju'); } catch (e) { /* cukup di memori */ }
   }
-  function sesiTercatat() {
+  function recordedSessions() {
     try {
-      var a = JSON.parse(sessionStorage.getItem(SESI) || '[]');
-      return daftar.concat(Array.isArray(a) ? a : []).filter(function (x, i, s) { return typeof x === 'string' && s.indexOf(x) === i; });
-    } catch (e) { return daftar; }
+      var a = JSON.parse(sessionStorage.getItem(SESSION_KEY) || '[]');
+      return sessionIds.concat(Array.isArray(a) ? a : []).filter(function (x, i, s) { return typeof x === 'string' && s.indexOf(x) === i; });
+    } catch (e) { return sessionIds; }
   }
-  function catatSesi(ids) {
-    daftar = ids;
-    try { sessionStorage.setItem(SESI, JSON.stringify(ids)); } catch (e) { /* cukup di memori */ }
+  function recordSessions(ids) {
+    sessionIds = ids;
+    try { sessionStorage.setItem(SESSION_KEY, JSON.stringify(ids)); } catch (e) { /* cukup di memori */ }
   }
 
-  function galat(status, pesan) {
-    var e = new Error(pesan);
+  function makeError(status, message) {
+    var e = new Error(message);
     e.status = status;
     return e;
   }
 
-  function pesanGalat(status) {
+  function errorText(status) {
     if (status === 429) return 'Terlalu sering mencoba. Tunggu sebentar, lalu coba lagi.';
     if (status === 413) return 'Rekamannya terlalu besar. Coba cerita lebih singkat, ya.';
     if (status >= 500) return 'Server Keluh sedang bermasalah atau ramai. Coba lagi sebentar lagi.';
     return 'Ada yang tidak beres. Coba lagi, ya.';
   }
 
-  function minta(path, opsi, batasDetik) {
-    var pengendali = window.AbortController ? new AbortController() : null;
-    var waktu = pengendali && setTimeout(function () { pengendali.abort(); }, (batasDetik || 30) * 1000);
-    var init = Object.assign({ cache: 'no-store' }, opsi || {});
-    if (pengendali) init.signal = pengendali.signal;
+  function httpGet(path, opts, timeoutSec) {
+    var controller = window.AbortController ? new AbortController() : null;
+    var waitTimer = controller && setTimeout(function () { controller.abort(); }, (timeoutSec || 30) * 1000);
+    var init = Object.assign({ cache: 'no-store' }, opts || {});
+    if (controller) init.signal = controller.signal;
     return fetch(BASE + path, init).then(function (res) {
       if (res.ok) return res;
       return res.json().catch(function () { return {}; }).then(function (b) {
-        throw galat(res.status, typeof b.detail === 'string' ? b.detail : pesanGalat(res.status));
+        throw makeError(res.status, typeof b.detail === 'string' ? b.detail : errorText(res.status));
       });
     }, function () {
-      throw galat(0, 'Server Keluh tidak bisa dihubungi. Periksa koneksi internetmu, lalu coba lagi.');
-    }).finally(function () { if (waktu) clearTimeout(waktu); });
+      throw makeError(0, 'Server Keluh tidak bisa dihubungi. Periksa koneksi internetmu, lalu coba lagi.');
+    }).finally(function () { if (waitTimer) clearTimeout(waitTimer); });
   }
-  function json(path, opsi, batas) {
-    return minta(path, opsi, batas).then(function (r) { return r.json(); });
+  function json(path, opts, limit) {
+    return httpGet(path, opts, limit).then(function (r) { return r.json(); });
   }
-  function kirimJson(path, isi, batas) {
-    return json(path, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(isi) }, batas);
+  function postJson(path, content, limit) {
+    return json(path, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(content) }, limit);
   }
 
-  var BELUM = 'Setujui dulu pengiriman ke server sebelum bercerita.';
+  var NEED_CONSENT = 'Setujui dulu pengiriman ke server sebelum bercerita.';
 
-  function sesiBaru() {
-    if (!setuju()) return Promise.reject(galat(403, BELUM));
+  function newSession() {
+    if (!hasConsent()) return Promise.reject(makeError(403, NEED_CONSENT));
     return json('/api/sessions', { method: 'POST' }).then(function (s) {
       var id = s.session_id;
-      return kirimJson('/api/sessions/' + id + '/consent', { version: CONSENT_VERSION, agree: true }).then(function () {
-        catatSesi(sesiTercatat().concat(id));
+      return postJson('/api/sessions/' + id + '/consent', { version: CONSENT_VERSION, agree: true }).then(function () {
+        recordSessions(recordedSessions().concat(id));
         return id;
       });
     });
   }
 
-  function analisis(id, audio) {
-    if (!setuju()) return Promise.reject(galat(403, BELUM));
+  function analyze(id, audio) {
+    if (!hasConsent()) return Promise.reject(makeError(403, NEED_CONSENT));
     var form = new FormData();
     var ext = audio.type.indexOf('mp4') >= 0 ? 'm4a' : audio.type.indexOf('ogg') >= 0 ? 'ogg' : 'webm';
     form.append('audio', audio, 'rekaman.' + ext);
     return json('/api/sessions/' + id + '/analyze', { method: 'POST', body: form }, 180);
   }
 
-  function sahut(id, audio) {
-    if (!setuju()) return Promise.reject(galat(403, BELUM));
+  function reply(id, audio) {
+    if (!hasConsent()) return Promise.reject(makeError(403, NEED_CONSENT));
     var form = new FormData();
-    form.append('audio', audio, namaBerkas('potongan', audio));
-    return json('/api/sessions/' + id + '/sahut', { method: 'POST', body: form }, 40).then(function (r) {
-      r.sesi = id;
+    form.append('audio', audio, audioName('potongan', audio));
+    return json('/api/sessions/' + id + '/reply', { method: 'POST', body: form }, 40).then(function (r) {
+      r.sessionId = id;
       return r;
     });
   }
 
-  function cicil(id, audio, balas) {
-    if (!setuju()) return Promise.reject(galat(403, BELUM));
+  function early(id, audio, reply) {
+    if (!hasConsent()) return Promise.reject(makeError(403, NEED_CONSENT));
     var form = new FormData();
-    form.append('audio', audio, namaBerkas('potongan', audio));
-    return json('/api/sessions/' + id + '/sahut/cicil' + (balas ? '?balas=true' : ''), { method: 'POST', body: form }, 20);
+    form.append('audio', audio, audioName('potongan', audio));
+    return json('/api/sessions/' + id + '/reply/early' + (reply ? '?reply=true' : ''), { method: 'POST', body: form }, 20);
   }
 
-  function pakai(id, draf) {
-    if (!setuju()) return Promise.reject(galat(403, BELUM));
-    return json('/api/sessions/' + id + '/sahut/pakai?draf=' + draf, { method: 'POST' }, 40).then(function (r) {
-      r.sesi = id;
+  function commit(id, draft) {
+    if (!hasConsent()) return Promise.reject(makeError(403, NEED_CONSENT));
+    return json('/api/sessions/' + id + '/reply/commit?draft=' + draft, { method: 'POST' }, 40).then(function (r) {
+      r.sessionId = id;
       return r;
     });
   }
 
-  function suaraSahut(id, sinyal) {
-    if (!setuju()) return Promise.reject(galat(403, BELUM));
-    return fetch(BASE + '/api/sessions/' + id + '/sahut/suara', { cache: 'no-store', signal: sinyal }).then(function (res) {
-      if (!res.ok || !res.body) throw galat(res.status, pesanGalat(res.status));
+  function replyVoice(id, abortSignal) {
+    if (!hasConsent()) return Promise.reject(makeError(403, NEED_CONSENT));
+    return fetch(BASE + '/api/sessions/' + id + '/reply/voice', { cache: 'no-store', signal: abortSignal }).then(function (res) {
+      if (!res.ok || !res.body) throw makeError(res.status, errorText(res.status));
       return res;
     });
   }
 
-  function namaBerkas(nama, audio) {
-    return nama + '.' + (audio.type.indexOf('mp4') >= 0 ? 'm4a' : audio.type.indexOf('ogg') >= 0 ? 'ogg' : 'webm');
+  function audioName(baseName, audio) {
+    return baseName + '.' + (audio.type.indexOf('mp4') >= 0 ? 'm4a' : audio.type.indexOf('ogg') >= 0 ? 'ogg' : 'webm');
   }
 
-  function selesai(id, potongan) {
-    if (!setuju()) return Promise.reject(galat(403, BELUM));
+  function finish(id, clip) {
+    if (!hasConsent()) return Promise.reject(makeError(403, NEED_CONSENT));
     var form = new FormData();
-    if (potongan) form.append('audio', potongan, namaBerkas('potongan', potongan));
-    return json('/api/sessions/' + id + '/selesai', { method: 'POST', body: potongan ? form : undefined }, 180);
+    if (clip) form.append('audio', clip, audioName('potongan', clip));
+    return json('/api/sessions/' + id + '/finish', { method: 'POST', body: clip ? form : undefined }, 180);
   }
 
-  function akhiri(id) {
-    catatSesi(sesiTercatat().filter(function (x) { return x !== id; }));
+  function endSession(id) {
+    recordSessions(recordedSessions().filter(function (x) { return x !== id; }));
     return json('/api/sessions/' + id, { method: 'DELETE', keepalive: true });
   }
 
-  function akhiriSemua() {
-    return Promise.all(sesiTercatat().map(function (id) {
-      return akhiri(id).then(function () { return true; }, function () { return false; });
-    })).then(function (hasil) { return hasil.every(Boolean); });
+  function endAllSessions() {
+    return Promise.all(recordedSessions().map(function (id) {
+      return endSession(id).then(function () { return true; }, function () { return false; });
+    })).then(function (result) { return result.every(Boolean); });
   }
 
-  function batalkanPersetujuan() {
-    ingat = false;
-    try { localStorage.removeItem(KUNCI); } catch (e) { /* tidak ada yang tersimpan */ }
-    return akhiriSemua();
+  function revokeConsent() {
+    remember = false;
+    try { localStorage.removeItem(CONSENT_KEY); } catch (e) { /* tidak ada yang tersimpan */ }
+    return endAllSessions();
   }
 
   window.KeluhAPI = {
     POIN_PERSETUJUAN: POIN_PERSETUJUAN,
-    setuju: setuju,
-    beriPersetujuan: beriPersetujuan,
-    batalkanPersetujuan: batalkanPersetujuan,
-    sesiBaru: sesiBaru,
-    analisis: analisis,
-    sahut: sahut,
-    suaraSahut: suaraSahut,
-    cicil: cicil,
-    pakai: pakai,
-    selesai: selesai,
-    ingat: function (id, teks, kapan) { return kirimJson('/api/sessions/' + id + '/ingat', { text: teks.slice(0, 240), kapan: kapan }); },
-    tulis: function (id, teks, sudahDiajak) {
-      return kirimJson('/api/sessions/' + id + '/text', { text: teks.slice(0, 4000), sudah_diajak: !!sudahDiajak });
+    hasConsent: hasConsent,
+    giveConsent: giveConsent,
+    revokeConsent: revokeConsent,
+    newSession: newSession,
+    analyze: analyze,
+    reply: reply,
+    replyVoice: replyVoice,
+    early: early,
+    commit: commit,
+    finish: finish,
+    remember: function (id, text, when) { return postJson('/api/sessions/' + id + '/remember', { text: text.slice(0, 240), when: when }); },
+    writeText: function (id, text, wasInvited) {
+      return postJson('/api/sessions/' + id + '/text', { text: text.slice(0, 4000), invited: !!wasInvited });
     },
     reframe: function (id) { return json('/api/sessions/' + id + '/reframe', { method: 'POST' }, 200); },
-    suara: function (id) { return json('/api/sessions/' + id + '/voice', null, 15); },
-    audioSuara: function (id) { return minta('/api/sessions/' + id + '/voice/audio', null, 30).then(function (r) { return r.blob(); }); },
-    akhiri: akhiri,
-    akhiriSemua: akhiriSemua
+    voice: function (id) { return json('/api/sessions/' + id + '/voice', null, 15); },
+    voiceAudio: function (id) { return httpGet('/api/sessions/' + id + '/voice/audio', null, 30).then(function (r) { return r.blob(); }); },
+    endSession: endSession,
+    endAllSessions: endAllSessions
   };
 })();

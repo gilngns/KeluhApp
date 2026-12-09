@@ -1,9 +1,9 @@
-import Coba from "@/components/landing/Coba";
-import ContohCerita from "@/components/landing/ContohCerita";
-import HeroLangit from "@/components/landing/HeroLangit";
+import TryIt from "@/components/landing/TryIt";
+import ExampleStory from "@/components/landing/ExampleStory";
+import HeroSky from "@/components/landing/HeroSky";
 import InstallTabs from "@/components/landing/InstallTabs";
-import Langkah from "@/components/landing/Langkah";
-import Napas from "@/components/landing/Napas";
+import Steps from "@/components/landing/Steps";
+import Breath from "@/components/landing/Breath";
 
 
 const FAQ = [
@@ -52,20 +52,20 @@ const SOLUSI = [
   ["Lagi di titik bahaya", "Hasil AI disembunyikan, nomor Healing119 langsung tampil paling atas."],
 ];
 
-const judul2 = "font-display text-[clamp(2.2rem,4.4vw,3.8rem)] leading-[1.04] tracking-[-0.025em]";
+const title2 = "font-display text-[clamp(2.2rem,4.4vw,3.8rem)] leading-[1.04] tracking-[-0.025em]";
 
 export default function Landing() {
   return (
     <main className="langit overflow-x-clip">
-      <HeroLangit />
-      <ContohCerita />
-      <Coba />
+      <HeroSky />
+      <ExampleStory />
+      <TryIt />
 
       {/* Sore: cara kerja sebagai cerita gulir */}
       <section id="cara-kerja" className="bg-[linear-gradient(180deg,#f1f5fb_0%,#f7eee8_60%,#fde7d3_100%)]">
         <div className="mx-auto w-full max-w-[90rem] px-5 pt-24 md:px-10 md:pt-32">
-          <h2 className={`${judul2} reveal max-w-2xl text-ink`}>Dari cerita sampai hilang, kurang dari semenit.</h2>
-          <Langkah />
+          <h2 className={`${title2} reveal max-w-2xl text-ink`}>Dari cerita sampai hilang, kurang dari semenit.</h2>
+          <Steps />
         </div>
       </section>
 
@@ -73,16 +73,16 @@ export default function Landing() {
       <section id="kenapa" className="huruf-bricolage bg-[#fde7d3]">
         <div className="mx-auto w-full max-w-[90rem] px-5 py-24 md:px-10 md:py-32">
           <div className="grid gap-6 lg:grid-cols-12 lg:items-end">
-            <h2 className={`${judul2} reveal text-ink lg:col-span-7`}>Banyak yang memendam sendirian.</h2>
+            <h2 className={`${title2} reveal text-ink lg:col-span-7`}>Banyak yang memendam sendirian.</h2>
             <p className="reveal max-w-md text-lg leading-relaxed text-ink-soft lg:col-span-5">
               Keluh hadir di titik paling awal: saat kamu cuma butuh didengar, sebelum bebannya numpuk.
             </p>
           </div>
           <dl className="mt-14 grid gap-x-8 gap-y-10 sm:grid-cols-2 lg:grid-cols-4">
-            {DATA.map(([angka, isi, sumber]) => (
+            {DATA.map(([angka, content, sumber]) => (
               <div key={angka} className="reveal border-l border-ink/20 pl-5">
                 <dt className="font-display text-[clamp(2.4rem,3.8vw,3.4rem)] leading-none tracking-[-0.03em] text-ink">{angka}</dt>
-                <dd className="mt-3 leading-relaxed text-ink-soft">{isi}</dd>
+                <dd className="mt-3 leading-relaxed text-ink-soft">{content}</dd>
                 <dd className="mt-3 text-sm text-lagoon">{sumber}</dd>
               </div>
             ))}
@@ -97,13 +97,13 @@ export default function Landing() {
 
           {/* alasan, kenapa bisa dibuat, dan untuk siapa; lalu masalah -> jawaban Keluh */}
           <div className="mt-24 border-t border-ink/15 pt-16 md:mt-32 md:pt-20">
-            <h2 className={`${judul2} reveal max-w-3xl text-ink`}>Kenapa Keluh dibuat, dan buat siapa.</h2>
+            <h2 className={`${title2} reveal max-w-3xl text-ink`}>Kenapa Keluh dibuat, dan buat siapa.</h2>
             <div className="mt-12 grid gap-10 md:grid-cols-3 md:gap-8">
-              {ALASAN.map(([judul, isi, sumber], i) => (
-                <div key={judul} className="reveal border-l border-ink/20 pl-5">
+              {ALASAN.map(([title, content, sumber], i) => (
+                <div key={title} className="reveal border-l border-ink/20 pl-5">
                   <p className="font-display text-xl text-lagoon">0{i + 1}</p>
-                  <h3 className="mt-2 font-display text-[clamp(1.5rem,2.2vw,1.9rem)] leading-tight tracking-[-0.02em] text-ink">{judul}</h3>
-                  <p className="mt-3 leading-relaxed text-ink-soft">{isi}</p>
+                  <h3 className="mt-2 font-display text-[clamp(1.5rem,2.2vw,1.9rem)] leading-tight tracking-[-0.02em] text-ink">{title}</h3>
+                  <p className="mt-3 leading-relaxed text-ink-soft">{content}</p>
                   {sumber && <p className="mt-3 text-sm text-lagoon">{sumber}</p>}
                 </div>
               ))}
@@ -130,12 +130,12 @@ export default function Landing() {
       {/* Senja: ruang napas */}
       <section id="ruang-napas" className="layar-penuh flex flex-col justify-center bg-[linear-gradient(180deg,#fde7d3_0%,#f0cdd0_38%,#a99bd0_78%,#2f437f_100%)]">
         <div className="mx-auto w-full max-w-[90rem] px-5 pb-28 pt-24 md:px-10">
-          <h2 className={`${judul2} reveal mx-auto max-w-2xl text-center text-ink`}>
+          <h2 className={`${title2} reveal mx-auto max-w-2xl text-center text-ink`}>
             Belum siap cerita? <span className="text-dusk">Napas dulu.</span>
           </h2>
           <p className="reveal mx-auto mt-4 max-w-md text-center text-lg text-ink-soft">Tarik 4 detik, tahan 4, hembuskan 6. Tiga putaran cukup buat menurunkan tempo.</p>
           <div className="mt-8">
-            <Napas />
+            <Breath />
           </div>
         </div>
       </section>
@@ -144,7 +144,7 @@ export default function Landing() {
       <section id="faq" className="layar-penuh bg-[linear-gradient(180deg,#2f437f_0%,#1a2e66_100%)] text-white">
         <div className="mx-auto grid w-full max-w-[90rem] content-center gap-12 px-5 py-24 md:grid-cols-[1fr_1.6fr] md:gap-16 md:px-10 md:py-32">
           <div className="reveal md:sticky md:top-28 md:self-start">
-            <h2 className={judul2}>Yang sering ditanyain.</h2>
+            <h2 className={title2}>Yang sering ditanyain.</h2>
             <p className="mt-4 max-w-sm leading-relaxed text-white/70">Mau tahu cara modelnya dilatih?</p>
             <a href="/tentang/" className="mt-5 inline-block font-semibold text-sea underline-offset-4 hover:underline">
               Baca tentang model
@@ -172,7 +172,7 @@ export default function Landing() {
         <span aria-hidden="true" className="bulan absolute right-[8%] top-[14%] -z-10 hidden h-28 w-28 rounded-full md:block" />
         <div className="mx-auto w-full max-w-[90rem] px-5 py-24 md:px-10 md:py-28">
           <div className="reveal mx-auto max-w-2xl text-center">
-            <h2 className={judul2}>Simpan Keluh di layar utama.</h2>
+            <h2 className={title2}>Simpan Keluh di layar utama.</h2>
             <p className="mx-auto mt-4 max-w-md text-lg leading-relaxed text-white/70">Tanpa toko aplikasi. Sekali ketuk dari layar HP, langsung ke tombol rekam.</p>
           </div>
           {/* carousel 7 layar (sama dengan README, docs/images/keluh-carousel.svg); dimuat belakangan karena ±1,1 MB */}

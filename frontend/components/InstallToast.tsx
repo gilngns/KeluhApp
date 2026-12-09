@@ -7,23 +7,23 @@ const KUNCI = "keluh-pasang-toast";
 
 export default function InstallToast() {
   const { status, install, isMobile } = useInstall();
-  const [buka, setBuka] = useState(false);
-  const [dariMulai, setDariMulai] = useState(false);
-  const [hanyaHp, setHanyaHp] = useState(false);
-  const [tersalin, setTersalin] = useState(false);
+  const [open, setOpen] = useState(false);
+  const [fromStart, setFromStart] = useState(false);
+  const [phoneOnly, setPhoneOnly] = useState(false);
+  const [copied, setCopied] = useState(false);
 
   useEffect(() => {
     return onInstallAlert((req) => {
-      if (req.hanyaHp) {
-        setTersalin(false);
-        setBuka(false);
-        setHanyaHp(true);
+      if (req.phoneOnly) {
+        setCopied(false);
+        setOpen(false);
+        setPhoneOnly(true);
         return;
       }
       if (status === "installed" || location.pathname.startsWith("/pasang")) return;
-      setHanyaHp(false);
-      setDariMulai(!!req.fromMulaiCerita);
-      setBuka(true);
+      setPhoneOnly(false);
+      setFromStart(!!req.fromStartStory);
+      setOpen(true);
     });
   }, [status]);
 
@@ -33,24 +33,24 @@ export default function InstallToast() {
     q.delete("buka-di-hp");
     const sisa = q.toString();
     history.replaceState(null, "", location.pathname + (sisa ? "?" + sisa : "") + location.hash);
-    setHanyaHp(true);
+    setPhoneOnly(true);
   }, []);
 
   useEffect(() => {
-    if (status === "installed" || status === "unknown") return setBuka(false);
-    if (location.pathname.startsWith("/pasang")) return setBuka(false);
+    if (status === "installed" || status === "unknown") return setOpen(false);
+    if (location.pathname.startsWith("/pasang")) return setOpen(false);
     if (!isMobile) return;
-    const tampilkan = () => {
+    const show = () => {
       try {
         if (sessionStorage.getItem(KUNCI)) return;
         sessionStorage.setItem(KUNCI, "1");
       } catch {}
-      setDariMulai(false);
-      setBuka(true);
+      setFromStart(false);
+      setOpen(true);
     };
-    const timer = status === "available" ? setTimeout(tampilkan, 1200) : undefined;
+    const timer = status === "available" ? setTimeout(show, 1200) : undefined;
     const onScroll = () => {
-      if (window.scrollY > 260) tampilkan();
+      if (window.scrollY > 260) show();
     };
     onScroll();
     window.addEventListener("scroll", onScroll, { passive: true });
@@ -61,13 +61,13 @@ export default function InstallToast() {
   }, [status, isMobile]);
 
   const tutup = () => {
-    setBuka(false);
+    setOpen(false);
     try {
       sessionStorage.setItem(KUNCI, "1");
     } catch {}
   };
 
-  if (hanyaHp) {
+  if (phoneOnly) {
     const alamat = location.origin;
     return (
       <div
@@ -86,7 +86,7 @@ export default function InstallToast() {
           </div>
           <button
             type="button"
-            onClick={() => setHanyaHp(false)}
+            onClick={() => setPhoneOnly(false)}
             aria-label="Tutup"
             className="-mr-1 -mt-1 grid h-8 w-8 flex-none place-items-center rounded-full text-ink-soft transition-colors hover:bg-mist hover:text-ink"
           >
@@ -99,21 +99,21 @@ export default function InstallToast() {
           <button
             type="button"
             onClick={() => {
-              navigator.clipboard?.writeText(alamat).then(() => setTersalin(true), () => {});
+              navigator.clipboard?.writeText(alamat).then(() => setCopied(true), () => {});
             }}
             className="rounded-full bg-ink px-4 py-1.5 text-sm font-semibold text-white transition-colors hover:bg-dusk"
           >
-            {tersalin ? "Tautan tersalin" : "Salin tautan"}
+            {copied ? "Tautan tersalin" : "Salin tautan"}
           </button>
         </div>
       </div>
     );
   }
 
-  if (!buka || status === "installed") return null;
+  if (!open || status === "installed") return null;
 
   const canDirectInstall = status === "available" || hasInstallPrompt();
-  const subjudul =
+  const subtitle =
     status === "ios"
       ? "Ketuk ikon Bagikan di Safari, lalu pilih Tambahkan ke Layar Utama."
       : canDirectInstall
@@ -130,7 +130,7 @@ export default function InstallToast() {
         <img src="/icons/icon-192.png" alt="" width={44} height={44} className="h-11 w-11 flex-none rounded-xl" />
         <div className="min-w-0 flex-1">
           <p className="font-semibold leading-tight text-ink">Install KeluhApp</p>
-          <p className="mt-0.5 text-sm leading-snug text-ink-soft">{subjudul}</p>
+          <p className="mt-0.5 text-sm leading-snug text-ink-soft">{subtitle}</p>
         </div>
         <button
           type="button"
@@ -144,7 +144,7 @@ export default function InstallToast() {
         </button>
       </div>
       <div className="mt-3 flex flex-wrap items-center justify-end gap-2">
-        {dariMulai ? (
+        {fromStart ? (
           <a
             href="/ruang/index.html"
             data-bypass-install
@@ -168,7 +168,7 @@ export default function InstallToast() {
             onClick={async () => {
               const ok = await install();
               tutup();
-              if (ok && dariMulai) location.href = "/ruang/index.html";
+              if (ok && fromStart) location.href = "/ruang/index.html";
             }}
             className="rounded-full bg-ink px-4 py-1.5 text-sm font-semibold text-white transition-colors hover:bg-dusk"
           >

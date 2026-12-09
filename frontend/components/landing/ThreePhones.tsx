@@ -77,24 +77,24 @@ function LayarObrolan() {
   );
 }
 
-const HP = [
+const PHONE = [
   {
     layar: <LayarAwal />,
     label: "Tampilan awal ruang curhat Keluh: tulisan “Ceritain aja apa yang lagi kamu rasain.”, gelombang suara yang bergerak, dan kolom ketik.",
-    posisi: "left-0 top-[26%] z-10 [--tilt:rotateX(14deg)_rotateY(22deg)_rotateZ(-17deg)]",
+    position: "left-0 top-[26%] z-10 [--tilt:rotateX(14deg)_rotateY(22deg)_rotateZ(-17deg)]",
   },
   {
     layar: <LayarObrolan />,
     label: "Ruang curhat Keluh: pesan pengguna terkirim, lalu balasan Keluh muncul.",
-    posisi: "right-0 top-0 [--tilt:rotateX(10deg)_rotateY(-20deg)_rotateZ(13deg)]",
+    position: "right-0 top-0 [--tilt:rotateX(10deg)_rotateY(-20deg)_rotateZ(13deg)]",
   },
 ];
 
-export default function HpTiga() {
+export default function ThreePhones() {
   return (
     <div className="relative mx-auto aspect-[10/13] w-full">
-      {HP.map((h, i) => (
-        <div key={i} role="img" aria-label={h.label} className={`hp3d nuvo-float absolute w-[58%] ${h.posisi}`} style={{ animationDuration: `${6 + i}s`, animationDelay: `${-i * 2.4}s` }}>
+      {PHONE.map((h, i) => (
+        <div key={i} role="img" aria-label={h.label} className={`hp3d nuvo-float absolute w-[58%] ${h.position}`} style={{ animationDuration: `${6 + i}s`, animationDelay: `${-i * 2.4}s` }}>
           <div className="hp3d-badan">
             <span aria-hidden="true" className="hp3d-tombol left-[-3px] top-[17%] h-[5%]" />
             <span aria-hidden="true" className="hp3d-tombol left-[-3px] top-[25%] h-[9%]" />

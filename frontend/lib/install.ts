@@ -10,7 +10,7 @@ interface InstallEvent extends Event {
 type EarlyWindow = Window & { __keluhPasang?: InstallEvent };
 
 export type InstallStatus = "installed" | "available" | "ios" | "manual" | "unknown";
-export type PromptRequest = { fromMulaiCerita?: boolean; hanyaHp?: boolean };
+export type PromptRequest = { fromStartStory?: boolean; phoneOnly?: boolean };
 
 let deferred: InstallEvent | null = null;
 let installedNow = false;
@@ -86,7 +86,7 @@ export function captureInstallEvents() {
       if (!isMobileDevice() && !isLocalHost()) {
         e.preventDefault();
         e.stopImmediatePropagation();
-        openInstallAlert({ hanyaHp: true });
+        openInstallAlert({ phoneOnly: true });
         return;
       }
       if (!isMobileDevice() || a.getAttribute("href") !== "/ruang/index.html" || a.hasAttribute("data-bypass-install") || installedNow || isStandalone() || e.ctrlKey || e.metaKey || e.shiftKey) {
@@ -96,7 +96,7 @@ export function captureInstallEvents() {
       e.stopImmediatePropagation();
       const ev = deferred || peekEarlyPrompt();
       if (!ev) {
-        openInstallAlert({ fromMulaiCerita: true });
+        openInstallAlert({ fromStartStory: true });
         return;
       }
       deferred = null;
@@ -110,11 +110,11 @@ export function captureInstallEvents() {
             notify();
             location.href = "/ruang/index.html";
           } else {
-            openInstallAlert({ fromMulaiCerita: true });
+            openInstallAlert({ fromStartStory: true });
           }
         })
         .catch(() => {
-          openInstallAlert({ fromMulaiCerita: true });
+          openInstallAlert({ fromStartStory: true });
         });
     },
     true,

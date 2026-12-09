@@ -11,36 +11,36 @@ from .safety import crisis_signal
 
 log = logging.getLogger("echomirror.voice")
 
-NEGATIF_BERAT = 35
-MAKS_SARAN = 160
-MAKS_RINGKASAN = 200
-MAKS_SUDUT = 160
+HEAVY_NEGATIVE = 35
+MAX_SUGGESTIONS = 160
+MAX_SUMMARY = 200
+MAX_VIEWS = 160
 
-CADANGAN = {
+FALLBACK = {
     "empati": {
         "berat": "Kedengarannya ini lagi berat banget buat kamu.",
         "kabar_baik": "Wah, ikut seneng dengernya!",
         "biasa": "Kedengarannya hari kamu cukup panjang.",
     },
-    "saran": "Coba ambil napas pelan-pelan, terus istirahat sebentar.",
+    "suggestion": "Coba ambil napas pelan-pelan, terus istirahat sebentar.",
     "saran_belanja": "Tunggu sebentar sebelum belanja, ambil napas dulu.",
 }
 
-BUKA = {
+OPEN = {
     "berat": ("Makasih ya, udah mau cerita ini ke aku.", "Aku dengerin kok, makasih udah mau cerita."),
     "biasa": ("Makasih ya, udah mampir dan cerita.", "Aku dengerin kok, makasih udah cerita."),
 }
-TUTUP = {
+CLOSE = {
     "berat": ("Nggak harus beres semuanya hari ini. Kalau masih ada yang ganjel, cerita lagi aja, aku dengerin.",
               "Pelan-pelan aja, ya. Kalau masih pengen ngeluarin yang lain, aku di sini buat dengerin."),
     "biasa": ("Kalau ada lagi yang pengen diceritain, aku dengerin.",
               "Kapan pun pengen cerita lagi, aku di sini."),
     "kabar_baik": ("Simpan rasa senangnya, ya. Kapan pun mau cerita lagi, aku dengerin.",),
 }
-IKUT_SENANG = ("Makasih udah bagi kabar ini ke aku.",
+SHARE_JOY = ("Makasih udah bagi kabar ini ke aku.",
                "Momen kayak gini layak kamu nikmati dulu, nggak usah buru-buru mikirin yang berikutnya.")
-PENGANTAR_SARAN = "Kalau kamu mau, ada satu hal kecil yang bisa dicoba."
-PERASAAN = (
+SUGGESTION_INTRO = "Kalau kamu mau, ada satu hal kecil yang bisa dicoba."
+FEELINGS = (
     (r"kesal|kesel|marah|jengkel|sebel|emosi",
      "Kedengarannya kamu beneran kesal, dan wajar kalau rasa itu masih kebawa sampai sekarang."),
     (r"capek|cape|lelah|ngantuk|begadang|kurang tidur",
@@ -54,7 +54,7 @@ PERASAAN = (
     (r"sendirian|kesepian",
      "Ngerasa sendirian itu berat, jadi aku senang kamu mau ngeluarin ini."),
 )
-TOPIK = (
+TOPIC_WORDS = (
     (r"dosen|nilai|skripsi|tugas|kuliah|ujian|sekolah|guru|sidang",
      "Urusan belajar kayak gini memang gampang nempel di kepala, apalagi kalau kamu peduli sama hasilnya."),
     (r"kerja|kerjaan|kantor|bos|atasan|shift|klien",
@@ -66,171 +66,171 @@ TOPIK = (
     (r"uang|duit|bayar|utang|tagihan",
      "Urusan uang memang gampang bikin kepala penuh."),
 )
-TOPIK_LAIN = "Hal kayak gini wajar kalau butuh waktu buat dicerna."
-_SANGKAL = {"nggak", "ngga", "enggak", "gak", "ga", "tidak", "bukan"}
+OTHER_TOPIC = "Hal kayak gini wajar kalau butuh waktu buat dicerna."
+_DENY_RX = {"nggak", "ngga", "enggak", "gak", "ga", "tidak", "bukan"}
 
-_BELANJA = re.compile(r"\b(belanja|checkout|check out|keranjang|beli|shopee|tokopedia|lazada|diskon|flash ?sale|"
+_SHOP_RX = re.compile(r"\b(belanja|checkout|check out|keranjang|beli|shopee|tokopedia|lazada|diskon|flash ?sale|"
                       r"paylater|cart)\w*", re.IGNORECASE)
 
 
-_KABAR_BAIK = re.compile(r"\b(lulus|berhasil|lancar|diterima|menang|juara|lega banget|seneng banget|senang banget|"
+_GOOD_NEWS_RX = re.compile(r"\b(lulus|berhasil|lancar|diterima|menang|juara|lega banget|seneng banget|senang banget|"
                          r"akhirnya (aku|gue|saya) (bisa|dapet|dapat|lulus|selesai))\b", re.IGNORECASE)
 
 
-def ada_dorongan_belanja(transcript: str) -> bool:
-    return bool(_BELANJA.search(transcript))
+def has_shopping_urge(transcript: str) -> bool:
+    return bool(_SHOP_RX.search(transcript))
 
 
-_BUKAN_MU = ("kamu", "ilmu", "jamu", "tamu", "temu", "semu", "ramu", "jemu", "nemu")
-_MU = re.compile(r"\b([A-Za-z]{3,})mu\b")
+_NOT_YOU_RX = ("kamu", "ilmu", "jamu", "tamu", "temu", "semu", "ramu", "jemu", "nemu")
+_YOU_RX = re.compile(r"\b([A-Za-z]{3,})mu\b")
 
 
-def _ganti_mu(teks: str) -> str:
-    return _MU.sub(lambda m: m.group(0) if m.group(0).lower().endswith(_BUKAN_MU) else f"{m.group(1)} kamu", teks)
+def _swap_you(text: str) -> str:
+    return _YOU_RX.sub(lambda m: m.group(0) if m.group(0).lower().endswith(_NOT_YOU_RX) else f"{m.group(1)} kamu", text)
 
 
-def _rapikan(teks: str) -> str:
-    teks = re.sub(r"\[[^\]]*\]", " ", str(teks))
-    teks = re.sub(r"[^\w\s.,!?…~'’\"“”()-]", "", teks)
-    teks = re.sub(r"\s+", " ", teks).strip()
-    if teks and teks[-1] not in ".!?~…":
-        teks += "."
-    return _ganti_mu(teks[:1].upper() + teks[1:])
+def _tidy(text: str) -> str:
+    text = re.sub(r"\[[^\]]*\]", " ", str(text))
+    text = re.sub(r"[^\w\s.,!?…~'’\"“”()-]", "", text)
+    text = re.sub(r"\s+", " ", text).strip()
+    if text and text[-1] not in ".!?~…":
+        text += "."
+    return _swap_you(text[:1].upper() + text[1:])
 
 
-_ORANG_PERTAMA = re.compile(r"\b(aku|gue|gua|gw|saya)\b", re.IGNORECASE)
+_FIRST_PERSON_RX = re.compile(r"\b(aku|gue|gua|gw|saya)\b", re.IGNORECASE)
 
 
-def ke_kamu(teks: str) -> str:
-    return _ORANG_PERTAMA.sub(lambda m: "Kamu" if m.group(0)[0].isupper() else "kamu", teks)
+def to_you(text: str) -> str:
+    return _FIRST_PERSON_RX.sub(lambda m: "Kamu" if m.group(0)[0].isupper() else "kamu", text)
 
 
-_TAHAN = re.compile(r"\b(jangan|tunda|tunggu|nunggu|nanti|tahan|besok|tutup|(n?g|g)a+k? usah)\b", re.IGNORECASE)
-_DORONG_BELANJA = [
+_HOLD_RX = re.compile(r"\b(jangan|tunda|tunggu|nunggu|nanti|tahan|besok|tutup|(n?g|g)a+k? usah)\b", re.IGNORECASE)
+_SHOP_URGE_RX = [
     re.compile(r"\b(coba|ayo|yuk|silakan|boleh|langsung|gas|mending)\b[^.!?]{0,30}\b(belanja|beli|(nge-?)?check ?out)",
                re.IGNORECASE),
     re.compile(r"\b(belanja|beli|(nge-?)?check ?out)\w*[^.!?]{0,15}\b(aja|saja|dulu)\b", re.IGNORECASE),
 ]
-_SANGGAH = re.compile(r"\b(bukan berarti|belum tentu|bukan bukti|(tidak|nggak|gak|ga) berarti|bukan karena)\b",
+_REBUT_RX = re.compile(r"\b(bukan berarti|belum tentu|bukan bukti|(tidak|nggak|gak|ga) berarti|bukan karena)\b",
                       re.IGNORECASE)
-_UMUM = {"aku", "kamu", "gue", "gua", "di", "itu", "ini", "yang", "sama", "dan", "ke", "ya", "sih", "kok", "aja"}
+_GENERIC_RX = {"aku", "kamu", "gue", "gua", "di", "itu", "ini", "yang", "sama", "dan", "ke", "ya", "sih", "kok", "aja"}
 
 
-def _token(teks: str) -> set[str]:
-    return {w for w in re.findall(r"\w+", teks.lower()) if w not in _UMUM}
+def _token(text: str) -> set[str]:
+    return {w for w in re.findall(r"\w+", text.lower()) if w not in _GENERIC_RX}
 
 
-def _dorong_belanja(teks: str) -> bool:
-    return not _TAHAN.search(teks) and any(rx.search(teks) for rx in _DORONG_BELANJA)
+def _shopping_urge(text: str) -> bool:
+    return not _HOLD_RX.search(text) and any(rx.search(text) for rx in _SHOP_URGE_RX)
 
 
-def _mengulang(teks: str, berat: list[str]) -> bool:
-    if _SANGGAH.search(teks):
+def _repeats(text: str, heavy: list[str]) -> bool:
+    if _REBUT_RX.search(text):
         return False
-    kata = _token(teks)
-    return any(len(qt) >= 3 and len(qt & kata) / len(qt) >= 0.5 for qt in map(_token, _tafsiran(berat)))
+    words = _token(text)
+    return any(len(qt) >= 3 and len(qt & words) / len(qt) >= 0.5 for qt in map(_token, _interpretation(heavy)))
 
 
-def _tafsiran(berat: list[str]) -> list[str]:
-    hasil = []
-    for q in berat:
+def _interpretation(heavy: list[str]) -> list[str]:
+    result = []
+    for q in heavy:
         klausa = [k.strip() for k in re.split(r"[,.;!?]|\b(?:tapi|terus|soalnya|karena)\b", q) if k and k.strip()]
-        kena = [k for k in klausa if dist.detect(k)]
-        hasil += kena or klausa[-1:]
-    return hasil
+        hits = [k for k in klausa if dist.detect(k)]
+        result += hits or klausa[-1:]
+    return result
 
 
-def _isian(teks, berat: list[str], maks: int = MAKS_SARAN) -> str | None:
-    if not isinstance(teks, str):
+def _fields(text, heavy: list[str], cap: int = MAX_SUGGESTIONS) -> str | None:
+    if not isinstance(text, str):
         return None
-    teks = _rapikan(teks)
-    if not 8 <= len(teks) <= maks or _dorong_belanja(teks) or _mengulang(teks, berat) \
-            or crisis_signal(teks):
+    text = _tidy(text)
+    if not 8 <= len(text) <= cap or _shopping_urge(text) or _repeats(text, heavy) \
+            or crisis_signal(text):
         return None
-    return teks
+    return text
 
 
-def _kalimat_pertama(teks: str) -> str:
-    m = re.match(r".+?[.!?](?=\s|$)", teks.strip())
-    return (m.group(0) if m else teks).strip()
+def _first_sentence(text: str) -> str:
+    m = re.match(r".+?[.!?](?=\s|$)", text.strip())
+    return (m.group(0) if m else text).strip()
 
 
-def _sudut_lain(result: dict) -> str | None:
+def _other_view(result: dict) -> str | None:
     reframe_text = next((f["reframe"] for f in result.get("findings") or [] if f.get("reframe")), "")
-    s = _rapikan(ke_kamu(_kalimat_pertama(reframe_text))) if reframe_text else ""
+    s = _tidy(to_you(_first_sentence(reframe_text))) if reframe_text else ""
     if not re.match(r"(tapi|namun|padahal)\b", s, re.IGNORECASE) and s:
         s = "Tapi " + s[0].lower() + s[1:]
     if s.lower().count("tapi") > 1:
         return None
-    return s if 8 <= len(s) <= MAKS_SUDUT else None
+    return s if 8 <= len(s) <= MAX_VIEWS else None
 
 
-def _inti_ringkasan(result: dict) -> str | None:
-    s = ke_kamu(_kalimat_pertama(str(result.get("summary") or "")))
+def _summary_core(result: dict) -> str | None:
+    s = to_you(_first_sentence(str(result.get("summary") or "")))
     if not s:
         return None
-    s = _rapikan("Yang aku tangkap, " + s[0].lower() + s[1:])
-    return s if len(s) <= MAKS_RINGKASAN and not _dorong_belanja(s) and not crisis_signal(s) else None
+    s = _tidy("Yang aku tangkap, " + s[0].lower() + s[1:])
+    return s if len(s) <= MAX_SUMMARY and not _shopping_urge(s) and not crisis_signal(s) else None
 
 
-def _disebut(pola: str, transcript: str) -> bool:
-    for m in re.finditer(rf"\b(?:{pola})(?:nya|ku|mu)?\b", transcript, re.IGNORECASE):
-        sebelum = re.findall(r"\w+", transcript[:m.start()].lower())[-1:]
-        if not sebelum or sebelum[0] not in _SANGKAL:
+def _mentioned(pattern: str, transcript: str) -> bool:
+    for m in re.finditer(rf"\b(?:{pattern})(?:nya|ku|mu)?\b", transcript, re.IGNORECASE):
+        before = re.findall(r"\w+", transcript[:m.start()].lower())[-1:]
+        if not before or before[0] not in _DENY_RX:
             return True
     return False
 
 
-def susun(transcript: str, result: dict) -> list[dict]:
+def assemble(transcript: str, result: dict) -> list[dict]:
     findings = result.get("findings") or []
-    berat = list(dict.fromkeys([f["quote"] for f in findings if f.get("quote")]
+    heavy = list(dict.fromkeys([f["quote"] for f in findings if f.get("quote")]
                                + [h["quote"] for h in dist.detect(transcript)]))
-    belanja = ada_dorongan_belanja(transcript)
-    jenis = "kabar_baik" if _KABAR_BAIK.search(transcript) else "biasa"
-    if findings or result.get("risk") or float(result.get("text_negativity") or 0) >= NEGATIF_BERAT:
-        jenis = "berat"
+    shopping = has_shopping_urge(transcript)
+    kind = "kabar_baik" if _GOOD_NEWS_RX.search(transcript) else "biasa"
+    if findings or result.get("risk") or float(result.get("text_negativity") or 0) >= HEAVY_NEGATIVE:
+        kind = "berat"
 
-    ringkasan = _inti_ringkasan(result)
-    saran = _isian(_kalimat_pertama(str(result.get("small_step") or "")), berat)
-    if belanja and (not saran or not _TAHAN.search(saran)):
-        saran = CADANGAN["saran_belanja"]
-    saran = saran or CADANGAN["saran"]
+    summary = _summary_core(result)
+    saran = _fields(_first_sentence(str(result.get("small_step") or "")), heavy)
+    if shopping and (not saran or not _HOLD_RX.search(saran)):
+        saran = FALLBACK["saran_belanja"]
+    saran = saran or FALLBACK["suggestion"]
 
-    pilih = len(transcript)
-    tutup = TUTUP[jenis][pilih % len(TUTUP[jenis])]
-    if jenis == "kabar_baik":
-        pesan = [("senang", CADANGAN["empati"]["kabar_baik"], True)]
-        pesan += [("netral", ringkasan, True)] if ringkasan else []
-        pesan += [("netral", t, False) for t in IKUT_SENANG]
+    pick = len(transcript)
+    close_chat = CLOSE[kind][pick % len(CLOSE[kind])]
+    if kind == "kabar_baik":
+        message = [("senang", FALLBACK["empati"]["kabar_baik"], True)]
+        message += [("netral", summary, True)] if summary else []
+        message += [("netral", t, False) for t in SHARE_JOY]
     else:
-        nada = "sedih" if jenis == "berat" else "netral"
-        pesan = [(nada, BUKA[jenis][pilih % len(BUKA[jenis])], False),
-                 (nada, ringkasan or CADANGAN["empati"][jenis], True)]
-        pesan += [(nada, k, False) for p, k in PERASAAN if _disebut(p, transcript)][:2]
-        pesan.append(("netral", next((k for p, k in TOPIK if _disebut(p, transcript)), TOPIK_LAIN), False))
-        if jenis == "berat" and not belanja and (sudut := _sudut_lain(result)):
-            pesan.append(("netral", sudut, True))
-    pesan += [("netral", PENGANTAR_SARAN, False), ("hangat", saran, True), ("hangat", tutup, False)]
-    return [{"emosi": e, "teks": t, "tetap": (e, t) in KALIMAT_TETAP, "inti": i} for e, t, i in pesan]
+        tone = "sedih" if kind == "berat" else "netral"
+        message = [(tone, OPEN[kind][pick % len(OPEN[kind])], False),
+                 (tone, summary or FALLBACK["empati"][kind], True)]
+        message += [(tone, k, False) for p, k in FEELINGS if _mentioned(p, transcript)][:2]
+        message.append(("netral", next((k for p, k in TOPIC_WORDS if _mentioned(p, transcript)), OTHER_TOPIC), False))
+        if kind == "berat" and not shopping and (view := _other_view(result)):
+            message.append(("netral", view, True))
+    message += [("netral", SUGGESTION_INTRO, False), ("hangat", saran, True), ("hangat", close_chat, False)]
+    return [{"emotion": e, "text": t, "fixed": (e, t) in FIXED_SENTENCES, "gist": i} for e, t, i in message]
 
 
-KALIMAT_TETAP: frozenset[tuple[str, str]] = frozenset(
-    [("sedih", CADANGAN["empati"]["berat"]), ("senang", CADANGAN["empati"]["kabar_baik"]),
-     ("netral", CADANGAN["empati"]["biasa"]), ("hangat", CADANGAN["saran"]), ("hangat", CADANGAN["saran_belanja"]),
-     ("netral", PENGANTAR_SARAN), ("netral", TOPIK_LAIN)]
-    + [(n, k) for j, n in (("berat", "sedih"), ("biasa", "netral")) for k in BUKA[j]]
-    + [(n, k) for n in ("sedih", "netral") for _, k in PERASAAN]
-    + [("netral", k) for _, k in TOPIK] + [("netral", k) for k in IKUT_SENANG]
-    + [("hangat", k) for v in TUTUP.values() for k in v]
+FIXED_SENTENCES: frozenset[tuple[str, str]] = frozenset(
+    [("sedih", FALLBACK["empati"]["berat"]), ("senang", FALLBACK["empati"]["kabar_baik"]),
+     ("netral", FALLBACK["empati"]["biasa"]), ("hangat", FALLBACK["suggestion"]), ("hangat", FALLBACK["saran_belanja"]),
+     ("netral", SUGGESTION_INTRO), ("netral", OTHER_TOPIC)]
+    + [(n, k) for j, n in (("berat", "sedih"), ("biasa", "netral")) for k in OPEN[j]]
+    + [(n, k) for n in ("sedih", "netral") for _, k in FEELINGS]
+    + [("netral", k) for _, k in TOPIC_WORDS] + [("netral", k) for k in SHARE_JOY]
+    + [("hangat", k) for v in CLOSE.values() for k in v]
 )
 
 
 def compose(transcript: str, result: dict) -> list[dict] | None:
-    return susun(transcript, result) if transcript.strip() else None
+    return assemble(transcript, result) if transcript.strip() else None
 
 
-def display_text(teks: str) -> str:
-    return teks.replace("~", "").strip()
+def display_text(text: str) -> str:
+    return text.replace("~", "").strip()
 
 
 def tts_ready() -> bool:
@@ -256,16 +256,16 @@ def join_wav(parts: list[bytes]) -> bytes:
 
 
 ELEVENLABS_URL = "https://api.elevenlabs.io/v1/text-to-speech/{voice}?output_format=pcm_24000"
-GAYA_SUARA = {
+VOICE_STYLE = {
     "sedih": {"stability": 0.60, "similarity_boost": 0.75, "style": 0.15, "speed": 0.90},
     "netral": {"stability": 0.50, "similarity_boost": 0.75, "style": 0.10, "speed": 1.00},
     "hangat": {"stability": 0.45, "similarity_boost": 0.75, "style": 0.30, "speed": 0.95},
     "senang": {"stability": 0.35, "similarity_boost": 0.75, "style": 0.45, "speed": 1.05},
 }
-_cache_tetap: dict[tuple[str, str], bytes] = {}
+_fixed_cache: dict[tuple[str, str], bytes] = {}
 
 
-def _pcm_ke_wav(pcm: bytes, rate: int = 24_000) -> bytes:
+def _pcm_to_wav(pcm: bytes, rate: int = 24_000) -> bytes:
     import io
     import wave
 
@@ -279,23 +279,23 @@ def _pcm_ke_wav(pcm: bytes, rate: int = 24_000) -> bytes:
 
 
 def _elevenlabs(k: dict) -> bytes:
-    kunci = (k["emosi"], k["teks"])
-    if k.get("tetap") and kunci in _cache_tetap:
-        return _cache_tetap[kunci]
+    key = (k["emotion"], k["text"])
+    if k.get("fixed") and key in _fixed_cache:
+        return _fixed_cache[key]
     body = {
-        "text": display_text(k["teks"]),
+        "text": display_text(k["text"]),
         "model_id": settings.elevenlabs_model,
-        "voice_settings": GAYA_SUARA.get(k["emosi"], GAYA_SUARA["netral"]),
+        "voice_settings": VOICE_STYLE.get(k["emotion"], VOICE_STYLE["netral"]),
     }
     if "flash" in settings.elevenlabs_model or "turbo" in settings.elevenlabs_model:
         body["language_code"] = "id"
-    wav = _minta_audio(body, settings.tts_timeout)
-    if k.get("tetap"):
-        _cache_tetap[kunci] = wav
+    wav = _need_audio(body, settings.tts_timeout)
+    if k.get("fixed"):
+        _fixed_cache[key] = wav
     return wav
 
 
-def _minta_audio(body: dict, timeout: float, ekor: float = 0.0) -> bytes:
+def _need_audio(body: dict, timeout: float, tail_len: float = 0.0) -> bytes:
     req = urllib.request.Request(
         ELEVENLABS_URL.format(voice=settings.elevenlabs_voice_id),
         data=json.dumps(body).encode(),
@@ -304,10 +304,10 @@ def _minta_audio(body: dict, timeout: float, ekor: float = 0.0) -> bytes:
         method="POST",
     )
     with urllib.request.urlopen(req, timeout=timeout) as resp:  # noqa: S310 (URL tetap)
-        return _pcm_ke_wav(resp.read() + bytes(int(24_000 * ekor) * 2))
+        return _pcm_to_wav(resp.read() + bytes(int(24_000 * tail_len) * 2))
 
 
-def alirkan_audio(body: dict, timeout: float):
+def stream_audio(body: dict, timeout: float):
     req = urllib.request.Request(
         ELEVENLABS_URL.format(voice=settings.elevenlabs_voice_id).replace("?", "/stream?"),
         data=json.dumps(body).encode(),
@@ -316,29 +316,29 @@ def alirkan_audio(body: dict, timeout: float):
         method="POST",
     )
     with urllib.request.urlopen(req, timeout=timeout) as resp:  # noqa: S310 (URL tetap)
-        while potongan := resp.read1(16384):
-            yield potongan
+        while chunks := resp.read1(16384):
+            yield chunks
 
 
-def satu_panggilan() -> bool:
+def one_call() -> bool:
     return "v3" in settings.elevenlabs_model
 
 
-def naskah_ekspresif(kalimat: list[dict]) -> str:
-    emosi = [k["emosi"] for k in kalimat]
-    teks = [display_text(k["teks"]) for k in kalimat]
-    akhir = len(teks) - 1
-    if "sedih" in emosi:
-        tag = {0: "[softly]", **({2: "[sighs]"} if emosi[2:3] == ["sedih"] else {}), akhir: "[warmly]"}
-    elif "senang" in emosi:
-        tag = {0: "[laughs]", 1: "[happily]", akhir: "[chuckles]"}
+def expressive_script(sentence: list[dict]) -> str:
+    emotion = [k["emotion"] for k in sentence]
+    text = [display_text(k["text"]) for k in sentence]
+    ending = len(text) - 1
+    if "sedih" in emotion:
+        tag = {0: "[softly]", **({2: "[sighs]"} if emotion[2:3] == ["sedih"] else {}), ending: "[warmly]"}
+    elif "senang" in emotion:
+        tag = {0: "[laughs]", 1: "[happily]", ending: "[chuckles]"}
     else:
-        tag = {0: "[warmly]", akhir: "[chuckles]"}
-    naskah = " ".join(f"{tag[i]} {t}" if i in tag else t for i, t in enumerate(teks))
-    return naskah + " [pause]"
+        tag = {0: "[warmly]", ending: "[chuckles]"}
+    script = " ".join(f"{tag[i]} {t}" if i in tag else t for i, t in enumerate(text))
+    return script + " [pause]"
 
 
-def tts_pesan(kalimat: list[dict]) -> bytes:
-    body = {"text": naskah_ekspresif(kalimat), "model_id": settings.elevenlabs_model,
+def tts_message(sentence: list[dict]) -> bytes:
+    body = {"text": expressive_script(sentence), "model_id": settings.elevenlabs_model,
             "voice_settings": {"stability": 0.5}, "language_code": "id"}
-    return _minta_audio(body, settings.tts_timeout * 3, ekor=0.6)
+    return _need_audio(body, settings.tts_timeout * 3, tail_len=0.6)

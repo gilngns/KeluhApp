@@ -1,7 +1,7 @@
-import HpTiga from "./HpTiga";
+import ThreePhones from "./ThreePhones";
 
 
-export default function ContohCerita() {
+export default function ExampleStory() {
   return (
     <section id="contoh" className="huruf-bricolage bg-[linear-gradient(180deg,#f4f8fc_0%,#fbfcfd_100%)]">
       <div className="mx-auto grid w-full max-w-[90rem] items-center gap-14 px-5 py-24 md:px-10 md:py-32 lg:grid-cols-[minmax(0,34rem)_27rem] lg:justify-center lg:gap-20">
@@ -21,7 +21,7 @@ export default function ContohCerita() {
         </figure>
 
         <div className="mx-auto w-full max-w-[17.5rem] sm:max-w-[24rem] lg:max-w-none">
-          <HpTiga />
+          <ThreePhones />
         </div>
       </div>
     </section>
