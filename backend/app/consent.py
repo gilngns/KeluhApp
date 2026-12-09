@@ -1,8 +1,3 @@
-"""Persetujuan sebelum audio diproses, dicatat pada sesi (RAM, ikut terhapus bersama sesi).
-
-Server tidak bisa membuktikan seseorang membaca teksnya. Yang ditegakkan: tidak ada audio yang diterima
-untuk sesi yang belum menyatakan setuju secara eksplisit pada versi teks yang SEDANG berlaku.
-"""
 from __future__ import annotations
 
 import time
@@ -11,8 +6,6 @@ from fastapi import HTTPException
 
 from .sessions import Session, store
 
-# Samakan dengan CONSENT_VERSION di frontend/public/ruang/api.js (diperiksa tests/test_consent.py).
-# Naikkan setiap isi persetujuan berubah.
 CONSENT_VERSION = "audio-21"
 
 NO_SESSION = "Sesi tidak ditemukan atau sudah berakhir"
@@ -30,7 +23,6 @@ def record(session: Session, version: str, agree: bool) -> dict:
 
 
 def problem(sid: str) -> tuple[int, str] | None:
-    """None bila sesi boleh mengirim audio; selain itu (status HTTP, pesan)."""
     s = store.get(sid)
     if s is None:
         return 404, NO_SESSION

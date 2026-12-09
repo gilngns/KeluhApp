@@ -1,4 +1,3 @@
-"""Persetujuan ditegakkan di server: tanpa catatan persetujuan yang sah, audio tidak dibaca apalagi diproses."""
 import asyncio
 import re
 from pathlib import Path
@@ -19,7 +18,6 @@ OK = {"version": consent.CONSENT_VERSION, "agree": True}
 
 
 def new_session(c):
-    """Sesi anonim yang sudah menyetujui pengiriman audio (dipakai juga oleh test_api)."""
     sid = c.post("/api/sessions").json()["session_id"]
     assert c.post(f"/api/sessions/{sid}/consent", json=OK).status_code == 200
     return sid
@@ -149,11 +147,9 @@ def test_frontend_and_backend_agree_on_version_and_text():
     api = (ruang / "api.js").read_text(encoding="utf-8")
     assert re.search(r'CONSENT_VERSION = "([^"]+)"', api).group(1) == consent.CONSENT_VERSION
     recorder = (ruang / "stt-local.js").read_text(encoding="utf-8")
-    # Teks persetujuan sengaja memakai bahasa sehari-hari (bukan istilah teknis), tapi harus tetap jujur
-    # soal perilaku yang sebenarnya. Perilakunya dikunci di sini; teks menyebutnya dengan kata biasa.
-    assert settings.session_ttl_seconds == 30 * 60 and "terhapus sendiri" in api  # hapus otomatis saat ditinggal
+    assert settings.session_ttl_seconds == 30 * 60 and "terhapus sendiri" in api
     assert "MAX_SECONDS = 60;" in recorder and settings.max_seconds >= 60
-    assert "tidak menyimpan rekaman" in api  # Keluh tidak menyimpan rekaman/cerita
-    assert "layanan lain" in api  # ucapan->tulisan & suara balasan dibantu layanan luar
-    assert "cuma tulisan balasannya" in api  # ke layanan suara hanya dikirim teks balasan, bukan cerita
-    assert "pihak ketiga" in api  # jujur: isi cerita bisa diproses layanan AI pihak ketiga (ECHO_CLOUD_*)
+    assert "tidak menyimpan rekaman" in api
+    assert "layanan lain" in api
+    assert "cuma tulisan balasannya" in api
+    assert "pihak ketiga" in api

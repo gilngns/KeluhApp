@@ -9,10 +9,6 @@ const LANGKAH = [
   { maskot: "lega", judul: "Hapus, lalu lega", isi: "Rekaman dibuang setelah dianalisis. Hapus ceritamu dari server kapan saja. Riwayat obrolan tinggal di perangkatmu sampai kamu hapus." },
 ];
 
-/**
- * Cara kerja sebagai cerita gulir: di desktop Nuvo menempel di kiri dan berganti ekspresi
- * mengikuti langkah yang sedang dibaca di kanan. Di HP tiap langkah membawa gambarnya sendiri.
- */
 export default function Langkah() {
   const [aktif, setAktif] = useState(0);
   const item = useRef<(HTMLLIElement | null)[]>([]);

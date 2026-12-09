@@ -1,19 +1,11 @@
-// Pembaca suara browser (Web Speech Synthesis).
-//
-// PRIVASI: hanya memakai suara yang diproses di perangkat (`localService === true`). Suara "online"
-// (mis. "Google Bahasa Indonesia" di Chrome laptop, "Microsoft Gadis Online (Natural)" di Edge) mengirim
-// teks ke server Google/Microsoft, padahal teks yang dibacakan bisa berisi kutipan curhatan. Jadi suara
-// online tidak pernah dipakai; bila tidak ada suara Indonesia lokal, tombol dengar disembunyikan.
 
 const PREF_KEY = "keluh-app.suara";
-// Nama suara perempuan Indonesia yang umum (iOS/macOS: Damayanti; beberapa Android/Windows memakai nama lain).
 const FEMALE_HINT = /damayanti|gadis|female|wanita|perempuan|siti|ayu|indah|ratna/i;
 
 export function canSpeak(): boolean {
   return typeof window !== "undefined" && "speechSynthesis" in window;
 }
 
-/** Suara Bahasa Indonesia yang diproses di perangkat ini. */
 export function localIndonesianVoices(): SpeechSynthesisVoice[] {
   if (!canSpeak()) return [];
   return window.speechSynthesis
@@ -38,7 +30,6 @@ export function setPreferredVoice(uri: string | null) {
   }
 }
 
-/** Pilihan pengguna bila ada; jika tidak, utamakan suara perempuan lokal; jika tidak ada, suara lokal pertama. */
 export function chosenVoice(): SpeechSynthesisVoice | undefined {
   const voices = localIndonesianVoices();
   const pref = preferredVoiceURI();
@@ -49,7 +40,6 @@ export function chosenVoice(): SpeechSynthesisVoice | undefined {
   );
 }
 
-/** Daftar suara dimuat asinkron di banyak browser: panggil cb setiap daftarnya berubah. */
 export function onVoicesChanged(cb: () => void): () => void {
   if (!canSpeak()) return () => undefined;
   window.speechSynthesis.addEventListener("voiceschanged", cb);
@@ -60,14 +50,14 @@ export function speak(text: string, onEnd?: () => void): void {
   if (!canSpeak()) return;
   const voice = chosenVoice();
   if (!voice) {
-    onEnd?.(); // tanpa suara lokal: jangan biarkan browser memakai suara online
+    onEnd?.();
     return;
   }
   window.speechSynthesis.cancel();
   const u = new SpeechSynthesisUtterance(text);
   u.voice = voice;
   u.lang = voice.lang;
-  u.rate = 0.95; // sedikit lebih pelan: lebih menenangkan
+  u.rate = 0.95;
   u.pitch = 1;
   u.onend = () => onEnd?.();
   u.onerror = () => onEnd?.();

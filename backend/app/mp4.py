@@ -1,14 +1,7 @@
-"""Pindahkan metadata `moov` MP4/M4A ke depan data audio, seluruhnya di RAM.
-
-ffmpeg tidak bisa membaca MP4 yang `moov`-nya di akhir lewat pipa (butuh seek). Daripada menulis rekaman
-ke berkas sementara, susunannya dibetulkan di memori (cara yang sama dengan alat `qt-faststart`):
-`moov` digeser ke depan `mdat` pertama dan tabel posisi potongan (`stco`/`co64`) disesuaikan.
-"""
 from __future__ import annotations
 
 import struct
 
-# Jalur kotak dari moov sampai tabel posisi. Hanya jalur ini yang ditelusuri (kedalaman terbatas).
 _CHILD = {b"moov": b"trak", b"trak": b"mdia", b"mdia": b"minf", b"minf": b"stbl"}
 _TABLES = {b"stco": ">I", b"co64": ">Q"}
 
@@ -18,7 +11,6 @@ class Mp4Error(ValueError):
 
 
 def _boxes(buf, start: int, end: int):
-    """(jenis, awal, awal_isi, akhir) untuk tiap kotak di buf[start:end]."""
     pos = start
     while end - pos >= 8:
         size, kind = struct.unpack_from(">I4s", buf, pos)
@@ -51,7 +43,7 @@ def _shift_offsets(moov: bytearray, kind: bytes, body: int, end: int, lo: int, h
                 raise Mp4Error("tabel posisi terpotong")
             for at in range(child_body + 8, child_body + 8 + count * width, width):
                 offset = struct.unpack_from(fmt, moov, at)[0]
-                if lo <= offset < hi:  # data yang terdorong mundur karena moov disisipkan di depannya
+                if lo <= offset < hi:
                     if offset + by >= 1 << (8 * width):
                         raise Mp4Error("posisi potongan melampaui tabel")
                     struct.pack_into(fmt, moov, at, offset + by)
@@ -60,7 +52,6 @@ def _shift_offsets(moov: bytearray, kind: bytes, body: int, end: int, lo: int, h
 
 
 def move_moov_first(data: bytes) -> bytes | None:
-    """Bytes baru dengan `moov` di depan; None bila tidak perlu diubah. Mp4Error bila susunannya rusak."""
     top = list(_boxes(data, 0, len(data)))
     moovs = [b for b in top if b[0] == b"moov"]
     mdat = next((b for b in top if b[0] == b"mdat"), None)

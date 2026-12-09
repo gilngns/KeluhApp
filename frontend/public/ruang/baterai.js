@@ -1,9 +1,5 @@
-// Baterai mental: perkiraan energi dari cerita 7 hari terakhir di perangkat ini, plus kata penyemangat harian.
-// Semua dihitung di browser dengan aturan tetap (tidak ada model, tidak ada yang dikirim ke server). Rumusnya ada di
-// docs/TEKNIS.md, sengaja tidak ditampilkan ke pengguna. Ini perkiraan untuk refleksi, bukan alat ukur kesehatan.
-// API: window.KeluhBaterai
 (function () {
-  var MOMEN = 'keluh-app.momen.v1'; // sama dengan hasil.js
+  var MOMEN = 'keluh-app.momen.v1';
   var HARI = 7, AWAL = 70;
   var PENGISI = ['lega', 'senang', 'bangga'];
   var MENGURAS = ['capek', 'tertekan', 'kesepian', 'sedih', 'cemas', 'takut'];
@@ -18,10 +14,8 @@
 
   function awalHari(t) { var d = new Date(t); return new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime(); }
   function hariLalu(t, kini) { return Math.round((awalHari(kini) - awalHari(t)) / 864e5); }
-  // "Lewat tengah malam" = jam 00.00–04.59: waktunya tidur, bukan begadang mikirin masalah.
   function begadang(t) { var h = new Date(t).getHours(); return h < 5; }
 
-  // Satu cerita -> pengaruhnya ke baterai, per sebab. Cerita lama berbobot lebih kecil (hari ini 1, 6 hari lalu 0,4).
   function pengaruh(m, kini) {
     var w = 1 - 0.1 * hariLalu(m.t, kini), p = Array.isArray(m.p) ? m.p : [];
     return {
@@ -40,7 +34,6 @@
     return { nama: 'Lowbat', warna: 'kosong', maskot: 'berselimut' };
   }
 
-  // -> null bila belum ada cerita 7 hari ini; selain itu {persen, tingkat, rincian, cerita: [...]}
   function hitung(semua, kini) {
     kini = kini || Date.now();
     var batas = awalHari(kini) - (HARI - 1) * 864e5;
@@ -64,7 +57,6 @@
   }
   function rata(a) { return a.reduce(function (s, x) { return s + x; }, 0) / a.length; }
 
-  // Kalimat "keadaanmu minggu ini": tiap kalimat dari satu hitungan sederhana, tidak ada yang ditebak.
   function keadaan(b, kini) {
     kini = kini || Date.now();
     var n = b.cerita, a = [];
@@ -95,7 +87,6 @@
     return a;
   }
 
-  // Satu saran untuk hidup yang lebih sehat, dipilih dari sebab yang paling menguras baterai.
   function saran(b) {
     if (!b) return 'Cerita sebentar ke Nuvo hari ini, nanti baterainya mulai kebaca.';
     var rasa = hitungRasa(b.cerita)[0];
@@ -113,7 +104,6 @@
     return 'Jaga ritmenya: makan teratur, tidur sebelum tengah malam, dan cerita kalau mulai penuh pikiran.';
   }
 
-  // Kata penyemangat: tulisan sendiri, berganti tiap hari (sama untuk semua orang di hari yang sama).
   var PENYEMANGAT = [
     'Hari ini nggak harus sempurna. Cukup dijalani pelan-pelan.',
     'Kamu udah bertahan sejauh ini. Itu bukan hal kecil.',
@@ -165,7 +155,6 @@
   function teks(id, t) { var e = document.getElementById(id); if (e) e.textContent = t; }
   function li(isi, kelas) { var e = document.createElement('li'); if (kelas) e.className = kelas; e.textContent = isi; return e; }
 
-  // Sapaan beranda menurut jam
   function sapaan(kini) {
     var h = new Date(kini).getHours();
     if (h < 5) return 'Masih bangun?';
@@ -210,7 +199,6 @@
     });
   }
 
-  // Beranda (beranda.html)
   function tampilkanHalaman() {
     var kini = Date.now(), b = hitung(null, kini);
     teks('sapaan', sapaan(kini));
@@ -244,9 +232,8 @@
     document.getElementById('batre-kosong').hidden = true;
   }
 
-  // Halaman statistik.html
   var HARI_SINGKAT = ['Min', 'Sen', 'Sel', 'Rab', 'Kam', 'Jum', 'Sab'];
-  var WAKTU = [ // jam mulai (inklusif) .. jam akhir (eksklusif)
+  var WAKTU = [
     { nama: 'Pagi', ikon: 'wb_twilight', dari: 5, sampai: 11 },
     { nama: 'Siang', ikon: 'light_mode', dari: 11, sampai: 15 },
     { nama: 'Sore & malam', ikon: 'nights_stay', dari: 15, sampai: 24 },
@@ -271,7 +258,6 @@
     var k = document.getElementById('keadaan');
     keadaan(b, kini).forEach(function (t) { k.appendChild(li(t)); });
 
-    // Grafik: satu batang per hari, tinggi = jumlah cerita, warna = rata-rata beratnya
     var grafik = document.getElementById('grafik'), hari = [], maks = 1;
     for (var i = 6; i >= 0; i--) {
       var awal = awalHari(kini) - i * 864e5;
@@ -302,9 +288,8 @@
       grafik.appendChild(kol);
     });
 
-    // Perasaan
     var rasa = hitungRasa(n), ulRasa = document.getElementById('rasa');
-    document.getElementById('rasa-wadah').hidden = !rasa.length;  // bagian kosong tidak perlu tampil
+    document.getElementById('rasa-wadah').hidden = !rasa.length;
     rasa.slice(0, 6).forEach(function (r) {
       var e = el('li', 'rounded-full px-3.5 py-1.5 font-label text-[14px] font-semibold ' + (PENGISI.indexOf(r.rasa) >= 0
         ? 'bg-light-secondary-container text-light-on-secondary-container dark:bg-[#00504A] dark:text-[#72F8E9]'
@@ -313,7 +298,6 @@
       ulRasa.appendChild(e);
     });
 
-    // Komposisi beban cerita (ringan < 40, cukup tegang 40–66, berat >= 67)
     var ringanN = 0, sedangN = 0, beratN = 0;
     n.forEach(function (m) {
       if (m.final >= 67) beratN++;
@@ -334,7 +318,6 @@
       });
     }
 
-    // Rincian pengaruh ke baterai mental (7 hari)
     var ulRincian = document.getElementById('rincian-batre');
     if (ulRincian) {
       [
@@ -356,7 +339,6 @@
       });
     }
 
-    // Topik yang sering dibahas (14 hari, dari tag topik di keluh-app.momen.v1)
     var tBatas = kini - 14 * 864e5, tHitung = {}, ulTopik = document.getElementById('topik');
     momen().forEach(function (m) {
       if (m.t < tBatas || !Array.isArray(m.k)) return;
@@ -372,7 +354,6 @@
       });
     }
 
-    // Jam cerita
     var ulJam = document.getElementById('jam');
     WAKTU.forEach(function (w) {
       var c = n.filter(function (m) { var h = new Date(m.t).getHours(); return h >= w.dari && h < w.sampai; }).length;
@@ -390,13 +371,11 @@
       ulJam.appendChild(baris);
     });
 
-    // Pola topik (14 hari, dari hasil.js)
     var pola = window.KeluhHasil ? KeluhHasil.pola().slice(0, 3) : [], ulPola = document.getElementById('pola');
     document.getElementById('pola-wadah').hidden = !pola.length;
     pola.forEach(function (x) { ulPola.appendChild(li(KeluhHasil.kalimatPola(x))); });
   }
 
-  // Kartu kecil di sidebar ruang curhat
   function tampilkanKartu() {
     var b = hitung(), isi = document.getElementById('batre-mini-isi');
     if (!isi) return;
@@ -407,7 +386,7 @@
 
   if (document.getElementById('batre')) tampilkanHalaman();
   if (document.getElementById('grafik')) tampilkanStatistik();
-  if (document.getElementById('batre-mini-isi')) tampilkanKartu();  // app.js menyegarkan lagi tiap ada cerita baru
+  if (document.getElementById('batre-mini-isi')) tampilkanKartu();
 
   window.KeluhBaterai = {
     hitung: hitung, keadaan: keadaan, saran: saran, penyemangat: penyemangat,

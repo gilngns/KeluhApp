@@ -1,4 +1,3 @@
-"""Pesan untukmu: pesan dari hasil reframe plus kalimat pendamping, dipagari sebelum dibacakan."""
 from app import voice
 
 BERAT = {"summary": "Kamu merasa telat lagi dan aku jadi cemas. Kalimat kedua tidak dibacakan.", "text_negativity": 60,
@@ -11,18 +10,17 @@ TUGAS = "Aku telat ngumpulin tugas lagi. Kayaknya aku emang nggak cocok kuliah d
 
 
 def _teks(pesan):
-    """Hanya kalimat inti (yang tampil di depan kartu)."""
     return [k["teks"] for k in pesan if k["inti"]]
 
 
 def test_heavy_story_gives_summary_other_view_and_one_step():
     pesan = voice.susun(TUGAS, BERAT)
-    assert _teks(pesan) == ["Yang aku tangkap, kamu merasa telat lagi dan kamu jadi cemas.",  # aku → kamu
+    assert _teks(pesan) == ["Yang aku tangkap, kamu merasa telat lagi dan kamu jadi cemas.",
                             "Tapi satu kali telat bukan bukti kamu tidak cocok di sini.",
                             "Kirim pesan singkat ke dosen."]
     assert [k["emosi"] for k in pesan if k["inti"]] == ["sedih", "netral", "hangat"]
-    assert not any(k["tetap"] for k in pesan if k["inti"])  # kalimat dari curhatan tidak disimpan
-    assert all(k["tetap"] for k in pesan if not k["inti"])  # sisanya kalimat tulisan tangan
+    assert not any(k["tetap"] for k in pesan if k["inti"])
+    assert all(k["tetap"] for k in pesan if not k["inti"])
 
 
 def test_message_is_long_enough_to_feel_heard():

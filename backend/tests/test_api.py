@@ -1,4 +1,3 @@
-"""Uji alur API lengkap. Whisper & Ollama di-mock agar bisa jalan di CI tanpa model besar."""
 import urllib.error
 from pathlib import Path
 
@@ -33,7 +32,7 @@ def test_times_are_relative_to_original_recording(client):
     import numpy as np
 
     sr = 16_000
-    y = np.concatenate([np.zeros(2 * sr, np.float32), voice_like(5)])  # diam 2 dtk dulu, lalu bicara
+    y = np.concatenate([np.zeros(2 * sr, np.float32), voice_like(5)])
     sid = new_session(client)
     body = client.post(f"/api/sessions/{sid}/analyze", files={"audio": ("a.wav", wav_bytes(y), "audio/wav")}).json()
     v = body["vocal"]
@@ -60,7 +59,7 @@ def test_full_flow(client):
 
     got = client.get(f"/api/sessions/{sid}")
     assert got.json()["reframe"] is not None
-    assert got.headers["cache-control"] == "no-store"  # data sesi tidak boleh di-cache (PWA/proxy)
+    assert got.headers["cache-control"] == "no-store"
     assert client.delete(f"/api/sessions/{sid}").json()["deleted"] is True
     assert client.get(f"/api/sessions/{sid}").status_code == 404
 
@@ -131,12 +130,12 @@ def test_voice_message_text_and_audio_arrive_together_and_are_wiped(client, monk
     client.post(f"/api/sessions/{sid}/reframe")
     v = _wait_voice(client, sid)
     assert v["status"] == "ready" and v["ready"] == v["total"] == 2
-    assert [s["text"] for s in v["sentences"]] == ["Aku ikut sedih dengernya.", "Aku di sini"]  # "~" tidak tampil
-    assert [k["tetap"] for k in spoken] == [True, False]  # hanya kalimat baku boleh di-cache layanan suara
+    assert [s["text"] for s in v["sentences"]] == ["Aku ikut sedih dengernya.", "Aku di sini"]
+    assert [k["tetap"] for k in spoken] == [True, False]
     audio = client.get(f"/api/sessions/{sid}/voice/audio")
     assert audio.headers["content-type"] == "audio/wav" and audio.headers["cache-control"] == "no-store"
     with wave.open(io.BytesIO(audio.content)) as w:
-        assert w.getnframes() == 200  # dua kalimat jadi satu audio utuh
+        assert w.getnframes() == 200
     client.delete(f"/api/sessions/{sid}")
     assert client.get(f"/api/sessions/{sid}/voice/audio").status_code == 404
 
@@ -177,8 +176,6 @@ def test_no_voice_message_on_crisis(client, monkeypatch):
 
 
 def test_crisis_reframe_has_no_reframing_cards(client, monkeypatch):
-    # Ungkapan tidak langsung (bukan "pengen mati") + Ollama mati: risiko tetap terdeteksi di /analyze dan /reframe,
-    # dan respons /reframe tidak membawa kartu reframing apa pun untuk ditampilkan atau dibacakan.
     monkeypatch.setattr(main.transcriber, "transcribe", lambda y: {
         "text": "Gue emang beban keluarga. Gue udah nggak kuat, mending gue ilang aja.", "language": "id", "segments": []})
     sid = new_session(client)
@@ -195,7 +192,7 @@ def test_voice_message_survives_without_llm_and_tts(client):
     sid = _analyze(client)
     client.post(f"/api/sessions/{sid}/reframe")
     v = _wait_voice(client, sid)
-    assert v["status"] == "text_only" and len(v["sentences"]) >= 2  # kalimat cadangan, tampil sebagai teks
+    assert v["status"] == "text_only" and len(v["sentences"]) >= 2
 
 
 def test_text_only_flow(client):
@@ -208,7 +205,6 @@ def test_text_only_flow(client):
 
 
 def test_typed_story_never_makes_a_voice_message(client, monkeypatch):
-    """Orang yang mengetik biasanya sedang tidak bisa bersuara: tidak ada pesan suara, kredit ElevenLabs tidak terpakai."""
     called = []
     monkeypatch.setattr(voice, "compose", lambda t, r: called.append(1) or [])
     sid = new_session(client)
@@ -240,7 +236,6 @@ def _ucapan(monkeypatch, teks):
 
 
 def _model(monkeypatch, *jawaban):
-    """Model obrolan tiruan: menjawab berurutan; yang diterimanya dicatat."""
     antre, dikirim = list(jawaban), []
 
     def post(path, payload, timeout):
@@ -255,14 +250,14 @@ def test_nuvo_answers_freely_and_remembers_the_conversation(client, monkeypatch)
     sid = new_session(client)
     _ucapan(monkeypatch, "Halo Nuvo")
     sapa = _sahut(client, sid).json()
-    assert sapa["clips"] == ["hai"] and not dikirim  # sapaan: rekaman, tanpa model dan tanpa kredit
+    assert sapa["clips"] == ["hai"] and not dikirim
     _ucapan(monkeypatch, "Dosenku marah di depan kelas.")
     r = _sahut(client, sid).json()
     assert r["text"] == "Waduh, di depan kelas? Pasti nyesek ya." and r["clips"] == [] and r["voice"] is False
     assert dikirim[-1]["model"] == main.settings.chat_model
     assert [p["content"] for p in dikirim[-1]["messages"][1:]] == ["Halo Nuvo", sapa["text"],
                                                                    "Dosenku marah di depan kelas."]
-    assert [g[0] for g in main.store.get(sid).giliran] == ["Dosenku marah di depan kelas."]  # sapaan bukan cerita
+    assert [g[0] for g in main.store.get(sid).giliran] == ["Dosenku marah di depan kelas."]
 
 
 @pytest.mark.parametrize("ucapan, klip", [("Hai.", "hai"), ("Nuvo?", "panggil"), ("Halo, apakah aku boleh cerita?", "boleh")])
@@ -280,14 +275,14 @@ def test_nuvo_follows_the_way_the_user_talks(client, monkeypatch):
     _ucapan(monkeypatch, "Aku lagi bingung.")
     _sahut(client, sid)
     assert 'panggil dia "kamu"' in dikirim[-1]["messages"][0]["content"]
-    for ucapan in ("Gue kesel sama dosen.", "Padahal udah begadang."):  # sekali pakai gue, seterusnya ikut
+    for ucapan in ("Gue kesel sama dosen.", "Padahal udah begadang."):
         _ucapan(monkeypatch, ucapan)
         _sahut(client, sid)
         assert 'panggil dia "lo"' in dikirim[-1]["messages"][0]["content"]
 
 
 def _bunyi(detik):
-    return b"\x10\x27" * int(24_000 * detik)  # sampel keras (10000)
+    return b"\x10\x27" * int(24_000 * detik)
 
 
 def _hening(detik):
@@ -306,11 +301,11 @@ def test_free_answer_is_streamed_once_by_elevenlabs_with_only_its_text(client, m
     _ucapan(monkeypatch, "Aku keterima magang!")
     sid = new_session(client)
     r = _sahut(client, sid).json()
-    assert r["text"] == "Wah, selamat ya!" and r["voice"] is True and not dikirim  # teks tidak menunggu suara
+    assert r["text"] == "Wah, selamat ya!" and r["voice"] is True and not dikirim
     s = client.get(f"/api/sessions/{sid}/sahut/suara")
     assert s.status_code == 200 and s.content.startswith(_bunyi(0.5))
     assert dikirim[0]["text"] == "[happily] Wah, selamat ya! [pause]" and "magang" not in str(dikirim)
-    assert client.get(f"/api/sessions/{sid}/sahut/suara").status_code == 404 and len(dikirim) == 1  # kredit tidak terulang
+    assert client.get(f"/api/sessions/{sid}/sahut/suara").status_code == 404 and len(dikirim) == 1
 
 
 def test_failed_voice_is_reported_so_the_browser_can_fall_back(client, monkeypatch):
@@ -330,7 +325,7 @@ def test_failed_voice_is_reported_so_the_browser_can_fall_back(client, monkeypat
 @pytest.mark.parametrize("ukuran", [777, 4096, 100_000])
 def test_streamed_voice_keeps_pauses_but_drops_the_long_silent_tail(ukuran):
     asli = _bunyi(0.4) + _hening(0.8) + _bunyi(0.4) + _hening(2.0)
-    potongan = (asli[i:i + ukuran] for i in range(0, len(asli), ukuran))  # ukuran ganjil memotong sampel di tengah
+    potongan = (asli[i:i + ukuran] for i in range(0, len(asli), ukuran))
     hasil = b"".join(main.sahut._pangkas_ekor(potongan))
     assert hasil == _bunyi(0.4) + _hening(0.8) + _bunyi(0.4) + _hening(0.35)
 
@@ -346,23 +341,22 @@ def test_speech_is_transcribed_early_and_the_prepared_answer_counts_only_when_ta
     sid = new_session(client)
     disalin = []
     monkeypatch.setattr(main.sahut.penyalin, "transcribe", lambda y, *a: disalin.append(1) or {"text": "Dosenku marah", "segments": []})
-    # masih bicara: cukup diukur diamnya, tidak disalin (hemat GPU dan jatah Groq)
     assert _cicil(client, sid).json() == {"user": "", "draf": None, "diam": 0.0} and not dikirim and not disalin
     lama = _cicil(client, sid, balas=True).json()["draf"]
     s = main.store.get(sid)
-    assert not s.giliran and not s.obrolan  # belum tentu selesai bicara
+    assert not s.giliran and not s.obrolan
     _ucapan(monkeypatch, "Dosenku marah di depan kelas.")
     baru = _cicil(client, sid, balas=True).json()["draf"]
     assert client.post(f"/api/sessions/{sid}/sahut/pakai?draf={lama}").status_code == 409
     r = client.post(f"/api/sessions/{sid}/sahut/pakai?draf={baru}").json()
     assert r["user"] == "Dosenku marah di depan kelas." and r["text"] == "Waduh, kok bisa?"
     assert len(s.giliran) == 1 and s.obrolan == [(r["user"], r["text"])]
-    assert client.post(f"/api/sessions/{sid}/sahut/pakai?draf={baru}").status_code == 409  # sekali pakai
+    assert client.post(f"/api/sessions/{sid}/sahut/pakai?draf={baru}").status_code == 409
 
 
 def test_the_server_notices_silence_and_keeps_the_draft_while_the_words_stay_the_same(client, monkeypatch):
     dikirim = _model(monkeypatch, "Waduh, kok bisa?")
-    monkeypatch.setattr(main.sahut, "detik_diam", lambda y: 1.9)  # browser mengira masih bicara (bising)
+    monkeypatch.setattr(main.sahut, "detik_diam", lambda y: 1.9)
     sid = new_session(client)
     _ucapan(monkeypatch, "Dosenku marah.")
     satu, dua = _cicil(client, sid).json(), _cicil(client, sid).json()
@@ -377,11 +371,11 @@ def test_nuvo_asks_about_the_last_story_once_when_the_device_sends_it(client, mo
     ingat = client.post(f"/api/sessions/{sid}/ingat", json={"text": "Kamu cemas soal presentasi besok.", "kapan": "kemarin"})
     assert ingat.json() == {"ok": True}
     _ucapan(monkeypatch, "Hai Nuvo.")
-    r = _sahut(client, sid).json()  # sapaan biasanya rekaman; kali ini kalimat tetap yang menanyakan kabarnya
+    r = _sahut(client, sid).json()
     assert r["text"] == "Hai, ketemu lagi! Kemarin kamu cemas soal presentasi besok. Sekarang gimana rasanya?"
     assert r["clips"] == [] and not dikirim
     _ucapan(monkeypatch, "Hai lagi.")
-    assert _sahut(client, sid).json()["clips"]  # sekali saja; sesudahnya sapaan kembali ke rekaman
+    assert _sahut(client, sid).json()["clips"]
 
 
 def test_a_story_first_is_followed_instead_of_the_old_one(client, monkeypatch):
@@ -437,7 +431,7 @@ def test_finishing_analyses_the_whole_conversation_and_makes_no_voice_message(cl
     _model(monkeypatch, "Hmm, aku dengerin.")
     _ucapan(monkeypatch, "Halo Nuvo")
     _sahut(client, sid)
-    assert client.post(f"/api/sessions/{sid}/selesai").status_code == 422  # baru menyapa
+    assert client.post(f"/api/sessions/{sid}/selesai").status_code == 422
     _ucapan(monkeypatch, "Aku capek banget sama tugas.")
     _sahut(client, sid)
     _ucapan(monkeypatch, "Temanku juga nggak bantu.")
@@ -446,7 +440,7 @@ def test_finishing_analyses_the_whole_conversation_and_makes_no_voice_message(cl
     assert r.status_code == 200, r.text
     assert r.json()["transcript"]["text"] == "Aku capek banget sama tugas. Temanku juga nggak bantu."
     assert r.json()["vocal"]["stress"] is not None
-    assert client.post(f"/api/sessions/{sid}/selesai").status_code == 200  # boleh diulang
+    assert client.post(f"/api/sessions/{sid}/selesai").status_code == 200
     monkeypatch.setattr(main.reframe, "analyze", lambda teks: reframe.build_result(teks, None))
     assert client.post(f"/api/sessions/{sid}/reframe").status_code == 200
     assert client.get(f"/api/sessions/{sid}/voice").json()["status"] == "off"
@@ -466,7 +460,6 @@ def test_refusing_to_talk_is_not_a_request_to_talk():
 
 
 def test_greetings_have_recordings():
-    # balasan susunan (r-*, t-*) boleh belum direkam: browser menampilkannya sebagai tulisan
     suara = Path(__file__).resolve().parents[2] / "frontend" / "public" / "suara"
     for nama in ("hai", "hai-lagi", "panggil", "kabar", "boleh", "dengerin", "siapa", "makasih"):
         assert (suara / f"{nama}.mp3").is_file(), nama
@@ -480,19 +473,16 @@ def test_quick_reply_needs_consent_and_stops_on_crisis(client, monkeypatch):
 
 
 def test_requests_outside_curhat_get_a_short_reply_without_the_model(client, monkeypatch):
-    """6 Des: "bisa bikin landing page?" dijadikan kartu refleksi. Sekarang dibalas singkat, model tidak dipanggil."""
     monkeypatch.setattr(main.reframe, "analyze", lambda t: (_ for _ in ()).throw(AssertionError("model terpanggil")))
     sid = new_session(client)
     r = client.post(f"/api/sessions/{sid}/text", json={"text": "eh kamu bisa membuat landing page untuk ku?"}).json()
     assert r["luar_curhat"] is True and "cerita" in r["balasan"]
-    assert client.post(f"/api/sessions/{sid}/reframe").status_code == 409  # tidak ada cerita untuk dianalisis
-    # cerita yang menyebut hal teknis tetap curhat
+    assert client.post(f"/api/sessions/{sid}/reframe").status_code == 409
     r = client.post(f"/api/sessions/{sid}/text", json={"text": "Aku capek banget ngerjain landing page, klien marah terus."}).json()
     assert not r.get("luar_curhat") and r["transcript"]["text"]
 
 
 def test_crisis_card_does_not_wait_for_the_model(client, monkeypatch):
-    """6 Des: kartu krisis muncul sesudah ±10 dtk menunggu model, padahal isinya tetap. Kini langsung."""
     monkeypatch.setattr(main.reframe, "analyze", lambda t: (_ for _ in ()).throw(AssertionError("model terpanggil")))
     sid = new_session(client)
     client.post(f"/api/sessions/{sid}/text", json={"text": "Aku capek banget, rasanya pengen mati aja."})
@@ -502,8 +492,6 @@ def test_crisis_card_does_not_wait_for_the_model(client, monkeypatch):
 
 
 def test_short_text_is_asked_for_more_once_by_the_server(client):
-    """6 Des: "cara makan bubur gmna" dijawab "ceritain lebih lengkap", lalu digabung jadi kartu. Kini server yang
-    memutuskan: tulisan pendek diminta cerita sekali, yang di luar curhat tidak pernah diminta."""
     sid = new_session(client)
     r = client.post(f"/api/sessions/{sid}/text", json={"text": "cara makan bubur gmna"}).json()
     assert r["luar_curhat"] is True
@@ -511,5 +499,5 @@ def test_short_text_is_asked_for_more_once_by_the_server(client):
     assert r["pendek"] is True and r["transcript"] is None
     r = client.post(f"/api/sessions/{sid}/text", json={"text": "aku capek", "sudah_diajak": True}).json()
     assert not r.get("pendek") and r["transcript"]["text"] == "aku capek"
-    r = client.post(f"/api/sessions/{sid}/text", json={"text": "aku pengen mati aja"}).json()  # krisis tidak ditunda
+    r = client.post(f"/api/sessions/{sid}/text", json={"text": "aku pengen mati aja"}).json()
     assert r["crisis"] is True and r["transcript"]["text"]

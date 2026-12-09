@@ -1,12 +1,3 @@
-"""Ukur latensi nyata tiap tahap: model emosi, Whisper, Ollama (reframe + pesan), dan suara ElevenLabs.
-
-    cd backend && .venv/bin/python -m scripts.bench path/ke/rekaman.webm
-    # dengan pengaturan .env (termasuk suara ElevenLabs, memakai kredit):
-    .venv/bin/python -m dotenv -f .env run -- .venv/bin/python -m scripts.bench path/ke/rekaman.webm
-
-Pakai angka ini di proposal/presentasi (jangan menebak). Jalankan 3x; run pertama
-lebih lambat karena model baru dimuat ke RAM.
-"""
 from __future__ import annotations
 
 import sys
@@ -42,7 +33,7 @@ def main(path: str) -> None:
     if pesan and voice.tts_ready():
         try:
             timed(f"suara ({len(pesan)} kalimat)", lambda: [voice.tts_speak(k) for k in pesan])
-        except Exception as exc:  # kuota habis, key salah, jaringan
+        except Exception as exc:
             print(f"  -> suara gagal: {type(exc).__name__}")
     else:
         print("suara                        dilewati (ElevenLabs belum diatur atau tidak ada pesan)")

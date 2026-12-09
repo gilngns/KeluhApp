@@ -14,7 +14,6 @@ SR = 16_000
 
 
 def voice_like(seconds=4.0, f0=180.0, vibrato=0.0, seed=0):
-    """Sinyal 'mirip suara': harmonik dengan amplitudo bergelombang seperti suku kata."""
     rng = np.random.default_rng(seed)
     t = np.arange(int(seconds * SR)) / SR
     f = f0 * (1 + vibrato * np.sin(2 * np.pi * 5 * t))
@@ -32,7 +31,6 @@ def wav_bytes(y):
     return buf.getvalue()
 
 
-# ----------------------------------------------------------------- audio/features
 def test_decode_roundtrip_via_ffmpeg():
     y = voice_like(2.0)
     out = audio.decode_bytes(wav_bytes(y))
@@ -55,7 +53,6 @@ def _encode(y, fmt_args):
 
 
 def test_decode_safari_style_mp4():
-    # Safari merekam audio/mp4 (AAC); versi fragmented bisa dibuat lewat pipe
     m4a = _encode(voice_like(3.0), ["-c:a", "aac", "-movflags", "frag_keyframe+empty_moov", "-f", "mp4"])
     assert 2.8 < audio.duration(audio.decode_bytes(m4a)) < 3.2
 
@@ -93,7 +90,6 @@ def test_vibrato_raises_pitch_std():
 
 
 def test_mfcc_matches_scipy_reference_energy():
-    # c0 MFCC harus naik jika sinyal lebih keras
     quiet = features.extract(voice_like(2) * 0.1)
     loud = features.extract(voice_like(2))
     assert loud[0] > quiet[0]
@@ -106,7 +102,6 @@ def test_segments_cover_audio():
     assert len(list(features.segments(np.zeros(SR * 2)))) == 1
 
 
-# ----------------------------------------------------------------- emotion
 def test_heuristic_emotion_without_model(tmp_path):
     m = EmotionModel(path=tmp_path / "missing.joblib")
     r = m.analyze(voice_like(9.0)).to_dict()
@@ -120,7 +115,6 @@ def test_stress_weights_order():
     assert stress_from_probs({"fear": 1.0}) > stress_from_probs({"sad": 1.0}) > stress_from_probs({"neutral": 1.0})
 
 
-# ----------------------------------------------------------------- distortions
 TRANSCRIPT = ("Hari ini aku capek banget. Aku selalu gagal di setiap presentasi. "
               "Pasti dosen mikir aku bodoh. Aku emang bodoh dan nggak berguna. "
               "Seharusnya aku bisa lebih baik dari ini. Besok pasti ditolak lagi.")
@@ -160,11 +154,10 @@ def test_negativity_ordering():
         "Aku senang dan lega, hari ini lancar dan bersyukur sekali.")
 
 
-# ----------------------------------------------------------------- reframe
 def test_anchor_exact_and_fuzzy():
     s, e, txt = reframe.anchor("pasti dosen mikir aku bodoh", TRANSCRIPT)
     assert TRANSCRIPT[s:e].lower() == "pasti dosen mikir aku bodoh"
-    s, e, txt = reframe.anchor("aku memang bodoh dan nggak berguna", TRANSCRIPT)  # parafrase kecil
+    s, e, txt = reframe.anchor("aku memang bodoh dan nggak berguna", TRANSCRIPT)
     assert "bodoh" in txt
     assert reframe.anchor("kalimat yang tidak ada sama sekali di sana", TRANSCRIPT) is None
 
@@ -220,7 +213,6 @@ def test_schema_is_valid_json():
         distortions.BY_ID)
 
 
-# ----------------------------------------------------------------- safety/scoring/session
 def test_crisis_signal():
     assert safety.crisis_signal("kadang aku pengen mati aja")
     assert safety.crisis_signal("Aku nggak mau hidup lagi")
@@ -251,16 +243,16 @@ def test_feelings_only_come_from_the_list():
 def test_topics_must_be_written_in_the_story_and_are_normalised():
     teks = "Temen kosku berisik lagi tadi malam. Aku jadi telat ngerjain tugas kelompok. Dosennya juga galak."
     t = reframe.topics(["temen kosku", "tugas kelompok", "pacar", "dosennya", "aku"], teks)
-    assert t == ["temen kos", "tugas kelompok"]  # "pacar" tidak disebut: karangan model dibuang; maksimal dua
+    assert t == ["temen kos", "tugas kelompok"]
     teks2 = "Tadi malam aku capek. Dosennya galak."
-    assert reframe.topics(["malam", "capek", "Dosennya"], teks2) == ["dosen"]  # kata waktu & perasaan bukan topik
-    assert reframe.topics(["berisik"], "Teman kosanku berisik.") == ["temen kos", "berisik"]  # orang didahulukan
+    assert reframe.topics(["malam", "capek", "Dosennya"], teks2) == ["dosen"]
+    assert reframe.topics(["berisik"], "Teman kosanku berisik.") == ["temen kos", "berisik"]
     assert reframe.topics(["dosen", "skripsi"], "Dosen pembimbingku nolak skripsiku.") == ["dosen pembimbing", "skripsi"]
     assert reframe.topics(["kerja kelompok yang bikin pusing"], teks2) == ["dosen"] and reframe.topics("x", "Aku bosen.") == []
-    assert reframe.topics(["teman kos"], "Kosanku bocor.") == []  # harus tertulis persis, bukan mirip
+    assert reframe.topics(["teman kos"], "Kosanku bocor.") == []
     llm = {**reframe.EXAMPLE_OUTPUT}
     assert reframe.build_result(reframe.EXAMPLE_TRANSCRIPT, llm)["topics"] == ["dosen", "tugas"]
-    assert reframe.build_result(reframe.EXAMPLE_TRANSCRIPT, None)["topics"] == ["dosen"]  # Ollama mati: orangnya saja
+    assert reframe.build_result(reframe.EXAMPLE_TRANSCRIPT, None)["topics"] == ["dosen"]
     krisis = reframe.build_result("Aku pengen mati aja gara-gara dosen.", {**llm, "topics": ["dosen"], "risk": True})
     assert krisis["topics"] == []
 
@@ -298,10 +290,9 @@ def test_hints_are_sent_once_per_sentence():
 
 
 def test_reframe_pronoun_always_aku():
-    # Reframe selalu "aku": "gue"/"saya"/"gw" dari model diseragamkan, "kamu" dan kata lain tak tersentuh.
     assert reframe.match_pronoun("Saya masih belajar, dan gue bisa.", "aku") == "Aku masih belajar, dan aku bisa."
     assert reframe.match_pronoun("Gw diterima lewat seleksi.", "aku") == "Aku diterima lewat seleksi."
-    assert reframe.match_pronoun("Ilmu sayap itu nyata.", "aku") == "Ilmu sayap itu nyata."  # bukan kata utuh
+    assert reframe.match_pronoun("Ilmu sayap itu nyata.", "aku") == "Ilmu sayap itu nyata."
 
 
 def test_anchor_splits_merged_quote():
@@ -312,7 +303,7 @@ def test_anchor_splits_merged_quote():
 
 def test_anchor_never_highlights_two_sentences():
     t = "Gue capek banget sama kerjaan. Tiap stres gue pasti belanja online terus."
-    s, e, txt = reframe.anchor(t, t)  # kutipan persis tapi berisi dua kalimat
+    s, e, txt = reframe.anchor(t, t)
     assert txt == "Tiap stres gue pasti belanja online terus."
 
 
@@ -327,11 +318,11 @@ def test_light_text_findings_are_ignored():
 
 def test_pattern_hint_rejected_by_llm_is_not_added_back():
     text = "Aku selalu sarapan sebelum kuliah. Pagi ini makan nasi uduk."
-    assert distortions.detect(text)  # pola "selalu" memang terpicu
+    assert distortions.detect(text)
     llm = {"summary": "Pagimu tenang.", "text_negativity": 10, "findings": [],
            "reflection_question": "Apa yang kamu syukuri?", "small_step": "Minum air.", "risk": False}
     assert reframe.build_result(text, llm)["findings"] == []
-    assert reframe.build_result(text, None)["findings"]  # tanpa LLM, detektor pola tetap jalan
+    assert reframe.build_result(text, None)["findings"]
 
 
 def test_llm_payload_contains_example_and_hints(monkeypatch):
@@ -350,7 +341,6 @@ def test_llm_payload_contains_example_and_hints(monkeypatch):
 
 
 def test_card_never_mentions_people_the_user_did_not_talk_about():
-    """6 Des: cerita soal ide lomba, kartu malah bicara soal dosen (disalin dari contoh prompt)."""
     cerita = ("Aku bingung banget. NUVO itu tuh apakah bisa untuk ideasi ide untuk lomba? "
               "Cuman, temanya itu finansial, menurut lu ada idenya nggak? Aku takut ideku jelek semua.")
     llm = {
@@ -372,10 +362,9 @@ def test_card_never_mentions_people_the_user_did_not_talk_about():
     teks = " ".join([r["summary"], r["reflection_question"], r["small_step"]]
                     + [f["explanation"] + f["reframe"] for f in r["findings"]])
     assert "dosen" not in teks.lower()
-    assert [f["quote"] for f in r["findings"]] == ["Aku takut ideku jelek semua."]  # pertanyaan bukan distorsi
+    assert [f["quote"] for f in r["findings"]] == ["Aku takut ideku jelek semua."]
     assert r["reflection_question"] == reframe.PERTANYAAN_UMUM and r["small_step"] == reframe.LANGKAH_UMUM
     assert r["summary"] == "Kamu bingung soal ide lomba."
-    # yang memang disebut di cerita tetap boleh, dan ajakan umum menghubungi teman tetap boleh di langkah kecil
     assert not reframe.orang_karangan("Coba tanya dosenmu.", "Dosenku galak banget.")
     assert not reframe.orang_karangan("Kabari temanmu sebentar.", cerita, reframe._ORANG_UMUM)
     assert reframe.orang_karangan("Kabari temanmu sebentar.", cerita)
@@ -385,7 +374,6 @@ def test_outside_curhat_detector_is_careful():
     from app.luar_curhat import bukan_curhat
     for t in ("eh kamu bisa membuat landing page untuk ku?", "apa itu inflasi?", "gimana cara masak nasi goreng?",
               "buatin caption instagram", "tolong jelasin rumus pythagoras", "rekomendasi film dong",
-              # 6 Des: lolos jadi kartu sebelum aturannya dibalik
               "cara makan bubur gmna", "cara nyuci pakaian gimana?", "cara makan bubur gmna cara nyuci pakaian gimana?",
               "ibukota australia apa", "berapa harga iphone sekarang", "bikin puisi tentang laut",
               "siapa presiden pertama indonesia", "jam berapa sekarang", "ceritain dongeng dong"):
@@ -396,7 +384,6 @@ def test_outside_curhat_detector_is_careful():
               "kamu bisa dengerin aku nggak?", "menurutmu aku harus gimana sama pacarku?",
               "kerjaanku numpuk banget minggu ini", "gue baru diputusin pacar", "mama marahin aku terus soal nilai",
               "hari ini aku nggak tau harus mulai dari mana", "aku nggak tahu cara ngomong ke ortu soal kuliah",
-              # curhat berbentuk pertanyaan soal diri/hidup: jangan dikira permintaan how-to
               "gimana caranya aku hadapi dosen yang galak", "aku bingung cara mikirin masa depan sama pacarku",
               "kenapa ya kerjaanku selalu cara gitu bikin aku down", "gimana cara aku jelasin ke ortu soal kuliah"):
         assert not bukan_curhat(t), t
@@ -407,7 +394,6 @@ def test_perintah_tutup_obrolan_dikenali():
     for u in ("udahan", "stop", "aku udahan", "oke stop", "udahan ya", "yaudah stop dulu",
               "udah lega", "udahan dulu", "aku plong", "selesai", "sekian dulu"):
         assert sahut.aturan(u) == "selesai", u
-    # jangan tutup kalau justru menolak, atau "stop" cuma bagian cerita
     for u in ("jangan udahan dulu", "aku belum mau udahan", "nggak usah stop",
               "aku bilang stop ke dia", "ceritanya dia tiba-tiba stop kerja"):
         assert sahut.aturan(u) != "selesai", u
@@ -417,6 +403,5 @@ def test_sapaan_dikenali_walau_ada_filler():
     from app import sahut
     for u in ("halo", "oh halo", "eh halo", "ya halo", "eh hai", "hmm halo", "selamat pagi", "halo nuvo"):
         assert sahut.aturan(u) == "sapa", u
-    # tetap cerita, bukan sapaan
     for u in ("oh iya aku capek", "ya aku bingung banget", "eh tadi aku jatuh"):
         assert sahut.aturan(u) != "sapa", u

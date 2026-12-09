@@ -1,4 +1,3 @@
-"""Dispatcher model bahasa: cloud dulu bila diatur, lalu Ollama lokal sebagai cadangan."""
 import dataclasses
 
 import pytest
@@ -8,7 +7,6 @@ from app.config import settings
 
 
 def _atur(monkeypatch, **ubah):
-    """settings itu frozen; ganti nama `settings` di modul llm dengan salinan yang diubah."""
     monkeypatch.setattr(llm, "settings", dataclasses.replace(settings, **ubah))
 
 

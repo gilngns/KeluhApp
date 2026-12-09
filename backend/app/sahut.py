@@ -1,10 +1,3 @@
-"""Obrolan bergiliran dengan Nuvo: pengguna bicara sampai diam, Nuvo membalas, lalu giliran pengguna lagi.
-
-Tiap giliran disalin Whisper model kecil di server sendiri, lalu dijawab bebas oleh model obrolan lokal (gemma3:4b);
-suaranya dibuat ElevenLabs v3 dengan penanda rasa (yang dikirim hanya teks jawaban). Kalimat baku yang sudah direkam
-(frontend/public/suara) dipakai untuk penutup obrolan, dan sebagai cadangan bila model lokal mati. Qwen 3B dicoba untuk
-jawaban bebas dan ditolak karena sering mengulang atau salah menangkap (diuji ulang berdampingan 5 Des).
-"""
 from __future__ import annotations
 
 import logging
@@ -19,16 +12,14 @@ from .transcribe import Transcriber, dengan_awan, transcriber
 
 log = logging.getLogger("echomirror.sahut")
 
-# Model yang sama di CPU dipakai ulang (hemat RAM); di GPU dimuat terpisah
 penyalin = (transcriber if settings.whisper_quick_model == settings.whisper_model and settings.whisper_quick_device == "cpu"
             else dengan_awan(Transcriber(settings.whisper_quick_model, settings.whisper_quick_device,
                                          settings.whisper_quick_cpu_model)))
 
-DIREKAM = ("sapa", "panggil", "izin")  # dijawab rekaman: sering muncul, jadi tidak memakai kredit suara
-DIAM_DRAF = 0.45  # detik diam sebelum jawaban mulai disiapkan
-MAKS_DETIK_OBROLAN = 360  # total suara pengguna per obrolan yang ditahan di RAM untuk analisis akhir
+DIREKAM = ("sapa", "panggil", "izin")
+DIAM_DRAF = 0.45
+MAKS_DETIK_OBROLAN = 360
 
-# Ucapan yang bukan cerita: satu rekaman tetap, bergiliran bila berulang
 LANGSUNG: dict[str, tuple[tuple[str, str], ...]] = {
     "sapa": (("hai", "Hai! Aku Nuvo. Mau cerita apa hari ini?"), ("hai-lagi", "Hai! Iya, aku di sini.")),
     "panggil": (("panggil", "Iya, aku di sini. Kenapa?"), ("hai-lagi", "Hai! Iya, aku di sini.")),
@@ -40,25 +31,21 @@ LANGSUNG: dict[str, tuple[tuple[str, str], ...]] = {
     "selesai": (("selesai", "Syukurlah. Sebentar ya, aku rangkum ceritamu."),),
 }
 
-# Cadangan bila model obrolan mati: tanggapan netral + satu pertanyaan umum
 TANGGAPAN = ("Oh, gitu ya.", "Hmm, aku nyimak.", "Oke, aku paham.")
 TANYA = ("Terus, gimana ceritanya?", "Yang paling berat dari itu apa?", "Waktu itu kamu ngerasa gimana?",
          "Apa yang paling kamu pikirin sekarang?", "Menurut kamu, kenapa itu kena banget?",
          "Masih ada yang mau kamu ceritain?")
 
-_NAMA = r"\bn[uo]+[fvpb]+[ou]+\b"  # "Nuvo" sering tersalin "Novo", "Nufo", "Nupo"
-# (jenis, pola, paling banyak kata): hanya yang jelas; selain ini dianggap cerita
+_NAMA = r"\bn[uo]+[fvpb]+[ou]+\b"
 _ATURAN = (
     ("selesai", re.compile(r"\b(udah|sudah|aku) (lega|plong|puas)\b|\b(udahan|sekian) (dulu|aja)\b"
                            r"|\b(udah|sudah|segitu|itu) (itu )?(aja|dulu) (ceritaku|ceritanya|curhatnya)\b"
-                           # perintah tutup polos di awal ucapan ("udahan", "stop", "aku udahan", "oke stop")
                            r"|^\W*(ya |yaudah |oke |ok )?(aku |gue |gw )?(udahan|stop|selesai)\b", re.I), 8),
     ("kabar", re.compile(r"\b(apa kabar|gimana kabar)", re.I), 6),
     ("siapa", re.compile(r"\b(kamu|lu|lo) (itu )?siapa\b|\bsiapa (kamu|lu|lo|nama)", re.I), 6),
     ("dengar", re.compile(r"\b(kamu|lu|lo)\b.*\bdengerin?\b.*\b(nggak|gak|ga|enggak|kan)\b|\bdengar (nggak|gak|ga)\b", re.I), 8),
     ("izin", re.compile(r"\b(boleh|mau|pengen|pingin|ingin|bisa)\b.*\b(cerita|curhat|ngobrol)\b"
                         r"|\b(cerita|curhat)\b.*\b(boleh|dong)\b", re.I), 8),
-    # filler di depan ("oh halo", "eh hai", "ya halo") tetap dihitung sapaan, bukan cerita
     ("sapa", re.compile(r"^\W*((oh|eh|em|hmm+|ya|yo|woi|hei)\W+)?"
                         r"(h+a+i+|h[ae]l+o+|hay|hey|hei|(selamat )?(pagi|siang|sore|malam)|assalamu)", re.I), 4),
     ("panggil", re.compile(_NAMA + r"|\bada orang\b|\b(kamu )?(masih )?(di ?situ|di ?sana) (nggak|gak|ga|kan)\b", re.I), 5),
@@ -108,19 +95,16 @@ GAYA = {
              ("Temenku batalin janji lagi.", "Lagi? Pantesan kamu sebel. Mungkin coba bilang ke dia kalau kamu kecewa?"),
              ("Aku payah banget ya?", "Nggak kok. Satu kejadian doang nggak bikin kamu payah."))),
 }
-MAKS_RIWAYAT = 8  # giliran sebelumnya yang diingat model
-MAKS_HURUF = 100  # kredit suara dihitung per huruf; kalimat pertama selalu utuh walau sedikit lebih panjang
+MAKS_RIWAYAT = 8
+MAKS_HURUF = 100
 
 
 def _perintah(ucapan: str, riwayat: list[tuple[str, str]]) -> str:
-    """Petunjuk untuk model; Nuvo ikut pakai gue/lo kalau orangnya begitu."""
     sapaan, contoh = GAYA[any(_GAUL.search(u) for u in (ucapan, *(u for u, _ in riwayat)))]
     return SYSTEM.format(sapaan=sapaan, contoh="\n".join(f'Dia: "{u}" -> Kamu: "{a}"' for u, a in contoh))
 
 
 def sapa_ingat(ringkasan: str, kapan: str) -> str:
-    """Sapaan yang menanyakan kabar cerita terakhir. Disusun tetap, bukan oleh model: model 4B sering merusak
-    kalimatnya ("kemarin kamu berisik soal temen kos"). Ringkasan dari qwen biasanya diawali "Kamu ..."."""
     isi = " ".join(ringkasan.split()).rstrip(".!?… ")
     if re.match(r"(?i)kamu\b", isi):
         isi = "kamu" + isi[4:]
@@ -130,8 +114,6 @@ def sapa_ingat(ringkasan: str, kapan: str) -> str:
 
 
 def detik_diam(y: np.ndarray) -> float:
-    """Detik tanpa suara orang di ujung rekaman, menurut pendeteksi bicara Silero (bawaan faster-whisper). Berbeda dari
-    pengukur keras suara di browser, kipas atau jalanan tidak dianggap bicara. 0 bila tidak ada bicara yang ditemukan."""
     from faster_whisper.vad import VadOptions, get_speech_timestamps
 
     bagian = get_speech_timestamps(y, VadOptions(min_silence_duration_ms=200, speech_pad_ms=60))
@@ -139,7 +121,6 @@ def detik_diam(y: np.ndarray) -> float:
 
 
 def aturan(ucapan: str) -> str | None:
-    """Jenis ucapan yang jelas dari kata-katanya, tanpa model bahasa."""
     kata = len(ucapan.split())
     for jenis, pola, maks in _ATURAN:
         if kata <= maks and pola.search(ucapan) and not (jenis in ("izin", "selesai") and _MENOLAK.search(ucapan)):
@@ -148,7 +129,6 @@ def aturan(ucapan: str) -> str | None:
 
 
 def _potong(teks: str) -> str:
-    """Kalimat-kalimat utuh pertama yang muat; jawaban panjang melelahkan didengar."""
     hasil = ""
     for kalimat in re.findall(r"[^.!?…]+[.!?…]*", teks):
         if hasil and len(hasil) + len(kalimat) > MAKS_HURUF:
@@ -158,8 +138,7 @@ def _potong(teks: str) -> str:
 
 
 def bersihkan(teks: str | None) -> str | None:
-    """Jawaban model yang layak diucapkan, atau None."""
-    if not teks:  # cloud/lokal bisa balik None atau kosong: jangan sampai jadi string "None"
+    if not teks:
         return None
     teks = re.sub(r"^\W*nuvo\s*:", "", " ".join(str(teks).split()), flags=re.I).strip().strip('"“”')
     teks = _potong(teks)
@@ -172,15 +151,11 @@ def bersihkan(teks: str | None) -> str | None:
 
 
 def jawab(ucapan: str, riwayat: list[tuple[str, str]]) -> str | None:
-    """Jawaban bebas model obrolan lokal; None bila model mati, lambat, atau jawabannya tidak layak."""
     pesan = [{"role": "system", "content": _perintah(ucapan, riwayat)}]
     for u, a in riwayat[-MAKS_RIWAYAT:]:
         pesan += [{"role": "user", "content": u}, {"role": "assistant", "content": a}]
     pesan.append({"role": "user", "content": ucapan[:800]})
     try:
-        # Cloud dulu (bila diatur) lalu gemma lokal sebagai cadangan.
-        # 150, bukan 70: di cloud (Haiku 5.5) jatah terlalu kecil membuat jawaban kepotong di tengah
-        # (finish=length) dan kadang balik kosong. Yang ditampilkan tetap dipangkas _potong ke MAKS_HURUF.
         teks = llm.balas(pesan, model_lokal=settings.chat_model, suhu=0.8, maks_token=150,
                          timeout_lokal=settings.sahut_timeout, top_p=0.9, repeat_penalty=1.15, num_ctx=2048)
         return bersihkan(teks)
@@ -190,9 +165,8 @@ def jawab(ucapan: str, riwayat: list[tuple[str, str]]) -> str | None:
 
 
 def panaskan() -> None:
-    """Muat model obrolan lebih awal: di GPU kecil Ollama hanya menahan satu model, memuat ulang ±10 dtk."""
     if llm.awan_aktif():
-        return  # cloud yang menjawab; model lokal dimuat hanya bila cloud gagal (hemat RAM)
+        return
     try:
         reframe._post("/api/generate", {"model": settings.chat_model, "prompt": "", "keep_alive": settings.ollama_keep_alive,
                                         "options": {"num_ctx": 2048}}, 120)
@@ -200,7 +174,6 @@ def panaskan() -> None:
         log.warning("Warmup model obrolan gagal: %s", type(exc).__name__)
 
 
-# Rasa obrolan -> penanda Eleven v3. Cerita berat diperiksa lebih dulu dan tidak pernah dibacakan riang.
 _RASA = (
     ("[softly]", re.compile(r"\b(sedih|nangis|kecewa|nyesek|capek|cape|lelah|kesal|kesel|marah|sebel|takut|cemas|khawatir|"
                             r"bingung|pusing|sendirian|kesepian|gagal|bego|bodoh|payah|dimarah\w*|putus|meninggal|mati|"
@@ -211,15 +184,12 @@ _RASA = (
 
 
 def naskah(teks: str, ucapan: str = "") -> str:
-    """Teks yang dikirim ke v3: penanda rasa di depan, jeda di belakang (tanpa itu ujung kata terpotong)."""
     tag = next((t for t, pola in _RASA if pola.search(f"{ucapan} {teks}")), "[warmly]")
     return f"{tag} {voice.display_text(teks)} [pause]"
 
 
 def _pangkas_ekor(potongan, rate: int = 24_000, sisa: float = 0.35):
-    """Teruskan aliran PCM, tetapi tahan bagian hening: dikeluarkan hanya bila sesudahnya masih ada bunyi.
-    Hening panjang di akhir jadi terbuang, supaya giliran pengguna tidak tertunda."""
-    blok = rate // 50 * 2  # 20 ms
+    blok = rate // 50 * 2
     belum, tahan = b"", bytearray()
     for d in potongan:
         belum += d
@@ -241,20 +211,17 @@ def _pangkas_ekor(potongan, rate: int = 24_000, sisa: float = 0.35):
 
 
 def suara(teks: str, ucapan: str = ""):
-    """Aliran PCM 16-bit 24 kHz jawaban dari ElevenLabs. Yang dikirim hanya teks jawaban, tanpa dicatat.
-
-    Berhenti tanpa menghasilkan apa pun bila layanan gagal (kuota habis/jaringan): jawaban tampil sebagai tulisan."""
     model = settings.sahut_tts_model
     if "v3" in model:
         body = {"text": naskah(teks, ucapan), "model_id": model, "language_code": "id", "voice_settings": {"stability": 0.5}}
-    else:  # model cepat dan hemat kredit, tetapi lebih datar
+    else:
         body = {"text": voice.display_text(teks), "model_id": model, "language_code": "id",
                 "voice_settings": {"stability": 0.35, "similarity_boost": 0.75, "style": 0.35, "speed": 1.03}}
     ada = False
     try:
         for d in _pangkas_ekor(voice.alirkan_audio(body, settings.tts_timeout)):
             if not ada and not d.strip(b"\0"):
-                return  # tidak ada bunyi sama sekali
+                return
             ada = True
             yield d
     except Exception as exc:  # noqa: BLE001
@@ -262,7 +229,6 @@ def suara(teks: str, ucapan: str = ""):
 
 
 def semua_rekaman() -> list[tuple[str, str]]:
-    """(nama rekaman, teks) untuk seluruh kalimat baku."""
     hasil = {nama: teks for pilihan in LANGSUNG.values() for nama, teks in pilihan}
     hasil.update(_daftar("r-biasa", TANGGAPAN))
     hasil.update(_daftar("t-umum", TANYA))
@@ -274,12 +240,10 @@ def _daftar(awalan: str, kalimat: tuple[str, ...]) -> list[tuple[str, str]]:
 
 
 def _paling_jarang(pilihan: list[tuple[str, str]], terpakai: dict) -> tuple[str, str]:
-    """Yang belum dipakai dalam obrolan ini; bila semua sudah, yang paling jarang."""
     return min(pilihan, key=lambda p: terpakai.get(p[0], 0))
 
 
 def baku(jenis: str | None, terpakai: dict) -> tuple[list[str], str]:
-    """Kalimat baku -> (rekaman yang diputar berurutan, teksnya). `terpakai` diisi agar tidak berulang."""
     if jenis in LANGSUNG:
         potongan = [_paling_jarang(list(LANGSUNG[jenis]), terpakai)]
     else:

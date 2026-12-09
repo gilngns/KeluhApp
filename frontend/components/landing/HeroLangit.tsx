@@ -6,8 +6,6 @@ import Maskot from "@/components/Maskot";
 const SAPA = ["Hai, hari ini gimana?", "Capek? Sini cerita.", "Aku dengerin, beneran.", "Di sini nggak ada yang nge-judge."];
 const clamp = (v: number, a: number, b: number) => Math.max(a, Math.min(b, v));
 
-// Judul bercerita: "Kepala penuh?" tiap huruf beda font & berdesakan (isi kepala yang sesak), "Keluarin aja." hurufnya
-// lepas miring ke atas, "Keluh dengerin." DynaPuff yang bulat & tenang. Hanya "Kepala penuh?" yang bergerak. Font dimuat di app/layout.tsx.
 const FONT = {
   puff: ["var(--font-dynapuff)", 600],
   shri: ["var(--font-shrikhand)", 400],
@@ -16,21 +14,14 @@ const FONT = {
   bric: ["var(--font-bricolage)", 700],
   syne: ["var(--font-syne)", 700],
 } as const;
-// [huruf, font, putar (deg), geser naik-turun (em), skala] per kata: makin acak makin mumet
 const PENUH: [string, keyof typeof FONT, number, number, number][][] = [
   [["K", "shri", -10, 0, 1.1], ["e", "puff", 12, -0.08, 0.9], ["p", "capr", -8, 0.1, 1.05], ["a", "glu", 16, -0.06, 1.15], ["l", "syne", -12, 0.04, 0.95], ["a", "capr", 10, 0.08, 1.1]],
   [["p", "bric", -14, 0.06, 1.05], ["e", "shri", 14, -0.1, 0.92], ["n", "puff", -9, 0.05, 1.15], ["u", "capr", 11, -0.07, 0.9], ["h", "glu", -15, 0.03, 1.1], ["?", "shri", 22, -0.12, 1.25]],
 ];
-// benang kusut di belakang "Kepala penuh?" (pikiran yang ruwet)
 const KUSUT =
   "M8 70 C 60 8, 120 112, 170 52 S 262 8, 250 82 S 148 118, 212 40 S 330 2, 362 72 S 298 118, 402 50 S 522 2, 482 82 S 380 112, 452 38 S 584 18, 594 62";
 const gaya = (v: Record<string, string | number>) => v as CSSProperties;
 
-/**
- * Hero "langit pagi". Nuvo melayang mengikuti kursor dari jauh, bisa ditarik lalu memantul pulang,
- * dan memiringkan badan sesuai arah geraknya. Tepian nuvo di bawah bergeser pelan (paralaks).
- * Semua gerak lewat transform di satu loop rAF yang berhenti sendiri saat diam.
- */
 export default function HeroLangit() {
   const nuvo = useRef<HTMLDivElement>(null);
   const bank = useRef<HTMLImageElement>(null);
@@ -39,11 +30,9 @@ export default function HeroLangit() {
   const [i, setI] = useState(0);
   const [n, setN] = useState(0);
 
-  // sapaan diketik huruf demi huruf, berganti tiap beberapa detik
   useEffect(() => {
     if (pegang || lepas) return;
     const full = SAPA[i];
-    // HP lemah: kalimat langsung utuh, tanpa render ulang tiap huruf
     const langkah = document.documentElement.classList.contains("hemat") ? full.length - n : 1;
     const t = setTimeout(
       () => (n < full.length ? setN(n + langkah) : (setI((i + 1) % SAPA.length), setN(0))),
@@ -59,7 +48,6 @@ export default function HeroLangit() {
     let raf = 0, jalan = false, timer: ReturnType<typeof setTimeout> | undefined;
 
     const step = () => {
-      // pegas: kaku saat dipegang, lembut dan memantul saat dilepas
       const k = s.grab ? 0.3 : 0.07, d = s.grab ? 0.6 : 0.84;
       s.vx = (s.vx + (s.tx - s.x) * k) * d;
       s.vy = (s.vy + (s.ty - s.y) * k) * d;
@@ -75,12 +63,10 @@ export default function HeroLangit() {
     const go = () => { if (!jalan) { jalan = true; raf = requestAnimationFrame(step); } };
 
     const gerak = (e: PointerEvent) => {
-      // jari yang menggulir tidak menggerakkan apa pun (dulu tiap gulir di HP menyalakan loop ini)
       if (!s.grab && e.pointerType !== "mouse") return;
       s.mx = e.clientX / innerWidth - 0.5;
       if (s.grab) { s.tx = e.clientX - s.gx; s.ty = e.clientY - s.gy; }
       else if (e.pointerType === "mouse") {
-        // ikut kursor dari jauh, paling jauh 40 px dari rumahnya
         const r = el.parentElement!.getBoundingClientRect();
         s.tx = clamp((e.clientX - (r.left + r.width / 2)) * 0.05, -40, 40);
         s.ty = clamp((e.clientY - (r.top + r.height / 2)) * 0.05, -28, 28);
@@ -142,7 +128,6 @@ export default function HeroLangit() {
                           "--r": `${r}deg`,
                           "--y": `${y}em`,
                           "--s": s,
-                          // tempo tiap huruf beda supaya goyangnya tidak seirama
                           animationDuration: `${1.5 + ((k * 6 + i) % 4) * 0.35}s`,
                           animationDelay: `${-(k * 6 + i) * 0.37}s`,
                         })}

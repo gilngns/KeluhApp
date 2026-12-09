@@ -1,7 +1,4 @@
 #!/usr/bin/env bash
-# Setup Keluh App di VPS Ubuntu 24.04 (Hostinger KVM 2: 2 vCPU, RAM 8 GB, tanpa GPU).
-# Butuh Python 3.11+ (scikit-learn yang dipakai model emosi); Ubuntu 22.04 masih 3.10.
-# Jalankan sebagai root dari folder repo:  sudo DOMAIN=echomirror.duckdns.org EMAIL=kamu@mail.com bash deploy/setup_vps.sh
 set -euo pipefail
 
 DOMAIN="${DOMAIN:?Set DOMAIN, contoh: DOMAIN=echomirror.duckdns.org}"
@@ -49,10 +46,8 @@ id echomirror >/dev/null 2>&1 || useradd --system --create-home --home-dir "$APP
 mkdir -p "$APP_DIR/.cache"
 rsync -a --delete --exclude '.venv' --exclude 'data' --exclude 'models' --exclude '.env' --exclude '__pycache__' \
   "$REPO_DIR/backend/" "$APP_DIR/backend/"
-# models/ disalin tanpa --delete agar model yang di-upload manual ke server tidak terhapus
 mkdir -p "$APP_DIR/backend/models"
 rsync -a "$REPO_DIR/backend/models/" "$APP_DIR/backend/models/" 2>/dev/null || true
-# .env dibuat SEKALI. Setelah itu tidak pernah ditimpa: API key dan perubahanmu aman saat skrip diulang.
 ENV_FILE="$APP_DIR/backend/.env"
 if [ ! -f "$ENV_FILE" ]; then
   cp "$APP_DIR/backend/.env.example" "$ENV_FILE"
@@ -85,7 +80,6 @@ systemctl restart echomirror-api
 
 log "Frontend statis"
 if [ -d "$REPO_DIR/frontend/out" ]; then
-  # Build untuk uji lokal (.\dev.ps1 pwa) menanam alamat localhost: jangan sampai ikut terpasang
   if grep -rq "localhost:8000" "$REPO_DIR/frontend/out/_next"; then
     echo "BERHENTI: frontend/out dibuat untuk uji lokal. Hapus NEXT_PUBLIC_API_BASE lalu 'npm run build' lagi."
     exit 1
@@ -98,7 +92,6 @@ fi
 
 log "Nginx + HTTPS (wajib agar browser mengizinkan mikrofon)"
 sed "s/echomirror.duckdns.org/${DOMAIN}/g" "$REPO_DIR/deploy/nginx/echomirror.conf" > /etc/nginx/sites-available/keluhapp
-# nama "keluhapp": dimuat sesudah situs lain di VPS, jadi tidak mengambil alih situs bawaan (akses lewat IP)
 ln -sf /etc/nginx/sites-available/keluhapp /etc/nginx/sites-enabled/keluhapp
 rm -f /etc/nginx/sites-enabled/default
 nginx -t && systemctl reload nginx
@@ -106,7 +99,6 @@ if [ -n "$EMAIL" ]; then SUREL=(-m "$EMAIL"); else SUREL=(--register-unsafely-wi
 certbot --nginx -d "$DOMAIN" "${SUREL[@]}" --agree-tos --non-interactive --redirect
 
 log "Selesai"
-# Hanya memeriksa terisi atau tidak; nilainya tidak ditampilkan
 if ! grep -q '^ELEVENLABS_API_KEY=..*' "$ENV_FILE" || ! grep -q '^ELEVENLABS_VOICE_ID=..*' "$ENV_FILE"; then
   echo "SUARA BELUM AKTIF: isi ELEVENLABS_API_KEY dan ELEVENLABS_VOICE_ID di $ENV_FILE,"
   echo "                   lalu: systemctl restart echomirror-api   (sementara itu pesan tampil sebagai teks)"

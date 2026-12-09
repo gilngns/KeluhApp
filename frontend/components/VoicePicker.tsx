@@ -5,7 +5,6 @@ import { useVoices } from "@/lib/useVoices";
 
 const SAMPLE = "Halo, aku akan membacakan refleksimu pelan-pelan. Tarik napas dulu, ya.";
 
-/** Pilih suara pembaca. Hanya suara yang diproses di perangkat yang ditampilkan (privasi). */
 export default function VoicePicker() {
   const { supported, voices, current, refresh } = useVoices();
   if (!supported) return null;

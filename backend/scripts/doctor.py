@@ -1,11 +1,3 @@
-"""Cek kesiapan lingkungan lokal EchoMirror.
-
-    cd backend
-    python -m scripts.doctor          # cek cepat (~2 detik)
-    python -m scripts.doctor --full   # + uji Whisper & Ollama sungguhan (bisa 1 menit)
-
-Setiap baris berisi status dan cara memperbaikinya.
-"""
 from __future__ import annotations
 
 import argparse
@@ -18,7 +10,7 @@ import time
 import urllib.request
 from pathlib import Path
 
-ROOT = Path(__file__).resolve().parent.parent  # backend/
+ROOT = Path(__file__).resolve().parent.parent
 REPO = ROOT.parent
 OK, WARN, FAIL = "[OK]", "[!!]", "[XX]"
 problems = {"fail": 0, "warn": 0}
@@ -99,7 +91,6 @@ def check_ollama() -> bool:
     from app.config import settings
     from app import llm
 
-    # Cloud aktif: cloud yang menjawab, Ollama cuma cadangan. Jadi Ollama tidak wajib (WARN, bukan FAIL).
     awan = llm.awan_aktif()
     if awan:
         report(OK, f"Model bahasa: cloud (pihak ketiga) {settings.cloud_model} via {settings.cloud_url}",

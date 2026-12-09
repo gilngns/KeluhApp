@@ -27,16 +27,14 @@ function Steps({ items }: { items: ReactNode[] }) {
   );
 }
 
-/** Satu tombol pasang. Panduan manual hanya muncul kalau browser tidak menyediakan dialog pasang. */
 export default function InstallPanel() {
   const { status, install, isMobile } = useInstall();
   const [declined, setDeclined] = useState(false);
   const [panduan, setPanduan] = useState(false);
-  const [aman, setAman] = useState(true); // dibaca setelah mount supaya HTML statis sama dengan render pertama
+  const [aman, setAman] = useState(true);
   useEffect(() => setAman(window.isSecureContext), []);
 
   if (!isMobile && status !== "unknown") {
-    // laptop/PC: Keluh hanya dipasang dan dipakai di HP
     return (
       <div className="rounded-2xl bg-white p-6 md:p-7">
         <h2 className="font-display text-xl font-semibold text-ink">Buka halaman ini di HP-mu</h2>
@@ -55,7 +53,6 @@ export default function InstallPanel() {
           type="button"
           className="btn-primary text-lg"
           onClick={async () => {
-            // sekali ketuk: dialog pasang bawaan browser
             if (status === "available" || hasInstallPrompt()) {
               try {
                 setDeclined(!(await install()));
@@ -63,7 +60,6 @@ export default function InstallPanel() {
                 setPanduan(true);
               }
             } else setPanduan(true);
-            // pastikan hasilnya terlihat, jangan sampai tombol terasa mati
             requestAnimationFrame(() => document.getElementById("panduan-pasang")?.scrollIntoView({ behavior: "smooth", block: "center" }));
           }}
         >

@@ -1,9 +1,3 @@
-"""Inferensi emosi & skor tekanan vokal dari model hasil training sendiri.
-
-Model (ml/train_emotion.py) memprediksi 7 emosi dasar per potongan 3 detik. Skor tekanan
-vokal 0–100 = jumlah probabilitas emosi x bobot "ketegangan" emosi tersebut, dirata-rata
-per potongan (dibobot energi suara). Hasilnya juga berupa timeline untuk grafik.
-"""
 from __future__ import annotations
 
 import logging
@@ -22,7 +16,6 @@ LABEL_ID = {
     "neutral": "Netral", "happy": "Senang", "sad": "Sedih", "angry": "Marah",
     "fear": "Cemas/Takut", "disgust": "Jengkel", "surprise": "Terkejut",
 }
-# Seberapa besar tiap emosi menyumbang "tekanan vokal" (0–1).
 STRESS_WEIGHT = {
     "neutral": 0.10, "happy": 0.05, "sad": 0.60, "angry": 0.90,
     "fear": 1.00, "disgust": 0.70, "surprise": 0.40,
@@ -31,11 +24,11 @@ STRESS_WEIGHT = {
 
 @dataclass
 class VocalResult:
-    stress: float  # 0–100
-    emotions: dict[str, float]  # label -> probabilitas rata-rata
+    stress: float
+    emotions: dict[str, float]
     dominant: str
     timeline: list[dict] = field(default_factory=list)
-    source: str = "model"  # "model" | "heuristic"
+    source: str = "model"
     duration: float = 0.0
 
     def to_dict(self) -> dict:
@@ -93,7 +86,6 @@ class EmotionModel:
         return {"source": "model", "model_name": b.get("model_name"), "trained_at": b.get("trained_at"),
                 "n_features": len(b.get("feature_names", [])), "metrics": b.get("metrics", {})}
 
-    # ------------------------------------------------------------------ predict
     def analyze(self, y: np.ndarray, sr: int = features.SR) -> VocalResult:
         segs = list(features.segments(y, sr, settings.segment_seconds))
         X = np.stack([features.extract(s, sr) for _, s in segs])
@@ -109,7 +101,6 @@ class EmotionModel:
             P = np.stack([_heuristic_probs(x) for x in X])
             source = "heuristic"
 
-        # potongan yang nyaris hening tidak ikut menentukan
         w = energy / (energy.max() + 1e-9)
         w = np.where(w < 0.15, 0.0, w)
         if w.sum() == 0:
@@ -140,10 +131,6 @@ def _sig(x: float) -> float:
 
 
 def _heuristic_probs(x: np.ndarray) -> np.ndarray:
-    """Cadangan bila model belum dilatih: tebak 'arousal' dari prosodi.
-
-    Bukan klasifikasi sungguhan — hanya agar aplikasi tetap berjalan saat development.
-    """
     f = dict(zip(features.FEATURE_NAMES, x))
     pitch_var = f["f0_std"] / (f["f0_mean"] + 1e-6) if f["f0_mean"] > 0 else 0.0
     loud_var = f["rms_std"] / (f["rms_mean"] + 1e-6)

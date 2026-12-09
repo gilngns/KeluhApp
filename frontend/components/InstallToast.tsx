@@ -5,16 +5,11 @@ import { hasInstallPrompt, onInstallAlert, useInstall } from "@/lib/install";
 
 const KUNCI = "keluh-pasang-toast";
 
-/**
- * Custom PWA Install Prompt di bagian bawah layar.
- * Muncul otomatis saat `beforeinstallprompt` tersedia (atau saat pengunjung scroll ke bawah / klik "Mulai cerita"),
- * dan otomatis menghilang begitu aplikasi ter-install (`appinstalled` / standalone).
- */
 export default function InstallToast() {
   const { status, install, isMobile } = useInstall();
   const [buka, setBuka] = useState(false);
   const [dariMulai, setDariMulai] = useState(false);
-  const [hanyaHp, setHanyaHp] = useState(false); // laptop/PC: ajakan membuka Keluh di HP (terbuka sendiri, lepas dari `buka`)
+  const [hanyaHp, setHanyaHp] = useState(false);
   const [tersalin, setTersalin] = useState(false);
 
   useEffect(() => {
@@ -32,7 +27,6 @@ export default function InstallToast() {
     });
   }, [status]);
 
-  // Dialihkan dari ruang curhat yang dibuka di laptop (public/ruang/*.html): langsung tampilkan ajakannya
   useEffect(() => {
     const q = new URLSearchParams(location.search);
     if (!q.has("buka-di-hp")) return;
@@ -45,7 +39,7 @@ export default function InstallToast() {
   useEffect(() => {
     if (status === "installed" || status === "unknown") return setBuka(false);
     if (location.pathname.startsWith("/pasang")) return setBuka(false);
-    if (!isMobile) return; // PWA hanya untuk HP: di laptop tidak ditawari pasang
+    if (!isMobile) return;
     const tampilkan = () => {
       try {
         if (sessionStorage.getItem(KUNCI)) return;

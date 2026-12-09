@@ -1,14 +1,8 @@
-// Sambungan ruang curhat ke API Keluh, termasuk persetujuan sebelum apa pun dikirim ke server.
-// API: window.KeluhAPI
 (function () {
-  // Produksi: satu domain dengan API (Nginx). Dev (dev.ps1): frontend :3000, backend :8000.
   var lokal = /^(localhost|127\.0\.0\.1)$/.test(location.hostname) && location.port === '3000';
   var BASE = lokal ? location.protocol + '//' + location.hostname + ':8000' : '';
 
-  // Samakan dengan CONSENT_VERSION di backend/app/consent.py (diperiksa tests/test_consent.py). Naikkan bila teks berubah.
   var CONSENT_VERSION = "audio-21";
-  // Teks sengaja memakai bahasa sehari-hari (bukan istilah teknis), tapi tetap jujur soal apa yang terjadi
-  // dengan ceritamu. Ini pengecualian aturan "tanpa hal teknis" di UI (lihat CLAUDE.md).
   var POIN_PERSETUJUAN = [
     'Ceritamu — yang kamu ucapkan maupun yang kamu ketik — dikirim ke Keluh supaya bisa didengar dan dibalas Nuvo.',
     'Untuk memahami ceritamu lalu menyiapkan balasan Nuvo dan kartu hasil, isinya diproses oleh layanan AI. Supaya cepat, ini bisa lewat layanan AI pihak ketiga (server di luar negeri); kalau itu tidak dipakai, semuanya diproses di server Keluh sendiri.',
@@ -20,8 +14,6 @@
     'Keluh itu teman cerita, bukan layanan darurat atau pengganti psikolog. Sebaiknya jangan sebut nama lengkap atau alamat siapa pun.'
   ];
 
-  // Persetujuan diingat di HP ini (localStorage): sekali setuju, modal tidak muncul lagi di kunjungan berikutnya.
-  // Dibatalkan lewat "Batalkan persetujuan" di Pengaturan. Naik versi -> kunci berubah -> ditanya ulang sekali.
   var KUNCI = 'keluh.persetujuan.' + CONSENT_VERSION;
   var SESI = 'keluh.persetujuan.sesi';
   var ingat = false, daftar = [];
@@ -80,7 +72,6 @@
 
   var BELUM = 'Setujui dulu pengiriman ke server sebelum bercerita.';
 
-  // Sesi baru yang sudah menyatakan setuju. Tanpa persetujuan di tab ini, tidak ada yang dikirim.
   function sesiBaru() {
     if (!setuju()) return Promise.reject(galat(403, BELUM));
     return json('/api/sessions', { method: 'POST' }).then(function (s) {
@@ -93,7 +84,7 @@
   }
 
   function analisis(id, audio) {
-    if (!setuju()) return Promise.reject(galat(403, BELUM)); // dibatalkan selagi menunggu
+    if (!setuju()) return Promise.reject(galat(403, BELUM));
     var form = new FormData();
     var ext = audio.type.indexOf('mp4') >= 0 ? 'm4a' : audio.type.indexOf('ogg') >= 0 ? 'ogg' : 'webm';
     form.append('audio', audio, 'rekaman.' + ext);
@@ -110,7 +101,6 @@
     });
   }
 
-  // ucapan sejauh ini, selagi pengguna masih dalam gilirannya -> { user, draf }
   function cicil(id, audio, balas) {
     if (!setuju()) return Promise.reject(galat(403, BELUM));
     var form = new FormData();
@@ -118,7 +108,6 @@
     return json('/api/sessions/' + id + '/sahut/cicil' + (balas ? '?balas=true' : ''), { method: 'POST', body: form }, 20);
   }
 
-  // pakai jawaban yang sudah disiapkan sejak jeda tadi; hasilnya sama dengan sahut()
   function pakai(id, draf) {
     if (!setuju()) return Promise.reject(galat(403, BELUM));
     return json('/api/sessions/' + id + '/sahut/pakai?draf=' + draf, { method: 'POST' }, 40).then(function (r) {
@@ -127,7 +116,6 @@
     });
   }
 
-  // suara jawaban terakhir: Response yang badannya mengalir (PCM 16-bit 24 kHz mono)
   function suaraSahut(id, sinyal) {
     if (!setuju()) return Promise.reject(galat(403, BELUM));
     return fetch(BASE + '/api/sessions/' + id + '/sahut/suara', { cache: 'no-store', signal: sinyal }).then(function (res) {
@@ -140,7 +128,6 @@
     return nama + '.' + (audio.type.indexOf('mp4') >= 0 ? 'm4a' : audio.type.indexOf('ogg') >= 0 ? 'ogg' : 'webm');
   }
 
-  // akhiri obrolan; potongan = ucapan terakhir yang belum terkirim, atau null
   function selesai(id, potongan) {
     if (!setuju()) return Promise.reject(galat(403, BELUM));
     var form = new FormData();

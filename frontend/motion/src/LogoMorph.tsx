@@ -22,16 +22,15 @@ const TEAL = "#2BBFAA";
 const INK = "#0B1C30";
 
 const SIZE = 1080;
-const LOGO = 600; // logo box in px
+const LOGO = 600;
 const CX = SIZE / 2;
 const CY = SIZE / 2 - 40;
 const OX = CX - LOGO / 2;
 const OY = CY - LOGO / 2;
-const STEP = 9; // sampling grid -> particle spacing
+const STEP = 9;
 const LOGO_A = "logo-a.svg";
 const LOGO_B = "logo-b.svg";
 
-// Timeline in frames @30fps: particles gather -> detailed logo solid -> breaks into particles -> simple logo.
 const ASSEMBLE = 30;
 const ASSEMBLE_JITTER = 14;
 const OLD_SOLID_AT = 40;
@@ -53,7 +52,6 @@ const clamp01 = (v: number) => Math.min(1, Math.max(0, v));
 const easeOut = (t: number) => 1 - Math.pow(1 - t, 3);
 const easeInOut = (t: number) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
 
-// Seeded RNG so every render produces the same particles.
 const mulberry32 = (seed: number) => () => {
   seed |= 0;
   seed = (seed + 0x6d2b79f5) | 0;
@@ -92,7 +90,6 @@ const buildParticles = (A: Pt[], B: Pt[]): Particle[] => {
     while (l.length < n) l.push(l[Math.floor(rand() * l.length)]);
     return l;
   };
-  // Pair by angle around the centre so particles sweep around rather than crossing randomly.
   const angle = (p: Pt) => Math.atan2(p.y - CY, p.x - CX);
   const a = pad(A).sort((p, q) => angle(p) - angle(q));
   const b = pad(B).sort((p, q) => angle(p) - angle(q));
@@ -120,7 +117,6 @@ const buildParticles = (A: Pt[], B: Pt[]): Particle[] => {
 
 const R_START = SIZE * 0.75;
 
-// Where particle p is at frame f.
 const posAt = (p: Particle, f: number): State => {
   const { a, b } = p;
   if (f < MORPH_AT) {
@@ -139,7 +135,6 @@ const posAt = (p: Particle, f: number): State => {
   const dx = b.x - a.x, dy = b.y - a.y, len = Math.hypot(dx, dy) || 1;
   let x = a.x + dx * e - (dy / len) * p.swirl * k * 0.6;
   let y = a.y + dy * e + (dx / len) * p.swirl * k * 0.6;
-  // burst outward mid-flight, then pull back in
   x += (x - CX) * 0.35 * k;
   y += (y - CY) * 0.35 * k;
   return {
@@ -150,12 +145,10 @@ const posAt = (p: Particle, f: number): State => {
   };
 };
 
-// Tadpole particle shape (unit size: head radius 1 at 0,0 facing +x, tail tip at x=-3.4). Same paths as splash.js.
 const TAIL = new Path2D("M-0.77 0.64C-1.6 0.55-2.4 0.5-3.4 0.25C-2.4 0.05-1.6-0.4-0.77-0.64Z");
 const HEAD = new Path2D("M-0.77-0.64A1 1 0 1 1-0.77 0.64Z");
 const SHINE = new Path2D("M0.62-0.42A0.32 0.2 0 1 0-0.02-0.42A0.32 0.2 0 1 0 0.62-0.42Z");
 
-// Draw one tadpole facing its movement (vx, vy); when still it keeps facing s.rest.
 const drawTadpole = (c: CanvasRenderingContext2D, s: State, vx: number, vy: number, r: number, phase: number) => {
   const moving = Math.hypot(vx, vy) > 0.3;
   const ang = moving ? Math.atan2(vy, vx) + Math.sin(phase) * 0.25 : s.rest;
@@ -191,7 +184,6 @@ export const LogoMorph = () => {
       });
   }, [handle]);
 
-  // Particles hide while the solid detailed logo is on screen, then take over again to transform.
   const vis =
     f < MORPH_AT
       ? 1 - clamp01((f - OLD_SOLID_AT) / SWAP)
@@ -215,7 +207,6 @@ export const LogoMorph = () => {
   const oldSolid =
     interpolate(f, [OLD_SOLID_AT, OLD_SOLID_AT + SWAP], [0, 1], clamp) * interpolate(f, [MORPH_AT, MORPH_AT + SWAP], [1, 0], clamp);
   const oldPop = spring({ frame: f - OLD_SOLID_AT, fps, config: { damping: 12, stiffness: 160 } });
-  // Crisp final logo resolves over the particles, then the whole lockup lifts for the wordmark.
   const resolve = interpolate(f, [RESOLVE_AT, RESOLVE_AT + 14], [0, 1], { ...clamp, easing: Easing.out(Easing.cubic) });
   const settle = spring({ frame: f - RESOLVE_AT, fps, config: { damping: 10, stiffness: 150 } });
   const lift = spring({ frame: f - (TITLE_AT - 6), fps, config: { damping: 200 } });
@@ -240,7 +231,6 @@ export const LogoMorph = () => {
   );
 };
 
-// Two soft colour blobs drifting slowly behind everything.
 const Blobs = ({ f }: { f: number }) => (
   <>
     {[

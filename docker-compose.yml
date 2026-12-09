@@ -1,7 +1,3 @@
-# Jalankan seluruh Keluh dengan satu perintah:   docker compose up --build
-# Lalu buka http://localhost:3000. Pertama kali mengunduh model AI (±5 GB), jadi butuh waktu.
-# Kunci API opsional (Groq untuk salinan suara cepat, ElevenLabs untuk suara Nuvo): salin backend/.env.example
-# ke backend/.env lalu isi. Tanpa kunci, semuanya tetap jalan di mesin sendiri (suara Nuvo tampil sebagai teks).
 name: keluh
 
 services:
@@ -18,7 +14,6 @@ services:
       timeout: 5s
       retries: 12
 
-  # Sekali jalan: unduh model bahasa ke volume ollama (dilewati bila sudah ada)
   ollama-pull:
     image: ollama/ollama:latest
     depends_on:
@@ -38,7 +33,6 @@ services:
       - path: backend/.env
         required: false
     environment:
-      # Sudah memasang Ollama di laptop (memakai GPU, jauh lebih cepat)? KELUH_OLLAMA_URL=http://host.docker.internal:11434
       ECHO_OLLAMA_URL: ${KELUH_OLLAMA_URL:-http://ollama:11434}
       ECHO_OLLAMA_TIMEOUT: "180"  # tanpa GPU, memuat model bisa lebih dari 1 menit (batas browser 200 dtk)
       ECHO_OLLAMA_MODEL: ${KELUH_MODEL_KARTU:-qwen2.5:3b}

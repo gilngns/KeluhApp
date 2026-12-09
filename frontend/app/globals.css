@@ -1,17 +1,13 @@
 @import "tailwindcss";
-/* Jangan pindai folder yang tidak dirender Next: ruang curhat punya ruang.css sendiri, backup & motion tidak dipakai halaman.
-   Tanpa ini kelas-kelas mereka ikut masuk CSS landing. */
 @source not "../public";
 @source not "../backup";
 @source not "../motion";
 
-/* Scrollbar disembunyikan di semua halaman & perangkat; konten tetap bisa di-scroll */
 html, body, * { scrollbar-width: none; -ms-overflow-style: none; }
 *::-webkit-scrollbar { display: none; width: 0; height: 0; }
 
 
 @theme {
-  /* Keluh: navy + teal (slicing desain landing). Nama token lama dipertahankan agar komponen yang ada ikut berubah. */
   --color-mist: #f3f6fb;
   --color-ink: #0f2d5c;
   --color-ink-soft: #4a5878;
@@ -19,7 +15,6 @@ html, body, * { scrollbar-width: none; -ms-overflow-style: none; }
   --color-dusk: #2d508e;
   --color-lagoon: #2b7a80;
   --color-amber: #e8b04b;
-  /* malam: permukaan saat bicara; nuvo: warna maskot; laut: aksen teal terang di permukaan gelap */
   --color-night: #0b2149;
   --color-cloud: #dcebfc;
   --color-sea: #72d9cc;
@@ -28,19 +23,14 @@ html, body, * { scrollbar-width: none; -ms-overflow-style: none; }
   --font-body: var(--font-jakarta), "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
 }
 
-/* Navbar: gulir halus ke tiap bagian, berhenti di bawah header yang menempel */
 html { scroll-padding-top: 4.5rem; }
 @media (prefers-reduced-motion: no-preference) { html { scroll-behavior: smooth; } }
-/* satu bagian = satu layar (dikurangi tinggi header) */
-.layar { min-height: calc(100svh - 4.3rem); } /* pemusatan isi diatur per bagian (grid: content-center, blok: flex) */
+.layar { min-height: calc(100svh - 4.3rem); }
 .layar-penuh { min-height: 100svh; }
-/* landing "langit": header melayang di atas langit (tidak mendorong isi), tiap bagian mulai dari tepi atas layar */
 body:has(main.langit) > header { position: fixed; inset-inline: 0; top: 0; }
 html:has(main.langit) { scroll-padding-top: 0; }
-/* HP lemah (kelas `hemat` dari public/nuvo-transisi.js): hiasan yang bergerak terus dihentikan, tampilannya tetap sama */
 .hemat :is(.nuvo-float, .maskot-body, .maskot-arm, .maskot-arcs, .maskot-eye, .maskot-shadow, .contour-drift, .layar-bar, .gulir-isi, .obrol-kirim, .obrol-balas, .obrol-placeholder, .tandai),
 .hemat .bubble-say .animate-pulse, .hemat .bintang::after { animation: none !important; }
-/* langit malam: dua lapis bintang, lapis kedua berkelip (opacity saja) */
 .bintang::before, .bintang::after { content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none; }
 .bintang::before {
   background-image:
@@ -62,7 +52,7 @@ html:has(main.langit) { scroll-padding-top: 0; }
 @media (prefers-reduced-motion: reduce) { .bintang::after { animation: none; opacity: 0.6; } }
 
 html {
-  font-size: 106.25%; /* 17px: body nyaman dibaca saat sedang lelah */
+  font-size: 106.25%;
   -webkit-text-size-adjust: 100%;
 }
 
@@ -70,13 +60,9 @@ body {
   line-height: 1.6;
 }
 
-/* Landing: judul memakai Syne; hanya bagian bertanda .huruf-bricolage (hero, contoh cerita, data) memakai Bricolage Grotesque.
-   Header & halaman lain tetap serif. */
 .huruf-syne, body:has(main.langit) :is(main, footer) .font-display { font-family: var(--font-syne), "Syne", ui-sans-serif, system-ui, sans-serif; font-weight: 600; }
 body:has(main.langit) :is(main, footer) :is(.huruf-bricolage, .huruf-bricolage *) { font-family: var(--font-bricolage), "Bricolage Grotesque", ui-sans-serif, system-ui, sans-serif; }
-/* judul hero (HeroLangit.tsx): dasar & "Keluh dengerin." pakai DynaPuff, bulat seperti awan Nuvo: tenang setelah mumet */
 body:has(main.langit) main .huruf-awan { font-family: var(--font-dynapuff), "DynaPuff", ui-rounded, system-ui, sans-serif; font-weight: 600; line-height: 1.04; }
-/* "Kepala penuh?": huruf beda font berdesakan, satu-satunya yang bergoyang; "aja.": huruf lepas miring ke atas (diam) */
 .huruf-desak { display: inline-block; margin-inline: -0.015em; transform: translateY(var(--y)) rotate(var(--r)) scale(var(--s, 1)); }
 .huruf-lepas { display: inline-block; transform: translate(calc(var(--i) * 0.11em), calc(var(--i) * -0.06em)) rotate(calc(var(--i) * 4deg)); }
 @media (prefers-reduced-motion: no-preference) { .huruf-desak { animation: desak 2s ease-in-out infinite alternate; } }
@@ -85,11 +71,8 @@ body:has(main.langit) main .huruf-awan { font-family: var(--font-dynapuff), "Dyn
 .hemat-saja { display: none; }
 .hemat .hemat-saja { display: block; }
 .hemat .hemat-sembunyi { display: none; }
-/* pengecualian di dalam bagian Bricolage (mis. "Kepala penuh?" di hero) */
 body:has(main.langit) :is(main, footer) .huruf-syne { font-family: var(--font-syne), "Syne", ui-sans-serif, system-ui, sans-serif; }
 
-/* iPhone 3D (components/landing/HpTiga.tsx): aluminium terang, bezel hitam tipis, tebal dari dua lapis di belakang.
-   Kemiringan tiap HP diatur lewat --tilt (diam, tidak ikut kursor). */
 .hp3d { perspective: 1600px; }
 .hp3d-badan {
   position: relative; border-radius: 2.35rem; padding: 0.28rem; transform-style: preserve-3d;
@@ -103,7 +86,6 @@ body:has(main.langit) :is(main, footer) .huruf-syne { font-family: var(--font-sy
 .hp3d-tombol { position: absolute; width: 3px; border-radius: 3px; background: linear-gradient(90deg, #9aa8bc, #c9d2df); transform: translateZ(-5.5px); }
 .hp3d-layar { container-type: inline-size; position: relative; overflow: hidden; border-radius: 2.1rem; border: 0.36rem solid #0b0f17; background: #f7f8fe; transform: translateZ(1px); }
 .hp3d-layar::after { content: ""; position: absolute; inset: 0; pointer-events: none; background: linear-gradient(118deg, rgba(255, 255, 255, 0.3) 0%, rgba(255, 255, 255, 0) 36%); }
-/* layar HP tiruan: bar suara bergerak; obrolan berulang 10 dtk (ketik -> kirim -> Keluh mengetik -> balasan -> pudar) */
 .layar-bar { transform-origin: center; animation: wave-bar 1.2s ease-in-out infinite; }
 .obrol-ketik, .obrol-draf { opacity: 0; }
 @media (prefers-reduced-motion: no-preference) {
@@ -120,12 +102,10 @@ body:has(main.langit) :is(main, footer) .huruf-syne { font-family: var(--font-sy
 @keyframes obrol-balas { 0%, 35% { opacity: 0; transform: translateY(3cqw); } 41%, 82% { opacity: 1; transform: none; } 90%, 100% { opacity: 0; transform: translateY(-3cqw); } }
 @media (prefers-reduced-motion: reduce) { .layar-bar, .hp3d .dot-pulse { animation: none; } }
 
-/* petunjuk scroll di bawah awan hero */
 .gulir-isi { animation: gulir 1.8s cubic-bezier(0.45, 0, 0.35, 1) infinite; }
 @keyframes gulir { from { transform: translateY(-100%); } to { transform: translateY(220%); } }
 @media (prefers-reduced-motion: reduce) { .gulir-isi { animation: none; } }
 
-/* Judul serif paling enak di berat 500; komponen lama memakai font-semibold pada judul */
 :is(h1, h2, h3, p, span).font-display { font-weight: 500; }
 
 ::selection {
@@ -162,7 +142,6 @@ body:has(main.langit) :is(main, footer) .huruf-syne { font-family: var(--font-sy
     background: var(--color-dusk);
     transform: translateY(-1px);
   }
-  /* tombol utama di permukaan malam: terang dengan teks malam */
   .btn-glow {
     display: inline-flex; align-items: center; justify-content: center; gap: 0.5rem;
     border-radius: 999px; padding: 0.8rem 1.5rem; font-weight: 700; line-height: 1.2;
@@ -180,7 +159,6 @@ body:has(main.langit) :is(main, footer) .huruf-syne { font-family: var(--font-sy
   }
   .btn-ghost-light:hover { border-color: #fff; background: rgba(255, 255, 255, 0.06); }
 
-  /* permukaan malam: ruang untuk bicara. Kontur + gradasi, teks terang. */
   .malam {
     position: relative; overflow: hidden; isolation: isolate;
     color: #fff;
@@ -189,7 +167,6 @@ body:has(main.langit) :is(main, footer) .huruf-syne { font-family: var(--font-sy
       radial-gradient(90% 80% at 0% 100%, rgba(45, 80, 142, 0.55), transparent 65%),
       var(--color-night);
   }
-  /* label kecil di atas judul */
   .eyebrow { display: inline-flex; align-items: center; gap: 0.5rem; font-size: 0.8rem; font-weight: 700; letter-spacing: 0.06em; color: var(--color-lagoon); }
   .eyebrow::before { content: ""; width: 1.4rem; height: 2px; border-radius: 2px; background: currentColor; }
   .malam .eyebrow { color: var(--color-sea); }
@@ -217,7 +194,6 @@ body:has(main.langit) :is(main, footer) .huruf-syne { font-family: var(--font-sy
   }
 }
 
-/* Riak saat diam: bernapas pelan. Saat memproses: berdenyut lebih cepat. */
 @keyframes pond-breathe {
   0%, 100% { transform: scale(1); opacity: 1; }
   50% { transform: scale(1.04); opacity: 0.75; }
@@ -238,7 +214,6 @@ body:has(main.langit) :is(main, footer) .huruf-syne { font-family: var(--font-sy
   animation: dot-pulse 1.1s ease-in-out infinite;
 }
 
-/* Kerangka (skeleton) saat pesan suara disiapkan: kilau lembut bergerak dari kiri ke kanan. */
 @keyframes skeleton-sheen {
   from { background-position: 100% 0; }
   to { background-position: -100% 0; }
@@ -255,25 +230,20 @@ body:has(main.langit) :is(main, footer) .huruf-syne { font-family: var(--font-sy
   animation: skeleton-sheen 1.6s ease-in-out infinite;
 }
 
-/* Muncul lembut saat teks & suara siap */
 @keyframes rise-in {
   from { opacity: 0; transform: translateY(6px); }
   to { opacity: 1; transform: none; }
 }
 .rise-in { animation: rise-in 0.45s ease-out both; }
 
-/* ---------- Landing: gerak halus ---------- */
 .faq summary::-webkit-details-marker { display: none; }
-/* FAQ: buka-tutup halus (Chrome 131+ menganimasikan tinggi; browser lain langsung buka tanpa animasi) */
 :root { interpolate-size: allow-keywords; }
 .faq::details-content { block-size: 0; overflow: hidden; transition: block-size 0.35s cubic-bezier(0.2, 0, 0, 1), content-visibility 0.35s allow-discrete; }
 .faq[open]::details-content { block-size: auto; }
 .faq .faq-a { opacity: 0; transform: translateY(-6px); transition: opacity 0.3s ease, transform 0.35s cubic-bezier(0.2, 0, 0, 1); }
 .faq[open] .faq-a { opacity: 1; transform: none; }
-/* maskot ekspresi (gambar) mengambang pelan */
 .nuvo-float { animation: nuvo-float 5s ease-in-out infinite; }
 @keyframes nuvo-float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-10px); } }
-/* gelembung ucapan maskot */
 .bubble-say { position: relative; border-radius: 1.25rem; background: #fff; color: var(--color-ink); padding: 0.7rem 1rem; box-shadow: 0 14px 30px -18px rgba(11, 33, 73, 0.6); }
 .bubble-say::after { content: ""; position: absolute; left: var(--ekor-kiri, 1.6rem); right: var(--ekor-kanan, auto); bottom: -7px; width: 14px; height: 14px; background: #fff; transform: rotate(45deg); border-radius: 2px; }
 .maskot { display: block; cursor: pointer; background: none; border: 0; padding: 0; border-radius: 999px; }
@@ -292,21 +262,16 @@ body:has(main.langit) :is(main, footer) .huruf-syne { font-family: var(--font-sy
 @keyframes maskot-shadow { 0%, 100% { transform: scaleX(1); opacity: 0.2; } 50% { transform: scaleX(0.82); opacity: 0.11; } }
 @keyframes maskot-bounce { 0% { transform: none; } 20% { transform: translateY(-18px) scale(1.07, 0.94); } 55% { transform: translateY(0) scale(0.96, 1.05); } 100% { transform: none; } }
 
-/* ekspresi maskot berganti: muncul memantul */
 .maskot-pop { animation: maskot-pop 0.45s cubic-bezier(0.2, 0, 0, 1.4) both; }
 @keyframes maskot-pop { from { opacity: 0; transform: translateY(12px) scale(0.86); } to { opacity: 1; transform: none; } }
 
-/* kontur bergeser pelan seperti air */
 .contour-drift { animation: contour-drift 40s ease-in-out infinite alternate; transform-origin: 60% 55%; }
 @keyframes contour-drift { from { transform: rotate(-4deg) scale(1.02); } to { transform: rotate(5deg) scale(1.08); } }
 
-/* batang gelombang suara bergerak */
 .wave-bar { transform-box: fill-box; transform-origin: center; animation: wave-bar 1.1s ease-in-out infinite; }
-/* hero: saat mic dicoba, bar mengikuti keras suara (--lv diisi dari JS tiap frame) */
 .mic-on .wave-bar { animation: none; transform: scaleY(calc(0.3 + var(--lv, 0) * var(--k, 1) * 1.7)); transition: transform 70ms linear; }
 @keyframes wave-bar { 0%, 100% { transform: scaleY(0.55); } 50% { transform: scaleY(1); } }
 
-/* bagian muncul saat di-scroll (CSS saja; browser tanpa dukungan langsung menampilkan konten) */
 @supports (animation-timeline: view()) {
   .reveal { animation: reveal linear both; animation-timeline: view(); animation-range: entry 0% entry 40%; }
   .bubble-in { animation: reveal linear both; animation-timeline: view(); animation-range: entry 10% entry 55%; }
@@ -314,7 +279,6 @@ body:has(main.langit) :is(main, footer) .huruf-syne { font-family: var(--font-sy
 }
 @keyframes reveal { from { opacity: 0; transform: translateY(24px); } to { opacity: 1; transform: none; } }
 
-/* contoh cerita: kalimat berat distabilo saat digulir (tanpa dukungan scroll timeline: langsung tampil penuh) */
 .tandai { background: linear-gradient(transparent 55%, rgba(232, 135, 140, 0.4) 55%) no-repeat 0 0 / 100% 100%; box-decoration-break: clone; -webkit-box-decoration-break: clone; }
 @supports (animation-timeline: view()) {
   .tandai { animation: tandai linear both; animation-timeline: view(); animation-range: entry 40% cover 45%; }

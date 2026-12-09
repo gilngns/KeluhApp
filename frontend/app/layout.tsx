@@ -6,15 +6,10 @@ import InstallToast from "@/components/InstallToast";
 import PwaRegister from "@/components/PwaRegister";
 import "./globals.css";
 
-// next/font meng-hosting font di server kita sendiri saat build — browser pengguna
-// tidak pernah menghubungi Google Fonts (sejalan dengan prinsip zero-cloud).
 const display = Newsreader({ subsets: ["latin"], weight: ["400", "500", "600"], variable: "--font-newsreader", display: "swap" });
 const body = Plus_Jakarta_Sans({ subsets: ["latin"], weight: ["400", "500", "600", "700"], variable: "--font-jakarta", display: "swap" });
-// judul dan cerita di landing (lihat globals.css: main.langit)
 const tebal = Bricolage_Grotesque({ subsets: ["latin"], weight: ["400", "500", "600", "700"], variable: "--font-bricolage", display: "swap" });
-// judul lain di landing + tulisan "Scroll"
 const syne = Syne({ subsets: ["latin"], weight: ["500", "600", "700"], variable: "--font-syne", display: "swap" });
-// judul hero: "Kepala penuh?" tiap huruf beda font (isi kepala berdesakan), "Keluh dengerin." DynaPuff; lihat HeroLangit.tsx
 const puff = DynaPuff({ subsets: ["latin"], weight: "600", variable: "--font-dynapuff", display: "swap" });
 const shri = Shrikhand({ subsets: ["latin"], weight: "400", variable: "--font-shrikhand", display: "swap" });
 const glu = Gluten({ subsets: ["latin"], weight: "700", variable: "--font-gluten", display: "swap" });
@@ -28,7 +23,6 @@ export const metadata: Metadata = {
     icon: [{ url: "/favicon.svg", type: "image/svg+xml" }, { url: "/icons/icon-192.png", sizes: "192x192", type: "image/png" }],
     apple: "/icons/apple-touch-icon.png",
   },
-  // iOS: buka layar penuh tanpa bilah Safari saat dijalankan dari layar utama
   appleWebApp: { capable: true, title: "KeluhApp", statusBarStyle: "default" },
   formatDetection: { telephone: false },
 };

@@ -1,4 +1,3 @@
-"""Transkripsi Groq + cadangan Whisper lokal. Tidak ada panggilan jaringan: _kirim ditiru."""
 import io
 import urllib.error
 import wave
@@ -62,7 +61,7 @@ def test_quota_rejection_pauses_groq_and_uses_local(monkeypatch):
     a = _awan(monkeypatch, penuh)
     assert a.transcribe(Y)["text"] == "dari lokal"
     assert a.transcribe(Y)["text"] == "dari lokal"
-    assert len(panggil) == 1  # sesudah 429 Groq tidak dicoba lagi sampai jedanya lewat
+    assert len(panggil) == 1
 
 
 def test_per_minute_budget_is_shared_and_respected(monkeypatch):
@@ -71,7 +70,7 @@ def test_per_minute_budget_is_shared_and_respected(monkeypatch):
     a = _awan(monkeypatch, lambda y, p: panggil.append(1) or {"text": "ok", "segments": []})
     b = _awan(monkeypatch, lambda y, p: panggil.append(1) or {"text": "ok", "segments": []})
     hasil = [x.transcribe(Y)["text"] for x in (a, b, a, b, a)]
-    assert len(panggil) == 3 and hasil.count("dari lokal") == 2  # jatah dibagi semua penyalin
+    assert len(panggil) == 3 and hasil.count("dari lokal") == 2
 
 
 def test_audio_is_sent_as_16k_wav_from_memory(monkeypatch):

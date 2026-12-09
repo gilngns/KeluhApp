@@ -2,8 +2,6 @@
 
 import { memo, useEffect, useRef, useState } from "react";
 
-/** Nuvo, maskot nuvo Keluh yang hidup: bernapas, berkedip, melambai, matanya mengikuti kursor, dan memantul saat diketuk. */
-// memo: induknya (HeroLangit) render ulang tiap huruf sapaan diketik; SVG ini tidak perlu ikut
 export default memo(function Maskot({ className = "" }: { className?: string }) {
   const svg = useRef<SVGSVGElement>(null);
   const [pupil, setPupil] = useState({ dx: 0, dy: 0 });
@@ -11,10 +9,9 @@ export default memo(function Maskot({ className = "" }: { className?: string }) 
 
   useEffect(() => {
     const onMove = (e: PointerEvent) => {
-      if (e.pointerType !== "mouse") return; // jari yang menggulir di HP tidak perlu diikuti mata
+      if (e.pointerType !== "mouse") return;
       const r = svg.current?.getBoundingClientRect();
       if (!r) return;
-      // arah ke kursor, dibatasi beberapa piksel agar pupil tetap di dalam mata
       const ax = e.clientX - (r.left + r.width / 2), ay = e.clientY - (r.top + r.height / 2);
       const len = Math.hypot(ax, ay) || 1;
       setPupil({ dx: (ax / len) * 3, dy: (ay / len) * 2.5 });

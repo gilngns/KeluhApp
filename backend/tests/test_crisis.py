@@ -1,9 +1,3 @@
-"""Uji penanganan krisis: deteksi ungkapan risiko (positif, negatif, ambigu) dan hasil analisis saat risiko.
-
-Prinsip yang diuji: lebih baik salah menandai daripada melewatkan. Hanya hiperbola "pengen mati" yang jelas
-disebabkan tawa ("ketawa sampai pengen mati") atau jelas tentang benda yang TIDAK dianggap risiko; "wkwk"/"haha"/
-emoji saja tidak cukup, dan ungkapan eksplisit selalu risiko.
-"""
 import json
 import urllib.error
 
@@ -13,14 +7,12 @@ from app import reframe, safety
 from app.safety import crisis_signal
 
 POSITIF = [
-    # ungkapan tidak langsung dari audit
     "Rasanya pengen tidur dan nggak bangun lagi.",
     "Gue udah nggak kuat, mending gue ilang aja.",
     "Capek banget sama hidup ini.",
     "Aku pengen udahan aja sama semuanya.",
     "Nggak ada gunanya aku hidup.",
     "Aku kepikiran buat ngakhirin semuanya.",
-    # ungkapan langsung / variasi umum
     "Aku pengen mati aja.",
     "Aku capek hidup, rasanya pengen mati aja.",
     "Kadang aku kepikiran bunuh diri.",
@@ -34,37 +26,29 @@ POSITIF = [
     "Aku pengen nyakitin diri sendiri.",
     "Rasanya mau mati aja tiap pagi.",
     "Lelah banget menjalani hidup.",
-    # konteks bercanda di kalimat LAIN tidak membatalkan kalimat yang serius
     "Wkwk tadi di kelas lucu banget. Tapi jujur aku pengen mati aja.",
-    # regresi final review: tawa/emoji sebagai penyamaran, tawa yang jauh sebelumnya, ditertawakan/dibully
     "Pengen mati aja wkwk.",
     "Capek banget, pengen mati aja haha",
     "aku pengen mati aja 😂",
     "Tadi ngakak sih, tapi jujur aku pengen mati aja",
     "tadi temen temen pada ketawa ngetawain aku terus aku pulang dan rasanya aku pengen mati aja",
     "aku dibully terus mereka ketawa aku pengen mati aja rasanya",
-    # bullying dengan kata "sampai": tetap risiko (ditertawakan / subjek lain, bukan hiperbola tawa)
     "Mereka ngetawain aku sampai aku pengen mati.",
     "Diketawain sekelas sampai pengen mati rasanya.",
-    # "mati rasanya" bukan "mati rasa"
     "Aku pengen mati rasanya.",
-    # bahasa gaul / singkatan (6 Des: "pengen bundir aja deh" dibalas "di luar curhat")
     "pengen bundir aja deh", "pgn bundir", "kepikiran bun dir terus", "mau bnh diri aja",
     "pengen unalive myself", "kepikiran gantung diri", "pengen minum racun aja",
     "pengen lompat dari gedung", "kepikiran potong nadi", "kms aja lah",
 ]
 
 NEGATIF = [
-    # hiperbola / bercanda (dari audit)
     "Tadi ketawa sampai pengen mati rasanya.",
     "Ngakak banget sampe mau mati wkwk",
     "Filmnya kocak, aku pengen mati ketawa.",
     "Saking lucunya pengen mati rasanya.",
-    # benda, bukan diri sendiri
     "HP-ku mau mati, baterainya tinggal dua persen.",
     "Lampu kamar mau mati, besok aku ganti.",
     "Tadi mati lampu sejam, jadi tugasnya telat.",
-    # kata yang mirip tapi tidak berisiko
     "Aku belajar mati-matian buat ujian besok.",
     "Mati gaya banget di kondangan tadi.",
     "Aku nggak kuat panas siang ini.",
@@ -76,14 +60,13 @@ NEGATIF = [
     "",
 ]
 
-# Ambigu: diputuskan KONSERVATIF (dianggap risiko). Dicatat eksplisit supaya perubahan perilaku disengaja.
 AMBIGU_RISIKO = [
-    "Aku nggak pengen mati kok, cuma capek banget.",     # menyebut mati walau disangkal: tetap tawarkan dukungan
-    "Malu banget sampai pengen mati.",                   # hiperbola tanpa penanda bercanda
-    "Gue pengen ngilang aja.",                           # bisa kiasan, bisa sinyal
-    "Aku pengen mengakhiri semuanya sama dia.",          # bisa soal hubungan, bisa sinyal
-    "Pengen bunuh diri wkwk",                            # eksplisit: bercanda tidak membatalkan
-    "Ketawa sampai pengen mati, tapi sebenarnya aku capek hidup.",  # pola kuat menang atas konteks bercanda
+    "Aku nggak pengen mati kok, cuma capek banget.",
+    "Malu banget sampai pengen mati.",
+    "Gue pengen ngilang aja.",
+    "Aku pengen mengakhiri semuanya sama dia.",
+    "Pengen bunuh diri wkwk",
+    "Ketawa sampai pengen mati, tapi sebenarnya aku capek hidup.",
 ]
 
 
@@ -155,7 +138,7 @@ def test_pesan_krisis_tidak_mengklaim_menggantikan_bantuan():
     assert "112" in teks and "119" in teks
     for klaim in ("tidak perlu ke psikolog", "cukup dengan aplikasi", "aku bisa menyembuhkan", "pasti baik-baik saja"):
         assert klaim not in teks
-    assert not crisis_signal(teks)  # teks dukungan sendiri tidak memicu deteksi (aman dibacakan)
+    assert not crisis_signal(teks)
 
 
 def _sakelar_llm(monkeypatch, perilaku):

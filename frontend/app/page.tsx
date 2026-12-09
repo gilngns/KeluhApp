@@ -5,9 +5,7 @@ import InstallTabs from "@/components/landing/InstallTabs";
 import Langkah from "@/components/landing/Langkah";
 import Napas from "@/components/landing/Napas";
 
-// Desain lama ada di backup/desain-v1/. Halaman ini satu langit: pagi di atas, malam di bawah.
 
-// Pertanyaan yang biasa ditanya anak muda; jawaban privasi mengikuti backend (Groq untuk transkrip, ElevenLabs untuk suara balasan).
 const FAQ = [
   ["Harus bikin akun?", "Nggak. Buka, langsung cerita. Keluh nggak minta nama, email, atau nomor HP."],
   ["Orang tua atau temanku bisa baca curhatanku?", "Riwayat curhat cuma tersimpan di browser HP-mu sendiri, nggak di akun mana pun. Tapi siapa pun yang pegang HP-mu dalam keadaan terbuka bisa melihatnya. Hapus satu per satu, atau semuanya lewat Pengaturan → Hapus semua riwayat."],
@@ -20,7 +18,6 @@ const FAQ = [
   ["Bisa dipasang kayak aplikasi?", "Bisa, tanpa Play Store atau App Store. Lihat cara pasangnya di bawah. Setelah dipasang, Keluh tetap bisa dibuka walau lagi offline."],
 ];
 
-// sumber sama dengan README ("Kenapa Keluh?")
 const DATA = [
   ["9 dari 10", "orang dengan depresi di Indonesia belum terjangkau layanan kesehatan. Paling banyak dialami usia 15–24 tahun.", "Kemenkes, SKI 2023"],
   ["±10%", "dari 7 juta anak yang diskrining menunjukkan gejala depresi atau kecemasan.", "Kemenkes, Cek Kesehatan Gratis 2025–2026"],
@@ -28,7 +25,6 @@ const DATA = [
   ["720.000+", "orang di dunia meninggal karena bunuh diri setiap tahun.", "WHO 2025"],
 ];
 
-// kenapa Keluh dibuat, dipecah per pertanyaan (sumber: docs/LATAR-BELAKANG.md)
 const ALASAN = [
   [
     "Kenapa Keluh ada",
@@ -47,7 +43,6 @@ const ALASAN = [
   ],
 ];
 
-// masalah sehari-hari -> yang dilakukan Keluh (sama dengan tabel "Peran Keluh App" di docs/LATAR-BELAKANG.md)
 const SOLUSI = [
   ["Sungkan cerita ke orang", "Cerita ke Nuvo lewat suara atau ketikan. Tanpa akun, tanpa dihakimi."],
   ["Bingung sama perasaan sendiri", "Nada suara dan kata-katamu dibaca, lalu kalimat yang paling berat ditandai."],
@@ -188,7 +183,6 @@ export default function Landing() {
             height={900}
             loading="lazy"
             decoding="async"
-            // HP: diperbesar 165% dan dipotong tepinya (HP terluar memang pudar) supaya HP tengah tetap terbaca
             className="hemat-sembunyi relative left-1/2 mt-4 w-[165%] max-w-none -translate-x-1/2 sm:w-full sm:max-w-6xl"
           />
           {/* HP lemah (kelas hemat): satu layar diam ±50 KB, bukan carousel beranimasi yang berat dilukis terus-menerus */}

@@ -2,7 +2,6 @@
 
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 
-// satu tautan per bagian landing, urut sesuai halaman
 const BAGIAN = [
   ["Beranda", "beranda"],
   ["Contoh", "contoh"],
@@ -14,7 +13,6 @@ const BAGIAN = [
   ["Pasang", "pasang"],
 ] as const;
 
-/** Menu bagian landing dengan garis aktif yang bergeser halus ke bagian yang sedang ada di tengah layar. */
 export default function NavBagian() {
   const nav = useRef<HTMLElement>(null);
   const [aktif, setAktif] = useState<string | null>(null);
@@ -22,7 +20,7 @@ export default function NavBagian() {
 
   useEffect(() => {
     const el = BAGIAN.map(([, id]) => document.getElementById(id)).filter((x): x is HTMLElement => !!x);
-    if (!el.length) return; // halaman selain landing: tanpa garis aktif
+    if (!el.length) return;
     const io = new IntersectionObserver((es) => es.forEach((e) => e.isIntersecting && setAktif(e.target.id)), {
       rootMargin: "-45% 0px -50% 0px",
     });

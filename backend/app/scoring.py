@@ -1,9 +1,5 @@
-"""Membandingkan tekanan nada suara vs beban isi kata-kata ("cermin"), menggabungkan keduanya
-menjadi Skor Stres Akhir."""
 from __future__ import annotations
 
-# Isi kata jauh lebih berbobot: pada suara Indonesia model emosi hanya sedikit di atas tebakan acak
-# (lihat docs/RISET.md). Proposal awal memakai 0,40/0,60.
 VOICE_WEIGHT = 0.20
 TEXT_WEIGHT = 0.80
 
@@ -20,7 +16,6 @@ def level(score: float) -> str:
 
 
 def text_mirror(text_negativity: float) -> dict:
-    """Curhat lewat tulisan: tidak ada suara untuk dibandingkan, skor akhir = beban kata."""
     lvl = level(text_negativity)
     return {
         "vocal": None, "text": round(text_negativity, 1), "gap": None, "kind": "text_only",

@@ -1,7 +1,3 @@
-"""Privasi audio: unggahan tetap di RAM, file sementara selalu terhapus, log tidak memuat isi.
-
-Semua audio di sini sintetis. Whisper & Ollama di-mock.
-"""
 import asyncio
 import logging
 import os
@@ -27,7 +23,6 @@ MB = 1024 * 1024
 
 @pytest.fixture()
 def disk(monkeypatch, tmp_path):
-    """Catat setiap kali berkas tampungan unggahan pindah ke disk atau file sementara dibuat."""
     events = []
     real_roll = tempfile.SpooledTemporaryFile.rollover
     real_mkstemp = tempfile.mkstemp
@@ -77,7 +72,6 @@ def send(c, sid, data, name="rekaman.wav", mime="audio/wav"):
 
 
 def stereo_wav(seconds):
-    """WAV stereo 48 kHz sintetis (±188 KB per detik) untuk membuat unggahan besar."""
     return subprocess.run(
         ["ffmpeg", "-loglevel", "error", "-f", "wav", "-i", "pipe:0", "-ar", "48000", "-ac", "2", "-f", "wav", "pipe:1"],
         input=wav_bytes(voice_like(seconds)), capture_output=True, check=True).stdout
@@ -116,7 +110,6 @@ def _multipart(n):
 
 
 def _raw_request(path, chunks, disconnect=False):
-    """Panggil aplikasi ASGI langsung: badan chunked tanpa Content-Length, bisa diputus di tengah."""
     sent = []
     queue = [{"type": "http.request", "body": c, "more_body": True} for c in chunks]
     queue.append({"type": "http.disconnect"} if disconnect else {"type": "http.request", "body": b"", "more_body": False})
@@ -195,7 +188,6 @@ def test_broken_non_mp4_is_rejected_without_temp_file(client, disk, data):
 
 
 def _mp4(seconds, movflags=(), container="m4a", codec=("-c:a", "aac")):
-    """MP4 sintetis. Ditulis ffmpeg ke folder milik tes (decode_file butuh berkas sebagai pembanding)."""
     with tempfile.TemporaryDirectory() as folder:
         out = os.path.join(folder, "a." + container)
         subprocess.run(["ffmpeg", "-loglevel", "error", "-f", "wav", "-i", "pipe:0", *codec, *movflags, out],
@@ -234,7 +226,7 @@ def test_mp4_layouts_decode_in_memory_identical_to_file_decode(disk, layout):
     expected = _decode_as_file(data, tmp)
     events.clear()
     got = audio.decode_bytes(data)
-    assert np.array_equal(got, expected)  # tidak ada sampel hilang atau berubah
+    assert np.array_equal(got, expected)
     assert events == [] and os.listdir(tmp) == []
 
 
@@ -287,7 +279,7 @@ def test_move_moov_survives_random_damage():
         try:
             mp4.move_moov_first(bytes(bad))
         except mp4.Mp4Error:
-            pass  # satu-satunya kegagalan yang boleh
+            pass
 
 
 @pytest.mark.parametrize("fail", ["exit", "timeout"])
@@ -324,7 +316,7 @@ def test_too_long_audio_is_refused_not_cut(client, limits):
     with pytest.raises(audio.AudioTooLong):
         audio.decode_bytes(wav_bytes(voice_like(12)))
     assert 7.9 < audio.duration(audio.decode_bytes(wav_bytes(voice_like(8)))) < 8.1
-    for seconds in (12, 7.5):  # melewati batas decode, lalu hanya melewati batas bicara
+    for seconds in (12, 7.5):
         sid = new_session(client)
         r = send(client, sid, wav_bytes(voice_like(seconds)))
         assert r.status_code == 422 and "detik" in r.json()["detail"], r.text

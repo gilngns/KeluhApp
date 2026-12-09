@@ -1,8 +1,3 @@
-"""Katalog distorsi kognitif (CBT) berbahasa Indonesia + detektor cadangan berbasis pola.
-
-Detektor pola dipakai bila Ollama tidak tersedia / timeout, dan juga untuk
-"menjangkarkan" kutipan LLM ke posisi karakter yang benar di transkrip.
-"""
 from __future__ import annotations
 
 import re
@@ -14,9 +9,9 @@ class Distortion:
     id: str
     name: str
     short: str
-    question: str  # pertanyaan Sokratik untuk reframing
+    question: str
     patterns: tuple[str, ...]
-    cue: str = ""  # ciri pembeda singkat, dipakai di prompt LLM
+    cue: str = ""
 
 
 CATALOG: tuple[Distortion, ...] = (
@@ -115,7 +110,6 @@ _SENT_SPLIT = re.compile(r"(?<=[.!?…])\s+|\n+")
 
 
 def split_sentences(text: str) -> list[tuple[int, int, str]]:
-    """Kembalikan (start, end, kalimat) dengan offset karakter terhadap `text`."""
     out = []
     pos = 0
     for part in _SENT_SPLIT.split(text):
@@ -134,7 +128,6 @@ def split_sentences(text: str) -> list[tuple[int, int, str]]:
 
 
 def detect(text: str) -> list[dict]:
-    """Deteksi berbasis pola. Satu temuan per (kalimat, distorsi)."""
     found = []
     for start, end, sent in split_sentences(text):
         for d, pats in _COMPILED:
@@ -151,7 +144,6 @@ def detect(text: str) -> list[dict]:
     return found
 
 
-# ----------------------------------------------------------------- negativitas teks
 _NEG = (
     "capek", "cape", "lelah", "stres", "stress", "sedih", "kesal", "kesel", "marah", "takut", "cemas", "khawatir",
     "panik", "pusing", "kecewa", "sakit", "sendiri", "kesepian", "hancur", "gagal", "benci", "malu", "bingung",
@@ -174,22 +166,18 @@ def _count(words: tuple[str, ...], low: str) -> int:
 
 
 def _count_negated(words: tuple[str, ...], low: str) -> int:
-    """Kata yang didahului kata ingkar, mis. "nggak suka", "tidak tenang", "belum lega"."""
     return sum(len(re.findall(rf"\b{_NEGATION}\s+(?:terlalu\s+|begitu\s+|terus\s+)?{re.escape(w)}\b", low))
                for w in words)
 
 
 def text_negativity(text: str) -> float:
-    """Skor 0–100 seberapa negatif isi kata-kata (lexicon sederhana, paham kata ingkar)."""
     low = text.lower()
     pos_negated, neg_negated = _count_negated(_POS, low), _count_negated(_NEG, low)
-    # "nggak suka" = negatif; "nggak sedih" tidak dihitung ke mana pun
     neg = _count(_NEG, low) - neg_negated + pos_negated
     pos = _count(_POS, low) - pos_negated
     n_words = max(1, len(low.split()))
-    # rasio kata emosi negatif per 100 kata, diredam oleh kata positif
     if not (neg or pos):
         return 30.0
-    density = 100.0 * (neg - 0.6 * pos) / n_words  # kata negatif bersih per 100 kata
+    density = 100.0 * (neg - 0.6 * pos) / n_words
     score = 30.0 + 4.0 * density
     return float(max(0.0, min(95.0, score)))

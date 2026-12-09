@@ -8,7 +8,6 @@ const STEPS = {
   ios: ["Buka halaman ini di Safari, lalu ketuk tombol Bagikan.", "Pilih Tambahkan ke Layar Utama, lalu Tambah."],
 } as const;
 
-/** Panduan pasang singkat di landing. Tombol Pasang memakai dialog browser bila tersedia, selain itu ke halaman /pasang/. */
 export default function InstallTabs() {
   const [tab, setTab] = useState<keyof typeof STEPS>("android");
   const { status, install, isMobile } = useInstall();
@@ -47,7 +46,6 @@ export default function InstallTabs() {
           Keluh PWA
         </span>
         {!isMobile && status !== "unknown" ? (
-          // laptop/PC: Keluh hanya dipasang di HP
           <button type="button" onClick={() => openInstallAlert({ hanyaHp: true })} className="rounded-full bg-lagoon px-6 py-1.5 font-semibold text-white hover:bg-ink">
             Buka di HP
           </button>

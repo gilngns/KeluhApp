@@ -1,30 +1,15 @@
-// Transisi nuvo antarhalaman (landing <-> ruang curhat).
-// 1. Klik tautan: nuvo mulai menutup dan animasi logo (partikel berudu -> logo lama -> logo baru) langsung ikut muncul.
-// 2. Setelah animasi logo selesai, pindah halaman.
-// 3. Halaman tujuan dibuka tertutup nuvo dengan logo akhir; logo memudar bersamaan dengan nuvo membelah.
-// Nuvo: gambar WebP transparan (public/nuvo/) yang dirender sekali dari gumpalan bergradasi + filter noise SVG.
-// Animasinya hanya menggeser gambar (transform), jadi ringan dan mulus di HP maupun desktop.
-// Tautan yang memicu: href="/ruang/index.html" atau atribut data-nuvo.
-// Tangkap ajakan pasang PWA sedini mungkin. Chrome bisa mengirimnya sebelum React selesai hidrasi; kalau baru
-// didengarkan dari lib/install.ts, event-nya terlewat dan tombol Pasang jatuh ke panduan titik tiga.
 window.addEventListener('beforeinstallprompt', function (e) { e.preventDefault(); window.__keluhPasang = e; });
 (function () {
   var KEY = 'keluh-nuvo';
   var CLOSE_MS = 800, OPEN_MS = 1000;
-  // HP lemah (RAM <= 2 GB, <= 4 inti, atau mode hemat data; HP 4 GB tetap dapat animasi): kelas `hemat` di <html> menghentikan hiasan yang bergerak terus
-  // (app/globals.css, ruang/index.html), dan transisi + splash diperlakukan seperti "kurangi animasi".
   var hemat = (navigator.deviceMemory || 8) <= 2 || (navigator.hardwareConcurrency || 8) <= 4 ||
     !!(navigator.connection && navigator.connection.saveData);
   if (hemat) document.documentElement.classList.add('hemat');
   var reduce = hemat || matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-  // Tiba lewat transisi? Tirai nuvo halaman tujuan dibuat dari CSS saja (pseudo-elemen <html>/<body>), jadi sudah
-  // ikut terlukis di frame PERTAMA, sebelum <body> selesai di-parse. Dulu tirai dibuat lewat JS saat DOMContentLoaded,
-  // sehingga ada jeda layar kosong 150-400 ms di antara dua halaman.
   var datang = false, pembuka = false;
   try {
     datang = sessionStorage.getItem(KEY) === '1'; sessionStorage.removeItem(KEY);
-    // Masuk pertama ke situs (sekali per tab, bukan ruang curhat): tirai nuvo yang sama, tanpa logo, langsung membuka.
     if (!datang && location.pathname.indexOf('/ruang/') !== 0 && !sessionStorage.getItem('keluh-pembuka')) {
       sessionStorage.setItem('keluh-pembuka', '1');
       pembuka = datang = true;
@@ -40,12 +25,10 @@ window.addEventListener('beforeinstallprompt', function (e) { e.preventDefault()
       'html.nuvo-datang{background:' + G + '}' +
       'html.nuvo-datang:not(.nuvo-isi) body>*{visibility:hidden}' +
       'html.nuvo-datang #splash{display:none!important}' +
-      // dua tepian nuvo: posisi & ukuran sama persis dengan .bank di tirai halaman asal
       'html.nuvo-datang::before,html.nuvo-datang::after{content:"";position:fixed;left:-12vw;right:-12vw;height:64vh;height:64dvh;z-index:9999;pointer-events:none;' +
       'background:url(/nuvo/atas.webp) no-repeat 50% 100%/cover;will-change:transform;transition:transform ' + OPEN_MS + 'ms ' + E + '}' +
       'html.nuvo-datang::before{top:0}' +
       'html.nuvo-datang::after{bottom:0;background-image:url(/nuvo/bawah.webp);background-position:50% 0}' +
-      // latar abu di tengah + logo akhir (sama dengan akhir animasi logo di halaman asal)
       'html.nuvo-datang body::before{content:"";position:fixed;inset:0;z-index:9998;background:' + G + ';pointer-events:none;transition:opacity ' + OPEN_MS * 0.6 + 'ms ease}' +
       'html.nuvo-datang body::after{content:' + (pembuka ? 'none' : '""') + ';position:fixed;z-index:10000;left:50%;top:calc(50% - 24px);width:min(55vw,240px);height:min(55vw,240px);' +
       'transform:translate(-50%,-50%);background:url(/logo-b.svg) no-repeat center/contain;pointer-events:none;transition:opacity ' + OPEN_MS * 0.7 + 'ms ease}' +
@@ -69,7 +52,6 @@ window.addEventListener('beforeinstallprompt', function (e) { e.preventDefault()
     '#nuvo-tirai .logo-anim img{position:absolute;opacity:0;transition:opacity .3s ease;will-change:opacity}' +
     '#nuvo-tirai .logo-anim img.show{opacity:1}';
 
-  // Gambar nuvo dimuat & di-decode lebih dulu supaya saat menutup tidak ada frame kosong.
   var NUVO = ['/nuvo/atas.webp', '/nuvo/bawah.webp'];
   var nuvoSiap = Promise.all(NUVO.map(function (u) {
     var i = new Image();
@@ -77,7 +59,6 @@ window.addEventListener('beforeinstallprompt', function (e) { e.preventDefault()
     return i.decode ? i.decode().catch(function () {}) : Promise.resolve();
   }));
 
-  // Satu tepian nuvo = satu gambar; tepi bergelombang menghadap ke tengah layar.
   function bank(atas) {
     var b = document.createElement('div');
     b.className = 'bank ' + (atas ? 'atas' : 'bawah');
@@ -107,11 +88,9 @@ window.addEventListener('beforeinstallprompt', function (e) { e.preventDefault()
     return t;
   }
 
-  // ---------- Animasi logo di tengah nuvo (sama dengan splash Keluh) ----------
   function animasiLogo(wadah, selesai) {
     var box = document.createElement('div');
     box.className = 'logo-anim';
-    // tanpa tulisan "Keluh": huruf web belum tentu siap di halaman tujuan, jadi akan berganti font di tengah transisi
     box.innerHTML = '<canvas></canvas><img class="lama" src="/logo-keluh.svg" alt=""><img class="baru" src="/logo-b.svg" alt="">';
     wadah.appendChild(box);
     var cv = box.querySelector('canvas'), ctx = cv.getContext('2d');
@@ -199,15 +178,12 @@ window.addEventListener('beforeinstallprompt', function (e) { e.preventDefault()
     }).catch(selesai);
   }
 
-  // Tutup nuvo; animasi logo mulai selagi nuvo masih bergerak menutup.
   function tutupLaluPergi(href) {
     if (reduce) return (location.href = href);
     var t = buat(false);
     t.classList.add('aktif');
-    // latar tengah ikut memudar ke warna yang sama dengan halaman tujuan, supaya saat pindah halaman tidak ada lompatan
     t.style.transition = 'background-color ' + CLOSE_MS + 'ms ease';
     t.style.backgroundColor = 'rgba(223,229,239,0)';
-    // tunggu gambar nuvo siap (maks 150 ms) lalu 2 frame, supaya transisi dimulai dari posisi yang sudah terlukis
     Promise.race([nuvoSiap, new Promise(function (ok) { setTimeout(ok, 150); })]).then(function () {
       requestAnimationFrame(function () {
         requestAnimationFrame(function () {
@@ -224,14 +200,12 @@ window.addEventListener('beforeinstallprompt', function (e) { e.preventDefault()
     });
   }
 
-  // Tiba lewat transisi: tirai CSS sudah terlukis. Tunggu halaman & gambar siap di baliknya, munculkan isi halaman
-  // (masih tertutup latar abu) satu frame lebih dulu supaya render pertamanya tidak memotong animasi, lalu buka.
   function tunggu(ms) { return new Promise(function (ok) { setTimeout(ok, ms); }); }
   function bukaNuvo() {
     if (!datang || reduce) return;
     var root = document.documentElement;
     var logo = new Image();
-    if (!pembuka) logo.src = '/logo-b.svg'; // tirai pembuka tanpa logo
+    if (!pembuka) logo.src = '/logo-b.svg';
     var logoSiap = pembuka || !logo.decode ? Promise.resolve() : logo.decode().catch(function () {});
     var pageReady = new Promise(function (ok) {
       if (document.readyState === 'complete') return ok();
@@ -260,7 +234,6 @@ window.addEventListener('beforeinstallprompt', function (e) { e.preventDefault()
     tutupLaluPergi(a.getAttribute('href'));
   });
 
-  // Kembali lewat tombol back (bfcache): jangan sisakan tirai tertutup.
   window.addEventListener('pageshow', function (e) {
     if (e.persisted) { var t = document.getElementById('nuvo-tirai'); if (t) t.remove(); }
   });

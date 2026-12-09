@@ -1,4 +1,3 @@
-// Bentuk data /api/about, dipakai halaman /tentang/.
 export interface EmotionMetrics {
   accuracy: number;
   macro_f1: number;
@@ -21,7 +20,6 @@ export interface LangScore {
   n_test: number;
 }
 
-/** Uji pada suara berbahasa Indonesia (lihat backend/ml/train_emotion.py). */
 export interface CrossLingual {
   datasets: string[];
   n_files: number;

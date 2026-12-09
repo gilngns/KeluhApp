@@ -1,4 +1,3 @@
-"""Speech-to-text: faster-whisper lokal (CTranslate2), atau Whisper di Groq dengan cadangan lokal (AwanGroq)."""
 from __future__ import annotations
 
 import collections
@@ -20,23 +19,18 @@ from .config import settings
 
 log = logging.getLogger("echomirror.stt")
 
-# Prompt awal mengarahkan gaya & kosakata Whisper. Ditulis santai agar kata gaul ("gue", "nggak", "banget")
-# tidak "dibakukan" atau salah tangkap. Jangan isi dengan kalimat uji tertentu (bisa memicu halusinasi).
 PROMPT_GAUL = (
     "Jadi gini, aku lagi cerita aja ya. Gue tuh ngerasa nggak enak, kayaknya emang lagi susah sih. "
     "Kuliah, kerjaan, temen-temen, keluarga, semuanya kepikiran banget."
 )
-# Gaya lisan: memuat filler ("eee", "hmm") dan pengulangan agar Whisper menuliskannya, bukan membuangnya.
-# Whisper dilatih pada transkrip yang "dirapikan"; contoh di prompt menggeser gayanya ke verbatim.
 PROMPT_LISAN = (
     "Hmm, gimana ya. Eee, aku tuh, aku tuh bingung. Terus, eh, ya udah gue diem aja, kayak males ngomong. "
     "Kuliah, kerjaan, temen-temen, keluarga, semuanya kepikiran."
 )
-PROMPTS = {"gaul": None, "lisan": PROMPT_LISAN}  # None → PROMPT_GAUL (lihat di bawah)
+PROMPTS = {"gaul": None, "lisan": PROMPT_LISAN}
 
 
 def _siapkan_cuda() -> None:
-    """Windows: faster-whisper butuh cublas64_12.dll. Ollama sudah membawanya, jadi tidak perlu memasang paket baru."""
     if os.name != "nt":
         return
     for d in glob.glob(os.path.expandvars(r"%LOCALAPPDATA%\Programs\Ollama\lib\ollama\cuda_v1*")):
@@ -47,11 +41,10 @@ def _siapkan_cuda() -> None:
 class Transcriber:
     def __init__(self, nama: str = settings.whisper_model, perangkat: str = "cpu", nama_cpu: str | None = None):
         self.nama = nama
-        self.nama_cpu = nama_cpu  # model pengganti bila GPU tidak bisa dipakai
-        self.perangkat = perangkat  # "auto": coba GPU, bila gagal pakai CPU
+        self.nama_cpu = nama_cpu
+        self.perangkat = perangkat
         self._model = None
         self._lock = threading.Lock()
-        # CTranslate2 di CPU 2-core: satu transkripsi pada satu waktu lebih cepat
         self._run_lock = threading.Lock()
 
     def _get(self):
@@ -63,7 +56,7 @@ class Transcriber:
                     try:
                         _siapkan_cuda()
                         m = WhisperModel(self.nama, device="cuda", compute_type="int8_float16")
-                        list(m.transcribe(np.zeros(16_000, dtype=np.float32), language="id")[0])  # pastikan benar jalan
+                        list(m.transcribe(np.zeros(16_000, dtype=np.float32), language="id")[0])
                         log.info("Whisper %s berjalan di GPU", self.nama)
                         self._model = m
                         return m
@@ -94,7 +87,6 @@ class Transcriber:
                 language=settings.whisper_language or None,
                 beam_size=beam_size or settings.whisper_beam,
                 vad_filter=True,
-                # threshold: Silero VAD bawaan 0,5. Lebih rendah = ucapan pelan tidak dibuang (lihat scripts/stt_bench.py)
                 vad_parameters={"min_silence_duration_ms": 400, "threshold": settings.whisper_vad_threshold},
                 condition_on_previous_text=False,
                 initial_prompt=prompt,
@@ -109,17 +101,11 @@ class Transcriber:
 
 
 class AwanGroq:
-    """Whisper di Groq, dengan Whisper lokal sebagai cadangan otomatis.
-
-    Antarmukanya sama dengan Transcriber. Audio dikirim sebagai WAV dari memori (tidak ditulis ke disk). Groq dilewati
-    dan langsung memakai Whisper lokal bila jatah per menit hampir habis, sesudah Groq menolak karena kuota (429),
-    atau bila Groq gagal/lambat. Isi audio & teks tidak pernah dicatat di log; hanya jenis kesalahannya."""
 
     URL = "https://api.groq.com/openai/v1/audio/transcriptions"
-    # Jatah Groq berlaku per akun, jadi dibagi semua penyalin (giliran obrolan & rekaman penuh)
-    _waktu: collections.deque[float] = collections.deque()  # waktu permintaan dalam 60 dtk terakhir
+    _waktu: collections.deque[float] = collections.deque()
     _lock = threading.Lock()
-    _rehat_sampai = 0.0  # sesudah ditolak karena kuota/kunci: jangan coba Groq dulu
+    _rehat_sampai = 0.0
 
     def __init__(self, lokal: Transcriber, kunci: str):
         self.lokal = lokal
@@ -134,7 +120,7 @@ class AwanGroq:
         return f"groq:{settings.groq_stt_model}"
 
     def warmup(self) -> None:
-        self.lokal.warmup()  # cadangan siap sejak awal, jadi pindah ke lokal tidak menunggu model dimuat
+        self.lokal.warmup()
 
     def _boleh(self) -> bool:
         with self._lock:
@@ -188,7 +174,7 @@ class AwanGroq:
                     except (TypeError, ValueError):
                         tunggu = 20.0
                     self._rehat(min(max(tunggu, 1.0), 120.0))
-                elif exc.code in (401, 403):  # kunci salah/dicabut: jangan buang waktu tiap giliran
+                elif exc.code in (401, 403):
                     self._rehat(300.0)
                 log.warning("Groq menolak (%s), pakai Whisper lokal", exc.code)
             except Exception as exc:  # noqa: BLE001 - jaringan, waktu habis, jawaban aneh: cadangan lokal
@@ -197,12 +183,10 @@ class AwanGroq:
 
 
 def pakai_awan() -> bool:
-    """Groq dipakai bila ada kunci dan penyedia tidak dipaksa lokal."""
     return settings.stt_provider in ("auto", "groq") and bool(settings.groq_api_key)
 
 
 def dengan_awan(lokal: Transcriber):
-    """Transcriber yang dipakai aplikasi: Groq + cadangan lokal bila dikonfigurasi, selain itu lokal saja."""
     if pakai_awan():
         return AwanGroq(lokal, settings.groq_api_key)
     if settings.stt_provider == "groq":

@@ -2,7 +2,6 @@
 
 import { useEffect, useState } from "react";
 
-/** Event beforeinstallprompt (Chrome/Edge/Android). Tidak ada di tipe DOM standar. */
 interface InstallEvent extends Event {
   prompt: () => Promise<void>;
   userChoice: Promise<{ outcome: "accepted" | "dismissed" }>;
@@ -11,7 +10,6 @@ interface InstallEvent extends Event {
 type EarlyWindow = Window & { __keluhPasang?: InstallEvent };
 
 export type InstallStatus = "installed" | "available" | "ios" | "manual" | "unknown";
-/** hanyaHp: dibuka di laptop/PC. Ruang curhat hanya untuk HP, jadi yang tampil ajakan membukanya di HP. */
 export type PromptRequest = { fromMulaiCerita?: boolean; hanyaHp?: boolean };
 
 let deferred: InstallEvent | null = null;
@@ -38,7 +36,6 @@ export function hasInstallPrompt(): boolean {
 
 export function isMobileDevice(): boolean {
   if (typeof window === "undefined") return false;
-  // sama dengan penjaga di kepala public/ruang/*.html
   const ua = navigator.userAgent;
   return (
     window.matchMedia("(hover: none) and (pointer: coarse)").matches ||
@@ -47,12 +44,10 @@ export function isMobileDevice(): boolean {
   );
 }
 
-/** Dijalankan lokal (juri/pengembang): ruang curhat boleh dibuka dari laptop. Sama dengan public/ruang/*.html. */
 export function isLocalHost(): boolean {
   return typeof window !== "undefined" && /^(localhost|127\.0\.0\.1|\[::1\])$/.test(window.location.hostname);
 }
 
-/** Buka notifikasi ajakan install PWA di bagian bawah layar. */
 export function openInstallAlert(req: PromptRequest = {}) {
   promptListeners.forEach((fn) => fn(req));
 }
@@ -64,18 +59,16 @@ export function onInstallAlert(fn: (req: PromptRequest) => void) {
   };
 }
 
-/** Dipanggil sekali dari PwaRegister (di layout) supaya event tidak terlewat sebelum halaman /pasang/ dibuka. */
 export function captureInstallEvents() {
   if (captured) return;
   captured = true;
-  // event yang sudah ditangkap lebih dulu oleh public/nuvo-transisi.js (sebelum hidrasi)
   const awal = peekEarlyPrompt();
   if (awal) {
     deferred = awal;
     notify();
   }
   window.addEventListener("beforeinstallprompt", (e) => {
-    e.preventDefault(); // tahan mini-infobar bawaan browser; tombol kita sendiri yang memicu dialog pasang
+    e.preventDefault();
     deferred = e as InstallEvent;
     notify();
   });
@@ -85,15 +78,12 @@ export function captureInstallEvents() {
     installedNow = true;
     notify();
   });
-  // Tombol "Mulai cerita" (semua tautan ke ruang curhat): minta pasang dulu. Fase capture di window supaya jalan
-  // sebelum transisi nuvo (public/nuvo-transisi.js, listener di document).
   window.addEventListener(
     "click",
     (e) => {
       const a = (e.target as Element | null)?.closest?.('a[href^="/ruang/"]');
       if (!a) return;
       if (!isMobileDevice() && !isLocalHost()) {
-        // laptop/PC: ruang curhat hanya untuk HP (public/ruang/*.html juga menolaknya)
         e.preventDefault();
         e.stopImmediatePropagation();
         openInstallAlert({ hanyaHp: true });
@@ -140,7 +130,6 @@ function isStandalone() {
 
 function isIos() {
   const ua = navigator.userAgent;
-  // iPadOS modern mengaku "Macintosh" tetapi punya layar sentuh
   return /iphone|ipad|ipod/i.test(ua) || (/macintosh/i.test(ua) && navigator.maxTouchPoints > 1);
 }
 

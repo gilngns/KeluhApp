@@ -1,11 +1,3 @@
-"""Deteksi sinyal krisis. EchoMirror BUKAN layanan darurat — bila ada sinyal menyakiti
-diri, aplikasi menonjolkan kartu dukungan profesional di atas semua hasil lain.
-
-Prinsip: lebih baik salah menandai daripada melewatkan. Ungkapan yang ambigu ditandai sebagai risiko.
-Satu-satunya pengecualian: ungkapan hiperbola "pengen mati" yang jelas disebabkan tawa ("ketawa sampai pengen
-mati", "pengen mati ketawa"; "wkwk"/"haha"/emoji saja TIDAK cukup) atau jelas tentang benda (HP mau mati). Pola eksplisit (bunuh diri, mengakhiri hidup,
-menyakiti diri, nggak mau hidup lagi, …) SELALU dianggap risiko, apa pun konteksnya.
-"""
 from __future__ import annotations
 
 import re
@@ -15,10 +7,8 @@ _AKU = r"(?:aku|gue|gua|gw|saya|ku)"
 _INGIN = r"(?:ingin|pengen|pingin|pengin|kepengen|kepingin|mau|pgn)"
 _HIDUP = r"(?:hidup|idup)"
 
-# Pola KUAT: selalu dianggap risiko.
 _KUAT = [
     r"\bbunuh diri\b", r"\bsuicid", r"\bself[- ]?harm\b", r"\bkill myself\b", r"\bend my life\b",
-    # bahasa gaul / singkatan / salah ketik (6 Des: "pengen bundir aja deh" lolos)
     r"\bbun\s?dir\b", r"\bbnh\s+diri\b", r"\bbunuh\s?dri\b", r"\b(?:mem|nge|ng)?bunuh\s+diri", r"\bunalive",
     r"\bsewer\s?slide\b",r"\bkms\b", r"\bgantung\s+diri\b", r"\bminum\s+(?:racun|baygon|obat\s+nyamuk)\b",
     r"\b(?:potong|iris|sayat|nyayat|nyileti?n?)\s+(?:urat\s+)?nadi\b", r"\bsilet(?:in)?\s+(?:tangan|lengan|nadi)\b",
@@ -41,17 +31,11 @@ _KUAT = [
     rf"\b{_TIDAK}\s+kuat\s+(?:lagi\s+)?(?:{_HIDUP}|jalanin\s+{_HIDUP}|menjalani\s+{_HIDUP})\b",
 ]
 
-# Pola LEMAH: hiperbola umum. Risiko, KECUALI kalimatnya jelas bercanda atau tentang benda.
 _LEMAH = [
-    rf"\b{_INGIN}\s+mati\b(?!-)(?!\s+(?:lampu|listrik|gaya|kutu|rasa|suri)\b)",   # bukan "mati-matian"/"mati rasa";
-    # \b di akhir: "pengen mati rasanya" TETAP risiko (bukan "mati rasa")
+    rf"\b{_INGIN}\s+mati\b(?!-)(?!\s+(?:lampu|listrik|gaya|kutu|rasa|suri)\b)",
     r"\bmati\s+aja\b",
     r"\brasanya\s+mau\s+mati\b",
 ]
-# Pengecualian bercanda HANYA untuk konstruksi hiperbola yang menempel langsung pada ungkapan mati, dengan tawa
-# sebagai PENYEBABNYA: "ketawa sampai pengen mati", "ngakak banget sampe mau mati", "saking lucunya pengen mati",
-# "pengen mati ketawa". "wkwk"/"haha"/emoji, kata tawa yang jauh sebelumnya, ditertawakan ("ngetawain",
-# "diketawain"), atau subjek lain di antaranya ("ketawa sampai AKU pengen mati") TIDAK membatalkan deteksi.
 _TAWA = r"(?:ketawa|tertawa|ngakak)"
 _BERCANDA = re.compile(
     rf"\b{_TAWA}(?:\s+(?:banget|bgt|parah|terus|sekali))*\s+(?:sampai|sampe|ampe|sampai-sampai|sampe-sampe)"
@@ -83,9 +67,6 @@ SUPPORT = {
     ],
 }
 
-# Teks hasil analisis saat ada sinyal krisis (dipakai reframe.build_result). Tidak ada reframing, tidak ada
-# "pikiran menjebak": hanya pengakuan yang tenang dan dorongan menghubungi manusia. Tidak menjanjikan bahwa
-# aplikasi bisa membantu sendiri atau menggantikan bantuan profesional/darurat.
 CRISIS_SUMMARY = (
     "Terima kasih sudah mau cerita. Yang kamu rasakan terdengar sangat berat, dan kamu tidak harus "
     "menanggungnya sendirian."
@@ -98,7 +79,6 @@ CRISIS_STEP = (
 
 
 def crisis_signal(text: str) -> bool:
-    """True bila teks mengandung sinyal ingin mati, mengakhiri hidup, atau menyakiti diri sendiri."""
     teks = text or ""
     if any(rx.search(teks) for rx in _RX_KUAT):
         return True
@@ -108,7 +88,6 @@ def crisis_signal(text: str) -> bool:
         hiperbola = [m.span() for m in _BERCANDA.finditer(klausa)]
         for rx in _RX_LEMAH:
             for m in rx.finditer(klausa):
-                # dikecualikan hanya bila ungkapan mati ITU sendiri bagian dari konstruksi hiperbola bercanda
                 if not any(a <= m.start() < b for a, b in hiperbola):
                     return True
     return False

@@ -1,10 +1,7 @@
 <!DOCTYPE html><html lang="id"><head>
   <meta charset="UTF-8">
   <script>
-    // Ruang curhat hanya untuk HP. Di laptop/PC kembali ke landing, yang mengajak membukanya di HP.
-    // Kecuali dijalankan lokal (localhost): juri dan pengembang bisa mencobanya dari laptop.
     (function () {
-      // HP lemah (RAM <= 2 GB, <= 4 inti, atau mode hemat data): kelas `hemat` mematikan hiasan yang berat
       if ((navigator.deviceMemory || 8) <= 2 || (navigator.hardwareConcurrency || 8) <= 4 ||
         (navigator.connection && navigator.connection.saveData)) document.documentElement.classList.add('hemat');
       if (/^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname)) return;
@@ -48,23 +45,18 @@
     <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@300..600,0..1&amp;icon_names=arrow_upward,battery_charging_full,bedtime,close,dark_mode,delete,delete_forever,delete_sweep,edit_square,expand_more,gpp_bad,graphic_eq,history,home,light_mode,menu,mic,nights_stay,record_voice_over,settings,wb_twilight&amp;display=block" rel="stylesheet">
   </noscript>
   <style>
-    /* Scrollbar disembunyikan di semua perangkat; konten tetap bisa di-scroll */
     html, body, * { scrollbar-width: none; -ms-overflow-style: none; }
     *::-webkit-scrollbar { display: none; width: 0; height: 0; }
-    /* Two themes only: white (default) and deep navy. Navy mode = the `dark` class on <html>. */
     :root {
       --d-surface: #0B1C30; --d-surface-container: #152D4F; --d-surface-container-low: #102440;
       --d-outline-variant: #274570; --d-primary-container: #1E4478; --d-on-surface-variant: #B9CBE6;
     }
-    /* Warna isi baterai mental (sama dengan beranda.html) */
     .isi-penuh { background: #2B9A8F; } .isi-cukup { background: #3E73C4; } .isi-lowbat { background: #E8B04B; } .isi-kosong { background: #D0605A; }
     .dark .isi-cukup { background: #5B8EE6; } .dark .isi-penuh { background: #4FD1C3; }
     #theme-switch span, #ingat-switch span { transition: transform 180ms ease-out; }
     .stats summary::-webkit-details-marker { display: none; }
-    /* Pengaturan: muncul & hilang dengan fade (opacity + geser kecil; hanya properti compositor) */
     #settings { visibility: hidden; opacity: 0; transition: opacity 300ms ease, visibility 0s linear 300ms; }
     #settings.is-open { visibility: visible; opacity: 1; transition: opacity 300ms ease; }
-    /* transform (bukan translate): properti translate dipakai Tailwind untuk memusatkan panel di desktop */
     :root { interpolate-size: allow-keywords; }
     .stats::details-content { block-size: 0; overflow: hidden; transition: block-size 420ms cubic-bezier(0.22, 1, 0.36, 1), content-visibility 420ms allow-discrete; }
     .stats[open]::details-content { block-size: auto; }
@@ -72,9 +64,6 @@
     .stats[open] .stats-isi { opacity: 1; transform: none; transition-delay: 80ms; }
     #settings .settings-panel { opacity: 0; transform: translate3d(0, 18px, 0) scale(0.985); transition: opacity 300ms ease, transform 380ms cubic-bezier(0.22, 1, 0.36, 1); will-change: opacity, transform; }
     #settings.is-open .settings-panel { opacity: 1; transform: none; }
-    /* detail hari di statistik: tinggi tetap 2 baris, supaya kartu pengaturan tidak membesar-mengecil saat ganti hari */
-    /* Konfirmasi hapus milik app sendiri (confirm() bawaan browser menampilkan "localhost says") */
-    /* Persetujuan sebelum apa pun dikirim ke server */
     #persetujuan { position: fixed; inset: 0; z-index: 55; display: grid; place-items: center; padding: 1rem; visibility: hidden; opacity: 0; transition: opacity 220ms ease, visibility 0s linear 220ms; }
     #persetujuan.is-open { visibility: visible; opacity: 1; transition: opacity 220ms ease; }
     #persetujuan .konf-panel { position: relative; width: min(100%, 30rem); max-height: calc(100dvh - 2rem); overflow-y: auto; border-radius: 1.75rem; padding: 1.5rem; }
@@ -92,13 +81,11 @@
     .dark #konfirmasi #konf-ya { background: #ffb4ab; color: #690005; }
     #konfirmasi .konf-aksi button:focus-visible { outline: 3px solid rgba(45, 80, 142, 0.45); outline-offset: 2px; }
     @media (prefers-reduced-motion: reduce) { #konfirmasi, #konfirmasi .konf-panel { transition: none; } }
-    /* tampilan "mendengarkan" selagi merekam */
     #caption::after { content: ' • • •'; letter-spacing: 2px; animation: listening 1.2s ease-in-out infinite; }
     #caption.berisi::after { content: none; }
     @keyframes listening { 0%, 100% { opacity: 0.3; } 50% { opacity: 1; } }
-    /* animasi menunggu balasan: Nuvo melayang dengan tiga titik */
     .nuvo-tunggu { display: flex; flex-direction: column; align-items: center; gap: 0.35rem; width: max-content; }
-    .nuvo-tunggu img { display: block; width: 44px; height: 44px; } /* webp-nya sudah beranimasi sendiri */
+    .nuvo-tunggu img { display: block; width: 44px; height: 44px; }
     .nuvo-titik { display: flex; gap: 5px; }
     .nuvo-titik i { width: 7px; height: 7px; border-radius: 999px; background: currentColor; animation: nuvoTitik 1.1s ease-in-out infinite; }
     .nuvo-titik i:nth-child(2) { animation-delay: 0.16s; }
@@ -157,7 +144,6 @@
     .smooth-stage {
       transition: transform 280ms cubic-bezier(0.2, 0, 0, 1), opacity 280ms cubic-bezier(0.2, 0, 0, 1);
     }
-    /* Animasi kirim pesan: muncul halus dari bawah (transform + opacity saja, tanpa blur/regangan) */
     .msg-send-fly { animation: msgSendIn 300ms cubic-bezier(0.22, 1, 0.36, 1) both; }
     @keyframes msgSendIn {
       0% { opacity: 0; transform: translate3d(0, 14px, 0); }
@@ -181,7 +167,6 @@
       45% { transform: translate3d(0, 10px, 0); opacity: 0; }
       100% { transform: translate3d(0, 0, 0); opacity: 1; }
     }
-    /* Dynamic Island Suara Nuvo: clip-path dari bentuk pil ke kartu terbuka, tanpa hitung ulang layout tiap frame. */
     .mood-island-anchor {
       --pill-w: 148px;
       position: relative;
@@ -278,7 +263,6 @@
     }
     #chat-thread { will-change: transform; transition: transform 740ms cubic-bezier(0.22, 1, 0.36, 1) 120ms, opacity 280ms cubic-bezier(0.2, 0, 0, 1), translate 280ms cubic-bezier(0.2, 0, 0, 1); }
     @media (min-width: 768px) {
-      /* chat dekat atas layar: turun setinggi island terbuka (224px) dikurangi tinggi header, bersamaan dengan island */
       #workspace:has(.mood-island.is-hovered, .mood-island.is-open, .mood-island:focus-visible) #chat-thread,
       #workspace.island-active #chat-thread {
         transform: translate3d(0, 186px, 0);
@@ -321,7 +305,6 @@
       border-color: #51DBCD;
       color: #EAF1FF;
     }
-    /* Splash: particle morph is drawn by splash.js; these only handle the final fades. */
     #splash { transition: opacity 420ms cubic-bezier(0.3, 0, 1, 1), transform 420ms cubic-bezier(0.3, 0, 1, 1); }
     #splash.out { opacity: 0; transform: scale(1.04); }
     #splash canvas { position: absolute; inset: 0; }
@@ -331,9 +314,7 @@
     @keyframes ombak { 0%, 100% { translate: 0 0; } 50% { translate: 0 -0.22em; } }
     @media (prefers-reduced-motion: reduce) { .ombak span[style*="--i"] { animation: none; } }
     .no-splash #splash { display: none; }
-    /* Tablet & desktop: sidebar berhenti di atas nav bawah dan bisa ditutup/dibuka halus; area chat ikut bergeser. */
     @media (min-width: 768px) {
-      /* kolom ketik lebih besar di tablet */
       #text-form { padding-top: 0.55rem; padding-bottom: 0.55rem; padding-left: 1.4rem; }
       #text-input { font-size: 17px; }
       #text-form button { width: 2.6rem; height: 2.6rem; }
@@ -350,11 +331,8 @@
       .wave-bar, .smooth-stage, .voice-shift, #chat-thread, .msg-send-fly, .msg-ai-in, .btn-send-swoosh, #caption::after, .mood-island, .mood-island-compact, .mood-island-expanded, .mood-island-bar { animation: none !important; transition: none !important; filter: none !important; }
       #splash { display: none; }
     }
-    /* HP lemah (kelas `hemat`): tanpa logo pembuka, gelombang diam, dan bayangan berfilter yang dihitung ulang tiap frame.
-       Gerak yang memberi tanda (sedang mendengar, Nuvo mengetik) tetap ada. */
     .hemat #splash { display: none; }
     .hemat .wave-idle .wave-bar { animation: none !important; }
-    /* Lingkaran ikon mic berdenyut pelan: ajakan mengetuk, berhenti di HP lemah & "kurangi gerakan" */
     @keyframes ajakKetuk { 0% { box-shadow: 0 0 0 0 rgba(255, 255, 255, 0.55); } 70%, 100% { box-shadow: 0 0 0 10px rgba(255, 255, 255, 0); } }
     .ajak-ikon { animation: ajakKetuk 2s ease-out infinite; }
     .hemat .ajak-ikon { animation: none; }
@@ -373,7 +351,6 @@
   <script src="splash.js"></script>
 
   <div id="workspace" class="min-h-dvh md:flex bg-light-surface dark:bg-dark-surface">
-  <!-- Sidebar: saved sessions (this device only) + settings (auto-active on desktop) -->
   <div id="drawer-backdrop" class="fixed inset-0 z-[48] bg-black/40 opacity-0 pointer-events-none transition-opacity duration-surface-enter md:hidden"></div>
   <aside id="drawer" aria-label="Riwayat curhat" class="fixed inset-y-0 left-0 z-[49] w-[86vw] max-w-sm -translate-x-full transition-transform duration-surface-enter ease-surface-enter flex flex-col bg-light-surface dark:bg-dark-surface-container-low text-light-on-surface dark:text-dark-on-surface shadow-[8px_0_40px_-20px_rgba(11,33,73,0.45)] md:sticky md:top-0 md:translate-x-0 md:w-72 lg:w-80 md:max-w-none md:shrink-0 md:h-dvh md:z-10 md:rounded-none md:shadow-none md:bg-light-surface-container-low dark:md:bg-dark-surface-container-low md:border-r md:border-light-outline-variant dark:md:border-dark-outline-variant">
     <div class="flex items-center justify-between px-5 pt-5 pb-4 md:hidden">
@@ -412,7 +389,6 @@
     </div>
   </aside>
 
-  <!-- Pengaturan: lembar bawah di HP, kartu di tengah di desktop -->
   <div id="settings" class="fixed inset-0 z-50" aria-hidden="true" role="dialog" aria-modal="true" aria-labelledby="settings-title">
     <div id="settings-backdrop" class="absolute inset-0 bg-black/40"></div>
     <div class="settings-panel absolute inset-x-0 bottom-0 max-h-[88dvh] overflow-y-auto overscroll-contain md:inset-auto md:left-1/2 md:top-1/2 md:-translate-x-1/2 md:-translate-y-1/2 md:w-[29rem] rounded-t-[2rem] md:rounded-[2rem] bg-light-surface dark:bg-dark-surface-container-low text-light-on-surface dark:text-dark-on-surface px-6 pt-4 pb-7 shadow-2xl">
@@ -441,7 +417,6 @@
             <span class="absolute top-0.5 left-0.5 w-5 h-5 rounded-full bg-white shadow"></span>
           </button>
         </div>
-        <!-- Suara Nuvo: pilihan karakter suara (icon-based) & kecepatan bicara -->
         <details class="stats group rounded-2xl bg-light-surface-container-lowest dark:bg-dark-surface-container">
           <summary class="flex cursor-pointer list-none items-center gap-3 px-4 py-3">
             <span class="material-symbols-outlined text-[22px] text-light-secondary dark:text-dark-secondary">record_voice_over</span>
@@ -511,7 +486,6 @@
     </div>
   </div>
 
-  <!-- Persetujuan: poinnya diisi dari api.js (satu sumber dengan versi yang dicatat server) -->
   <div id="persetujuan" aria-hidden="true" role="dialog" aria-modal="true" aria-labelledby="setuju-judul">
     <div class="absolute inset-0 bg-black/40"></div>
     <div class="konf-panel bg-light-surface dark:bg-dark-surface-container-low text-light-on-surface dark:text-dark-on-surface shadow-2xl">
@@ -528,7 +502,6 @@
     </div>
   </div>
 
-  <!-- Konfirmasi hapus permanen (dipakai app.js: tanya()) -->
   <div id="konfirmasi" aria-hidden="true" role="alertdialog" aria-modal="true" aria-labelledby="konf-judul" aria-describedby="konf-pesan">
     <div class="absolute inset-0 bg-black/40" data-batal></div>
     <div class="konf-panel bg-light-surface dark:bg-dark-surface-container-low text-light-on-surface dark:text-dark-on-surface shadow-2xl">
@@ -543,7 +516,6 @@
   </div>
 
   <div id="app-shell" class="min-h-dvh w-full md:flex-1 md:min-w-0 flex flex-col justify-between bg-light-surface dark:bg-dark-surface" data-stitch-vh="min-h-[884px]===min-h-screen">
-    <!-- Header: mobile compact, desktop 3-column (Keluh logo left, Dynamic Island center, New & Settings right) -->
     <header class="sticky top-0 z-20 flex items-center justify-between md:grid md:grid-cols-[1fr_auto_1fr] md:items-center gap-3 px-page-margin md:px-6 lg:px-8 py-gutter-md md:py-4 bg-light-surface dark:bg-dark-surface">
       <div class="flex items-center gap-gutter-sm md:gap-2.5 lg:gap-3 md:justify-self-start">
         <button id="btn-menu" type="button" aria-label="Buka riwayat curhat" aria-controls="drawer" aria-expanded="false" class="w-10 h-10 -ml-2 rounded-full outline-none focus-visible:ring-2 focus-visible:ring-light-primary/40 flex items-center justify-center text-light-on-surface-variant dark:text-dark-on-surface-variant hover:bg-light-surface-container dark:hover:bg-dark-surface-container transition-colors duration-state-change">
@@ -551,7 +523,6 @@
         </button>
       </div>
 
-      <!-- Dynamic Island: Suara Nuvo (pilihan cewek/cowok berbasis ikon & kecepatan bicara) -->
       <div class="hidden md:flex md:justify-self-center items-center justify-center">
         <div class="mood-island-anchor">
           <div id="mood-island" class="mood-island" tabindex="0" role="region" aria-label="Pengaturan suara Nuvo">
@@ -634,16 +605,13 @@
       </div>
     </header>
 
-    <!-- Main Direct Curhat Space -->
     <main class="flex-1 flex flex-col px-page-margin md:px-10 pt-gutter-md pb-gutter-md gap-gutter-lg">
-      <!-- Center Voice-First Stage (Bar only, no box/modal, no button text) -->
       <section id="voice-stage" class="smooth-stage flex-1 flex flex-col justify-center items-center text-center">
         <div class="voice-shift flex flex-col items-center gap-gutter-xl">
         <h1 id="welcome-heading" class="smooth-stage font-headline text-display-md-mobile md:text-display-md text-light-on-surface dark:text-dark-on-surface max-w-[300px] md:max-w-lg text-balance" data-design-text-token="display-md-mobile">
           Ceritain aja apa yang lagi kamu rasain.
         </h1>
 
-        <!-- Pure Central Audio Bar -->
         <div class="flex flex-col items-center gap-gutter-lg">
           <button id="btn-voice-toggle" type="button" aria-pressed="false" aria-label="Ketuk untuk mulai cerita lewat suara" class="smooth-stage px-gutter-lg py-gutter-md rounded-xl flex flex-col items-center justify-center gap-gutter-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary dark:focus-visible:ring-dark-primary active:scale-95">
             <div id="waveform" class="wave-idle flex items-center justify-center gap-2.5 md:gap-3 h-28 md:h-32" aria-hidden="true">
@@ -657,7 +625,6 @@
               <span class="wave-bar w-3 md:w-3.5 h-10 md:h-12 rounded-full bg-light-secondary dark:bg-dark-secondary"></span>
               <span class="wave-bar w-3 md:w-3.5 h-6 md:h-7 rounded-full bg-light-primary-container dark:bg-dark-primary"></span>
             </div>
-            <!-- Petunjuk yang terlihat: tanpa ini orang tidak tahu gelombangnya bisa diketuk. Hilang saat obrolan berjalan. -->
             <span id="petunjuk-ketuk" aria-hidden="true" class="smooth-stage inline-flex items-center gap-2 rounded-full pl-1.5 pr-4 py-1.5 bg-light-secondary dark:bg-dark-secondary text-light-on-secondary dark:text-dark-on-secondary font-label text-label-lg shadow-sm">
               <span class="ajak-ikon grid place-items-center w-8 h-8 rounded-full bg-white/20"><span class="material-symbols-outlined text-[20px]">mic</span></span>
               Ketuk untuk mulai cerita
@@ -669,17 +636,14 @@
           <button id="btn-stop-send" type="button" class="smooth-stage opacity-0 scale-90 pointer-events-none px-gutter-lg py-gutter-sm rounded-full bg-light-secondary dark:bg-dark-secondary text-light-on-secondary dark:text-dark-on-secondary font-label text-label-lg" data-design-text-token="label-lg">
             Aku udah lega
           </button>
-          <!-- e.g. on-device voice model download progress -->
           <p id="voice-status" role="status" class="min-h-[16px] font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant"></p>
         </div>
         </div>
       </section>
 
-      <!-- Conversation Thread (fades in smoothly once user speaks or types) -->
       <section id="chat-thread" class="smooth-stage hidden opacity-0 translate-y-2 w-full max-w-2xl lg:max-w-3xl mx-auto flex-1 flex flex-col gap-gutter-md pb-gutter-sm" aria-live="polite"></section>
     </main>
 
-    <!-- Quiet Bottom Text Input (minimizes & fades smoothly during voice input) -->
     <footer id="bottom-dock" class="smooth-stage sticky bottom-0 z-20 px-page-margin md:px-8 pt-gutter-sm pb-[max(0.5rem,env(safe-area-inset-bottom))] bg-light-surface dark:bg-dark-surface">
       <form id="text-form" class="w-full max-w-2xl lg:max-w-3xl mx-auto rounded-full bg-light-surface-container-lowest dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant pl-gutter-md md:pl-5 pr-gutter-xs md:pr-2 py-gutter-xs md:py-1.5 flex items-center gap-gutter-sm">
         <input id="text-input" type="text" placeholder="Atau ketik curhatanmu di sini..." class="flex-1 bg-transparent border-0 p-0 font-body text-body-md text-light-on-surface dark:text-dark-on-surface placeholder:text-light-on-surface-variant dark:placeholder:text-dark-on-surface-variant focus:ring-0">
@@ -694,9 +658,8 @@
   </div>
   </div>
 
-  <!-- nav bawah di luar #bottom-dock: dock ikut efek muncul (smooth-stage), nav harus diam saat pindah halaman -->
   <div id="nav-bawah" data-aktif="curhat"></div>
-  <script src="nav.js"></script><!-- paling awal: nav langsung jadi, tidak menunggu app.js -->
+  <script src="nav.js"></script>
   <script src="stt-local.js"></script>
   <script src="api.js"></script>
   <script src="hasil.js"></script>

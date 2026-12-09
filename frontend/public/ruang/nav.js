@@ -1,6 +1,3 @@
-// Nav bawah ruang curhat: Beranda | Curhat (tombol tengah menonjol) | Statistik.
-// Dipasang ke <div id="nav-bawah" data-aktif="beranda|curhat|statistik">.
-// Saat berpindah halaman, hanya konten di belakang navbar yang fade keluar -> masuk; navbar tetap paling depan.
 (function () {
   var html = document.documentElement;
   if (document.fonts && document.fonts.load) {
@@ -17,7 +14,6 @@
     sessionStorage.removeItem('keluh-nav-tiba');
   } catch (e) {}
 
-  // Judul bergaya wordmark "Keluh": tiap huruf font bergantian + sedikit miring (Beranda & Statistik).
   var GAYA = [['Shrikhand', 400, -6, 0], ['DynaPuff', 600, 6, -0.04], ['Caprasimo', 400, -4, 0.03], ['Gluten', 700, 7, -0.03]];
   [].forEach.call(document.querySelectorAll('[data-judul-hias]'), function (h) {
     var teks = h.textContent, n = 0;
@@ -33,7 +29,6 @@
     });
   });
 
-  // Munculkan konten belakang dengan halus: saat pindah antartab langsung 2x rAF (font sudah hangat) agar tanpa jeda kaku.
   function tampilkanIsi() {
     requestAnimationFrame(function () {
       requestAnimationFrame(function () { html.classList.add('halaman-siap'); });
@@ -54,7 +49,6 @@
   if (!wadah) return;
   var aktif = wadah.getAttribute('data-aktif');
 
-  // Ikon SVG bawaan agar navbar langsung terlukis di frame pertama (tidak pernah kedip menunggu font ikon).
   var IKON_SVG = {
     beranda: '<path d="M4 21V9l8-6 8 6v12h-6v-7h-4v7H4Z"/>',
     curhat: '<path d="M7 18V6h2v12H7Zm4 4V2h2v20h-2Zm-8-8v-4h2v4H3Zm12 4V6h2v12h-2Zm4-4v-4h2v4h-2Z"/>',
@@ -132,7 +126,6 @@
   });
   wadah.appendChild(nav);
 
-  // Tautan internal ruang di luar nav (mis. kartu Baterai mental di sidebar -> beranda.html) ikut transisi halus yang sama.
   document.addEventListener('click', function (e) {
     if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
     var a = e.target.closest && e.target.closest('a[href]');
@@ -147,7 +140,6 @@
     }
   });
 
-  // Datang dari penanda lama (keluh-nav-dari) bila ada
   var dari = -1;
   try {
     var asal = sessionStorage.getItem('keluh-nav-dari');
@@ -165,7 +157,6 @@
     }); });
   }
 
-  // Kembali lewat tombol back/forward (bfcache): pulihkan konten & posisi lingkaran aktif
   window.addEventListener('pageshow', function (e) {
     if (!e.persisted) return;
     sedangPindah = false;
@@ -179,7 +170,6 @@
     });
   });
 
-  // Halaman lain dimuat duluan di belakang layar, jadi pindahnya instan
   DAFTAR.forEach(function (d, i) {
     if (i === ke) return;
     var l = document.createElement('link');
@@ -187,7 +177,6 @@
     document.head.appendChild(l);
   });
 
-  // Keyboard HP terbuka (kolom ketik fokus, layar sentuh): sembunyikan nav sementara agar kolom ketik dekat keyboard
   var kolom = document.getElementById('text-input');
   var layarHp = matchMedia('(pointer: coarse), (max-width: 767px)');
   if (kolom) {

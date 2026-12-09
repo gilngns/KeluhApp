@@ -1,11 +1,4 @@
 #!/usr/bin/env bash
-# Pembaruan rutin Keluh App di VPS (dipanggil job "deploy" GitHub Actions; bisa juga dijalankan manual).
-# Pemasangan PERTAMA tetap lewat deploy/setup_vps.sh (Ollama, venv, Nginx, HTTPS). Skrip ini hanya:
-#   1. menyalin backend baru (tanpa menyentuh .env, .venv, dan model yang di-upload manual),
-#   2. memasang ulang dependensi Python HANYA bila requirements.txt berubah,
-#   3. mengganti frontend statis (frontend/out, dibangun di GitHub Actions),
-#   4. me-restart API lalu menunggu /api/health. Gagal sehat = job merah.
-# Jalankan sebagai root dari folder kiriman:  sudo bash deploy/update.sh
 set -euo pipefail
 
 SRC="$(cd "$(dirname "$0")/.." && pwd)"
@@ -39,7 +32,6 @@ if ! cmp -s "$SRC/deploy/systemd/echomirror-api.service" /etc/systemd/system/ech
   cp "$SRC/deploy/systemd/echomirror-api.service" /etc/systemd/system/
   systemctl daemon-reload
 fi
-# Konfigurasi Nginx di server sudah berisi domain + blok SSL dari certbot: TIDAK ditimpa di sini.
 
 log "Frontend"
 mkdir -p "$WEB_DIR"

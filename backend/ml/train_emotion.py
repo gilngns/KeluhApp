@@ -1,28 +1,3 @@
-"""Training model klasifikasi emosi suara EchoMirror dari dataset publik.
-
-Dataset yang didukung (unduh sendiri, lihat ml/README.md):
-  --ravdess  folder RAVDESS Audio_Speech_Actors_01-24   (24 aktor, 8 emosi)
-  --tess     folder TESS Toronto emotional speech set     (2 pembicara, 7 emosi)
-  --crema    folder CREMA-D AudioWAV (opsional)           (91 aktor, 6 emosi)
-
-Dataset Bahasa Indonesia (CC BY 4.0, Mendeley Data):
-  --indowave    IndoWaveSentiment, AA-EE-II-RR.wav      (10 aktor, 5 emosi; disappointed -> sad)
-  --indo-actor  subset Actor "Indonesian Emotional Speech…", {f|m}_NN_emosi.wav (2 aktor, 7 emosi)
-
-Contoh:
-  cd backend
-  python -m ml.train_emotion --ravdess data/ravdess --tess data/tess --augment
-  # gabungan: data Indonesia ikut dilatih, dievaluasi per pembicara
-  python -m ml.train_emotion --ravdess data/ravdess --crema data/crema --indowave data/indowave --indo-actor data/indo_actor --augment
-  # uji lintas bahasa murni: model final dilatih bahasa Inggris saja, diuji pada data Indonesia
-  python -m ml.train_emotion --ravdess data/ravdess --crema data/crema --indowave data/indowave --indo-actor data/indo_actor --augment --test-indo
-
-Evaluasi memakai StratifiedGroupKFold berdasarkan PEMBICARA, jadi skor yang dilaporkan
-adalah performa pada suara orang yang belum pernah didengar model (lebih jujur).
-Bila data Indonesia diberikan, metrics juga berisi "cross_lingual_id":
-  en_only  = dilatih data Inggris saja, diuji pada seluruh data Indonesia (selalu dihitung)
-  combined = mode gabungan, skor CV per pembicara khusus baris Indonesia (tidak ada pada --test-indo)
-"""
 from __future__ import annotations
 
 import argparse
@@ -52,15 +27,11 @@ RAVDESS_MAP = {"01": "neutral", "02": "neutral", "03": "happy", "04": "sad",
 TESS_MAP = {"neutral": "neutral", "happy": "happy", "sad": "sad", "angry": "angry", "fear": "fear",
             "disgust": "disgust", "ps": "surprise", "surprised": "surprise", "surprise": "surprise"}
 CREMA_MAP = {"NEU": "neutral", "HAP": "happy", "SAD": "sad", "ANG": "angry", "FEA": "fear", "DIS": "disgust"}
-# IndoWaveSentiment "File Naming Guidelines": 01 neutral, 02 happy, 03 surprise, 04 disgust, 05 disappointed
 INDOWAVE_MAP = {"01": "neutral", "02": "happy", "03": "surprise", "04": "disgust", "05": "sad"}
-# Indonesian Emotional Speech, README §3: nama emosi ada di akhir nama file
 INDO_ACTOR_MAP = {"neutral": "neutral", "happiness": "happy", "sadness": "sad", "fear": "fear",
                   "anger": "angry", "disgust": "disgust", "surprise": "surprise"}
 INDO_PREFIXES = ("indowave_", "indo_actor_")
 
-# Klip panjang (aktor Indonesia sampai 73 dtk) dipotong seperti saat serving (emotion.analyze memakai
-# jendela segment_seconds). Dibatasi per file agar satu rekaman panjang tidak mendominasi data.
 MAX_SEGMENTS_PER_FILE = 6
 
 
@@ -68,11 +39,10 @@ def is_indo(speaker: str) -> bool:
     return speaker.startswith(INDO_PREFIXES)
 
 
-# ----------------------------------------------------------------- dataset index
 def index_ravdess(root: Path):
     for p in sorted(root.rglob("*.wav")):
         parts = p.stem.split("-")
-        if len(parts) != 7 or parts[1] != "01":  # 01 = speech (bukan song)
+        if len(parts) != 7 or parts[1] != "01":
             continue
         lab = RAVDESS_MAP.get(parts[2])
         if lab:
@@ -98,21 +68,19 @@ def index_crema(root: Path):
 
 def index_indowave(root: Path):
     for p in sorted(root.rglob("*.wav")):
-        parts = p.stem.split("-")  # aktor-emosi-intensitas-ulangan, mis. 07-03-02-03
+        parts = p.stem.split("-")
         if len(parts) == 4 and parts[1] in INDOWAVE_MAP:
             yield p, INDOWAVE_MAP[parts[1]], f"indowave_{parts[0]}"
 
 
 def index_indo_actor(root: Path):
     for p in sorted(root.rglob("*.wav")):
-        tok = p.stem.split("_")  # {f|m}_{nomor}_{emosi}, mis. f_01_neutral
+        tok = p.stem.split("_")
         if len(tok) == 3 and tok[0] in ("f", "m") and tok[2] in INDO_ACTOR_MAP:
             yield p, INDO_ACTOR_MAP[tok[2]], f"indo_actor_{tok[0]}"
 
 
-# ------------------------------------------------------------------ features
 def _augment(y: np.ndarray, rng: np.random.Generator) -> list[np.ndarray]:
-    """Simulasi mikrofon laptop/HP: noise ringan + perubahan gain."""
     out = []
     sig = float(np.sqrt(np.mean(y**2)) + 1e-9)
     snr_db = rng.uniform(15, 30)
@@ -123,7 +91,6 @@ def _augment(y: np.ndarray, rng: np.random.Generator) -> list[np.ndarray]:
 
 
 def chunks(y: np.ndarray, sr: int = features.SR) -> list[np.ndarray]:
-    """Klip ≤ 2 jendela dipakai utuh (RAVDESS/CREMA/IndoWave); klip lebih panjang dipotong per jendela."""
     win = settings.segment_seconds
     if y.size <= 2 * win * sr:
         return [y]
@@ -135,7 +102,6 @@ def chunks(y: np.ndarray, sr: int = features.SR) -> list[np.ndarray]:
 
 
 def _featurize(path: Path, augment: bool, seed: int):
-    """Kembalikan daftar (vektor fitur, is_augmented) untuk satu file."""
     try:
         y = peak_normalize(trim_silence(decode_file(path, features.SR)))
     except Exception as exc:
@@ -168,7 +134,6 @@ def build_matrix(items, augment: bool, n_jobs: int):
     return np.asarray(X, np.float32), np.asarray(y), np.asarray(g), np.asarray(is_aug)
 
 
-# ------------------------------------------------------------------ models
 def candidates(seed: int):
     return {
         "random_forest": make_pipeline(
@@ -185,7 +150,6 @@ def candidates(seed: int):
 
 
 def cross_validate(model_factory, X, y, g, is_aug, folds: int, seed: int, verbose: bool = True):
-    """CV per pembicara. Sampel augmentasi hanya dipakai di fold TRAIN, tidak pernah di TEST."""
     n_groups = len(set(g))
     k = max(2, min(folds, n_groups))
     cv = StratifiedGroupKFold(n_splits=k, shuffle=True, random_state=seed)
@@ -204,7 +168,6 @@ def cross_validate(model_factory, X, y, g, is_aug, folds: int, seed: int, verbos
 
 
 def lang_score(y_true, y_pred) -> dict:
-    """Skor pada subset bahasa Indonesia. Macro-F1 hanya atas emosi yang ada di data uji."""
     labels = sorted(set(y_true))
     return {
         "accuracy": round(float(accuracy_score(y_true, y_pred)), 4),
@@ -233,12 +196,10 @@ def build_parser() -> argparse.ArgumentParser:
 
 
 def parse_args(argv=None) -> argparse.Namespace:
-    """Dipakai CLI dan notebook, supaya opsi keduanya sama persis."""
     return build_parser().parse_args(argv)
 
 
 def collect(args) -> list[tuple[Path, str, str]]:
-    """Daftar (path, label, pembicara) dari semua dataset yang diminta."""
     items = []
     if args.ravdess: items += list(index_ravdess(args.ravdess))
     if args.tess: items += list(index_tess(args.tess))
@@ -262,12 +223,10 @@ def collect(args) -> list[tuple[Path, str, str]]:
 
 
 def train(args, items, X, y, g, is_aug) -> dict:
-    """CV per pembicara untuk tiap kandidat, pilih terbaik, latih final, uji lintas bahasa, simpan.
-    Mengembalikan isi metrics.json (juga dipakai notebook untuk grafik)."""
     id_items = [it for it in items if is_indo(it[2])]
     train_items = [it for it in items if not (args.test_indo and is_indo(it[2]))]
     indo = np.array([is_indo(s) for s in g], dtype=bool)
-    tm = ~indo if args.test_indo else np.ones(len(X), dtype=bool)  # baris untuk CV + model final
+    tm = ~indo if args.test_indo else np.ones(len(X), dtype=bool)
     combined = bool(indo.any()) and not args.test_indo
 
     names = ["random_forest", "mlp"] if args.model == "auto" else [args.model]
@@ -303,7 +262,7 @@ def train(args, items, X, y, g, is_aug) -> dict:
     if indo.any():
         test = indo & ~is_aug
         if args.test_indo:
-            en_model = final  # model final memang hanya melihat data Inggris
+            en_model = final
         else:
             en_model = candidates(args.seed)[best]
             en_model.fit(X[~indo], y[~indo])

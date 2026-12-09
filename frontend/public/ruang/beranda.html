@@ -1,10 +1,7 @@
 <!DOCTYPE html><html lang="id"><head>
   <meta charset="UTF-8">
   <script>
-    // Ruang curhat hanya untuk HP. Di laptop/PC kembali ke landing, yang mengajak membukanya di HP.
-    // Kecuali dijalankan lokal (localhost): juri dan pengembang bisa mencobanya dari laptop.
     (function () {
-      // HP lemah (RAM <= 2 GB, <= 4 inti, atau mode hemat data): kelas `hemat` mematikan hiasan yang berat
       if ((navigator.deviceMemory || 8) <= 2 || (navigator.hardwareConcurrency || 8) <= 4 ||
         (navigator.connection && navigator.connection.saveData)) document.documentElement.classList.add('hemat');
       if (/^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname)) return;
@@ -22,7 +19,6 @@
   <link rel="icon" href="/favicon.svg" type="image/svg+xml">
   <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
   <script>
-    // Tema sebelum halaman tampil, supaya tidak berkedip putih di mode navy
     var h = document.documentElement; h.classList.add('tunggu-aset'); setTimeout(function () { h.classList.add('halaman-siap'); }, 800);
     try { var tema = localStorage.getItem('keluh-theme'); if (tema === 'blue' || tema === 'dark') document.documentElement.classList.add('dark'); } catch (e) {}
   </script>
@@ -36,7 +32,6 @@
     :root { --d-surface: #0B1C30; --d-surface-container: #152D4F; --d-surface-container-low: #102440; }
     .kartu { border-radius: 1.5rem; padding: 1.25rem 1.25rem 1.35rem; background: #FFFFFF; box-shadow: 0 1px 0 rgba(11, 28, 48, 0.04), 0 12px 32px -24px rgba(11, 33, 73, 0.35); }
     .dark .kartu { background: var(--d-surface-container-low); box-shadow: none; }
-    /* Baterai 5 segmen: badan + kutub kanan, tiap sel terisi sesuai persen */
     .batre { position: relative; flex: 1 1 0; min-width: 5.5rem; max-width: 15.5rem; height: 3.5rem; border-radius: 0.9rem; border: 2.5px solid #0F2D5C; padding: 4px; margin-right: 6px; display: grid; grid-template-columns: repeat(5, 1fr); gap: 3.5px; }
     @media (min-width: 480px) { .batre { height: 4.5rem; border-radius: 1.05rem; border-width: 3px; padding: 5px; gap: 5px; margin-right: 8px; } }
     .dark .batre { border-color: #9CC0FF; }
@@ -71,7 +66,6 @@
   </header>
 
   <main class="mx-auto w-full max-w-2xl px-4 md:px-6 pb-36 flex flex-col gap-4">
-    <!-- Lewat tengah malam: ajakan tidur, bukan larangan -->
     <section id="tengah-malam" hidden class="kartu flex items-center gap-3 !bg-light-tertiary-container dark:!bg-dark-surface-container">
       <img src="/maskot/mengantuk.webp" alt="" width="64" height="64" class="w-16 h-16 shrink-0">
       <p class="font-body text-[15px] leading-relaxed">Udah lewat tengah malam. Kalau bisa, tidur dulu yuk. Baterainya lebih cepat penuh kalau kamu istirahat, dan Nuvo masih ada besok.</p>

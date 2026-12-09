@@ -1,14 +1,3 @@
-"""Evaluasi kualitas deteksi distorsi + reframing pada curhatan berbahasa Indonesia.
-
-    cd backend
-    python -m scripts.eval_reframe                 # pakai LLM (Ollama harus jalan)
-    python -m scripts.eval_reframe --no-llm        # baseline: detektor kata kunci saja
-    python -m scripts.eval_reframe --model qwen2.5:1.5b
-    python -m scripts.eval_reframe --show          # tampilkan semua reframe untuk dibaca manusia
-
-Pakai ini setiap kali mengubah prompt/model, lalu bandingkan angkanya. Tambahkan kasus baru
-ke CASES dari curhatan nyata (yang sudah dianonimkan) supaya evaluasinya makin representatif.
-"""
 from __future__ import annotations
 
 import argparse
@@ -18,7 +7,6 @@ import urllib.error
 from app import reframe
 from app.config import settings
 
-# (transkrip, [(potongan kalimat unik, distorsi yang diharapkan), ...])
 CASES: list[tuple[str, list[tuple[str, str]]]] = [
     ("Aku selalu gagal kalau presentasi. Pasti dosen mikir aku bodoh.",
      [("selalu gagal", "overgeneralization"), ("dosen mikir", "mind_reading")]),
@@ -44,13 +32,10 @@ CASES: list[tuple[str, list[tuple[str, str]]]] = [
      [("Semua orang", "overgeneralization")]),
     ("Kalau presentasi besok jelek, aku bakal dipecat, terus nggak bisa bayar kos, hidupku tamat.",
      [("hidupku tamat", "catastrophizing")]),
-    # Netral: tidak boleh ada temuan
     ("Hari ini lumayan sibuk. Pagi kuliah, siang rapat organisasi, sorenya main futsal sama teman. Capek tapi seru.", []),
     ("Tadi aku ngobrol sama dosen soal tugas akhir. Masih banyak revisi, tapi beliau kasih arahan yang jelas.", []),
 ]
 
-# Set uji tertahan: JANGAN dipakai untuk menyusun pola kata kunci di distortions.py, supaya
-# angkanya tetap jujur. Kalau sebuah kasus di sini dipakai untuk tuning, pindahkan ke CASES.
 HELDOUT: list[tuple[str, list[tuple[str, str]]]] = [
     ("Gue udah ngelamar ke dua puluh perusahaan, belum ada yang manggil. Emang gue nggak bakal dapet kerja.",
      [("nggak bakal dapet kerja", "fortune_telling")]),
@@ -68,7 +53,6 @@ HELDOUT: list[tuple[str, list[tuple[str, str]]]] = [
      [("Tiap kali aku ngomong", "overgeneralization")]),
     ("Seharusnya aku udah bisa nyetir dari dulu. Umur segini masih minta dianterin, malu-maluin.",
      [("Seharusnya aku", "should_statements")]),
-    # Netral, sebagian sengaja memakai kata pemicu ("selalu", "harus", "pasti")
     ("Aku selalu sarapan sebelum berangkat kuliah. Pagi ini nasi uduk, terus naik motor ke kampus.", []),
     ("Besok aku harus bangun jam lima karena ada praktikum. Alarm sama baju udah aku siapin dari sekarang.", []),
     ("Ibu pasti udah sampai rumah, tadi berangkat jam empat. Nanti malam aku telepon buat nanya kabar.", []),

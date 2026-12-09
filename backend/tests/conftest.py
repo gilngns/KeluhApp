@@ -1,7 +1,6 @@
-"""Test tidak boleh memanggil ElevenLabs atau Groq sungguhan, walau shell pengembang punya API key."""
 import os
 
-os.environ["ECHO_STT_PROVIDER"] = "lokal"  # sebelum app diimpor: transkripsi di test selalu lokal (atau tiruan)
+os.environ["ECHO_STT_PROVIDER"] = "lokal"
 
 import dataclasses  # noqa: E402
 
@@ -18,6 +17,5 @@ def tanpa_elevenlabs(monkeypatch):
 
 @pytest.fixture(autouse=True)
 def tanpa_pemanasan_model(monkeypatch):
-    """Pemanasan model obrolan & kartu berjalan di thread latar: di test tidak boleh menyentuh Ollama sungguhan."""
     monkeypatch.setattr(sahut, "panaskan", lambda: None)
     monkeypatch.setattr(reframe, "warmup", lambda: None)

@@ -1,4 +1,3 @@
-"""Parser dataset & pemotongan klip di ml/train_emotion.py (tanpa audio asli)."""
 import numpy as np
 
 from app import features
@@ -19,7 +18,7 @@ def test_index_indowave(tmp_path):
     assert got == {
         "01-01-01-01.wav": ("neutral", "indowave_01"),
         "07-03-02-03.wav": ("surprise", "indowave_07"),
-        "02-05-01-02.wav": ("sad", "indowave_02"),  # disappointed -> sad
+        "02-05-01-02.wav": ("sad", "indowave_02"),
     }
 
 
@@ -37,8 +36,8 @@ def test_index_indo_actor_ignores_mfcc(tmp_path):
 
 def test_long_clips_are_cut_like_serving():
     sr = features.SR
-    assert len(T.chunks(np.zeros(4 * sr, np.float32))) == 1  # klip pendek dipakai utuh
-    segs = T.chunks(np.zeros(73 * sr, np.float32))  # aktor terpanjang 73 dtk
+    assert len(T.chunks(np.zeros(4 * sr, np.float32))) == 1
+    segs = T.chunks(np.zeros(73 * sr, np.float32))
     assert len(segs) == T.MAX_SEGMENTS_PER_FILE
     assert all(s.size == int(T.settings.segment_seconds * sr) for s in segs)
 
@@ -46,4 +45,4 @@ def test_long_clips_are_cut_like_serving():
 def test_lang_score_uses_only_present_labels():
     s = T.lang_score(np.array(["happy", "sad", "sad"]), np.array(["happy", "sad", "angry"]))
     assert s["n_test"] == 3 and abs(s["accuracy"] - 2 / 3) < 1e-3
-    assert abs(s["macro_f1"] - (1.0 + 2 / 3) / 2) < 1e-3  # "angry" tidak ikut dirata-rata
+    assert abs(s["macro_f1"] - (1.0 + 2 / 3) / 2) < 1e-3

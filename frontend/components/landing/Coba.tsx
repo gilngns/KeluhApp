@@ -3,7 +3,6 @@
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import MedanSuara, { PALET, type Mood } from "./MedanSuara";
 
-// Tiap suasana hati: ekspresi Nuvo saat menebak, ekspresi saat membalas, dan balasannya.
 const MOOD: Record<Mood, { nuvo: string; balasNuvo: string; balas: string }> = {
   netral: { nuvo: "mendengarkan", balasNuvo: "mendengarkan", balas: "Aku dengerin. Mau lanjut cerita lebih panjang?" },
   capek: { nuvo: "mengantuk", balasNuvo: "menyemangati", balas: "Kamu udah jalan jauh banget hari ini. Boleh kok berhenti sebentar." },
@@ -13,7 +12,6 @@ const MOOD: Record<Mood, { nuvo: string; balasNuvo: string; balas: string }> = {
   lega: { nuvo: "bahagia", balasNuvo: "bahagia", balas: "Ikut lega! Apa yang bikin harimu lebih ringan?" },
 };
 
-// Tebakan kasar dari kata kunci, cuma buat demo di halaman depan (balasan asli ada di ruang curhat).
 const KATA: [Mood, RegExp][] = [
   ["capek", /\b(cap[e]?k|cape|lelah|ngantuk|letih|burn ?out|penat|numpuk)/i],
   ["cemas", /\b(cemas|takut|khawatir|was-?was|deg-?degan|overthink|panik|gelisah|lolos)/i],
@@ -23,10 +21,8 @@ const KATA: [Mood, RegExp][] = [
 ];
 const tebak = (teks: string): Mood | null => KATA.find(([, re]) => re.test(teks))?.[0] ?? null;
 
-// pendek supaya muat 2 baris di HP; yang terakhir hanya tampil di layar lebar
 const SARAN = ["capek, kerjaan numpuk", "takut gagal", "kesel sama temen", "akhirnya lega", "sedih tanpa alasan"];
 
-/** Bagian "coba dulu": satu kalimat besar yang bisa diketik. Nuvo menebak rasanya, garis latar ikut berubah warna. */
 export default function Coba() {
   const [mood, setMood] = useState<Mood>("netral");
   const [teks, setTeks] = useState("");
@@ -38,8 +34,6 @@ export default function Coba() {
   const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
 
   useEffect(() => {
-    // muat semua ekspresi lebih dulu supaya pergantian Nuvo tidak berkedip, tapi baru saat bagian ini hampir terlihat
-    // (sebelumnya 1,5 dtk setelah halaman dibuka, ±120 KB walau pengunjung tidak menggulir sampai sini)
     const io = new IntersectionObserver(
       ([e]) => {
         if (!e.isIntersecting) return;
@@ -79,7 +73,6 @@ export default function Coba() {
     kirim(teks);
   };
 
-  // Mic: hanya membaca keras-lemah suara untuk menggerakkan garis. Tidak direkam, tidak dikirim ke mana pun.
   const cobaMic = async () => {
     if (micRef.current) return micRef.current.stop();
     if (!navigator.mediaDevices?.getUserMedia) return setMic("ditolak");

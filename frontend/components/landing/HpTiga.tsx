@@ -1,6 +1,3 @@
-// Dua iPhone melayang bertumpuk (gaya mockup iPhone 15): bingkai aluminium terang, bezel hitam tipis, Dynamic Island.
-// Layarnya HTML tiruan ruang curhat (ukuran ikut lebar HP lewat cqw), jadi bisa bergerak:
-// kiri = tampilan awal dengan bar suara bergerak; kanan = pesan terkirim, Keluh mengetik, balasan muncul, lalu pudar dan ulang.
 
 import type { ReactNode } from "react";
 
@@ -97,7 +94,6 @@ export default function HpTiga() {
   return (
     <div className="relative mx-auto aspect-[10/13] w-full">
       {HP.map((h, i) => (
-        // mengambang naik-turun, kedua HP tidak seirama
         <div key={i} role="img" aria-label={h.label} className={`hp3d nuvo-float absolute w-[58%] ${h.posisi}`} style={{ animationDuration: `${6 + i}s`, animationDelay: `${-i * 2.4}s` }}>
           <div className="hp3d-badan">
             <span aria-hidden="true" className="hp3d-tombol left-[-3px] top-[17%] h-[5%]" />

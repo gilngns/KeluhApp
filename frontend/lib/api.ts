@@ -1,7 +1,5 @@
-// API untuk halaman Next (/tentang/). Ruang curhat punya sambungannya sendiri: public/ruang/api.js.
 import type { About } from "./types";
 
-// Produksi: kosong (frontend & API satu domain lewat Nginx). Dev: http://localhost:8000
 const BASE = (process.env.NEXT_PUBLIC_API_BASE ?? "").replace(/\/$/, "");
 
 export class ApiError extends Error {

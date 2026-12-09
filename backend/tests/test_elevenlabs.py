@@ -1,4 +1,3 @@
-"""Penyedia suara ElevenLabs: tanpa jaringan (urlopen dipalsukan)."""
 import dataclasses
 import io
 import json
@@ -34,7 +33,7 @@ def eleven(monkeypatch):
 
     def fake_urlopen(req, timeout):
         calls.append(req)
-        return _Resp(b"\x00\x01" * 2400)  # 0,1 dtk PCM 24 kHz
+        return _Resp(b"\x00\x01" * 2400)
 
     monkeypatch.setattr(voice.urllib.request, "urlopen", fake_urlopen)
     return calls
@@ -60,7 +59,7 @@ def test_speak_sends_reply_text_only_and_returns_wav(eleven):
     assert req.full_url.startswith("https://api.elevenlabs.io/v1/text-to-speech/suara123")
     assert "output_format=pcm_24000" in req.full_url
     assert req.get_header("Xi-api-key") == "kunci-uji"
-    assert body["text"] == "Wajar kok kamu capek"  # tanda "~" dibuang
+    assert body["text"] == "Wajar kok kamu capek"
     assert body["language_code"] == "id"
     assert body["voice_settings"] == voice.GAYA_SUARA["sedih"]
     with wave.open(io.BytesIO(wav)) as w:
@@ -72,7 +71,7 @@ def test_fixed_sentences_cached(eleven):
     assert voice.tts_speak(k) == voice.tts_speak(k)
     assert len(eleven) == 1
     voice.tts_speak({**k, "tetap": False})
-    assert len(eleven) == 2  # kalimat dari curhatan tidak pernah disimpan
+    assert len(eleven) == 2
 
 
 def test_multilingual_model_skips_language_code(eleven, monkeypatch):
@@ -103,7 +102,7 @@ def test_v3_sends_whole_message_once(eleven, monkeypatch):
     monkeypatch.setattr(voice, "settings", dataclasses.replace(voice.settings, elevenlabs_model="eleven_v3"))
     assert voice.satu_panggilan()
     wav = voice.tts_pesan(_pesan("senang", "netral", "hangat"))
-    assert wav.endswith(bytes(int(24_000 * 0.6) * 2))  # hening di akhir
+    assert wav.endswith(bytes(int(24_000 * 0.6) * 2))
     body = json.loads(eleven[0].data)
     assert len(eleven) == 1 and body["model_id"] == "eleven_v3" and body["language_code"] == "id"
     assert body["text"].startswith("[laughs]")

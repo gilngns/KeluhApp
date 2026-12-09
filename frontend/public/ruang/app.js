@@ -22,12 +22,10 @@
   var defaultHeading = welcomeHeading.textContent.trim();
 
   var isRecording = false;
-  var sibuk = false; // satu cerita diproses pada satu waktu
+  var sibuk = false;
 
-  // Penjaga di perangkat: kartu bantuan tetap muncul walau server tidak bisa dihubungi. Server memeriksa lebih teliti.
   var crisisWords = /bunuh diri|mau mati|pengen mati|ingin mati|akhiri hidup|mengakhiri hidup|menyakiti diri|nyakitin diri|self.?harm|suicide|\bbun ?dir\b|bnh diri|unalive|gantung diri|minum racun|potong nadi|\bkms\b/i;
 
-  // Two themes: white (default) and deep navy (`dark` class). An old saved 'dark' value maps to navy.
   function setTheme(blue) {
     htmlEl.classList.toggle('dark', blue);
     themeSwitch.setAttribute('aria-checked', blue ? 'true' : 'false');
@@ -35,7 +33,6 @@
   }
   try { var saved = localStorage.getItem('keluh-theme'); setTheme(saved === 'blue' || saved === 'dark'); } catch (e) { setTheme(false); }
 
-  // Nuvo ingat cerita terakhir: bawaan nyala, bisa dimatikan di Pengaturan
   var KUNCI_INGAT = 'keluh-app.ingat';
   var ingatSwitch = document.getElementById('ingat-switch');
   function bolehIngat() { try { return localStorage.getItem(KUNCI_INGAT) !== '0'; } catch (e) { return false; } }
@@ -53,7 +50,6 @@
     try { localStorage.setItem('keluh-theme', blue ? 'blue' : 'light'); } catch (e) {}
   });
 
-  // ---- Sidebar (otomatis aktif di desktop, drawer geser di HP) ----
   var desktopMQ = window.matchMedia('(min-width: 768px)');
   function isDesktop() { return desktopMQ.matches; }
   var workspace = document.getElementById('workspace');
@@ -90,7 +86,7 @@
   backdrop.addEventListener('click', function () { setDrawer(false); });
   document.addEventListener('keydown', function (e) {
     if (e.key !== 'Escape') return;
-    if (konfirmasi.classList.contains('is-open')) jawabKonfirmasi(false); // tutup dialog konfirmasi dulu, pengaturan tetap terbuka
+    if (konfirmasi.classList.contains('is-open')) jawabKonfirmasi(false);
     else if (settings.classList.contains('is-open')) setSettings(false);
     else if (moodIsland && (moodIsland.classList.contains('is-open') || moodIsland.classList.contains('is-hovered'))) {
       moodIsland.classList.remove('is-open', 'is-hovered');
@@ -99,7 +95,6 @@
     else if (!isDesktop() && !drawer.inert) setDrawer(false);
   });
 
-  // ---- Dynamic Island Statistik Mood (hover smooth + histeresis anti-kedip) ----
   if (moodIsland) {
     moodIsland.addEventListener('mouseenter', function () {
       if (hoverTimer) { clearTimeout(hoverTimer); hoverTimer = null; }
@@ -135,14 +130,13 @@
     });
   }
 
-  // ---- Pengaturan (lembar bawah / kartu) ----
   var settings = document.getElementById('settings');
   settings.inert = true;
   var lastFocus = null;
   function setSettings(open) {
     settings.classList.toggle('is-open', open);
     settings.setAttribute('aria-hidden', open ? 'false' : 'true');
-    settings.inert = !open; // tertutup = tidak bisa difokus/diklik selama fade-out
+    settings.inert = !open;
     if (open) {
       lastFocus = document.activeElement;
       if (!isDesktop() && !drawer.inert) setDrawer(false);
@@ -151,7 +145,6 @@
       lastFocus.focus();
     }
   }
-  // ---- Konfirmasi hapus permanen (pengganti confirm() bawaan browser) ----
   var konfirmasi = document.getElementById('konfirmasi');
   konfirmasi.inert = true;
   var konfJawab = null, konfFokus = null;
@@ -165,7 +158,6 @@
     if (konfFokus && document.contains(konfFokus)) konfFokus.focus();
     cb(ya);
   }
-  // tanya(pesan, label, lanjut): lanjut() hanya dipanggil bila pengguna menekan tombol hapus
   function tanya(pesan, label, lanjut) {
     if (konfJawab) jawabKonfirmasi(false);
     konfFokus = document.activeElement;
@@ -175,7 +167,7 @@
     konfirmasi.inert = false;
     konfirmasi.setAttribute('aria-hidden', 'false');
     konfirmasi.classList.add('is-open');
-    konfirmasi.querySelector('[data-batal].font-label').focus(); // fokus awal di Batal: aman kalau Enter tidak sengaja
+    konfirmasi.querySelector('[data-batal].font-label').focus();
   }
   konfirmasi.querySelectorAll('[data-batal]').forEach(function (el) {
     el.addEventListener('click', function () { jawabKonfirmasi(false); });
@@ -186,8 +178,6 @@
   document.getElementById('btn-settings-close').addEventListener('click', function () { setSettings(false); });
   document.getElementById('settings-backdrop').addEventListener('click', function () { setSettings(false); });
 
-  // ---- Saved sessions (localStorage, this device only) ----
-  // Shape: [{ id, title, updatedAt, messages: [{ role: 'user' | 'ai', text }] }], newest first.
   var STORE = 'keluh-sessions';
   var MAX_SESSIONS = 50;
   var sessions = [];
@@ -199,7 +189,6 @@
     try { localStorage.setItem(STORE, JSON.stringify(sessions)); } catch (e) { /* storage full or blocked: chat still works, just not saved */ }
   }
 
-  // Add a message to a session (creates the current one on first message) and move it to the top.
   function record(session, role, text, hasil) {
     if (!session) {
       session = { id: Date.now().toString(36) + Math.random().toString(36).slice(2, 6), title: text.slice(0, 60), updatedAt: 0, messages: [] };
@@ -214,11 +203,10 @@
     setTimeout(function () {
       if (isDesktop() || !drawer.inert) renderSessions();
       if (window.KeluhBaterai) KeluhBaterai.segarkan();
-    }, 520); // setelah animasi kirim (420 ms) supaya render sidebar/baterai tidak bikin patah
+    }, 520);
     return session;
   }
 
-  // Label kelompok tanggal untuk daftar riwayat
   function kelompok(ts) {
     var d = new Date(ts), now = new Date();
     var hari = function (x) { return new Date(x.getFullYear(), x.getMonth(), x.getDate()).getTime(); };
@@ -256,7 +244,7 @@
       if (active) open.setAttribute('aria-current', 'true');
       var title = document.createElement('span');
       title.className = 'block truncate font-body text-body-md font-semibold';
-      title.textContent = s.title; // user text: textContent only, never innerHTML
+      title.textContent = s.title;
       var last = s.messages[s.messages.length - 1];
       var meta = document.createElement('span');
       meta.className = 'mt-0.5 flex items-center gap-1.5 font-label text-label-sm font-normal text-light-on-surface-variant dark:text-dark-on-surface-variant';
@@ -294,7 +282,6 @@
     sessionList.appendChild(frag);
   }
 
-  // ---- Pengaturan suara Nuvo (karakter suara Cewek aktif / Cowok belum tersedia, & mode bicara Slow/Normal/Fast) ----
   var KUNCI_LAJU = 'keluh-app.suara-laju';
   var LABEL_LAJU = { slow: 'Slow', normal: 'Normal', fast: 'Fast' };
   function bacaLaju() {
@@ -372,12 +359,11 @@
       chatThread.style.opacity = '0';
       s.messages.forEach(function (m, i) {
         var sesudah = s.messages[i + 1];
-        if (m.role === 'user' && sesudah && sesudah.hasil && sesudah.hasil.obrolan) return; // salinan obrolan lama
+        if (m.role === 'user' && sesudah && sesudah.hasil && sesudah.hasil.obrolan) return;
         appendMessage(m.role, m.text, false, m.hasil && KeluhHasil.kartu(m.hasil));
       });
-      requestAnimationFrame(function () { chatThread.style.opacity = ''; }); // fade masuk (transisi opacity #chat-thread)
+      requestAnimationFrame(function () { chatThread.style.opacity = ''; });
     };
-    // obrolan lama memudar dulu, baru isi obrolan yang dipilih
     if (chatThread.classList.contains('hidden') || reduceMotionMQ.matches) return tampilkan();
     chatThread.style.opacity = '0';
     setTimeout(function () { if (current === s) tampilkan(); }, 200);
@@ -430,7 +416,6 @@
     }, 220);
   }
 
-  // Bubble pesan baru muncul halus dari bawah. Tanpa mengukur posisi (getBoundingClientRect) supaya tidak memaksa layout.
   function launchSendFly(bubble, wrapper) {
     bubble.style.opacity = '';
     wrapper.scrollIntoView({ behavior: 'smooth', block: 'end' });
@@ -456,7 +441,7 @@
     var p = document.createElement('p');
     p.textContent = text;
     if (isiKartu) {
-      bubble.className = 'w-full rounded-lg px-gutter-md py-gutter-lg bg-light-surface-container-lowest dark:bg-dark-surface-container border border-light-outline-variant dark:border-dark-outline-variant text-light-on-surface dark:text-dark-on-surface'; // kartu hasil: selebar layar, bukan gelembung
+      bubble.className = 'w-full rounded-lg px-gutter-md py-gutter-lg bg-light-surface-container-lowest dark:bg-dark-surface-container border border-light-outline-variant dark:border-dark-outline-variant text-light-on-surface dark:text-dark-on-surface';
       bubble.appendChild(isiKartu);
     } else {
       bubble.appendChild(p);
@@ -464,7 +449,7 @@
 
     wrapper.appendChild(bubble);
     chatThread.appendChild(wrapper);
-    var posisi = isiKartu ? 'start' : 'end'; // kartu dibaca dari atas, bukan langsung digulung ke ujungnya
+    var posisi = isiKartu ? 'start' : 'end';
 
     if (hiddenThread) {
       if (shouldAnimate && role === 'user') {
@@ -488,7 +473,6 @@
     return { bubble: bubble, teks: p };
   }
 
-  // ---- persetujuan: sebelum ini tidak ada yang direkam atau dikirim ----
   var persetujuan = document.getElementById('persetujuan');
   var centang = document.getElementById('setuju-centang');
   var tombolSetuju = document.getElementById('setuju-ya');
@@ -532,7 +516,6 @@
     });
   });
 
-  // ---- satu alur cerita: kirim → analisis → kartu hasil ----
   function tombolUlang(pesan, ulang) {
     var k = document.createElement('div');
     k.className = 'flex flex-col gap-gutter-sm';
@@ -552,7 +535,6 @@
     return k;
   }
 
-  // cerita: { teks } untuk tulisan, atau { obrolan, potongan } sesudah ngobrol dengan Nuvo
   function curhat(cerita, gelembung, sesi) {
     sibuk = true;
     var tunggu = appendMessage('ai', '', true);
@@ -561,19 +543,15 @@
       : KeluhHasil.nuvoTunggu('berpikir', 'Nuvo lagi membaca ceritamu');
     tunggu.teks.appendChild(nuvo);
     tunggu.bubble.parentElement.setAttribute('data-balasan', '');
-    // sapaan "aku dengerin dulu" selagi diproses; dipanggil langsung agar browser masih mengizinkan suara
-    // pengguna bisa pindah obrolan selagi menunggu
     var tampil = function () { return current === sesi && tunggu.bubble.isConnected; };
     var sid, analisis;
     var kirimCerita = cerita.obrolan
       ? cerita.obrolan.sesi.then(function (id) { sid = id; return KeluhAPI.selesai(id, cerita.potongan); })
       : KeluhAPI.sesiBaru().then(function (id) { sid = id; return KeluhAPI.tulis(id, cerita.teks, cerita.diajak); });
     kirimCerita.then(function (a) {
-      if (cerita.krisis) { a.crisis = true; a.support = a.support || cerita.krisis; } // terdengar saat mengobrol
+      if (cerita.krisis) { a.crisis = true; a.support = a.support || cerita.krisis; }
       analisis = a;
       if (a.luar_curhat || a.pendek) {
-        // di luar curhat: dibalas singkat tanpa kartu. Terlalu pendek: Nuvo minta cerita lagi, tulisan
-        // berikutnya digabung dengan yang ini (sekali saja).
         KeluhAPI.akhiri(sid).catch(function () {});
         tertunda = a.pendek ? { sesi: sesi, teks: cerita.teks, diajak: true } : { sesi: null, teks: '' };
         tunggu.teks.textContent = a.balasan;
@@ -594,7 +572,7 @@
       tunggu.teks.textContent = '';
       tunggu.bubble.textContent = '';
       if (darurat) tunggu.bubble.appendChild(KeluhHasil.kartuDukungan(analisis && analisis.support));
-      if (e.status === 422 || e.status === 400) { // rekaman ditolak: mengirim ulang tidak akan menolong
+      if (e.status === 422 || e.status === 400) {
         var p = document.createElement('p');
         p.textContent = e.message;
         tunggu.bubble.appendChild(p);
@@ -607,7 +585,7 @@
 
     function lanjutkan(a) {
       analisis = a;
-      if (a.crisis) KeluhHasil.diam(); // bantuan darurat tampil tanpa suara sapaan
+      if (a.crisis) KeluhHasil.diam();
       tunggu.teks.appendChild(nuvo.pose('berpikir', 'Sebentar ya, Nuvo lagi mikir'));
       if (a.crisis && tampil()) tunggu.bubble.insertBefore(KeluhHasil.kartuDukungan(a.support), tunggu.teks);
       return KeluhAPI.reframe(sid).then(function (rf) {
@@ -615,22 +593,18 @@
         if (h.krisis) KeluhHasil.diam();
         h.obrolan = !!cerita.obrolan;
         KeluhHasil.catatMomen(h.t, h.skor, h.obrolan && a.vocal && a.vocal.recorded, h.perasaan, h.topik);
-        // obrolan suara: yang disimpan di perangkat hanya kartunya, bukan salinan obrolan
         var dilihat = current, terlihat = tampil();
         var tersimpan = record(sesi, 'ai', (h.obrolan && h.ringkasan) || h.inti || h.catatan, h);
         if (terlihat) sesi = tersimpan;
-        else current = dilihat; // pengguna sudah pindah obrolan: jangan ditarik kembali
+        else current = dilihat;
         if (!tampil()) return;
         if (!h.krisis) nuvo.pose('menyemangati', 'Hampir siap');
-        // tanpa suara: curhat tulisan cukup kartunya, obrolan suara sudah dibalas Nuvo selagi mengobrol
         tunggu.bubble.parentElement.remove();
         appendMessage('ai', '', true, KeluhHasil.kartu(h, sid, null));
       });
     }
   }
 
-  // Sapaan ("halo", "p") dibalas langsung di sini tanpa ke server. Tulisan lain dikirim ke server, yang memutuskan:
-  // di luar curhat (dibalas singkat), terlalu pendek (Nuvo minta cerita lagi, sekali), atau dibaca jadi kartu.
   var SAPAAN = /^(h+a+l+o+|h+a+i+|hi+|hey+|hei+|p+|tes+|test|ping|permisi|misi|assalamu'?alaikum|ass?alamualaikum|selamat (pagi|siang|sore|malam)|pagi|siang|sore|malam|nuvo)( nuvo| juga| semua)?[!?.,\s]*$/i;
   var SAPA_BALIK = 'Halo juga! Lagi kepikiran apa hari ini? Ceritain aja, aku dengerin.';
   var tertunda = { sesi: null, teks: '' };
@@ -670,14 +644,12 @@
     caption.classList.toggle('opacity-0', !active);
   }
 
-  // Rekam saja (stt-local.js); server yang menyalin. Layanan suara bawaan browser sengaja tidak dipakai:
-  // ia mengirim suara ke pihak ketiga dan menyaring kata kasar.
-  var obrolan = null; // obrolan suara yang sedang berjalan
+  var obrolan = null;
   var DENGAR = caption.textContent.trim();
   var voiceStatus = document.getElementById('voice-status');
   function keterangan(teks) {
     caption.textContent = teks;
-    caption.classList.toggle('berisi', teks !== DENGAR); // titik "mendengarkan" tidak menempel pada kalimat
+    caption.classList.toggle('berisi', teks !== DENGAR);
   }
   function setVoiceStatus(msg) { voiceStatus.textContent = msg || ''; }
 
@@ -695,7 +667,6 @@
     bicara: 'Nuvo lagi ngomong'
   };
 
-  // Cerita terakhir (3 hari) dari riwayat di perangkat ini -> { teks, kapan } atau null
   var KAPAN = ['tadi', 'kemarin', 'dua hari lalu', 'tiga hari lalu'];
   function ceritaTerakhir() {
     if (!bolehIngat()) return null;
@@ -706,29 +677,27 @@
         var h = pesan[j].hasil;
         if (!h || typeof h.t !== 'number') continue;
         var selisih = Math.round((hari(Date.now()) - hari(h.t)) / 864e5);
-        if (selisih < 0 || selisih > 3) return null; // riwayat urut terbaru: yang lebih lama tidak perlu dicek
-        if (h.krisis || !h.ringkasan) return null; // cerita yang sangat berat tidak diungkit otomatis
+        if (selisih < 0 || selisih > 3) return null;
+        if (h.krisis || !h.ringkasan) return null;
         return { teks: h.ringkasan, kapan: KAPAN[selisih] };
       }
     }
     return null;
   }
 
-  // satu giliran: kirim ucapan, lalu putar balasan Nuvo
   function giliran(ruang, ucapan, draf) {
     var jalan = ruang.sesi.then(function (id) {
       var biasa = function () { return KeluhAPI.sahut(id, ucapan); };
       if (!draf) return biasa();
       return draf.then(function (h) { return h && h.draf ? KeluhAPI.pakai(id, h.draf).catch(biasa) : biasa(); });
     }).then(function (r) {
-      var nomor = ++ruang.nomor; // sudah ada balasan: salinan ucapan yang datang terlambat tidak menimpanya
-      if (obrolan !== ruang) return null; // dibatalkan
+      var nomor = ++ruang.nomor;
+      if (obrolan !== ruang) return null;
       if (r.user) ruang.pesan.push(r);
-      if (r.crisis) { ruang.krisis = r.support; setTimeout(akhiriObrolan, 0); return null; } // langsung ke bantuan
-      if (ruang.tutup || !r.text) return null; // tidak terdengar apa-apa
+      if (r.crisis) { ruang.krisis = r.support; setTimeout(akhiriObrolan, 0); return null; }
+      if (ruang.tutup || !r.text) return null;
       return {
         putar: function () {
-          // tulisannya muncul bersamaan dengan suaranya, bukan sebagai tahap tersendiri
           return KeluhHasil.sahut(r, function () { if (obrolan === ruang) keterangan(r.text); }).then(function () {
             if (r.done) akhiriObrolan(); else if (ruang.nomor === nomor) keterangan(DENGAR);
           });
@@ -742,10 +711,9 @@
     return jalan;
   }
 
-  // selagi pengguna bicara: server menyalin dan menyiapkan jawaban di belakang layar
   function tangkap(ruang, potongan, balas) {
     return ruang.sesi.then(function (id) { return KeluhAPI.cicil(id, potongan, balas); })
-      .catch(function () { return null; }); // gagal: giliran tetap dikirim utuh seperti biasa
+      .catch(function () { return null; });
   }
 
   function startVoice() {
@@ -755,7 +723,7 @@
     }
     denganPersetujuan(function () {
       KeluhHasil.henti();
-      KeluhHasil.siapkanSahut(); // selagi masih dalam klik pengguna, agar balasannya boleh diputar
+      KeluhHasil.siapkanSahut();
       var terakhir = ceritaTerakhir();
       var sesi = KeluhAPI.sesiBaru().then(function (id) {
         if (!terakhir) return id;
@@ -787,7 +755,6 @@
     if (ruang) ruang.sesi.then(KeluhAPI.akhiri).catch(function () {});
   }
 
-  // "Aku udah lega": langsung ke kartu ringkasan; obrolannya tidak ditampilkan lagi
   function akhiriObrolan() {
     var ruang = obrolan;
     if (!ruang || ruang.tutup) return;
@@ -832,7 +799,7 @@
   textForm.addEventListener('submit', function (e) {
     e.preventDefault();
     if (!send(textInput.value)) return;
-    textInput.blur(); // tutup keyboard HP setelah terkirim
+    textInput.blur();
     welcomeHeading.classList.remove('opacity-30', 'scale-95');
     btnVoiceToggle.classList.remove('opacity-30', 'scale-90');
     if (sendArrow && !reduceMotionMQ.matches) {
@@ -844,7 +811,6 @@
 
   btnClear.addEventListener('click', newChat);
 
-  // Satu service worker untuk seluruh situs (/sw.js). Pendaftaran lama khusus /ruang/ dicabut.
   if ('serviceWorker' in navigator) {
     window.addEventListener('load', function () {
       navigator.serviceWorker.getRegistrations().then(function (daftar) {

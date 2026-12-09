@@ -1,29 +1,20 @@
-# Python
 __pycache__/
 *.pyc
 .venv/
 .pytest_cache/
 backend/.env
 
-# Dataset (jangan di-commit; unduh sendiri, lihat backend/ml/README.md)
 backend/data/*
-# Dataset dan eksperimen sudah tidak dipakai; ringkasan hasilnya di docs/RISET.md.
 
-# Model: commit emotion.joblib jika < 50 MB agar juri bisa langsung menjalankan.
-# Jika lebih besar, gunakan Git LFS atau GitHub Release.
 
-# Sisa layanan suara F5 lokal (sudah dihapus dari repo): model 1,3 GB bisa masih ada di laptop
 tts/
 
-# Frontend
 frontend/node_modules/
 frontend/.next/
 frontend/out/
 frontend/*.tsbuildinfo
 frontend/.env.local
 
-# Rekaman suara tidak boleh masuk repo publik. Berkas audio yang sudah dilacak
-# tidak terpengaruh; untuk menambah aset audio baru yang memang boleh publik, pakai `git add -f` dengan sadar.
 *.wav
 *.mp3
 !frontend/public/suara/*.mp3
@@ -37,12 +28,9 @@ frontend/.env.local
 *.3gp
 *.amr
 
-# Sistem
 .DS_Store
 *.log
 
-# Arsip lokal (catatan internal, notebook, video). Tidak ikut ke GitHub.
 _arsip/
 
-# Catatan kerja lokal (bukan dokumentasi produk)
 CLAUDE.md

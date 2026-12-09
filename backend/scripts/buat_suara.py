@@ -1,8 +1,3 @@
-"""Buat rekaman balasan Nuvo yang belum ada (frontend/public/suara/) lewat ElevenLabs, lalu periksa dengan Whisper.
-
-Jalankan dari backend/:  python -m dotenv -f .env run python -m scripts.buat_suara  (pakai python dari .venv)
-Hanya teks baku di app/sahut.py yang dikirim. Rekaman yang salinannya jauh dari teksnya dicoba ulang sekali.
-"""
 from __future__ import annotations
 
 import difflib
@@ -40,8 +35,6 @@ def baca(path: Path) -> np.ndarray:
 
 
 def pangkas(path: Path) -> None:
-    """Eleven v3 kadang menambah desah atau bunyi sesudah kalimat selesai: potong sesudah ucapan terakhir.
-    Bunyi yang muncul sesudah jeda lebih dari 1,2 detik dianggap bukan bagian kalimatnya."""
     y = baca(path)
     bagian = get_speech_timestamps(y, VadOptions(threshold=0.4, min_silence_duration_ms=250, speech_pad_ms=60))
     if not bagian:

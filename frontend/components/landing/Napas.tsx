@@ -2,7 +2,6 @@
 
 import { useEffect, useRef, useState } from "react";
 
-// Pola napas 4-4-6: tarik, tahan, hembuskan. Tiga putaran cukup buat menurunkan tempo.
 const FASE = [
   { id: "tarik", teks: "Tarik napas", detik: 4, skala: 1 },
   { id: "tahan", teks: "Tahan", detik: 4, skala: 1 },
@@ -10,7 +9,6 @@ const FASE = [
 ] as const;
 const PUTARAN = 3;
 
-/** Latihan napas bareng Nuvo: lingkaran mengembang dan mengempis mengikuti fase, Nuvo ikut di tengahnya. */
 export default function Napas() {
   const [jalan, setJalan] = useState(false);
   const [f, setF] = useState(0);

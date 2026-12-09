@@ -1,9 +1,3 @@
-"""Penyimpanan sesi 100% di RAM, dengan TTL dan penghapusan permanen.
-
-Tidak ada database, tidak ada file. Audio mentah tidak pernah disimpan di sesi:
-hanya hasil analisis (transkrip + skor) yang hidup sampai pengguna menekan
-"Akhiri Sesi" atau TTL habis.
-"""
 from __future__ import annotations
 
 import secrets
@@ -19,25 +13,22 @@ class Session:
     id: str
     created: float = field(default_factory=time.time)
     touched: float = field(default_factory=time.time)
-    consent: dict | None = None  # {"version", "at"}: persetujuan mengirim audio (lihat app/consent.py)
+    consent: dict | None = None
     transcript: dict | None = None
     vocal: dict | None = None
     reframe: dict | None = None
     mirror: dict | None = None
     crisis: bool = False
-    # Pesan untukmu: {"status", "sentences": [{"emosi","teks"}], "total", "audio": [bytes WAV per kalimat]}.
-    # Audio hanya di RAM, tidak pernah ditulis ke disk, ikut terhapus di wipe().
     voice: dict | None = None
-    # obrolan dengan Nuvo: (teks, segmen, PCM int16) tiap giliran cerita; hanya di RAM
     giliran: list = field(default_factory=list)
-    obrolan: list = field(default_factory=list)  # (ucapan, jawaban Nuvo): ingatan obrolan, hanya di RAM
-    terpakai: dict = field(default_factory=dict)  # rekaman balasan -> sudah berapa kali diputar
-    belum_disuarakan: tuple | None = None  # (jawaban, ucapan) yang suaranya belum diambil browser
-    draf: tuple | None = None  # (nomor, salinan, audio, tugas jawaban) yang disiapkan sebelum giliran selesai
+    obrolan: list = field(default_factory=list)
+    terpakai: dict = field(default_factory=dict)
+    belum_disuarakan: tuple | None = None
+    draf: tuple | None = None
     nomor_draf: int = 0
-    ingatan: tuple | None = None  # (ringkasan cerita terakhir, kapan) dari riwayat di perangkat pengguna
+    ingatan: tuple | None = None
     ingatan_dipakai: bool = False
-    tanpa_suara: bool = False  # hasil obrolan tidak dibuatkan pesan suara
+    tanpa_suara: bool = False
 
     def public(self) -> dict:
         return {
@@ -99,7 +90,6 @@ class SessionStore:
     def __len__(self) -> int:
         return len(self._data)
 
-    # ---------------------------------------------------------------- internal
     def _delete_locked(self, sid: str) -> bool:
         s = self._data.pop(sid, None)
         if s is None:

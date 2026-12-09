@@ -1,13 +1,10 @@
-// Particle morph splash: particles fly in to build the old logo, then swirl across and recolour into the new logo.
 (function () {
   var s = document.getElementById('splash');
   try {
     var mode = localStorage.getItem('keluh-theme');
-    if (mode === 'blue' || mode === 'dark') document.documentElement.classList.add('dark'); // old 'dark' value -> blue
+    if (mode === 'blue' || mode === 'dark') document.documentElement.classList.add('dark');
   } catch (e) {}
-  // Muat gambar Nuvo + font ikon selagi splash/awan tampil, supaya setelahnya tidak ada yang muncul belakangan.
-  // Tetap jalan walau splash dilewati (datang lewat transisi nuvo). Paling lama 6 dtk, internet lambat tidak menahan app.
-  var hemat = document.documentElement.classList.contains('hemat'); // HP lemah, lihat nuvo-transisi.js
+  var hemat = document.documentElement.classList.contains('hemat');
   var GAMBAR = ['bahagia', 'berpikir', 'berselimut', 'headphone', 'lega', 'memeluk', 'mengantuk', 'mengintip', 'menyapa',
     'menyemangati', 'sedih'].map(function (n) { return '/maskot/' + n + '.webp'; })
     .concat(hemat ? '/media/nuvo-loading-diam.webp' : '/media/nuvo-loading.webp');
@@ -16,7 +13,6 @@
       return new Promise(function (ok) { var i = new Image(); i.onload = i.onerror = ok; i.src = u; });
     }).concat(new Promise(function (ok) {
       if (!document.fonts || !document.fonts.load) return ok();
-      // stylesheet ikon di index.html dimuat tertunda, jadi cek lagi tiap ada font selesai dimuat
       function cek() { document.fonts.load('24px "Material Symbols Outlined"', 'home').then(function (f) { if (f.length) ok(); }); }
       cek();
       document.fonts.addEventListener('loadingdone', cek);
@@ -25,14 +21,12 @@
   ]);
 
   if (!s) return;
-  // Logo pembuka cukup sekali per sesi aplikasi; pindah dari Beranda/Statistik ke Curhat tidak mengulangnya
   try {
     if (sessionStorage.getItem('keluh-ruang-splash')) return s.remove();
     sessionStorage.setItem('keluh-ruang-splash', '1');
   } catch (e) { /* mode privat: tampilkan saja */ }
-  // datang lewat transisi nuvo: animasi logo sudah diputar di tengah nuvo
   if (window.__keluhNuvoDatang || document.documentElement.classList.contains('nuvo-datang')) return s.remove();
-  if (hemat || matchMedia('(prefers-reduced-motion: reduce)').matches) return s.remove(); // animasi partikel berat di HP lemah
+  if (hemat || matchMedia('(prefers-reduced-motion: reduce)').matches) return s.remove();
 
   var done = false;
   function close() {
@@ -49,15 +43,13 @@
   var finalImg = s.querySelector('.logo-new');
   var word = s.querySelector('.wordmark');
 
-  var W = innerWidth, H = innerHeight; // ukuran saat mulai; semua koordinat partikel dihitung dari sini
+  var W = innerWidth, H = innerHeight;
 
-  var S = Math.round(Math.min(W * 0.62, 260));        // logo box size
+  var S = Math.round(Math.min(W * 0.62, 260));
   var cx = W / 2, cy = H / 2 - 30;
   var ox = cx - S / 2, oy = cy - S / 2;
   finalImg.style.width = finalImg.style.height = oldImg.style.width = oldImg.style.height = S + 'px';
 
-  // Ukuran layar bisa berubah sesudah skrip jalan (zoom browser baru diterapkan, jendela dimaksimalkan,
-  // HP diputar), jadi dicek tiap bingkai; kalau berubah, seluruh animasi digeser agar tetap di tengah.
   var dpr, vw, vh, dx, dy;
   function fit() {
     var d = Math.min(devicePixelRatio || 1, 1.5);
@@ -72,7 +64,6 @@
   }
   fit();
 
-  // Timeline (ms): particles gather -> detailed logo shown solid -> breaks into particles -> simple logo.
   var ASSEMBLE = 900, ASSEMBLE_JITTER = 350;
   var OLD_SOLID_AT = 1250, SWAP = 200;
   var MORPH_AT = 2050, MORPH = 1000, MORPH_WAVE = 380;
@@ -87,7 +78,6 @@
     });
   }
 
-  // Sample opaque pixels of a logo on a grid -> list of {x, y, r, g, b}.
   function sample(img, step) {
     var c = document.createElement('canvas');
     c.width = c.height = S;
@@ -103,11 +93,8 @@
     return pts;
   }
 
-  // Tadpole particle shape (unit size: head radius 1 at 0,0 facing +x).
-  // Head and tail as one path so each particle is a single fill (perf: thousands per frame).
   var BODY = new Path2D('M-0.77-0.64A1 1 0 1 1-0.77 0.64C-1.6 0.55-2.4 0.5-3.4 0.25C-2.4 0.05-1.6-0.4-0.77-0.64Z');
 
-  // Draw one tadpole at (x, y), facing its movement (vx, vy); when still it keeps facing `rest` (radians).
   function drawTadpole(c, x, y, vx, vy, rest, r, cr, cg, cb, phase) {
     var moving = vx * vx + vy * vy > 0.02;
     var ang = moving ? Math.atan2(vy, vx) + Math.sin(phase) * 0.25 : rest;
@@ -128,7 +115,6 @@
     var A = sample(imgs[0], step), B = sample(imgs[1], step);
     if (!A.length || !B.length) return close();
     var n = Math.max(A.length, B.length);
-    // Pair by angle around the centre so particles sweep around instead of crossing randomly.
     A = pad(A, n).sort(byAngle); B = pad(B, n).sort(byAngle);
 
     var R = Math.max(W, H) * 0.7, half = S / 2;
@@ -150,13 +136,11 @@
     var t0 = 0, resolved = false;
     var out = { x: 0, y: 0, r: 0, g: 0, b: 0, alpha: 0 }, prev = { x: 0, y: 0 };
 
-    // Where particle p is at time t (writes into o).
     function posAt(p, t, o) {
       var a = p.a, b = p.b, e, k;
       if (t < MORPH_AT) {
         e = easeOut(clamp01((t - p.d1) / ASSEMBLE));
         k = Math.sin(Math.PI * e) * 0.5;
-        // perpendicular push gives the incoming stream a curve
         o.x = p.sx + (a.x - p.sx) * e - (a.y - p.sy) / R * p.swirl * k;
         o.y = p.sy + (a.y - p.sy) * e + (a.x - p.sx) / R * p.swirl * k;
         o.r = a.r; o.g = a.g; o.b = a.b; o.alpha = e; o.rest = p.inAng;
@@ -166,7 +150,6 @@
         var dx = b.x - a.x, dy = b.y - a.y, len = Math.hypot(dx, dy) || 1;
         o.x = a.x + dx * e - dy / len * p.swirl * k * 0.6;
         o.y = a.y + dy * e + dx / len * p.swirl * k * 0.6;
-        // burst outward mid-flight, then pull back in
         o.x += (o.x - cx) * 0.35 * k; o.y += (o.y - cy) * 0.35 * k;
         o.r = a.r + (b.r - a.r) * e; o.g = a.g + (b.g - a.g) * e; o.b = a.b + (b.b - a.b) * e;
         o.alpha = 1; o.rest = e > 0 ? p.outAng : p.inAng;
@@ -181,7 +164,6 @@
       fit();
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
       ctx.clearRect(0, 0, vw, vh);
-      // Particles hide while the solid detailed logo is on screen, then take over again to transform.
       var vis = t < MORPH_AT
         ? 1 - clamp01((t - OLD_SOLID_AT) / SWAP)
         : clamp01((t - MORPH_AT) / SWAP) * (1 - clamp01((t - RESOLVE_AT - 150) / 450));
@@ -200,7 +182,7 @@
         finalImg.classList.add('show');
         setTimeout(function () { word.classList.add('show'); }, 150);
       }
-      if (t >= END_AT) return siap.then(close); // tunggu gambar & ikon siap (maks 6 dtk sejak dibuka)
+      if (t >= END_AT) return siap.then(close);
       requestAnimationFrame(frame);
     }
     requestAnimationFrame(frame);

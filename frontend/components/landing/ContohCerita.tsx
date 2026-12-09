@@ -1,7 +1,5 @@
 import HpTiga from "./HpTiga";
 
-// Satu contoh cerita (remaja sampai 25 tahun, tidak harus anak sekolah) dan balasan Keluh, di sebelah dua HP
-// ruang curhat (tampilan awal + obrolan). Kalimat berat distabilo saat digulir (.tandai).
 
 export default function ContohCerita() {
   return (

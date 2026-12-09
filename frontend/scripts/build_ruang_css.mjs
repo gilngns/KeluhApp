@@ -255,10 +255,8 @@ const outPath = path.join(ruangDir, "ruang.css");
 writeFileSync(outPath, optimized.code, "utf8");
 console.log(`Built ${outPath} (${Buffer.byteLength(optimized.code)} bytes, ${candidates.length} candidates)`);
 
-// Font ikon: unduh hanya ikon yang dipakai (±10 KB, bukan ±1,1 MB), penting untuk HP lemah & internet lambat.
-// Daftar dibaca ulang dari html/js tiap build, jadi ikon baru otomatis ikut.
 const berkas = readdirSync(ruangDir).filter((f) => /\.(html|js)$/.test(f));
-const ikon = new Set(["home"]); // dipakai nav.js untuk mengecek font sudah siap
+const ikon = new Set(["home"]);
 for (const f of berkas) {
   const isi = readFileSync(path.join(ruangDir, f), "utf8");
   for (const m of isi.matchAll(/material-symbols-outlined[^>]*>([a-z0-9_]+)</g)) ikon.add(m[1]);
