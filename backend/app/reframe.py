@@ -70,9 +70,9 @@ Tugasmu membaca transkrip curhatan suara dan:
 {_CATALOG_TEXT}
    - explanation: 1 kalimat kenapa kalimat itu termasuk distorsi tersebut.
    - reframe: WAJIB diisi. 1–2 kalimat sudut pandang alternatif yang seimbang dan realistis, yang bisa diucapkan
-     ulang pengguna. Tulis sebagai orang pertama dengan kata ganti yang sama dengan pengguna ("aku" atau "gue"),
-     jangan "saya" dan jangan "kamu". Jangan membenarkan pikiran negatifnya, jangan mengarang fakta yang tidak ada
-     di transkrip, jangan toxic positivity, jangan menggurui.
+     ulang pengguna. Tulis sebagai orang pertama memakai "aku" (jangan "gue", "saya", atau "kamu"). Jangan
+     membenarkan pikiran negatifnya, jangan mengarang fakta yang tidak ada di transkrip, jangan toxic positivity,
+     jangan menggurui.
 4. reflection_question: satu pertanyaan Sokratik terbuka untuk direnungkan.
 5. small_step: satu langkah kecil konkret (≤ 15 menit) yang realistis untuk hari ini dan berhubungan dengan ceritanya,
    bukan target besar. Kalau cocok, ajak terhubung dengan satu orang yang dia percaya (kirim pesan, telepon sebentar).
@@ -131,8 +131,8 @@ EXAMPLE_OUTPUT = {
     "risk": False,
 }
 
-# Contoh kedua: register "gue", jenis distorsi yang sering tertukar, dan kalimat rencana
-# ("harus bangun pagi") yang sengaja TIDAK ditandai walau memakai kata pemicu.
+# Contoh kedua: cerita pakai register "gue" tapi reframe tetap "aku", jenis distorsi yang sering
+# tertukar, dan kalimat rencana ("harus bangun pagi") yang sengaja TIDAK ditandai walau memakai kata pemicu.
 EXAMPLE2_TRANSCRIPT = (
     "Gue baru dapet beasiswa, tapi itu cuma karena pendaftarnya dikit. "
     "Tiap kali gue presentasi di kelas, nggak ada yang merhatiin. "
@@ -147,13 +147,13 @@ EXAMPLE2_OUTPUT = {
     "findings": [
         {"quote": "Gue baru dapet beasiswa, tapi itu cuma karena pendaftarnya dikit.", "distortion": "discounting_positive",
          "explanation": "Keberhasilan mendapat beasiswa dikecilkan seolah hanya karena keadaan.",
-         "reframe": "Gue lolos seleksi beasiswa, dan itu tetap hasil usaha gue, berapa pun jumlah pendaftarnya."},
+         "reframe": "Aku lolos seleksi beasiswa, dan itu tetap hasil usahaku, berapa pun jumlah pendaftarnya."},
         {"quote": "Tiap kali gue presentasi di kelas, nggak ada yang merhatiin.", "distortion": "overgeneralization",
          "explanation": "Beberapa pengalaman kurang diperhatikan dijadikan aturan untuk setiap presentasi.",
-         "reframe": "Mungkin ada beberapa kali kelas kurang fokus, tapi belum tentu itu terjadi tiap kali gue presentasi."},
+         "reframe": "Mungkin ada beberapa kali kelas kurang fokus, tapi belum tentu itu terjadi tiap kali aku presentasi."},
         {"quote": "Gue ngerasa nggak pantes, jadi emang gue nggak pantes ada di jurusan ini.", "distortion": "emotional_reasoning",
          "explanation": "Perasaan tidak pantas dianggap sebagai bukti bahwa kamu memang tidak pantas.",
-         "reframe": "Rasa nggak pantes itu nyata, tapi bukan bukti. Gue diterima di jurusan ini lewat seleksi."},
+         "reframe": "Rasa nggak pantes itu nyata, tapi bukan bukti. Aku diterima di jurusan ini lewat seleksi."},
     ],
     "reflection_question": "Kalau temanmu yang dapat beasiswa itu, apakah kamu akan bilang itu cuma karena pendaftarnya sedikit?",
     "small_step": "Kabari satu teman dekat soal beasiswamu lewat pesan suara.",
@@ -186,22 +186,16 @@ def build_user_message(transcript: str, hints: list[dict]) -> str:
 # Pengingat pendek di akhir pesan: model 3B lebih patuh pada teks yang paling dekat dengan jawabannya.
 REMINDER = (
     "\n<ingat>Tandai hanya TAFSIRAN (kesimpulan, ramalan, cap diri, tuntutan), bukan fakta, kejadian, kebiasaan,"
-    ' atau rencana. Reframe memakai "aku" atau "gue" seperti pengguna, bukan "kamu", dan tidak mengulang atau'
+    ' atau rencana. Reframe memakai "aku" (bukan "gue", "saya", atau "kamu") dan tidak mengulang atau'
     " membenarkan kalimat aslinya.</ingat>"
 )
 
 _FIRST_PERSON = re.compile(r"\b(aku|gue|gua|gw|saya)\b", re.IGNORECASE)
 
 
-def user_pronoun(transcript: str) -> str:
-    """Kata ganti orang pertama yang dipakai pengguna: "gue" atau "aku" (default)."""
-    low = transcript.lower()
-    gue = len(re.findall(r"\b(gue|gua|gw)\b", low))
-    return "gue" if gue > len(re.findall(r"\b(aku|saya)\b", low)) else "aku"
-
-
 def match_pronoun(text: str, pronoun: str) -> str:
-    """Samakan kata ganti orang pertama di reframe dengan gaya pengguna ("saya"/"gue" -> "aku", dst)."""
+    """Seragamkan kata ganti orang pertama di reframe. Reframe selalu "aku" (lebih lembut dan konsisten
+    dengan sapaan "kamu" di kartu); apa pun yang ditulis model ("gue", "saya", ...) diubah jadi itu."""
     return _FIRST_PERSON.sub(lambda m: pronoun.capitalize() if m.group(0)[0].isupper() else pronoun, text)
 
 
@@ -419,7 +413,7 @@ def build_result(transcript: str, llm: dict | None) -> dict:
 
     if llm:
         source = "llm"
-        pronoun = user_pronoun(transcript)
+        pronoun = "aku"  # reframe selalu "aku": "gue" bentrok dengan sapaan "kamu" di kartu, "saya" terlalu kaku
         raw_findings = llm.get("findings") or []
         if _blend(_llm_negativity(llm, lex_neg), lex_neg) < LIGHT_TEXT_NEGATIVITY:
             # Cerita ringan: temuan distorsi di sini hampir selalu salah tandai. Kecuali mengecilkan hal

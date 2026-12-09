@@ -297,11 +297,10 @@ def test_hints_are_sent_once_per_sentence():
     assert msg.count("kata pemicu") == 1 and "mind_reading" in msg
 
 
-def test_reframe_pronoun_follows_user():
-    assert reframe.user_pronoun("Gue capek. Gue emang beban.") == "gue"
-    assert reframe.user_pronoun("Aku capek banget hari ini.") == "aku"
+def test_reframe_pronoun_always_aku():
+    # Reframe selalu "aku": "gue"/"saya"/"gw" dari model diseragamkan, "kamu" dan kata lain tak tersentuh.
     assert reframe.match_pronoun("Saya masih belajar, dan gue bisa.", "aku") == "Aku masih belajar, dan aku bisa."
-    assert reframe.match_pronoun("Aku lolos seleksi.", "gue") == "Gue lolos seleksi."
+    assert reframe.match_pronoun("Gw diterima lewat seleksi.", "aku") == "Aku diterima lewat seleksi."
     assert reframe.match_pronoun("Ilmu sayap itu nyata.", "aku") == "Ilmu sayap itu nyata."  # bukan kata utuh
 
 
