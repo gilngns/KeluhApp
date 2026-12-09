@@ -61,7 +61,11 @@ async def _janitor() -> None:
 
 @contextlib.asynccontextmanager
 async def lifespan(_: FastAPI):
+    global _llm_gate
     log.info("Transkripsi: %s", stt_note())
+    if llm.cloud_active() and settings.llm_concurrency > 1:
+        _llm_gate = asyncio.Semaphore(settings.llm_concurrency)
+        log.info("LLM cloud aktif: paralel %d", settings.llm_concurrency)
     threading.Thread(target=_warmup, daemon=True).start()
     task = asyncio.create_task(_janitor())
     yield

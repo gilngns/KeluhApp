@@ -50,6 +50,7 @@ class Settings:
     cloud_model: str = _env("ECHO_CLOUD_MODEL", "")
     cloud_card_model: str = _env("ECHO_CLOUD_CARD_MODEL", "")
     cloud_timeout: float = float(_env("ECHO_CLOUD_TIMEOUT", "30"))
+    llm_concurrency: int = int(_env("ECHO_LLM_CONCURRENCY", "4"))
 
     ollama_url: str = _env("ECHO_OLLAMA_URL", "http://127.0.0.1:11434")
     ollama_model: str = _env("ECHO_OLLAMA_MODEL", "qwen2.5:3b")
